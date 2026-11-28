@@ -1,6 +1,6 @@
 # 测试说明索引
 
-2026-11-27，共用催眠与堕落凝胶接入在 `UterusDevelopmentNative --corruption-gel` 新增 1 项 Core。提交前以 RimWorld 1.7.5021 rev1365 隔离构建复核，专项 **80／80**，原生宿主完整范围 **775／775**。整仓门禁与实机另验。[实现验证](../Docs/Design/共用催眠效果设计.md#ssc-shared-hypnosis-validation)
+2026-11-27，共用催眠与堕落凝胶接入在 `UterusDevelopmentNative --corruption-gel` 新增 1 项 Core。提交前以 RimWorld 1.7.5021 rev1365 隔离构建复核，专项 **80／80**，原生宿主完整范围 **775／775**。2026-11-28，同一候选获维护者实机确认。[自动复核与实机验收](../Docs/Development/Completed/堕落凝胶/共用催眠与堕落凝胶接入实机验收.md)
 
 **2.5.3 于 2026-11-21 正式发布。** 完整门禁通过 52 套、6007/6007 项。 两项资源检查与 56 项发布编排通过。[正式发布归档](../Docs/Releases/2.5.3/2.5.3版本验证.md#ssc-253-release)
 
