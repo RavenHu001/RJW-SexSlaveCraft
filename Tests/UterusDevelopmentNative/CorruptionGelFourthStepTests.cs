@@ -59,33 +59,35 @@ internal static partial class Program
             Check("gel ordinary consumer gains only from its own successful real orgasm", () =>
             {
                 var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
-                var partner = GelConsumer(); var other = GelUseNeed(partner); GelDose(partner);
+                var partner = GelConsumer(); var other = GelUseNeed(partner); GelMiddleDose(partner);
                 d.PartnerPawn = partner; d.Sexprops.partner = partner; d.job.targetA = partner;
-                d.Orgasm(); Near(0, need.CurLevel); GelFire(d); Near(.02f, need.CurLevel); Near(0, other.CurLevel);
+                d.Orgasm(); Near(0, need.CurLevel); GelFire(d); Near(.01f, need.CurLevel); Near(0, other.CurLevel);
                 Require(p.TryGetComp<CompSexSlaveTraining>() == null && GelComp(p) == null);
-                Near(.02f, need.HighestCorruptionLevel); Equal(PawnIdentity.Unset, SSCIdentityUtility.GetIdentity(p));
+                Near(.01f, need.HighestCorruptionLevel); Equal(PawnIdentity.Unset, SSCIdentityUtility.GetIdentity(p));
             });
             Check("gel producer boost and repeated consumption have independent eligibility and quotas", () =>
             {
-                var d = GelDriver(); var need = GelUseNeed(d.pawn); GelDose(d.pawn);
+                var d = GelDriver(); var need = GelUseNeed(d.pawn); GelMiddleDose(d.pawn);
                 GelFire(d); Near(.1f, (float)GelComp(d.pawn).BatchProgress); Near(.02f, need.CurLevel);
                 GelFireAfterCooldown(d); Near(.1f, (float)GelComp(d.pawn).BatchProgress); Near(.04f, need.CurLevel);
                 GelToggle(d.pawn, false); GelFireAfterCooldown(d); Near(.06f, need.CurLevel);
             });
             Check("gel scene cap survives lower corruption, redose and replacement medicine", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p);
                 for (int i = 0; i < 5; i++) GelFireAfterCooldown(d);
                 Near(.1f, need.CurLevel); double delivered = need.CurLevel;
                 Require(delivered >= .10f && delivered <= .10f, "five events must reach the native 10% milestone without exceeding it");
                 GelFireAfterCooldown(d); Near(.1f, need.CurLevel);
-                need.SetCorruption(0); GelDose(p); GelFire(d); Require(need.CurLevel < .000001f);
-                p.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(p)); GelDose(p); GelFire(d); Require(need.CurLevel < .000001f);
+                need.SetCorruption(0);
+                SSCCorruptionGelEffectUtility.Find(p).Severity = .35f;
+                GelDose(p); GelFire(d); Require(need.CurLevel < .000001f);
+                p.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(p)); GelMiddleDose(p); GelFire(d); Require(need.CurLevel < .000001f);
                 var next = GelUseDriver(p); GelFire(next); Near(.02f, need.CurLevel); Near(.1f, need.HighestCorruptionLevel);
             });
             Check("gel crosses old stage ceilings and charges only actual gain at the global maximum", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); need.SetCorruption(.115f); GelDose(p); var d = GelUseDriver(p);
+                var p = GelConsumer(); var need = GelUseNeed(p); need.SetCorruption(.115f); GelMiddleDose(p); var d = GelUseDriver(p);
                 GelFire(d); Near(.135f, need.CurLevel);
                 var chain = p.health.AddHediff(SSCDefOf.ChainOfSexSlave); chain.Severity = .1f;
                 need.SetCorruption(.295f); GelFireAfterCooldown(d); Near(.315f, need.CurLevel);
@@ -106,26 +108,27 @@ internal static partial class Program
                 SSCMod.settings.useOldScoring = true;
                 try
                 {
-                    var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
+                    var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p);
                     CorruptionUtility.AddCorruption(p, .2f); GelFire(d); CorruptionUtility.AddCorruption(p, .1f);
                     for (int i = 0; i < 5; i++) GelFireAfterCooldown(d);
                     Near(.4f, need.CurLevel);
                 }
                 finally { SSCMod.settings.useOldScoring = false; }
             });
-            Check("gel mid-scene dose and expiry affect only later successful events", () =>
+            Check("gel mid-event dosing, stage changes and expiry affect only later events", () =>
             {
                 var p = GelConsumer(); var need = GelUseNeed(p); var d = GelUseDriver(p); GelFire(d); Near(0, need.CurLevel);
                 gelOrgasmCallback = () => GelDose(p); GelFire(d); Near(0, need.CurLevel);
-                GelFire(d); Near(.02f, need.CurLevel);
-                SSCCorruptionGelEffectUtility.Find(p).Timer.SetDuration(0); GelFireAfterCooldown(d); Near(.02f, need.CurLevel);
-                GelDose(p); GelFire(d); Near(.04f, need.CurLevel);
-                SSCCorruptionGelSceneRuntime.Finish(d); GelFireAfterCooldown(d); Near(.04f, need.CurLevel);
+                gelOrgasmCallback = () => GelDose(p); GelFire(d); Near(.01f, need.CurLevel);
+                GelFireAfterCooldown(d); Near(.03f, need.CurLevel);
+                SSCCorruptionGelEffectUtility.Find(p).Severity = 0f; GelFireAfterCooldown(d); Near(.03f, need.CurLevel);
+                GelMiddleDose(p); GelFire(d); Near(.05f, need.CurLevel);
+                SSCCorruptionGelSceneRuntime.Finish(d); GelFireAfterCooldown(d); Near(.05f, need.CurLevel);
             });
             Check("gel absent need is never created and an in-flight replacement cannot receive an old event", () =>
             {
                 var p = GelConsumer(); p.needs.AllNeeds.Clear(); p.needs.mood = null;
-                GelDose(p); var d = GelUseDriver(p); GelFire(d); Equal(0, p.needs.AllNeeds.Count);
+                GelMiddleDose(p); var d = GelUseDriver(p); GelFire(d); Equal(0, p.needs.AllNeeds.Count);
                 var old = GelUseNeed(p); Need_Corruption replacement = null;
                 gelOrgasmCallback = () => { p.needs.AllNeeds.Remove(old); replacement = GelUseNeed(p); };
                 GelFire(d); Near(0, old.CurLevel); Near(0, replacement.CurLevel);
@@ -133,30 +136,30 @@ internal static partial class Program
             });
             Check("gel in-flight medicine and personality replacements reject old rewards without resetting quota", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p); GelFire(d);
-                gelOrgasmCallback = () => { p.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(p)); GelDose(p); };
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p); GelFire(d);
+                gelOrgasmCallback = () => { p.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(p)); GelMiddleDose(p); };
                 GelFireAfterCooldown(d); Near(.02f, need.CurLevel);
                 gelOrgasmCallback = () => { Require(SSCPersonalityRuntimeUtility.TryBeginMutation(p, out var scope)); scope.Dispose(); };
                 GelFire(d); Near(.02f, need.CurLevel); GelFire(d); Near(.04f, need.CurLevel);
             });
             Check("gel producer callback cannot grant consumption to a replacement health tracker", () =>
             {
-                var d = GelDriver(); var p = d.pawn; var need = GelUseNeed(p); GelDose(p);
-                gelAfterBoost = () => { p.health = new Pawn_HealthTracker(p); GelDose(p); };
+                var d = GelDriver(); var p = d.pawn; var need = GelUseNeed(p); GelMiddleDose(p);
+                gelAfterBoost = () => { p.health = new Pawn_HealthTracker(p); GelMiddleDose(p); };
                 GelFire(d); Near(0, need.CurLevel); GelFire(d); Near(.02f, need.CurLevel);
             });
             Check("gel master transitions and hollow suspension stop gains without restoring a removed dose", () =>
             {
                 var p = GelConsumer(); var training = AttachToggleTraining(p); training.pawnIdentity = PawnIdentity.Unset;
-                var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p); GelFire(d);
+                var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p); GelFire(d);
                 training.pawnIdentity = PawnIdentity.Master; SSCAbilityToggleUtility.SyncMarkers(p); GelFireAfterCooldown(d); Near(.02f, need.CurLevel);
                 training.pawnIdentity = PawnIdentity.Unset; SSCAbilityToggleUtility.SyncMarkers(p); GelFire(d); Near(.02f, need.CurLevel);
-                GelDose(p); var hollow = p.health.AddHediff(SSCDefOf.SSC_PersonalityExcreted_Done);
+                GelMiddleDose(p); var hollow = p.health.AddHediff(SSCDefOf.SSC_PersonalityExcreted_Done);
                 GelFire(d); Near(.02f, need.CurLevel); p.health.RemoveHediff(hollow); GelFire(d); Near(.04f, need.CurLevel);
             });
             Check("gel batches only one gain per positive cooldown and does not replay exceptional events", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p);
                 gelOrgasmCallback = () => GelFire(d); GelFire(d); Equal(2, d.orgasms); Near(.02f, need.CurLevel);
                 gelOrgasmCallback = () => throw new InvalidOperationException("gel event failure");
                 bool threw = false; try { GelFireAfterCooldown(d); } catch (InvalidOperationException) { threw = true; }
@@ -164,7 +167,7 @@ internal static partial class Program
             });
             Check("gel settlement reentry and a post-write exception cannot duplicate or refund a paid gain", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p);
                 gelAfterCorruptionWrite = () => GelFire(d); GelFire(d); Equal(2, d.orgasms); Near(.02f, need.CurLevel);
                 gelAfterCorruptionWrite = () => throw new InvalidOperationException("gel write callback failure");
                 bool threw = false; try { GelFireAfterCooldown(d); } catch (InvalidOperationException) { threw = true; }
@@ -175,7 +178,7 @@ internal static partial class Program
             });
             Check("gel driver replacement on the same Job preserves quota before its first event or save", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p);
                 for (int i = 0; i < 5; i++) GelFireAfterCooldown(d);
                 need.SetCorruption(0);
                 var replacement = GelUseDriver(p, d.job); var restored = GelLoad(GelSave(replacement), p);
@@ -185,15 +188,50 @@ internal static partial class Program
             });
             Check("gel native Scribe and immediate re-save preserve the remaining consumer allowance", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p);
                 GelFire(d); GelFireAfterCooldown(d); var restored = GelLoad(GelSave(d), p);
                 restored = GelLoad(GelSave(restored), p); need.SetCorruption(0);
                 for (int i = 0; i < 5; i++) GelFireAfterCooldown(restored);
                 Near(.06f, need.CurLevel);
             });
+            Check("gel old timer, in-flight quota and absolute cooldown resume together", () =>
+            {
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p);
+                JobDriver_Sex driver = GelUseDriver(p);
+                for (int i = 0; i < 4; i++) GelFireAfterCooldown(driver);
+                Near(.08f, need.CurLevel);
+                int lastGainTick = Find.TickManager.TicksGame;
+                string driverPath = GelSave(driver);
+                string bodyPath = SaveWithLegacyGelTimer(p, 18000);
+                string cooldownPath = Path.Combine(saveDirectory, "old-gel-cooldown-" + ++nextId + ".xml");
+                var component = SSCCulturePartnerCorruptionGameComponent.Current;
+                Scribe.saver.InitSaving(cooldownPath, "Cooldown");
+                Scribe_Deep.Look(ref component, "component"); Scribe.saver.FinalizeSaving();
+
+                Require(ReferenceEquals(p, Load(bodyPath, p)));
+                Near(.30f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+                driver = GelLoad(driverPath, p);
+                var migratedCooldown = LoadPartnerCooldown(cooldownPath, p);
+                components.Remove(component); components.Add(migratedCooldown);
+                try
+                {
+                    GelDose(p); // 跨进中度仍沿用旧冷却。
+                    SetPartnerTick(lastGainTick + 299); GelFire(driver); Near(.08f, need.CurLevel);
+                    SSCCorruptionGelEffectUtility.Find(p).Severity = .30f;
+                    SetPartnerTick(lastGainTick + 300); GelFire(driver); Near(.08f, need.CurLevel);
+                    Require(migratedCooldown.CanClaim(p, SSCCorruptionGainSource.Gel));
+                    GelDose(p); GelFire(driver); Near(.10f, need.CurLevel);
+                    GelDose(p); GelFireAfterCooldown(driver); Near(.14f, need.CurLevel);
+                    SSCCorruptionGelEffectUtility.Find(p).Severity = .70f;
+                    GelFireAfterCooldown(driver); Near(.14f, need.CurLevel);
+                    GelDose(p); GelFire(driver); GelFireAfterCooldown(driver); Near(.20f, need.CurLevel);
+                    GelFireAfterCooldown(driver); Near(.20f, need.CurLevel);
+                }
+                finally { components.Remove(migratedCooldown); components.Add(component); }
+            });
             Check("gel loaded task retains both ledgers when its driver is replaced before any event or save", () =>
             {
-                var d = GelDriver(); var p = d.pawn; var need = GelUseNeed(p); GelDose(p);
+                var d = GelDriver(); var p = d.pawn; var need = GelUseNeed(p); GelMiddleDose(p);
                 for (int i = 0; i < 5; i++) GelFireAfterCooldown(d);
                 var restored = GelLoad(GelSave(d), p); need.SetCorruption(0);
                 var replacement = GelUseDriver(p, restored.job);
@@ -203,7 +241,7 @@ internal static partial class Program
             });
             Check("gel native PostLoadInit binds the ledger before SetupToils can replace its driver", () =>
             {
-                var d = GelDriver(); var p = d.pawn; var need = GelUseNeed(p); GelDose(p);
+                var d = GelDriver(); var p = d.pawn; var need = GelUseNeed(p); GelMiddleDose(p);
                 for (int i = 0; i < 5; i++) GelFireAfterCooldown(d);
                 var setup = AccessTools.Method(typeof(JobDriver), "SetupToils");
                 // 这例保留原版基类ExposeData及其PostLoadInit调用，只隔离地图Toil构建体。
@@ -228,7 +266,7 @@ internal static partial class Program
             });
             Check("gel v1 and missing scene nodes migrate without replaying old orgasms or production claims", () =>
             {
-                var d = GelDriver(); GelFire(d); var p = d.pawn; var need = GelUseNeed(p); GelDose(p);
+                var d = GelDriver(); GelFire(d); var p = d.pawn; var need = GelUseNeed(p); GelMiddleDose(p);
                 string path = GelSave(d); Edit(path, xml => {
                     var node = xml.Descendants("sscCorruptionGelScene").Single(); node.Element("version").Value = "1";
                     node.Element("granted").Remove(); node.Element("consumptionClosed").Remove(); node.Element("partnerGranted").Remove(); });
@@ -238,7 +276,7 @@ internal static partial class Program
             });
             Check("gel v2 quota follows reloaded Def values without forfeiting prior grants", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p);
                 GelFire(d); GelFireAfterCooldown(d); Near(.04f, need.CurLevel);
                 string path = GelSave(d);
                 Edit(path, doc =>
@@ -280,7 +318,7 @@ internal static partial class Program
                 var d = GelDriver(); var p = d.pawn;
                 // 用真实但未启用生产的事件建立有效账本，不依赖原版立即返回的空询问创建状态。
                 GelToggle(p, false); GelFire(d); GelToggle(p, true);
-                var need = GelUseNeed(p); GelDose(p);
+                var need = GelUseNeed(p); GelMiddleDose(p);
                 string path = GelSave(d); Edit(path, xml => xml.Descendants("granted").Single().Remove());
                 var restored = GelLoad(path, p); GelFire(restored); Near(0, need.CurLevel); Near(.1f, (float)GelComp(p).BatchProgress);
                 path = GelSave(restored); Edit(path, xml => xml.Descendants("version").Single().Value = "99");
@@ -288,7 +326,7 @@ internal static partial class Program
             });
             Check("gel snapshots during an event or reward settlement cannot restore a second claim", () =>
             {
-                var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p); string path = null;
+                var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p); string path = null;
                 gelOrgasmCallback = () => path = GelSave(d); GelFire(d); Near(.02f, need.CurLevel);
                 var restored = GelLoad(path, p); GelFireAfterCooldown(restored); Near(.02f, need.CurLevel);
                 var next = GelUseDriver(p); gelAfterCorruptionWrite = () => path = GelSave(next); GelFire(next); Near(.04f, need.CurLevel);
@@ -432,6 +470,12 @@ internal static partial class Program
         return loaded;
     }
 
+    private static void GelMiddleDose(Pawn p)
+    {
+        GelDose(p);
+        GelDose(p);
+    }
+
     private static void GelDose(Pawn p)
     {
         // 生产者夹具此前只需身体；真实摄入还会访问这些原生角色服务。
@@ -485,12 +529,12 @@ internal static partial class Program
         {
         Check("gel actual personality capture and processing omit body medicine and scene allowance", () =>
         {
-            var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p); GelFire(d);
-            var original = SSCCorruptionGelEffectUtility.Find(p); original.Timer.ticksToDisappear = 4321;
+            var p = GelConsumer(); var need = GelUseNeed(p); GelMiddleDose(p); var d = GelUseDriver(p); GelFire(d);
+            var original = SSCCorruptionGelEffectUtility.Find(p); original.Severity = .45f;
             var raw = new CompPersonalityStore(); raw.StorePawnData(p); var processed = new CompPersonalityStore(); processed.CopyFrom(raw);
             Require(!raw.hediffTags.ContainsKey(gelEffect) && !processed.hediffTags.ContainsKey(gelEffect));
             Near(.02f, processed.corruptionLevel); Near(.02f, processed.highestCorruptionLevel);
-            Require(ReferenceEquals(original, SSCCorruptionGelEffectUtility.Find(p))); Equal(4321, original.Timer.ticksToDisappear);
+            Require(ReferenceEquals(original, SSCCorruptionGelEffectUtility.Find(p))); Near(.45f, original.Severity);
             need.SetCorruption(0); for (int i = 0; i < 5; i++) GelFireAfterCooldown(d); Near(.08f, need.CurLevel);
         });
         Check("gel actual clone birth cleanup removes copied medicine and inventory while maturation keeps its own", () =>
@@ -500,27 +544,27 @@ internal static partial class Program
             var organ = new HediffDef_SexPart { defName = "SSC_GelCloneAnus", hediffClass = typeof(Hediff), genitalFamily = GenitalFamily.Anus };
             AddGelDef(organ); source.health.AddHediff(organ, human.race.body.corePart); clone.health.AddHediff(organ, human.race.body.corePart);
             GelTick(GelComp(source), 60000); GelTick(GelComp(clone), 60000);
-            GelDose(source); GelDose(clone);
+            GelMiddleDose(source); GelMiddleDose(clone);
             AccessTools.Method(typeof(RabbitCloneUtility), "PrepareFreshRabbitCloneBody").Invoke(null, new object[] { source, clone });
             Require(SSCCorruptionGelEffectUtility.Find(clone) == null);
             SSCCorruptionGelProductionUtility.EnsureProducer(clone); Require(!GelComp(clone).ProductionEnabled); Near(0, (float)GelComp(clone).BatchProgress);
-            GelDose(clone); var own = SSCCorruptionGelEffectUtility.Find(clone); own.Timer.ticksToDisappear = 4321;
+            GelMiddleDose(clone); var own = SSCCorruptionGelEffectUtility.Find(clone); own.Severity = .45f;
             var link = new HediffComp_RabbitCloneLink(); RabbitCloneUtility.MatureRabbitClone(clone, source, link);
-            Require(link.mature && ReferenceEquals(own, SSCCorruptionGelEffectUtility.Find(clone))); Equal(4321, own.Timer.ticksToDisappear);
+            Require(link.mature && ReferenceEquals(own, SSCCorruptionGelEffectUtility.Find(clone))); Near(.45f, own.Severity);
             Require(!GelComp(clone).ProductionEnabled); Near(0, (float)GelComp(clone).BatchProgress);
         });
         Check("gel full personality insertion keeps host medicine and does not reset its current task allowance", () =>
         {
-            var source = GelConsumer(); var sourceNeed = GelUseNeed(source); GelDose(source); GelFire(GelUseDriver(source));
+            var source = GelConsumer(); var sourceNeed = GelUseNeed(source); GelMiddleDose(source); GelFire(GelUseDriver(source));
             var raw = new CompPersonalityStore(); raw.StorePawnData(source);
             var processed = new CompPersonalityStore(); processed.CopyFrom(raw);
             // 旧档／外部载荷即使强塞药效标签，真实恢复入口也须忽略它。
             processed.hediffTags[gelEffect] = 1;
-            var host = GelConsumer(); var need = GelUseNeed(host); GelDose(host); var d = GelUseDriver(host);
+            var host = GelConsumer(); var need = GelUseNeed(host); GelMiddleDose(host); var d = GelUseDriver(host);
             for (int i = 0; i < 4; i++) GelFireAfterCooldown(d);
-            var own = SSCCorruptionGelEffectUtility.Find(host); own.Timer.ticksToDisappear = 4100;
+            var own = SSCCorruptionGelEffectUtility.Find(host); own.Severity = .45f;
             Require(ExcretionUtility.InheritEverything(host, processed), string.Join('\n', errors));
-            Require(ReferenceEquals(own, SSCCorruptionGelEffectUtility.Find(host))); Equal(4100, own.Timer.ticksToDisappear);
+            Require(ReferenceEquals(own, SSCCorruptionGelEffectUtility.Find(host))); Near(.45f, own.Severity);
             Near(.02f, need.CurLevel); Near(.02f, need.HighestCorruptionLevel);
             need.SetCorruption(0); GelFireAfterCooldown(d); GelFireAfterCooldown(d); Near(.02f, need.CurLevel);
             Require(!SSCPersonalityRuntimeUtility.IsMutating(host));

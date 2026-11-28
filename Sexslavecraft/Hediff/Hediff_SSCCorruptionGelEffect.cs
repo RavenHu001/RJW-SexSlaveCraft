@@ -1,4 +1,4 @@
-// AI 辅助生成：身体药效与原生倒计时，期限不借用Severity或人格能力字典。
+// AI 辅助生成：共用催眠复用原版严重度与衰减，兼容旧凝胶倒计时。
 using RimWorld;
 using Verse;
 
@@ -8,45 +8,49 @@ namespace SexSlaveCraft
     {
         private static readonly HediffStage NeutralStage = new HediffStage();
         private bool? observedActive;
-        public HediffComp_Disappears Timer => this.TryGetComp<HediffComp_Disappears>();
         public override bool ShouldRemove => base.ShouldRemove || SSCIdentityUtility.IsMaster(pawn);
 
-        /// <summary>原实例、期限与当前身份共同决定属性，外部迟到清理不能让主人短暂受药。</summary>
+        /// <summary>失去身体资格时暂停属性；严重度仍由原版组件推进。</summary>
         public override HediffStage CurStage => SSCCorruptionGelEffectUtility.IsActive(this) ? base.CurStage : NeutralStage;
 
-        /// <summary>同类全身药效只合并期限，不叠加严重度；实际续药通过共享入口精确刷新一天。</summary>
-        public override bool TryMergeWith(Hediff other)
+        /// <summary>身份和人格变化也会换有效阶段；严重度跨档由原版自行通知。</summary>
+        internal void RefreshEffects()
         {
-            if (other is not Hediff_SSCCorruptionGelEffect incoming || other.def != def || other.Part != Part) return false;
-            if (Timer != null && incoming.Timer != null && incoming.Timer.ticksToDisappear > Timer.ticksToDisappear)
-                Timer.SetDuration(incoming.Timer.ticksToDisappear);
-            Severity = 1f;
-            RefreshEffects(true);
-            return true;
-        }
-
-        /// <summary>添加／移除和真实有效性转换时清局部属性及思绪缓存，不按tick反复清缓存。</summary>
-        internal void RefreshEffects(bool force = false)
-        {
+            if (Scribe.mode != LoadSaveMode.Inactive) return;
             bool active = SSCCorruptionGelEffectUtility.IsActive(this);
-            if (!force && observedActive == active) return;
+            if (observedActive == active) return;
             observedActive = active;
-            SSCCorruptionGelEffectUtility.ClearEffectCaches(pawn);
+            pawn?.health?.hediffSet?.DirtyCache();
+            pawn?.needs?.mood?.thoughts?.situational?.Notify_SituationalThoughtsDirty();
         }
 
         public override void PostAdd(DamageInfo? dinfo)
         {
             base.PostAdd(dinfo);
-            Severity = 1f;
-            RefreshEffects(true);
+            RefreshEffects();
         }
-        public override void PostRemoved() { base.PostRemoved(); RefreshEffects(true); }
-        public override void PostTick() { base.PostTick(); RefreshEffects(); }
+        public override void PostRemoved() { base.PostRemoved(); RefreshEffects(); }
         public override void PostTickInterval(int delta) { base.PostTickInterval(delta); RefreshEffects(); }
+
         public override void ExposeData()
         {
             base.ExposeData();
-            if (Scribe.mode == LoadSaveMode.PostLoadInit) observedActive = null;
+            if (Scribe.mode != LoadSaveMode.LoadingVars) return;
+
+            // 旧组件到期时会省略零值的剩余 tick，但仍保存原始期限。
+            int remaining = -1;
+            int legacyDuration = 0;
+            Scribe_Values.Look(ref remaining, "ticksToDisappear", -1);
+            Scribe_Values.Look(ref legacyDuration, "disappearsAfterTicks", 0);
+            if (remaining == -1 && legacyDuration <= 0) return;
+
+            // 原版在解析交叉引用时才回填 pawn。此处和原版读档一样恢复字段，
+            // 避免在健康载体未就绪时由 Severity setter 发通知。
+            var decay = this.TryGetComp<HediffComp_SeverityPerDay>();
+            if (decay?.props is not HediffCompProperties_SeverityPerDay decayProperties) return;
+            decay.severityPerDay = decayProperties.CalculateSeverityPerDay();
+            severityInt = UnityEngine.Mathf.Clamp(
+                remaining / (float)GenDate.TicksPerDay * -decay.severityPerDay, def.minSeverity, def.maxSeverity);
         }
     }
 

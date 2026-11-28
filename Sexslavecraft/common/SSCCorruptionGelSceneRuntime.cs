@@ -50,6 +50,7 @@ namespace SexSlaveCraft
             internal object Personality;
             internal HediffComp_SSCCorruptionGelProduction Producer;
             internal Hediff_SSCCorruptionGelEffect Effect;
+            internal SSCCorruptionGainTerms GelTerms;
             internal Need_Corruption Need;
             internal Game Game;
             internal SSCCulturePartnerCorruption.Observation Culture;
@@ -127,12 +128,16 @@ namespace SexSlaveCraft
                 Need = driver.pawn.needs?.TryGetNeed<Need_Corruption>(), Game = Current.Game,
                 Before = driver.orgasms, Root = root };
             frame.CanBoost = !state.Saved.Claimed && frame.Producer?.CanReceiveSceneBoost == true;
-            // 冷却或余额不足时无需取药效；捕获后才替换进来的药效不能消费本次事件。
-            if (root && !state.Saved.ConsumptionClosed &&
-                SSCCorruptionGainUtility.CanApply(frame.Pawn, frame.Need, SSCCorruptionGainSource.Gel, state.Saved.Granted))
+            // 本次事件的档位和药效在原方法前确定；原方法内升档仅影响后续事件。
+            if (root && !state.Saved.ConsumptionClosed && frame.Need != null)
             {
                 frame.Effect = SSCCorruptionGelEffectUtility.Find(driver.pawn);
-                frame.CanConsume = SSCCorruptionGelEffectUtility.IsActive(frame.Effect);
+                if (SSCCorruptionGelEffectUtility.IsActive(frame.Effect))
+                {
+                    frame.GelTerms = SSCCorruptionGainUtility.TermsFor(SSCCorruptionGainSource.Gel, frame.Effect.CurStageIndex);
+                    frame.CanConsume = SSCCorruptionGainUtility.CanApply(
+                        frame.Pawn, frame.Need, SSCCorruptionGainSource.Gel, state.Saved.Granted, frame.GelTerms);
+                }
             }
             // 这里只是达到 RJW 阈值的候选，尚未证明原方法真的增加了本人计数。
             // 外层提前固定文化施加者；嵌套调用沿用同一结算入口，文化资格与凝胶额度仍各自独立。
@@ -180,7 +185,8 @@ namespace SexSlaveCraft
                 if (frame.CanConsume && !state.Saved.ConsumptionClosed && IsCurrent(driver, frame) &&
                     ReferenceEquals(SSCCorruptionGelEffectUtility.Find(frame.Pawn), frame.Effect) &&
                     SSCCorruptionGelEffectUtility.IsActive(frame.Effect))
-                    SSCCorruptionGainUtility.Apply(frame.Pawn, frame.Need, SSCCorruptionGainSource.Gel, count, ref state.Saved.Granted);
+                    SSCCorruptionGainUtility.Apply(
+                        frame.Pawn, frame.Need, SSCCorruptionGainSource.Gel, count, ref state.Saved.Granted, frame.GelTerms);
                 // 凝胶沿原顺序写入；其回调若换掉本次归属，文化收益不能再领取。
                 // 文化规则只取「这次观察确有本人高潮」，不乘凝胶用于累计的 count。
                 if (frame.Culture != null && IsCurrent(driver, frame))

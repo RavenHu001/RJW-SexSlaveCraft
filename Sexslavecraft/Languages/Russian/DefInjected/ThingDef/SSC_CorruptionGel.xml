@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <SSC_CorruptionGel.label>гель развращения</SSC_CorruptionGel.label>
-  <SSC_CorruptionGel.description>Гель с фрагментами наслаждения, вызывающий эйфорию при приёме.
-Эффект: значительно улучшает настроение и немного снижает скорость работы. Настоящие оргазмы могут повысить развращение с учётом паузы между срабатываниями и лимита геля за сеанс. Общее развращение не превышает 100%. Повторный приём обновляет срок. Хозяева SSC невосприимчивы.</SSC_CorruptionGel.description>
+  <SSC_CorruptionGel.label>DEV_12</SSC_CorruptionGel.label>
+  <SSC_CorruptionGel.description>DEV_13</SSC_CorruptionGel.description>
 </LanguageData>
