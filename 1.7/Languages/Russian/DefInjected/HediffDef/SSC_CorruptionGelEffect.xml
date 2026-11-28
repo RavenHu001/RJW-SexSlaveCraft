@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <SSC_Hediff_CorruptionGelEffect.label>DEV_01</SSC_Hediff_CorruptionGelEffect.label>
-  <SSC_Hediff_CorruptionGelEffect.description>DEV_02</SSC_Hediff_CorruptionGelEffect.description>
-  <SSC_Hediff_CorruptionGelEffect.stages.0.label>DEV_03</SSC_Hediff_CorruptionGelEffect.stages.0.label>
-  <SSC_Hediff_CorruptionGelEffect.stages.1.label>DEV_04</SSC_Hediff_CorruptionGelEffect.stages.1.label>
-  <SSC_Hediff_CorruptionGelEffect.stages.2.label>DEV_05</SSC_Hediff_CorruptionGelEffect.stages.2.label>
+  <SSC_Hediff_CorruptionGelEffect.label>гипноз развращения</SSC_Hediff_CorruptionGelEffect.label>
+  <SSC_Hediff_CorruptionGelEffect.description>Сознание погружается в порочные ощущения секс-раба. Мысли затуманиваются, боль притупляется, телесное наслаждение всё нарастает. Будто на миг вся жизнь свелась к упоению собственной покорностью.</SSC_Hediff_CorruptionGelEffect.description>
+  <SSC_Hediff_CorruptionGelEffect.stages.0.label>лёгкое опьянение</SSC_Hediff_CorruptionGelEffect.stages.0.label>
+  <SSC_Hediff_CorruptionGelEffect.stages.1.label>опьянение</SSC_Hediff_CorruptionGelEffect.stages.1.label>
+  <SSC_Hediff_CorruptionGelEffect.stages.2.label>забвение</SSC_Hediff_CorruptionGelEffect.stages.2.label>
 </LanguageData>

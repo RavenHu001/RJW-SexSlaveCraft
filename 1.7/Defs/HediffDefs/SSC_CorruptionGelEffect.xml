@@ -2,8 +2,8 @@
 <Defs>
   <!-- 共用催眠：单一严重度同时决定阶段与剩余时间。 -->
   <HediffDef>
-    <defName>SSC_Hediff_CorruptionGelEffect</defName><label>DEV_01</label>
-    <description>DEV_02</description>
+    <defName>SSC_Hediff_CorruptionGelEffect</defName><label>depravity hypnosis</label>
+    <description>The mind is steeped in a sex slave's depraved sensations. Reason grows hazy, pain dulls, and bodily pleasure builds layer upon layer, as though for a moment all they wanted was to be dominated.</description>
     <hediffClass>SexSlaveCraft.Hediff_SSCCorruptionGelEffect</hediffClass>
     <initialSeverity>0</initialSeverity><minSeverity>0</minSeverity><maxSeverity>1</maxSeverity><isBad>false</isBad>
     <tendable>false</tendable><everCurableByItem>false</everCurableByItem>
@@ -15,7 +15,7 @@
     </comps>
     <stages>
       <li>
-        <minSeverity>0</minSeverity><label>DEV_03</label><painFactor>0.90</painFactor>
+        <minSeverity>0</minSeverity><label>tipsy</label><painFactor>0.90</painFactor>
         <capMods><li><capacity>Consciousness</capacity><postFactor>0.95</postFactor></li></capMods>
         <statFactors>
           <Vulnerability>1.50</Vulnerability><SexFrequency>1.50</SexFrequency>
@@ -23,7 +23,7 @@
         </statFactors>
       </li>
       <li>
-        <minSeverity>0.40</minSeverity><label>DEV_04</label><painFactor>0.75</painFactor>
+        <minSeverity>0.40</minSeverity><label>intoxicated</label><painFactor>0.75</painFactor>
         <capMods><li><capacity>Consciousness</capacity><postFactor>0.90</postFactor></li></capMods>
         <statFactors>
           <Vulnerability>2.00</Vulnerability><SexFrequency>2.00</SexFrequency>
@@ -31,7 +31,7 @@
         </statFactors>
       </li>
       <li>
-        <minSeverity>0.75</minSeverity><label>DEV_05</label><painFactor>0.50</painFactor>
+        <minSeverity>0.75</minSeverity><label>consumed</label><painFactor>0.50</painFactor>
         <capMods><li><capacity>Consciousness</capacity><postFactor>0.80</postFactor></li></capMods>
         <statFactors>
           <Vulnerability>2.50</Vulnerability><SexFrequency>2.50</SexFrequency>
@@ -45,9 +45,9 @@
     <workerClass>SexSlaveCraft.ThoughtWorker_SSCCorruptionGel</workerClass><hediff>SSC_Hediff_CorruptionGelEffect</hediff>
     <validWhileDespawned>true</validWhileDespawned>
     <stages>
-      <li><label>DEV_06</label><description>DEV_07</description><baseMoodEffect>8</baseMoodEffect></li>
-      <li><label>DEV_08</label><description>DEV_09</description><baseMoodEffect>14</baseMoodEffect></li>
-      <li><label>DEV_10</label><description>DEV_11</description><baseMoodEffect>20</baseMoodEffect></li>
+      <li><label>tipsy</label><description>I feel so light, like I'm floating. Pain feels dull now too. My body is hotter than usual, and my pussy is getting wet for no reason, like something's tickling me down there…</description><baseMoodEffect>8</baseMoodEffect></li>
+      <li><label>intoxicated</label><description>Pleasure washes over me in waves, each stronger than the last, and I can barely think anymore. The feeling of being pinned down and penetrated wells up from deep inside. It feels so good I don't want it to stop… Ahh❤</description><baseMoodEffect>14</baseMoodEffect></li>
+      <li><label>consumed</label><description>Ah❤… I can't even tell whose pleasure this is anymore. Being dominated, being used, all that's left is my body taking it through wave after wave of orgasms… My brain's melted. It feels so good❤</description><baseMoodEffect>20</baseMoodEffect></li>
     </stages>
   </ThoughtDef>
 </Defs>

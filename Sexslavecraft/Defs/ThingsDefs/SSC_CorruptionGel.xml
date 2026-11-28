@@ -2,8 +2,8 @@
 <Defs>
   <!-- 1.7：原生单份服用、非成瘾药品；使用独立玫紫凝胶重黑边贴图。 -->
   <ThingDef ParentName="ResourceBase">
-    <defName>SSC_CorruptionGel</defName><label>DEV_12</label>
-    <description>DEV_13</description>
+    <defName>SSC_CorruptionGel</defName><label>depravity gel</label>
+    <description>Fragments of emotion, sensation, and memory extracted from a fully trained sex slave. The fragments carry no personality. After taking the gel, the mind gradually sinks into that depraved pleasure. Awareness blurs, pain dulls, and the body becomes intensely sensitive. Every orgasm while the gel is active etches corruption deeper into the subconscious. SSC masters are immune.</description>
     <graphicData><texPath>Things/Item/SSC_CorruptionGel</texPath><graphicClass>Graphic_Single</graphicClass><color>(1, 1, 1)</color></graphicData>
     <stackLimit>75</stackLimit><healthAffectsPrice>false</healthAffectsPrice><tradeability>Sellable</tradeability>
     <statBases><MarketValue>125</MarketValue><Mass>0.05</Mass><Flammability>0.2</Flammability><DeteriorationRate>2</DeteriorationRate></statBases>
