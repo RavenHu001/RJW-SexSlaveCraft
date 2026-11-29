@@ -268,6 +268,13 @@ namespace SexSlaveCraft
                 targetState.Initiator = request.Initiator;
                 targetState.Receiver = request.Receiver;
                 targetState.Kind = state.Kind;
+#if SSC_RW17
+                // 用实际 Start 后的双方 Job 建立互认凭据。UAP 按会话结束，普通双人按双方任一端的结束结算。
+                if (state.Kind is SSCInteractionKind.Consensual or SSCInteractionKind.Forced &&
+                    receiver.parteners.Count == 1 && receiver.parteners[0] == driver.pawn &&
+                    !SSCUapGroupApi.IsGroupSceneDriver(driver) && !SSCUapGroupApi.IsGroupSceneDriver(receiver))
+                    SSCCorruptionGelSceneRuntime.Pair(driver, receiver);
+#endif
             }
             state.Events.NotifyStarted(state.Initiator, state.Receiver);
             return true;

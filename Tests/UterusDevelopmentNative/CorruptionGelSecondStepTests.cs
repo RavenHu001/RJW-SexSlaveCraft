@@ -223,7 +223,7 @@ internal static partial class Program
                 Edit(path, xml => xml.Descendants("sscCorruptionGelScene").Remove());
                 var old = GelLoad(path, d.pawn); GelFire(old); Near(.2f, (float)GelComp(d.pawn).BatchProgress);
                 GelFire(old); Near(.2f, (float)GelComp(d.pawn).BatchProgress);
-                var ended = GelDriver(d.pawn); SSCCorruptionGelSceneRuntime.Finish(ended);
+                var ended = GelDriver(d.pawn); ended.Cleanup(JobCondition.InterruptForced);
                 GelFire(GelLoad(GelSave(ended), d.pawn)); Near(.2f, (float)GelComp(d.pawn).BatchProgress);
             });
         }

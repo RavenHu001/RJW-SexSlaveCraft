@@ -66,12 +66,23 @@ internal static partial class Program
             Assert(f.slave.Training.CopyAssignedTrainers().SequenceEqual(new[] { f.master }));
         });
 
-        Run("只准主人时拒绝逐人移除锁定主人", () =>
+        Run("零阶未绑定可在关系页追加合格训导官", () =>
         {
             var f = Setup();
             Pawn officer = QualifiedTrainer(f.slave.Map);
+            Pawn unqualified = Pawn(PawnIdentity.Unset, f.slave.Map);
             Assert(SSCIdentityUtility.IsTrainer(officer) && !SSCIdentityUtility.IsMaster(officer));
-            Assert(!new SSCTrainerWorkUtility.Request(f.slave, officer, SSCTrainerAssignmentOperation.Add).TrySubmit(out _));
+            Assert(SSCTrainerWorkUtility.CanConsiderForAdd(f.slave, officer));
+            Assert(!SSCTrainerWorkUtility.CanConsiderForAdd(f.slave, unqualified));
+            Assert(!new SSCTrainerWorkUtility.Request(f.slave, unqualified, SSCTrainerAssignmentOperation.Add).TrySubmit(out _));
+            Assert(new SSCTrainerWorkUtility.Request(f.slave, officer, SSCTrainerAssignmentOperation.Add).TrySubmit(out _));
+            Assert(f.slave.Training.CopyAssignedTrainers().SequenceEqual(new[] { f.master, officer }));
+            Assert(SSCBondUtility.GetBoundMaster(f.slave) == null);
+        });
+
+        Run("只准主人时拒绝逐人移除锁定主人", () =>
+        {
+            var f = Setup();
             Assert(SSCBondUtility.Bind(f.master, f.slave));
             Assert(f.slave.Training.CopyAssignedTrainers().SequenceEqual(new[] { f.master }));
             Assert(!new SSCTrainerWorkUtility.Request(f.slave, f.master, SSCTrainerAssignmentOperation.Remove).TrySubmit(out _));

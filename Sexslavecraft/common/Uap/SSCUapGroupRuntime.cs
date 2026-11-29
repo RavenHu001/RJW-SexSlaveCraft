@@ -426,11 +426,20 @@ namespace SexSlaveCraft
             // 在任何第三方清理回调前固定仍属于本场的任务；映射比较移除后才调用外观和驱动清理。
             var owned = batch.Jobs.Where(s => s.Owned).ToList();
             var visible = owned.Where(s => SSCUapGroupApi.PawnSessionIs(batch, s.Pawn)).Select(s => s.Pawn).ToList();
+            // 先固定所有仍属原会话的人。后面的原生清理可能解绑 Job 或重入结算，不能再按当前会话找人。
+            var corruptionEndings = new List<SSCCorruptionGelSceneRuntime.Ending>();
+            foreach (Work slot in owned)
+                Safely(() =>
+                {
+                    var ending = SSCCorruptionGelSceneRuntime.PrepareFinish(slot.Pawn.jobs.curDriver);
+                    if (ending != null) corruptionEndings.Add(ending);
+                });
             Safely(() => SSCUapGroupApi.Detach(batch));
             if (visible.Count > 0) Safely(() => SSCUapGroupApi.Restore(visible));
             if (abort)
                 foreach (Work slot in owned)
                     if (slot.Owned) Safely(() => slot.Pawn.jobs.EndCurrentJob(JobCondition.Incompletable, startNewJob: false));
+            foreach (var ending in corruptionEndings) Safely(() => SSCCorruptionGelSceneRuntime.Finish(ending));
             // 尚未交给 StartJob 的候选由本模块回池；已经尝试安装的任务交给原跟踪器，避免重复回池。
             foreach (Work slot in batch.Jobs)
                 if (!slot.Attempted) { work.Remove(slot.Job); JobMaker.ReturnToPool(slot.Job); }

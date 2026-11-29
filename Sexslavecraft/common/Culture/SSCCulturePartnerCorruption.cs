@@ -1,4 +1,4 @@
-// AI 辅助生成：文化场次收益与凝胶分开认领，只消费对象本人的真实高潮事件。
+// 捕获传道资格，由共用账本处理受益人每场的累计与写入。
 using System;
 using System.Collections.Generic;
 using RimWorld;
@@ -43,13 +43,13 @@ namespace SexSlaveCraft
             return match;
         }
 
-        /// <summary>仅在既有观察器判断可能触发的外层 Orgasm 调用中拍摄场次。</summary>
-        internal static Observation Capture(JobDriver_Sex driver, Need_Corruption need, double granted)
+        /// <summary>在可能触发的 Orgasm 调用前固定场次和合格施加者。嵌套事件各自捕获。</summary>
+        internal static Observation Capture(JobDriver_Sex driver, Need_Corruption need, SSCCorruptionGainLedger ledger)
         {
             Pawn target = driver.pawn;
-            // 先做廉价拒绝：冷却、额度、满值和主人在枚举同场人物或读取 UAP 会话前筛掉。
-            if (!ModsConfig.IdeologyActive || !SSCCorruptionGainUtility.CanApply(target, need, SSCCorruptionGainSource.Partner, granted) ||
-                !(need.CurLevel < need.MaxLevel) || SSCCultureStateUtility.IsMaster(target)) return null;
+            var profile = SSCCorruptionGainDefOf.SSC_CorruptionGain_Partner;
+            if (need == null || !SSCCorruptionGainUtility.HasRoom(ledger, profile, profile?.TermsAt(0) ?? default) ||
+                !ModsConfig.IdeologyActive || SSCCultureStateUtility.IsMaster(target)) return null;
             if (!SSCPartnerCorruptionScene.TryCapture(driver, out var scene, out var people)) return null;
 
             var gender = target.gender;
@@ -75,17 +75,14 @@ namespace SexSlaveCraft
             }
         }
 
-        /// <summary>外层观察已证实至少一次本人高潮；任一原施加者仍合格即可提交该途径的一次收益。</summary>
-        internal static void Apply(Pawn target, Observation observation, ref double granted)
+        /// <summary>确认受益者本人的高潮后，只要一名原施加者通过复查即可提交已观察到的次数。</summary>
+        internal static void Record(Pawn target, Observation observation, SSCCorruptionGainLedger ledger, long count)
         {
-            // 原生高潮与旧收益可能触发同步回调；重新确认对象仍持有原需求、当前不是主人、且原场没有失效。
-            // 主人免疫只限制本来源；无需比对施加者的实际主人，也不会替对象占用冷却。
             if (observation == null || !ModsConfig.IdeologyActive || target.gender != observation.Gender ||
                 SSCCultureStateUtility.IsMaster(target) || !ReferenceEquals(target.needs?.TryGetNeed<Need_Corruption>(), observation.Need) ||
-                !SSCCorruptionGainUtility.CanApply(target, observation.Need, SSCCorruptionGainSource.Partner, granted) ||
-                !(observation.Need.CurLevel < observation.Need.MaxLevel) ||
                 !observation.Scene.TryGetParticipants(out var people)) return;
 
+            var profile = SSCCorruptionGainDefOf.SSC_CorruptionGain_Partner;
             foreach (var source in observation.Sources)
             {
                 // 仍须是同场、同一个已捕获的参与任务和施加资格；第一名离开不影响另一名原本有效的人。
@@ -96,8 +93,8 @@ namespace SexSlaveCraft
                     !SSCPersonalityRuntimeUtility.IsCurrent(other, source.Personality) || SSCPersonalityRuntimeUtility.IsMutating(other) ||
                     MatchingPrecept(source.Ideo, observation.Gender) != source.Precept) continue;
 
-                // 以凝胶写入后的原需求余量裁剪。施加者只提供资格，对象的同一观察只提交一笔。
-                SSCCorruptionGainUtility.Apply(target, observation.Need, SSCCorruptionGainSource.Partner, 1, ref granted);
+                // 按本人的真实高潮次数入账，施加者人数不参与计算。
+                SSCCorruptionGainUtility.Record(ledger, profile, profile?.TermsAt(0) ?? default, count);
                 return;
             }
         }

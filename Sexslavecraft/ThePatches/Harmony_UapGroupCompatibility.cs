@@ -73,7 +73,7 @@ namespace SexSlaveCraft
                 // 第二段隔离安装与真正行为，并把取消／完成通知交给精确会话清理。
                 foreach (MethodInfo method in toils) P(method, postfix: nameof(ToilsPostfix));
                 P(abort, nameof(AbortPrefix)); P(abortPawn, nameof(AbortPawnPrefix));
-                P(end, nameof(EndPrefix)); P(finalized, nameof(FinalizedPrefix));
+                P(end, nameof(EndPrefix)); P(finalized, nameof(FinalizedPrefix), finalizer: nameof(FinalizedCleanup));
                 // UAP 按所选动画单独启动；阻止 RAF 在第一个 Start 后扫描仍未初始化的其他群体发起者。
                 P(rafStart, nameof(AutomaticAnimationPrefix));
                 // 第三段覆盖原版加载、推进、tick 和清理入口；具体范围在回调内按记录或精确类型筛选。
@@ -216,8 +216,9 @@ namespace SexSlaveCraft
             SSCUapGroupRuntime.Close(slot.Batch, true, failureReason); return false;
         }
         /// <summary>只有原工作真实开始且仍匹配当前回调才接收完成通知，防止迟到通知提前结束替换场景。</summary>
-        private static bool FinalizedPrefix(Pawn pawn)
+        private static bool FinalizedPrefix(Pawn pawn, out SSCCorruptionGelSceneRuntime.Ending __state)
         {
+            __state = null;
             var slot = SSCUapGroupRuntime.Executing;
             // 没有捕获回调的通知不能替已登记场景提交；未接管的普通 UAP 场景保留原行为。
             if (slot == null) return !SSCUapGroupRuntime.Find(pawn?.jobs?.curDriver, out _);
@@ -225,8 +226,13 @@ namespace SexSlaveCraft
             if (slot.Pawn != pawn || !slot.Owned || !slot.Started || slot.Batch.Closed || !slot.Batch.Current ||
                 !SSCUapGroupApi.OwnsSession(slot.Batch))
             { slot.Batch.Failure = "SSC_Uap_RequestChanged".Translate(); return false; }
-            slot.Finalized = true; return true;
+            slot.Finalized = true;
+            // 发起者可能已经停止互动但仍在等待 Job 中，这个通知就是本人的场次结束点。
+            __state = SSCCorruptionGelSceneRuntime.PrepareFinish(slot.Driver);
+            return true;
         }
+
+        private static void FinalizedCleanup(SSCCorruptionGelSceneRuntime.Ending __state) => SSCCorruptionGelSceneRuntime.Finish(__state);
         /// <summary>读档时不重建群体步骤；等待步骤改变了序号布局，故登记孤儿后延迟安全取消。</summary>
         private static bool SetupPrefix(JobDriver __instance)
         {

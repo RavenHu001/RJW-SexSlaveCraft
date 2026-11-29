@@ -126,8 +126,10 @@ namespace SexSlaveCraft
                 if (infestation && StrongCurrent())
                 {
                     SSCPnaSexSupplyUtility.ApplyInfestation(source, target, infestationDose, StrongCurrent);
-                    // PNA 分量未产生效果不等于侵染失效；人格与资格仍有效时独立结算恶堕。
+#if !SSC_RW17
+                    // 冻结版本仍在原完成出口独立发放恶堕。1.7 已在受益者的高潮事件中记账。
                     if (StrongCurrent()) SSCDesireInfestationUtility.ApplyCorruption(source, target, need, StrongCurrent);
+#endif
                     // 恶堕达到上限仍可开发；每条身体写入复查人格、需求和原部位凭据。
                     if (StrongCurrent() && bodyPlan != null)
                         bodyPlan.Apply(() => StrongCurrent() && partsCurrent?.Invoke() == true);
