@@ -1,6 +1,6 @@
 # 现行开发规范与参考
 
-**当前开发里程碑为 SSC 2.5.4，正式版为 SSC 2.5.3。** 本期调教适配、催眠和恶堕结算的证据见[完成索引](../Completed/README.md#ssc-254-completed)。 无主、解绑、凝胶、文化与倒地修复见[完成索引](../Completed/README.md#ssc-253-completed)和[正式发布归档](../../Releases/2.5.3/2.5.3版本验证.md#ssc-253-release)。
+**当前正式版为 SSC 2.5.4。** 调教适配、催眠和恶堕结算见[完成索引](../Completed/README.md#ssc-254-completed)及[正式发布归档](../../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)。
 
 **2.5.1 发布归档。** 兼容、界面与 PNA 的当时受测构建见[验证记录](../../Releases/2.5.1/2.5.1版本验证.md#ssc-251-release)。
 

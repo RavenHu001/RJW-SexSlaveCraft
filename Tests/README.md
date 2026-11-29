@@ -1,6 +1,6 @@
 # 测试说明索引
 
-当前开发里程碑为 SSC 2.5.4。以下是分批候选和合并后的定向结果，正式 2.5.4 整仓门禁待登记。[版本验证](../Docs/Releases/2.5.4/2.5.4版本验证.md)
+**SSC 2.5.4 于 2026-11-29 正式发布。** 完整门禁通过 52 套、6014/6014 项。 两项资源检查及 56 项发布编排通过。[发布归档](../Docs/Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)
 
 2026-11-29，PR #53 合并后净减 4 项 Core，合并重叠的场次存档、封顶和零阶指派夹具。TrainerIdentity 171／171、UterusDevelopmentNative All 765／765，后者的凝胶 70／70、印记 118／118 也分别独立通过。首次绑定和 UAP 原生入口复核 21／21、20／20。[精简与保留范围](../Docs/Development/Completed/恶堕结算/非调教恶堕统一结算实施与验收.md#ssc-unified-corruption-test-pruning)
 

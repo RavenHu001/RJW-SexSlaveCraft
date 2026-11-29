@@ -1,8 +1,8 @@
 # 开发维护入口
 
-当前开发版本标记为 SSC 2.5.4。正式发布准备按[本版产物与门禁状态](../Releases/2.5.4/2.5.4版本验证.md#版本与产物)核对。
+**SSC 2.5.4 于 2026-11-29 正式发布。** 完整门禁通过 52 套、6014/6014 项。 [下载 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4) · [发布归档](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)
 
-当前维护基线为 **SSC 2.5.3 正式版**，1.6／Common 保留 SSC 2.4.1。正式构建、完整回归、安装包和附件回执见[发布归档](../Releases/2.5.3/2.5.3版本验证.md#ssc-253-release)。
+维护基线为 SSC 2.5.4 正式版，1.6／Common 保留 SSC 2.4.1。
 
 [文档总索引](../README.md) · [开发资料](../Development/README.md) · [发布索引](../Releases/README.md) · [文档维护约定](文档维护约定.md)
 
