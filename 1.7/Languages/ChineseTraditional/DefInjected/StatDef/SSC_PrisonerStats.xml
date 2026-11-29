@@ -2,6 +2,4 @@
 <LanguageData>
   <SSC_PrisonerWillAndResistanceLossFactor.label>囚犯意志與抵抗下降倍率</SSC_PrisonerWillAndResistanceLossFactor.label>
   <SSC_PrisonerWillAndResistanceLossFactor.description>此囚犯與監管者互動時損失的意志或抵抗量的倍率。</SSC_PrisonerWillAndResistanceLossFactor.description>
-  <SSC_HypnosisSuppressionFallRateFactor.label>壓制度衰減倍率</SSC_HypnosisSuppressionFallRateFactor.label>
-  <SSC_HypnosisSuppressionFallRateFactor.description>此奴隸的壓制度下降速度倍率。</SSC_HypnosisSuppressionFallRateFactor.description>
 </LanguageData>

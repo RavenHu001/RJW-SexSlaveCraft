@@ -22,8 +22,10 @@
           <SexSatisfaction>1.50</SexSatisfaction><SSC_OrgasmFrequency>1.50</SSC_OrgasmFrequency>
           <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">1.50</CertaintyLossFactor>
           <SSC_PrisonerWillAndResistanceLossFactor>1.50</SSC_PrisonerWillAndResistanceLossFactor>
-          <SSC_HypnosisSuppressionFallRateFactor MayRequire="Ludeon.RimWorld.Ideology">0.50</SSC_HypnosisSuppressionFallRateFactor>
         </statFactors>
+        <statOffsets>
+          <SlaveSuppressionOffset MayRequire="Ludeon.RimWorld.Ideology">0.05</SlaveSuppressionOffset>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.40</minSeverity><label>intoxicated</label><painFactor>0.75</painFactor>
@@ -33,8 +35,10 @@
           <SexSatisfaction>2.00</SexSatisfaction><SSC_OrgasmFrequency>2.00</SSC_OrgasmFrequency>
           <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">2.00</CertaintyLossFactor>
           <SSC_PrisonerWillAndResistanceLossFactor>2.00</SSC_PrisonerWillAndResistanceLossFactor>
-          <SSC_HypnosisSuppressionFallRateFactor MayRequire="Ludeon.RimWorld.Ideology">0.25</SSC_HypnosisSuppressionFallRateFactor>
         </statFactors>
+        <statOffsets>
+          <SlaveSuppressionOffset MayRequire="Ludeon.RimWorld.Ideology">0.10</SlaveSuppressionOffset>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.75</minSeverity><label>consumed</label><painFactor>0.50</painFactor>
@@ -44,8 +48,10 @@
           <SexSatisfaction>2.50</SexSatisfaction><SSC_OrgasmFrequency>2.50</SSC_OrgasmFrequency>
           <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">2.50</CertaintyLossFactor>
           <SSC_PrisonerWillAndResistanceLossFactor>2.50</SSC_PrisonerWillAndResistanceLossFactor>
-          <SSC_HypnosisSuppressionFallRateFactor MayRequire="Ludeon.RimWorld.Ideology">0.10</SSC_HypnosisSuppressionFallRateFactor>
         </statFactors>
+        <statOffsets>
+          <SlaveSuppressionOffset MayRequire="Ludeon.RimWorld.Ideology">0.15</SlaveSuppressionOffset>
+        </statOffsets>
       </li>
     </stages>
   </HediffDef>

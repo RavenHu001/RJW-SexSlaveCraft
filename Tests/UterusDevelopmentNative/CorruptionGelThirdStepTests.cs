@@ -21,7 +21,7 @@ internal static partial class Program
         // 宿主只登记本批使用的属性，值与分档仍由正式 Hediff XML 读入。
         foreach (string statName in new[] { "Vulnerability", "SexFrequency", "SexSatisfaction", SSCOrgasmFrequencyUtility.DefName })
             GelIngestionStat(statName, 1);
-        LoadHypnosisFactors(repo);
+        LoadPrisonerStats(repo);
         if (DefDatabase<PawnCapacityDef>.GetNamedSilentFail("Consciousness") == null)
             DefDatabase<PawnCapacityDef>.Add(new PawnCapacityDef { defName = "Consciousness" });
         var xml = new XmlDocument(); xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionGelEffect.xml"));

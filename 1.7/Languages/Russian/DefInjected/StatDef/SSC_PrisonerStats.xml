@@ -2,6 +2,4 @@
 <LanguageData>
   <SSC_PrisonerWillAndResistanceLossFactor.label>множитель снижения воли и сопротивления заключённого</SSC_PrisonerWillAndResistanceLossFactor.label>
   <SSC_PrisonerWillAndResistanceLossFactor.description>Умножает потерю воли или сопротивления заключённого при взаимодействии с надзирателем.</SSC_PrisonerWillAndResistanceLossFactor.description>
-  <SSC_HypnosisSuppressionFallRateFactor.label>множитель спада подавления</SSC_HypnosisSuppressionFallRateFactor.label>
-  <SSC_HypnosisSuppressionFallRateFactor.description>Умножает скорость снижения подавления у раба.</SSC_HypnosisSuppressionFallRateFactor.description>
 </LanguageData>

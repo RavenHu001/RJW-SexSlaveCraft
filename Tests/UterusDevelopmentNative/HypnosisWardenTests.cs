@@ -12,12 +12,12 @@ internal static partial class Program
         def = new FactionDef { defName = "HypnosisTestColony", isPlayer = true }
     };
 
-    private static void LoadHypnosisFactors(string repo)
+    private static void LoadPrisonerStats(string repo)
     {
         if (DefDatabase<StatCategoryDef>.GetNamedSilentFail("PawnSocial") == null)
             DefDatabase<StatCategoryDef>.Add(new StatCategoryDef { defName = "PawnSocial" });
         var xml = new XmlDocument();
-        xml.Load(Path.Combine(repo, "1.7/Defs/StatDefs/SSC_HypnosisFactors.xml"));
+        xml.Load(Path.Combine(repo, "1.7/Defs/StatDefs/SSC_PrisonerStats.xml"));
         foreach (XmlNode node in xml.DocumentElement.SelectNodes("StatDef"))
             DefDatabase<StatDef>.Add(DirectXmlToObject.ObjectFromXml<StatDef>(node, false));
     }
@@ -39,7 +39,7 @@ internal static partial class Program
         var originalRecruitmentInspiration = InspirationDefOf.Inspired_Recruitment;
         bool originalInstantRecruit = DebugSettings.instantRecruit;
         var suppressionPatch = new XmlDocument();
-        suppressionPatch.Load(Path.Combine(repo, "1.7/Patches/SSC_HypnosisSuppressionFallRate.xml"));
+        suppressionPatch.Load(Path.Combine(repo, "1.7/Patches/SSC_SlaveSuppressionOffset.xml"));
         var hediffXml = new XmlDocument();
         hediffXml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionGelEffect.xml"));
         try
@@ -71,8 +71,8 @@ internal static partial class Program
                 var withoutIdeology = DirectXmlToObject.ObjectFromXml<HediffDef>(hediffXml.DocumentElement["HediffDef"], false);
                 DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
                 gelEffect.stages = withoutIdeology.stages;
-                Require(gelEffect.stages.All(s => s.statFactors.All(m =>
-                    m.stat.defName is not ("CertaintyLossFactor" or "SSC_HypnosisSuppressionFallRateFactor"))));
+                Require(gelEffect.stages.All(s => s.statFactors.All(m => m.stat.defName != "CertaintyLossFactor")
+                    && s.statOffsets?.Any(m => m.stat.defName == "SlaveSuppressionOffset") != true));
                 var withoutSuppression = new XmlDocument();
                 withoutSuppression.LoadXml("<Defs/>");
                 Require(DirectXmlToObject.ObjectFromXml<PatchOperationConditional>(suppressionPatch.DocumentElement["Operation"], false)
@@ -106,7 +106,7 @@ internal static partial class Program
                 // A separate stat source composes through the same attribute in both native workers.
                 var extra = new HediffDef
                 {
-                    defName = "HypnosisTestLossFactor", label = "test factor", hediffClass = typeof(Hediff),
+                    defName = "WardenTestLossFactor", label = "test factor", hediffClass = typeof(Hediff),
                     stages = new() { new HediffStage { statFactors = new() { new StatModifier { stat = loss, value = 1.25f } } } }
                 };
                 prisoner.health.AddHediff(extra);
@@ -124,6 +124,12 @@ internal static partial class Program
                 prisoner.guest.will = 5f;
                 new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
                 Near(3.125f, prisoner.guest.will);
+
+                prisoner.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(prisoner));
+                Near(vanillaResistanceDrop * 1.25f, HypnosisTestResistanceDrop(warden, prisoner));
+                prisoner.guest.will = 5f;
+                new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
+                Near(3.75f, prisoner.guest.will);
             });
 
             Check("hypnosis restored from legacy time affects native conversion and suppression at the current stage", () =>
@@ -132,7 +138,7 @@ internal static partial class Program
                 StatDefOf.ConversionPower = GelIngestionStat("ConversionPower", 1f);
                 StatDefOf.CertaintyLossFactor = GelIngestionStat("CertaintyLossFactor", 1f);
                 StatDefOf.Terror = GelIngestionStat("Terror", 0f);
-                GelIngestionStat("SlaveSuppressionOffset", 0f);
+                var suppressionOffset = GelIngestionStat("SlaveSuppressionOffset", 0f);
                 var gameRoot = Path.GetDirectoryName(typeof(StatDef).Assembly.Location);
                 var vanillaStats = new XmlDocument();
                 vanillaStats.Load(Path.Combine(gameRoot, "Data/Ideology/Defs/StatDefs/Stats_Pawns_Social.xml"));
@@ -156,22 +162,34 @@ internal static partial class Program
                 float baselineCertainty = InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, GelConsumer());
                 Require(baselineCertainty > 0f);
                 Near(baselineCertainty * 2.5f, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
+                var fallRate = StatDefOf.SlaveSuppressionFallRate;
+                Near(.05f, restored.GetStatValue(fallRate));
                 need.NeedInterval();
-                float deepDrop = .8f - need.CurLevel;
+                Require(MathF.Abs(need.CurLevel - (.8f - .0025f * .05f)) < .000001f);
+
+                need.CurLevel = .2f;
+                need.NeedInterval();
+                Equal(.2f, need.CurLevel);
+
+                need.CurLevel = .8f;
+                effect.Severity = .55f;
+                Near(.10f, restored.GetStatValue(fallRate));
 
                 effect.Severity = .35f;
                 Near(baselineCertainty * 1.5f, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
-                need.CurLevel = .8f;
-                need.NeedInterval();
-                float lightDrop = .8f - need.CurLevel;
+                Near(.15f, restored.GetStatValue(fallRate));
+
+                var other = restored.health.AddHediff(new HediffDef
+                {
+                    defName = "WardenTestSuppressionOffset", label = "test offset", hediffClass = typeof(Hediff),
+                    stages = new() { new HediffStage { statOffsets = new() { new StatModifier { stat = suppressionOffset, value = .04f } } } }
+                });
+                Near(.11f, restored.GetStatValue(fallRate));
 
                 restored.health.RemoveHediff(effect);
-                need.CurLevel = .8f;
-                need.NeedInterval();
-                float normalDrop = .8f - need.CurLevel;
-                Require(normalDrop > 0f);
-                Require(MathF.Abs(normalDrop * .10f - deepDrop) < .000001f, $"Expected 10% of {normalDrop}, actual {deepDrop}");
-                Require(MathF.Abs(normalDrop * .50f - lightDrop) < .000001f, $"Expected 50% of {normalDrop}, actual {lightDrop}");
+                Near(.16f, restored.GetStatValue(fallRate));
+                restored.health.RemoveHediff(other);
+                Near(.20f, restored.GetStatValue(fallRate));
                 Near(baselineCertainty, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
             });
         }
