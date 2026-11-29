@@ -87,8 +87,8 @@ namespace SexSlaveCraft
                 request.Kind == SSCInteractionKind.BindingPreparation);
         }
 
-        /// <summary>先查询统一许可，再核对工作资格；自动日常工作只交给指定者，主人手动发起及主持不受指派排除。</summary>
-        /// <remarks>总开关停用不取消首次建绑资质与唯一指派；这里没有公交车、装备或旧开放字段的许可分支。</remarks>
+        /// <summary>先查询统一许可，再核对调教员资格与指派。当前绑定主人保留手动调教和主持仪式的指派豁免。</summary>
+        /// <remarks>停用总限制开关时，首次绑定仍须由已指派的 SSC 主人主持。</remarks>
         public static SSCTrainingAdmission Evaluate(SSCRestrictionRequest request, bool requireAssignment)
             => EvaluateCore(request, requireAssignment, false);
 

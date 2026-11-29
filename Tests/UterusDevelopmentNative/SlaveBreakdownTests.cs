@@ -1051,6 +1051,33 @@ internal static partial class Program
                 finally { SkillDefOf.Social = previousSocial; }
             });
 
+            Case("zero-stage assignments let an officer train while only an assigned master can host first binding", () =>
+            {
+                var officer = RitualOfficer();
+                var (master, _) = BreakdownPawn(PawnIdentity.Master);
+                var (target, need) = BreakdownPawn(PawnIdentity.Slave);
+                Require(SSCRestrictionTrainerAssignment.CanAdd(target, officer, out bool opensNonOwnerTraining));
+                Require(!opensNonOwnerTraining);
+                Require(SSCRestrictionTrainerAssignment.TryAdd(target, officer, () => true));
+
+                Require(SSCRestrictionTrainingUtility.Evaluate(
+                    SSCRestrictionTrainingUtility.CreateRequest(officer, target, false), true).Allowed);
+                need.SetCorruption(.5f);
+                ConditioningUtility.ExecuteOutcome(officer, target, 50f);
+                Require(need.CurLevel > .5f);
+                Require(TrainingOutcomeUtility.GetSexSlaveProgress(target) == null);
+                Require(SSCBondUtility.GetBoundMaster(target) == null);
+                Require(SSCBondUtility.GetBridle(officer) == null);
+
+                var officerRitual = SSCRestrictionTrainingUtility.CreateRequest(officer, target, true);
+                Equal(SSCInteractionKind.BindingPreparation, officerRitual.Kind);
+                Require(!SSCRestrictionTrainingUtility.Evaluate(officerRitual, false).Allowed);
+                var masterRitual = SSCRestrictionTrainingUtility.CreateRequest(master, target, true);
+                Require(!SSCRestrictionTrainingUtility.Evaluate(masterRitual, false).Allowed);
+                Require(SSCRestrictionTrainerAssignment.TryAdd(target, master, () => true));
+                Require(SSCRestrictionTrainingUtility.Evaluate(masterRitual, false).Allowed);
+            });
+
             Case("ownerless stage factors flow through native stats and the installed RJW getter", () =>
             {
                 var (pawn, need) = BreakdownPawn(PawnIdentity.Slave);

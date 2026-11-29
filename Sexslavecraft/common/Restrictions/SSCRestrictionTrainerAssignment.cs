@@ -74,11 +74,9 @@ namespace SexSlaveCraft
         {
             replacement = null;
             var comp = target?.TryGetComp<CompSexSlaveTraining>();
-            // 候选的调教员身份与工作资格由调用方验证。正式无主可以从中选择主人或合格训导官。
+            // 新增指派沿用调用方的调教员身份与工作资格检查。绑定主持另由仪式准入判断。
             return comp != null && CompSexSlaveTraining.IsRetainableTrainer(target, trainer) &&
                 !comp.HasAssignedTrainer(trainer) &&
-                (SSCBondUtility.GetBoundMaster(target) != null || SSCIdentityUtility.IsMaster(trainer) ||
-                    SSCRestrictionResolver.GetOwnerlessStage(target) > 0) &&
                 TryPrepare(target, trainer, out replacement);
         }
 
