@@ -60,9 +60,9 @@
     <workerClass>SexSlaveCraft.ThoughtWorker_SSCCorruptionGel</workerClass><hediff>SSC_Hediff_CorruptionGelEffect</hediff>
     <validWhileDespawned>true</validWhileDespawned>
     <stages>
-      <li><label>tipsy</label><description>I feel so light, like I'm floating. Pain feels dull now too. My body is hotter than usual, and my pussy is getting wet for no reason, like something's tickling me down there…</description><baseMoodEffect>8</baseMoodEffect></li>
-      <li><label>intoxicated</label><description>Pleasure washes over me in waves, each stronger than the last, and I can barely think anymore. The feeling of being pinned down and penetrated wells up from deep inside. It feels so good I don't want it to stop… Ahh❤</description><baseMoodEffect>14</baseMoodEffect></li>
-      <li><label>consumed</label><description>Ah❤… I can't even tell whose pleasure this is anymore. Being dominated, being used, all that's left is my body taking it through wave after wave of orgasms… My brain's melted. It feels so good❤</description><baseMoodEffect>20</baseMoodEffect></li>
+      <li><label>tipsy under hypnosis</label><description>I feel so light, like I'm floating. Pain feels dull now too. My body is hotter than usual, and my pussy is getting wet for no reason, like something's tickling me down there…</description><baseMoodEffect>8</baseMoodEffect></li>
+      <li><label>intoxicated under hypnosis</label><description>Pleasure washes over me in waves, each stronger than the last, and I can barely think anymore. The feeling of being pinned down and penetrated wells up from deep inside. It feels so good I don't want it to stop… Ahh❤</description><baseMoodEffect>14</baseMoodEffect></li>
+      <li><label>consumed by hypnosis</label><description>Ah❤… I can't even tell whose pleasure this is anymore. Being dominated, being used, all that's left is my body taking it through wave after wave of orgasms… My brain's melted. It feels so good❤</description><baseMoodEffect>20</baseMoodEffect></li>
     </stages>
   </ThoughtDef>
 </Defs>
