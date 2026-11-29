@@ -71,3 +71,13 @@ RimWorld **1.7.5014 rev1195**、RJW **6.2.2** 隔离构建通过，生产候选�
 2026-11-22，RimWorld 1.7.5014 rev1195、RJW 6.2.2 下，分别征召调教员和受训者的原生回归均通过。旧 DLL 在两项用例中均重现同 tick 创建新任务。三套专项共 **966／966**。 [自动回归](../../../Tests/TrainingDownedNative/README.md)
 
 候选已同步到本机 1.7，安装 DLL 与受测候选的 SHA-256 均为 `efaa32b17275d66b932568d6b3c248f8d3eca0306966f6bafa0d2525f05d3cea`。维护者确认本机实测未发现问题。
+
+<a id="ssc-daily-training-fa-acceptance"></a>
+
+## 日常调教面部动画兼容
+
+SSC 1.7 在启用 [NL] Facial Animation 时，将日常调教的 `SSC_Training_SexSlave` 和 `SSC_TrainingReceiver` 加入 `Lovin` 和 `Lovin2` 的 `targetJobs`。补丁保留已有条目，并跳过已登记的任务。 [SSC 兼容补丁](../../../1.7/Patches/SSC_FacialAnimationCompatibility.xml)
+
+2026-11-29，维护者确认本机 RimWorld 1.7.5021 rev1365、RJW 6.2.2、启用 FA 的情况下，日常调教发起方与接收方均正常播放表情。本机 SSC 1.7 安装目录与仓库补丁的 SHA-256 均为 `ce25b06d1b0a8377ca14945040fe89ad7c6ac5266182551c784900d0b7ec6f35`。
+
+以本机 FA 的 XML 验证了两个列表均追加双方任务、原有条目保留、重复应用结果一致，以及 FA 停用时跳过。

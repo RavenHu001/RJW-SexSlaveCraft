@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>[NL] Facial Animation - WIP</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationAdd">
+          <xpath>/Defs/FacialAnimation.FaceAnimationDef[defName="Lovin" or defName="Lovin2"]/targetJobs[not(li="SSC_Training_SexSlave")]</xpath>
+          <success>Always</success>
+          <value><li>SSC_Training_SexSlave</li></value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>/Defs/FacialAnimation.FaceAnimationDef[defName="Lovin" or defName="Lovin2"]/targetJobs[not(li="SSC_TrainingReceiver")]</xpath>
+          <success>Always</success>
+          <value><li>SSC_TrainingReceiver</li></value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>
