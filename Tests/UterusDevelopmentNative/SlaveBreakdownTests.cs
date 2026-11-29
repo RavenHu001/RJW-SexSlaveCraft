@@ -1010,13 +1010,15 @@ internal static partial class Program
                 {
                     SkillDefOf.Social = DefDatabase<SkillDef>.GetNamedSilentFail("Social") ?? new SkillDef { defName = "Social" };
                     if (DefDatabase<SkillDef>.GetNamedSilentFail("Social") == null) DefDatabase<SkillDef>.Add(SkillDefOf.Social);
-                    var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
-                    trainer.skills.GetSkill(SkillDefOf.Social).Level = 15;
-
+                    var (master, _) = BreakdownPawn(PawnIdentity.Master);
+                    var officer = RitualOfficer();
+                    master.skills.GetSkill(SkillDefOf.Social).Level = 15;
+                    officer.skills.GetSkill(SkillDefOf.Social).Level = 15;
                     foreach (bool legacy in new[] { false, true })
                     foreach (bool ownerless in new[] { false, true })
                     {
                         SSCMod.settings.useOldScoring = legacy;
+                        Pawn trainer = ownerless ? master : officer;
                         var (target, need) = BreakdownPawn(PawnIdentity.Slave);
                         Hediff record = null;
                         if (ownerless)
@@ -1031,7 +1033,7 @@ internal static partial class Program
                         var request = SSCRestrictionTrainingUtility.CreateRequest(trainer, target, false);
                         Equal(SSCInteractionKind.DailyTraining, request.Kind);
                         Require(!SSCRestrictionTrainingUtility.Evaluate(request, true).Allowed);
-                        target.TryGetComp<CompSexSlaveTraining>().ReplaceAssignedTrainers(new[] { trainer });
+                        Require(SSCRestrictionTrainerAssignment.TryAdd(target, trainer, () => true));
                         Require(SSCRestrictionTrainingUtility.Evaluate(request, true).Allowed);
                         Equal(SSCInteractionKind.BindingPreparation,
                             SSCRestrictionTrainingUtility.CreateRequest(trainer, target, true).Kind);
@@ -1049,33 +1051,6 @@ internal static partial class Program
                     }
                 }
                 finally { SkillDefOf.Social = previousSocial; }
-            });
-
-            Case("zero-stage assignments let an officer train while only an assigned master can host first binding", () =>
-            {
-                var officer = RitualOfficer();
-                var (master, _) = BreakdownPawn(PawnIdentity.Master);
-                var (target, need) = BreakdownPawn(PawnIdentity.Slave);
-                Require(SSCRestrictionTrainerAssignment.CanAdd(target, officer, out bool opensNonOwnerTraining));
-                Require(!opensNonOwnerTraining);
-                Require(SSCRestrictionTrainerAssignment.TryAdd(target, officer, () => true));
-
-                Require(SSCRestrictionTrainingUtility.Evaluate(
-                    SSCRestrictionTrainingUtility.CreateRequest(officer, target, false), true).Allowed);
-                need.SetCorruption(.5f);
-                ConditioningUtility.ExecuteOutcome(officer, target, 50f);
-                Require(need.CurLevel > .5f);
-                Require(TrainingOutcomeUtility.GetSexSlaveProgress(target) == null);
-                Require(SSCBondUtility.GetBoundMaster(target) == null);
-                Require(SSCBondUtility.GetBridle(officer) == null);
-
-                var officerRitual = SSCRestrictionTrainingUtility.CreateRequest(officer, target, true);
-                Equal(SSCInteractionKind.BindingPreparation, officerRitual.Kind);
-                Require(!SSCRestrictionTrainingUtility.Evaluate(officerRitual, false).Allowed);
-                var masterRitual = SSCRestrictionTrainingUtility.CreateRequest(master, target, true);
-                Require(!SSCRestrictionTrainingUtility.Evaluate(masterRitual, false).Allowed);
-                Require(SSCRestrictionTrainerAssignment.TryAdd(target, master, () => true));
-                Require(SSCRestrictionTrainingUtility.Evaluate(masterRitual, false).Allowed);
             });
 
             Case("ownerless stage factors flow through native stats and the installed RJW getter", () =>

@@ -60,14 +60,6 @@ internal static partial class Program
                 d.Orgasm(); Near(0, need.CurLevel);
                 GelFire(d); Near(0, need.CurLevel); Near(0, other.CurLevel);
                 d.Cleanup(JobCondition.InterruptForced); Near(.005f, need.CurLevel); Near(0, other.CurLevel);
-                d.Cleanup(JobCondition.Succeeded); Near(.005f, need.CurLevel);
-            });
-            Check("gel production keeps its own claim while short-interval consumption reaches scene cap", () =>
-            {
-                var d = GelDriver(); var p = d.pawn; var need = GelUseNeed(p); GelMiddleDose(p);
-                for (int i = 0; i < 6; i++) GelFire(d);
-                Near(0, need.CurLevel); Near(.1f, (float)GelComp(p).BatchProgress);
-                d.Cleanup(JobCondition.Succeeded); Near(.05f, need.CurLevel);
             });
             Check("gel downgrade stops further gain and expiry retains pending points", () =>
             {
@@ -78,7 +70,7 @@ internal static partial class Program
                 p.health.RemoveHediff(effect);
                 Near(0, need.CurLevel); d.Cleanup(JobCondition.InterruptForced); Near(.08f, need.CurLevel);
             });
-            Check("gel upgrade opens only the remaining allowance and final gain clips at 100%", () =>
+            Check("gel upgrade opens only the remaining allowance", () =>
             {
                 var p = GelConsumer(); var need = GelUseNeed(p); GelDose(p); var d = GelUseDriver(p);
                 for (int i = 0; i < 5; i++) GelFire(d);
@@ -86,8 +78,6 @@ internal static partial class Program
                 for (int i = 0; i < 5; i++) GelFire(d);
                 Near(0, need.CurLevel); need.SetCorruption(.8f);
                 d.Cleanup(JobCondition.Succeeded); Near(.9f, need.CurLevel);
-                var next = GelUseDriver(p); need.SetCorruption(.999f); GelFire(next);
-                Near(.999f, need.CurLevel); next.Cleanup(JobCondition.Incompletable); Near(1f, need.CurLevel);
             });
             Check("gel event uses the initial stage and does not count medicine first received in the callback", () =>
             {
@@ -172,7 +162,6 @@ internal static partial class Program
                 extra.ResolveReferences();
                 SSCCorruptionGainUtility.Record(ledger, extra, extra.TermsAt(0), 2);
                 Near(0, need.CurLevel); SSCCorruptionGainUtility.Settle(ledger, need); Near(.03f, need.CurLevel);
-                SSCCorruptionGainUtility.Settle(ledger, need); Near(.03f, need.CurLevel);
             });
             PartnerCorruptionTests(repo, harmony);
         }

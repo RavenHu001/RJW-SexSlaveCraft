@@ -72,42 +72,27 @@ internal static partial class Program
                 receive = PartnerReceiver(target, source); PartnerInitiator(source, receive);
                 GelFire(receive); receive.Cleanup(JobCondition.Succeeded); Near(.005f, need.CurLevel);
             });
-            Check("hypnosis, transmission and slave orgasm stack with independent caps and a single need write", () =>
+            Check("stacked gains keep independent caps and settle with one write after a scene save", () =>
             {
                 var target = PartnerPawn(); var hub = PartnerPawn(); var other = PartnerPawn();
-                var receive = PartnerReceiver(hub, target); var observed = PartnerInitiator(target, receive);
+                var receive = PartnerReceiver(hub, target); JobDriver_Sex observed = PartnerInitiator(target, receive);
                 PartnerInitiator(other, receive);
                 PartnerChain(hub); PartnerPrecept(hub, "Unrestricted");
                 PartnerChain(other); PartnerPrecept(other, "Unrestricted");
                 PartnerChain(target);
                 var need = GelUseNeed(target); GelMiddleDose(target);
-                for (int i = 0; i < 8; i++) GelFire(observed);
+                for (int i = 0; i < 4; i++) GelFire(observed);
                 Near(0, need.CurLevel);
-                gelAfterCorruptionWrite = () =>
-                {
-                    Near(.09f, need.CurLevel);
-                    observed.Cleanup(JobCondition.Succeeded);
-                };
+                observed = GelLoad(GelSave(observed), target, hub);
+                for (int i = 0; i < 3; i++) GelFire(observed);
+                Near(0, need.CurLevel);
+                gelAfterCorruptionWrite = () => Near(.09f, need.CurLevel);
                 observed.Cleanup(JobCondition.Succeeded); Near(.09f, need.CurLevel);
                 Require(gelAfterCorruptionWrite == null);
 
                 var next = PartnerInitiator(target, receive);
                 GelFire(next); next.Cleanup(JobCondition.Succeeded);
                 Near(.108f, need.CurLevel);
-            });
-            Check("transmission and hypnosis pending gains survive save and reset on the next behavior", () =>
-            {
-                var target = PartnerPawn(); var source = PartnerPawn();
-                var receive = PartnerReceiver(source, target);
-                JobDriver_Sex observed = PartnerInitiator(target, receive);
-                PartnerChain(source); PartnerPrecept(source, "Unrestricted");
-                var need = GelUseNeed(target); GelMiddleDose(target);
-                for (int i = 0; i < 4; i++) GelFire(observed);
-                observed = GelLoad(GelSave(observed), target, source);
-                GelFire(observed); GelFire(observed); Near(0, need.CurLevel);
-                observed.Cleanup(JobCondition.Succeeded); Near(.075f, need.CurLevel);
-                observed = PartnerInitiator(target, receive); GelFire(observed);
-                observed.Cleanup(JobCondition.InterruptForced); Near(.09f, need.CurLevel);
             });
             Check("transmission respects disabled Ideology and master immunity without consuming a future scene", () =>
             {
@@ -142,16 +127,10 @@ internal static partial class Program
                 var need = GelUseNeed(target);
                 giftSource = source; giftTarget = target;
                 var receive = PartnerReceiver(target, source); var actor = PartnerInitiator(source, receive);
+                // 开始前的受方事件和开始后的施加者事件都不能计入后续结算。
                 GelFire(receive);
-                actor.Cleanup(JobCondition.InterruptForced); receive.Cleanup(JobCondition.Incompletable); Near(0, need.CurLevel);
-
-                receive = PartnerReceiver(target, source); actor = PartnerInitiator(source, receive);
                 Require(SSCRestrictionJobGuard.TryMarkStarted(actor, true));
                 GelFire(actor);
-                receive.Cleanup(JobCondition.InterruptForced); Near(0, need.CurLevel);
-
-                receive = PartnerReceiver(target, source); actor = PartnerInitiator(source, receive);
-                Require(SSCRestrictionJobGuard.TryMarkStarted(actor, true));
                 actor = (JobDriver_SexBaseInitiator)GelLoad(GelSave(actor), source, target);
                 GelFire(receive); GelFire(receive); Near(0, need.CurLevel);
                 // RJW 先移除伴侣再 Cleanup。清理前的迟到高潮不能拿新恩赐，原两笔仍应发放。

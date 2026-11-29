@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-11-29，PR #53 合并后净减 4 项 Core，合并重叠的场次存档、封顶和零阶指派夹具。TrainerIdentity 171／171、UterusDevelopmentNative All 765／765，后者的凝胶 70／70、印记 118／118 也分别独立通过。首次绑定和 UAP 原生入口复核 21／21、20／20。[精简与保留范围](../Docs/Design/Archive/非调教恶堕来源统一结算设计.md#ssc-unified-corruption-test-pruning)
+
 2026-11-29，零阶未绑定性奴的调教员指派新增 2 项 Core，覆盖合格非主人指派、日常调教后仍未绑定，以及首次绑定仪式对主人身份和指派的检查。隔离 1.7 构建通过，TrainerIdentity 172／172、原生指派存档 5／5、`UterusDevelopmentNative --imprint` 119／119、TrainingDownedNative 21／21。[零阶指派规则](../Docs/Design/Archive/第6项无主性奴设计方案.md#功能共用与归属)
 
 2026-11-27，共用催眠与堕落凝胶接入在 `UterusDevelopmentNative --corruption-gel` 新增 1 项 Core。提交前以 RimWorld 1.7.5021 rev1365 隔离构建复核，专项 **80／80**，原生宿主完整范围 **775／775**。2026-11-28，同一候选获维护者实机确认。[自动复核与实机验收](../Docs/Development/Completed/堕落凝胶/共用催眠与堕落凝胶接入实机验收.md)

@@ -7,12 +7,20 @@ internal static partial class Program
 {
     private static void RunTrainerAssignmentListTests()
     {
-        Run("名单第二人可通过日常工作和首次建绑准入，非成员仍被拒绝", () =>
+        Run("零阶可追加合格训导官，日常工作核对有效指派", () =>
         {
             var f = Setup();
             Pawn second = Pawn(PawnIdentity.Master, f.slave.Map);
             Pawn outsider = Pawn(PawnIdentity.Master, f.slave.Map);
+            Pawn officer = QualifiedTrainer(f.slave.Map);
+            Pawn unqualified = Pawn(PawnIdentity.Unset, f.slave.Map);
+            Assert(SSCTrainerWorkUtility.CanConsiderForAdd(f.slave, officer));
+            Assert(!SSCTrainerWorkUtility.CanConsiderForAdd(f.slave, unqualified));
+            Assert(!new SSCTrainerWorkUtility.Request(f.slave, unqualified, SSCTrainerAssignmentOperation.Add).TrySubmit(out _));
             Assert(new SSCTrainerWorkUtility.Request(f.slave, second, SSCTrainerAssignmentOperation.Add).TrySubmit(out _));
+            Assert(new SSCTrainerWorkUtility.Request(f.slave, officer, SSCTrainerAssignmentOperation.Add).TrySubmit(out _));
+            Assert(f.slave.Training.CopyAssignedTrainers().SequenceEqual(new[] { f.master, second, officer }));
+            Assert(SSCBondUtility.GetBoundMaster(f.slave) == null);
             f.master.workSettings.Active = false;
             var work = new SexSlaveCraft.WorkGiver_Training();
             Assert(work.PotentialWorkThingsGlobal(second).Contains(f.slave));
@@ -20,8 +28,8 @@ internal static partial class Program
             Assert(!work.HasJobOnThing(outsider, f.slave, true));
             Assert(SSCBondUtility.Bind(f.master, f.slave));
             f.slave.Training.restrictionConfig.rules.receiveTraining = true;
-            f.slave.Training.ReplaceAssignedTrainers(new[] { second });
-            Assert(work.HasJobOnThing(second, f.slave) && work.HasJobOnThing(f.master, f.slave, true));
+            f.slave.Training.ReplaceAssignedTrainers(new[] { officer });
+            Assert(work.HasJobOnThing(officer, f.slave) && work.HasJobOnThing(f.master, f.slave, true));
             Assert(!work.HasJobOnThing(f.master, f.slave));
         });
 
@@ -64,20 +72,6 @@ internal static partial class Program
             f.slave.Training.ReplaceAssignedTrainers(new[] { f.master });
             Assert(!add.TrySubmit(out _) && other.workSettings.RawPriority == 0);
             Assert(f.slave.Training.CopyAssignedTrainers().SequenceEqual(new[] { f.master }));
-        });
-
-        Run("零阶未绑定可在关系页追加合格训导官", () =>
-        {
-            var f = Setup();
-            Pawn officer = QualifiedTrainer(f.slave.Map);
-            Pawn unqualified = Pawn(PawnIdentity.Unset, f.slave.Map);
-            Assert(SSCIdentityUtility.IsTrainer(officer) && !SSCIdentityUtility.IsMaster(officer));
-            Assert(SSCTrainerWorkUtility.CanConsiderForAdd(f.slave, officer));
-            Assert(!SSCTrainerWorkUtility.CanConsiderForAdd(f.slave, unqualified));
-            Assert(!new SSCTrainerWorkUtility.Request(f.slave, unqualified, SSCTrainerAssignmentOperation.Add).TrySubmit(out _));
-            Assert(new SSCTrainerWorkUtility.Request(f.slave, officer, SSCTrainerAssignmentOperation.Add).TrySubmit(out _));
-            Assert(f.slave.Training.CopyAssignedTrainers().SequenceEqual(new[] { f.master, officer }));
-            Assert(SSCBondUtility.GetBoundMaster(f.slave) == null);
         });
 
         Run("只准主人时拒绝逐人移除锁定主人", () =>
