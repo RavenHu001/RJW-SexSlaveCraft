@@ -1,6 +1,6 @@
 # 绑定仪式的 RJW 行为与动画部位适配规划
 
-**状态：2026-11-22，随 PR #49 合入 `main`。** 首批适用于 RimWorld 1.7 双人绑定仪式。 [总体规划第 23.1 项](../未来内容开发规划.md#ssc-training-anatomy-compatibility) · [实施与验收](../../Development/Completed/调教RJW动作适配与读档修复实施与验收.md)
+**状态：2026-11-22，随 PR #49 合入 `main`。** 首批适用于 RimWorld 1.7 双人绑定仪式。 [总体规划第 23.1 项](../未来内容开发规划.md#ssc-training-anatomy-compatibility) · [实施与验收](../../Development/Completed/调教RJW适配/调教RJW动作适配与读档修复实施与验收.md)
 
 优化前的固定动作版本在 RimWorld 1.7.5014、RJW 6.2.2 上完成了女女六阶段。第 3 阶段启动动画，其余五个阶段未找到匹配动画。第 6 阶段保留 `Sex_Vaginal` 进入 RJW 流程，RJW Menstruation 按交互类型处理体液，当时记录了 33 条 `0 fluid` 警告。 [阶段映射及空接触路径](../../../Sexslavecraft/common/RitualTrainingUtility.cs)
 
@@ -51,4 +51,4 @@
 - 验证自动筛选无结果时采用本阶段原有的固定 Def，并分别检验保底解析到部位和保底为空的行为。覆盖有动画与无动画的整场仪式，核对六阶段均能推进、接收任务正常清理，结束后沿用原整场开发奖励。用无法解析第 6 阶段部位的组合验证 `Sex_Vaginal` 照常驱动 RJW 场景，出现 `0 fluid` 警告时阶段仍可完成。
 - 验证阶段中断、换阶段及读档恢复。核对本场角色、阶段进度和原有的胃部接触凭据，以及胃部、子宫和整场奖励各自的资格。
 
-[绑定仪式专项自动验证和女女实机记录](../../Development/Completed/调教RJW动作适配与读档修复实施与验收.md#ssc-binding-anatomy-validation)
+[绑定仪式专项自动验证和女女实机记录](../../Development/Completed/调教RJW适配/调教RJW动作适配与读档修复实施与验收.md#ssc-binding-anatomy-validation)

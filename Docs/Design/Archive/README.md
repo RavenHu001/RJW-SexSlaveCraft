@@ -1,14 +1,16 @@
 # 已交付设计与历史方案
 
+2.5.4 的已实现设计包括 [RJW 绑定仪式适配](绑定仪式RJW行为与动画部位适配规划.md)、[共用催眠](共用催眠效果设计.md)和[非调教恶堕结算](非调教恶堕来源统一结算设计.md)。实施和原候选验收见[2.5.4 完成索引](../../Development/Completed/README.md#ssc-254-completed)。
+
 当前归档基线为 **SSC 2.5.3 正式版**。第 6／6.1 项无主与解绑、2.5.2 里程碑的恶堕解耦、奴性爆发及文化结算均已交付；先读[本版完成索引](../../Development/Completed/README.md#ssc-253-completed)和[2.5.2 完成索引](../../Development/Completed/README.md#ssc-252-completed)，再查本目录设计原稿。剩余需求统一从[当前规划](../README.md#当前专项规划)进入，明确待验收场景见[待验收索引](../../Development/Verification/README.md#当前专项)。
 
 按需求编号查[已完成需求清单](已交付开发索引与历史更新.md#ssc-completed-requirements)，按版本查[实施与验收](../../Development/Completed/README.md)。历次设计归属和原时点更新摘录见[已交付开发索引与历史更新](已交付开发索引与历史更新.md)。
 
-第 5 项的四条来源共用场末结算，已通过 1.7 实机验收，并随 PR #53 合入 `main`。 [归档设计](非调教恶堕来源统一结算设计.md) · [实机验收](非调教恶堕来源统一结算设计.md#ssc-unified-corruption-runtime-acceptance)
+第 5 项的四条来源共用场末结算，已通过 1.7 实机验收，并随 PR #53 合入 `main`。 [归档设计](非调教恶堕来源统一结算设计.md) · [实机验收](../../Development/Completed/恶堕结算/非调教恶堕统一结算实施与验收.md#ssc-unified-corruption-runtime-acceptance)
 
 2026-11-28，第 13 项共用催眠与堕落凝胶服用接入在 1.7 开发分支通过实机验收。[共用催眠设计](共用催眠效果设计.md) · [实机验收](../../Development/Completed/堕落凝胶/共用催眠与堕落凝胶接入实机验收.md)
 
-2026-11-22，第 23.1 项随 PR #49 合入 `main`。 [绑定仪式部位适配设计](绑定仪式RJW行为与动画部位适配规划.md) · [实施与验收](../../Development/Completed/调教RJW动作适配与读档修复实施与验收.md)
+2026-11-22，第 23.1 项随 PR #49 合入 `main`。 [绑定仪式部位适配设计](绑定仪式RJW行为与动画部位适配规划.md) · [实施与验收](../../Development/Completed/调教RJW适配/调教RJW动作适配与读档修复实施与验收.md)
 
 2026-11-21，第 6 项无主性奴与第 6.1 项解绑随 PR #48 合入 `main`。 [已交付设计](第6项无主性奴设计方案.md) · [实施与验收](../../Development/Completed/无主性奴/README.md)
 

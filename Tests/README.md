@@ -1,6 +1,8 @@
 # 测试说明索引
 
-2026-11-29，PR #53 合并后净减 4 项 Core，合并重叠的场次存档、封顶和零阶指派夹具。TrainerIdentity 171／171、UterusDevelopmentNative All 765／765，后者的凝胶 70／70、印记 118／118 也分别独立通过。首次绑定和 UAP 原生入口复核 21／21、20／20。[精简与保留范围](../Docs/Design/Archive/非调教恶堕来源统一结算设计.md#ssc-unified-corruption-test-pruning)
+当前开发里程碑为 SSC 2.5.4。以下是分批候选和合并后的定向结果，正式 2.5.4 整仓门禁待登记。[版本验证](../Docs/Releases/2.5.4/2.5.4版本验证.md)
+
+2026-11-29，PR #53 合并后净减 4 项 Core，合并重叠的场次存档、封顶和零阶指派夹具。TrainerIdentity 171／171、UterusDevelopmentNative All 765／765，后者的凝胶 70／70、印记 118／118 也分别独立通过。首次绑定和 UAP 原生入口复核 21／21、20／20。[精简与保留范围](../Docs/Development/Completed/恶堕结算/非调教恶堕统一结算实施与验收.md#ssc-unified-corruption-test-pruning)
 
 2026-11-29，零阶未绑定性奴的调教员指派新增 2 项 Core，覆盖合格非主人指派、日常调教后仍未绑定，以及首次绑定仪式对主人身份和指派的检查。隔离 1.7 构建通过，TrainerIdentity 172／172、原生指派存档 5／5、`UterusDevelopmentNative --imprint` 119／119、TrainingDownedNative 21／21。[零阶指派规则](../Docs/Design/Archive/第6项无主性奴设计方案.md#功能共用与归属)
 

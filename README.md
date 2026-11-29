@@ -2,7 +2,7 @@
 
 **2.5.3 于 2026-11-21 正式发布。** 完整门禁通过 52 套、6007/6007 项。 无主性奴、解绑及累积的恶堕／文化更新面向 RimWorld 1.7。[下载 2.5.3](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.3) · [版本说明](Docs/Releases/2.5.3/2.5.3发布说明.md) · [正式发布归档](Docs/Releases/2.5.3/2.5.3版本验证.md#ssc-253-release)
 
-**2.5.2 开发里程碑（2026-11-19 登记）。** 对应实现随 2.5.3 交付，原登记范围见[开发说明](Docs/Releases/2.5.2/2.5.2发布说明.md)。
+**2.5.4 开发里程碑（2026-11-29 登记）。** 本期包括调教兼容、共用催眠、恶堕结算和零阶调教员指派。[开发说明](Docs/Releases/2.5.4/2.5.4发布说明.md) · [验证记录](Docs/Releases/2.5.4/2.5.4版本验证.md)
 
 **SSC 2.5.1 正式版。** 纳入 PNA 雾气系列、主从关系命令栏修复、启动兼容修复与诊断窗口更新。 [下载 2.5.1](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.1) · [2.5.1 版本说明](Docs/Releases/2.5.1/2.5.1发布说明.md) · [归并核对](Docs/Releases/2.5.1/2.5.1开发归并核对.md) · [验证记录](Docs/Releases/2.5.1/2.5.1版本验证.md)
 
@@ -126,7 +126,7 @@
 | 用途 | 阅读顺序 |
 | --- | --- |
 | 了解与游玩 | [模组介绍](Docs/模组介绍.md) → [玩家阅读入口](Docs/Players/README.md) → 快速入门 → 完整机制 |
-| 查看版本变化 | [2.5.3 开发说明](Docs/Releases/2.5.3/2.5.3发布说明.md) → [提交归并](Docs/Releases/2.5.3/2.5.3开发归并核对.md) → [验证记录](Docs/Releases/2.5.3/2.5.3版本验证.md)；公开安装包从上方 2.5.1 入口下载 |
+| 查看版本变化 | [2.5.4 开发说明](Docs/Releases/2.5.4/2.5.4发布说明.md) → [提交归并](Docs/Releases/2.5.4/2.5.4开发归并核对.md) → [验证记录](Docs/Releases/2.5.4/2.5.4版本验证.md)。公开安装包从上方 2.5.3 入口下载 |
 | 接手开发 | [开发协作约定](AGENTS.md) → [开发资料入口](Docs/Development/README.md) → [已交付记录](Docs/Development/Completed/README.md) → [专项待验收](Docs/Development/Verification/README.md) → [当前规划](Docs/Design/README.md) |
 | 新增个人能力开关 | 先读[现行接入规范](Docs/Development/Reference/个人能力开关接入规范.md)，复用能力注册、原载体后端、状态查询与上下文提交；UI 行及跨 ITab 复用边界见规范 |
 | 编译、测试、打包 | [维护入口](Docs/Maintenance/README.md) → [测试说明](Tests/README.md) → [发布与打包](Docs/Maintenance/发布与打包.md) |
@@ -141,7 +141,7 @@
 
 **SSC 2.5.3 for RimWorld 1.7.** It adds formal unbound-slave progression, binding and release, personality-gel timer recovery, culture integration and downed Training fixes. [2.5.3 notes](Docs/Releases/2.5.3/2.5.3发布说明.md#english)
 
-**SSC 2.5.2 is in development for RimWorld 1.7.** It includes unbound slaves and bond release, Corruption and Chain decoupling, Submission Breakdown, and shared event bookkeeping for Preaching Corruption and Depravity Gel. Scoped validation and release preparation are recorded with the milestone. [2.5.2 notes](Docs/Releases/2.5.2/2.5.2发布说明.md#english)
+**SSC 2.5.4 is an unreleased development milestone for RimWorld 1.7.** It includes RJW Training and ritual compatibility, shared hypnosis, scene-end Corruption and trainer assignment for unbound stage-zero pawns. [2.5.4 development notes](Docs/Releases/2.5.4/2.5.4发布说明.md#english)
 
 **SSC 2.5.1 for RimWorld 1.7.** It adds the PNA mist series and improves relationship commands, startup compatibility and diagnostics. [2.5.1 notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [Download 2.5.1](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.1)
 

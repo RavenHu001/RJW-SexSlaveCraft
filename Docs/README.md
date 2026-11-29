@@ -8,6 +8,10 @@
 
 [下载 2.5.3](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.3) · [版本说明](Releases/2.5.3/2.5.3发布说明.md) · [正式发布验证](Releases/2.5.3/2.5.3版本验证.md#ssc-253-release) · [完成索引](Development/Completed/README.md#ssc-253-completed) · [历史版本](Releases/README.md)
 
+## 当前开发里程碑
+
+**SSC 2.5.4 已登记，等待正式发布。** 本期覆盖调教兼容、共用催眠、四来源恶堕结算与零阶指派。[双语开发说明](Releases/2.5.4/2.5.4发布说明.md) · [开发归并](Releases/2.5.4/2.5.4开发归并核对.md) · [版本验证](Releases/2.5.4/2.5.4版本验证.md) · [完成索引](Development/Completed/README.md#ssc-254-completed)
+
 ## 按用途选择入口
 
 | 用途 | 入口 | 推荐阅读顺序 |
@@ -29,7 +33,7 @@
 ## 三条阅读路线
 
 - **新玩家**：[模组介绍](模组介绍.md) → [快速入门](../读我，玩法介绍.md) → [机制详解](../机制详解.md)。英文路线见 [English reading order](Players/README.md#english-reading-order)。
-- **接手开发**：[开发协作约定](../AGENTS.md) → [开发规范与历史参考](Development/Reference/README.md) → [2.5.3 接手顺序](Development/README.md#ssc-253-reading-order)。实施与验收见[完成记录](Development/Completed/README.md#ssc-253-completed)，独立复测见[待验收](Development/Verification/README.md)，未完需求见[当前规划](Design/README.md#当前专项规划)。
+- **接手开发**：[开发协作约定](../AGENTS.md) → [开发规范与历史参考](Development/Reference/README.md) → [2.5.4 接手顺序](Development/README.md#ssc-254-reading-order)。实施与验收见[完成记录](Development/Completed/README.md#ssc-254-completed)，独立复测见[待验收](Development/Verification/README.md)，未完需求见[当前规划](Design/README.md#当前专项规划)。
 - **维护发布流程**：[2.5.3 版本验证](Releases/2.5.3/2.5.3版本验证.md) → [构建与打包](Maintenance/发布与打包.md) → [测试索引](../Tests/README.md)。本次只整理文档时按[文档维护约定](Maintenance/文档维护约定.md#移动与链接检查)检查。
 
 ## 目录与状态
@@ -47,6 +51,8 @@ Docs/
   Development/
     开发更新记录.md            按日期追溯
     Completed/                 实现、修复与已关闭批次
+      调教RJW适配/              仪式、日常调教与兼容修复
+      恶堕结算/                 四来源的实现、验收与测试精简
       无主性奴/                 第 6／6.1 项完成索引、五批实现与验收
       奴性爆发/                 第 7 项分批实机验收与文件定位
       调教管理/                 窗口重做与多调教员的实施及验收

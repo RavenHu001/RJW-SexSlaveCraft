@@ -4,6 +4,8 @@
 
 These guides cover **SSC 2.5.3 for RimWorld 1.7**. The same package includes SSC 2.4.1 for RimWorld 1.6, and the 2.5.2 development milestone is included in 2.5.3.
 
+2.5.4 开发内容另有双语说明。 / See the separate notes for the unreleased 2.5.4 milestone. [2.5.4 开发说明 / Development notes](../Releases/2.5.4/2.5.4发布说明.md)
+
 [项目首页](../../README.md) · [文档总索引](../README.md) · [双语模组介绍](../模组介绍.md) · [下载 / Download 2.5.3](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.3)
 
 ## 中文阅读顺序

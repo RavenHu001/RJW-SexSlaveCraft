@@ -1,5 +1,17 @@
 # 更新日志 / Changelog — SexSlaveCraft（TieJin 接续版 / TieJin continuation）
 
+## [2.5.4] — 2026-11-29 — 开发版 / Unreleased
+
+从 v2.5.3 后归并至 57b82ae1，涵盖 35 个非合并提交、3 个合并提交及 131 个净变更路径。更新仅面向 RimWorld 1.7。[双语说明](Docs/Releases/2.5.4/2.5.4发布说明.md) · [开发归并](Docs/Releases/2.5.4/2.5.4开发归并核对.md) · [验证记录](Docs/Releases/2.5.4/2.5.4版本验证.md)
+
+- 绑定仪式按实际可用部位选取 RJW 动作，日常指定动作失配时自动回退，修复动作方向和旧仪式结算凭据的读档恢复。
+- 修复征召后的日常调教重复派工，启用 Facial Animation 时兼容双方表情。
+- 堕落凝胶接入共用三档催眠，加入教化、囚犯意志和抵抗扣减、压制度衰减效果，并落实四语文案。
+- 淫堕催眠、淫堕传道、欢愉恩赐与性奴自身收益按来源累计，在实际场次结束时一次入账。合格调教员可指派给零阶未绑定角色，首次绑定仪式仍需已指派主人。
+- 保留各批实机证据，精简 4 项重复 Core 并按用途归档开发记录。
+
+This milestone adds anatomy-aware RJW ritual selection, daily Training fallback and save recovery, draft and Facial Animation fixes, shared hypnosis and warden effects, end-of-scene Corruption from four sources, and eligible trainer assignment for stage-zero unbound pawns. Scoped results are recorded with each candidate.
+
 ## [2.5.3] — 2026-11-21 — 正式版 / Release — 无主性奴与解绑 / Unbound Slaves and Bond Release
 
 以 2.5.2 登记提交 `7e5d17a9` 为界，归入其后至 `0114c376` 的 39 个非合并提交、1 个合并提交和 204 个净变更路径，新增面向 RimWorld 1.7。[双语说明](Docs/Releases/2.5.3/2.5.3发布说明.md) · [开发归并](Docs/Releases/2.5.3/2.5.3开发归并核对.md) · [验证记录](Docs/Releases/2.5.3/2.5.3版本验证.md)
