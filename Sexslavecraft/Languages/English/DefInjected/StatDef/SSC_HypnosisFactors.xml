@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_PrisonerWillAndResistanceLossFactor.label>prisoner will and resistance loss factor</SSC_PrisonerWillAndResistanceLossFactor.label>
+  <SSC_PrisonerWillAndResistanceLossFactor.description>Multiplies how much will or resistance this prisoner loses during a warden interaction.</SSC_PrisonerWillAndResistanceLossFactor.description>
+  <SSC_HypnosisSuppressionFallRateFactor.label>suppression fall rate factor</SSC_HypnosisSuppressionFallRateFactor.label>
+  <SSC_HypnosisSuppressionFallRateFactor.description>Multiplies the rate at which this slave loses suppression.</SSC_HypnosisSuppressionFallRateFactor.description>
+</LanguageData>

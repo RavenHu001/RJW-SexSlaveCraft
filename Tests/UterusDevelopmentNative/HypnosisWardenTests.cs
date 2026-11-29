@@ -1,0 +1,238 @@
+using System.Xml;
+using HarmonyLib;
+using RimWorld;
+using SexSlaveCraft;
+using UnityEngine;
+using Verse;
+
+internal static partial class Program
+{
+    private static readonly Faction hypnosisTestColony = new()
+    {
+        def = new FactionDef { defName = "HypnosisTestColony", isPlayer = true }
+    };
+
+    private static void LoadHypnosisFactors(string repo)
+    {
+        if (DefDatabase<StatCategoryDef>.GetNamedSilentFail("PawnSocial") == null)
+            DefDatabase<StatCategoryDef>.Add(new StatCategoryDef { defName = "PawnSocial" });
+        var xml = new XmlDocument();
+        xml.Load(Path.Combine(repo, "1.7/Defs/StatDefs/SSC_HypnosisFactors.xml"));
+        foreach (XmlNode node in xml.DocumentElement.SelectNodes("StatDef"))
+            DefDatabase<StatDef>.Add(DirectXmlToObject.ObjectFromXml<StatDef>(node, false));
+    }
+
+    private static void HypnosisWardenTests(string repo)
+    {
+        var boundaries = new Harmony("ssc.tests.hypnosis.warden.boundaries");
+        var interactions = new Harmony("ssc.tests.hypnosis.warden.interactions");
+        var loss = DefDatabase<StatDef>.GetNamed(Harmony_PrisonerWillAndResistance.LossFactorDefName);
+        var recruit = AccessTools.DeclaredMethod(typeof(InteractionWorker_RecruitAttempt), nameof(InteractionWorker_RecruitAttempt.Interacted));
+        var enslave = AccessTools.DeclaredMethod(typeof(InteractionWorker_EnslaveAttempt), nameof(InteractionWorker_EnslaveAttempt.Interacted));
+        var originalStages = gelEffect.stages;
+        bool originalIdeology = ModsConfig.IdeologyActive;
+        var originalNegotiation = StatDefOf.NegotiationAbility;
+        var originalConversion = StatDefOf.ConversionPower;
+        var originalCertainty = StatDefOf.CertaintyLossFactor;
+        var originalSuppression = StatDefOf.SlaveSuppressionFallRate;
+        var originalTerror = StatDefOf.Terror;
+        var originalRecruitmentInspiration = InspirationDefOf.Inspired_Recruitment;
+        bool originalInstantRecruit = DebugSettings.instantRecruit;
+        var suppressionPatch = new XmlDocument();
+        suppressionPatch.Load(Path.Combine(repo, "1.7/Patches/SSC_HypnosisSuppressionFallRate.xml"));
+        var hediffXml = new XmlDocument();
+        hediffXml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionGelEffect.xml"));
+        try
+        {
+            // Keep the interaction and need updates native. Supply mood and map/display inputs from the isolated host.
+            foreach (var type in new[] { typeof(MoteMaker), typeof(Messages) })
+                foreach (var method in AccessTools.GetDeclaredMethods(type).Where(m => m.Name is "ThrowText" or "Message"))
+                    boundaries.Patch(method, prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+            boundaries.Patch(AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.DrawPos)),
+                prefix: new HarmonyMethod(typeof(Program), nameof(HypnosisTestDrawPos)));
+            boundaries.Patch(AccessTools.PropertyGetter(typeof(Need_Mood), "CurInstantLevel"),
+                prefix: new HarmonyMethod(typeof(Program), nameof(HypnosisTestMood)));
+            boundaries.Patch(AccessTools.PropertyGetter(typeof(Need), "IsFrozen"),
+                prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+            boundaries.Patch(AccessTools.PropertyGetter(typeof(Faction), nameof(Faction.OfPlayer)),
+                prefix: new HarmonyMethod(typeof(Program), nameof(HypnosisTestPlayer)));
+            boundaries.Patch(AccessTools.Method(typeof(ModLister), "AllModsActiveNoSuffix", new[] { typeof(IEnumerable<string>) }),
+                prefix: new HarmonyMethod(typeof(Program), nameof(HypnosisTestIdeologyActive)));
+            StatDefOf.NegotiationAbility = GelIngestionStat("NegotiationAbility", 1f);
+            InspirationDefOf.Inspired_Recruitment ??= new InspirationDef { defName = "Inspired_Recruitment" };
+            DebugSettings.instantRecruit = false;
+
+            Check("hypnosis without Ideology scales native resistance with the shared stat", () =>
+            {
+                SetStatic(typeof(ModsConfig), "ideologyActive", false);
+                interactions.CreateClassProcessor(typeof(Harmony_PrisonerWillAndResistance)).Patch();
+                Require(Harmony.GetPatchInfo(recruit)?.Transpilers.Any(p => p.owner == interactions.Id) == true);
+                Require(Harmony.GetPatchInfo(enslave)?.Transpilers.Any(p => p.owner == interactions.Id) != true);
+                var withoutIdeology = DirectXmlToObject.ObjectFromXml<HediffDef>(hediffXml.DocumentElement["HediffDef"], false);
+                DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+                gelEffect.stages = withoutIdeology.stages;
+                Require(gelEffect.stages.All(s => s.statFactors.All(m =>
+                    m.stat.defName is not ("CertaintyLossFactor" or "SSC_HypnosisSuppressionFallRateFactor"))));
+                var withoutSuppression = new XmlDocument();
+                withoutSuppression.LoadXml("<Defs/>");
+                Require(DirectXmlToObject.ObjectFromXml<PatchOperationConditional>(suppressionPatch.DocumentElement["Operation"], false)
+                    .Apply(withoutSuppression));
+                Require(!withoutSuppression.DocumentElement.HasChildNodes);
+
+                var warden = GelConsumer();
+                var prisoner = HypnosisTestPrisoner();
+                Near(1f, prisoner.GetStatValue(loss));
+                float vanillaDrop = HypnosisTestResistanceDrop(warden, prisoner);
+                Require(vanillaDrop > 0f);
+                GelDose(prisoner);
+                Near(vanillaDrop * 1.5f, HypnosisTestResistanceDrop(warden, prisoner));
+                prisoner.guest = new Pawn_GuestTracker(prisoner);
+                Near(vanillaDrop, HypnosisTestResistanceDrop(warden, prisoner));
+            });
+            interactions.UnpatchAll(interactions.Id);
+
+            Check("hypnosis will and resistance use the live target stat before native clamping", () =>
+            {
+                SetStatic(typeof(ModsConfig), "ideologyActive", true);
+                interactions.CreateClassProcessor(typeof(Harmony_PrisonerWillAndResistance)).Patch();
+                Require(Harmony.GetPatchInfo(enslave)?.Transpilers.Any(p => p.owner == interactions.Id) == true);
+                var warden = GelConsumer();
+                GelDose(warden);
+                var prisoner = HypnosisTestPrisoner();
+                float vanillaResistanceDrop = HypnosisTestResistanceDrop(warden, prisoner);
+                GelMiddleDose(prisoner);
+                Near(vanillaResistanceDrop * 2f, HypnosisTestResistanceDrop(warden, prisoner));
+
+                // A separate stat source composes through the same attribute in both native workers.
+                var extra = new HediffDef
+                {
+                    defName = "HypnosisTestLossFactor", label = "test factor", hediffClass = typeof(Hediff),
+                    stages = new() { new HediffStage { statFactors = new() { new StatModifier { stat = loss, value = 1.25f } } } }
+                };
+                prisoner.health.AddHediff(extra);
+                prisoner.guest.will = 5f;
+                new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
+                Near(2.5f, prisoner.guest.will);
+
+                prisoner.guest.resistance = vanillaResistanceDrop * 1.5f;
+                new InteractionWorker_RecruitAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
+                Near(0f, prisoner.guest.resistance);
+                var record = (ResistanceInteractionData)AccessTools.Field(typeof(Pawn_GuestTracker), "lastResistanceInteractionData").GetValue(prisoner.guest);
+                Near(vanillaResistanceDrop * 2.5f, record.resistanceReduction);
+
+                SSCCorruptionGelEffectUtility.Find(prisoner).Severity = .35f;
+                prisoner.guest.will = 5f;
+                new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
+                Near(3.125f, prisoner.guest.will);
+            });
+
+            Check("hypnosis restored from legacy time affects native conversion and suppression at the current stage", () =>
+            {
+                SetStatic(typeof(ModsConfig), "ideologyActive", true);
+                StatDefOf.ConversionPower = GelIngestionStat("ConversionPower", 1f);
+                StatDefOf.CertaintyLossFactor = GelIngestionStat("CertaintyLossFactor", 1f);
+                StatDefOf.Terror = GelIngestionStat("Terror", 0f);
+                GelIngestionStat("SlaveSuppressionOffset", 0f);
+                var gameRoot = Path.GetDirectoryName(typeof(StatDef).Assembly.Location);
+                var vanillaStats = new XmlDocument();
+                vanillaStats.Load(Path.Combine(gameRoot, "Data/Ideology/Defs/StatDefs/Stats_Pawns_Social.xml"));
+                var operation = DirectXmlToObject.ObjectFromXml<PatchOperationConditional>(suppressionPatch.DocumentElement["Operation"], false);
+                Require(operation.Apply(vanillaStats));
+                StatDefOf.SlaveSuppressionFallRate = DirectXmlToObject.ObjectFromXml<StatDef>(
+                    vanillaStats.SelectSingleNode("/Defs/StatDef[defName='SlaveSuppressionFallRate']"), false);
+                gelEffect.stages = DirectXmlToObject.ObjectFromXml<HediffDef>(hediffXml.DocumentElement["HediffDef"], false).stages;
+                DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+
+                var warden = GelConsumer();
+                var oldPawn = GelConsumer();
+                GelDose(oldPawn);
+                var restored = Load(SaveWithLegacyGelTimer(oldPawn, 48000), GelConsumer());
+                var effect = SSCCorruptionGelEffectUtility.Find(restored);
+                Near(.80f, effect.Severity);
+                var need = new Need_Suppression(restored) { def = new NeedDef { defName = "Suppression" } };
+                restored.needs.AllNeeds.Add(need);
+                need.CurLevel = .8f;
+
+                float baselineCertainty = InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, GelConsumer());
+                Require(baselineCertainty > 0f);
+                Near(baselineCertainty * 2.5f, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
+                need.NeedInterval();
+                float deepDrop = .8f - need.CurLevel;
+
+                effect.Severity = .35f;
+                Near(baselineCertainty * 1.5f, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
+                need.CurLevel = .8f;
+                need.NeedInterval();
+                float lightDrop = .8f - need.CurLevel;
+
+                restored.health.RemoveHediff(effect);
+                need.CurLevel = .8f;
+                need.NeedInterval();
+                float normalDrop = .8f - need.CurLevel;
+                Require(normalDrop > 0f);
+                Require(MathF.Abs(normalDrop * .10f - deepDrop) < .000001f, $"Expected 10% of {normalDrop}, actual {deepDrop}");
+                Require(MathF.Abs(normalDrop * .50f - lightDrop) < .000001f, $"Expected 50% of {normalDrop}, actual {lightDrop}");
+                Near(baselineCertainty, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
+            });
+        }
+        finally
+        {
+            interactions.UnpatchAll(interactions.Id);
+            boundaries.UnpatchAll(boundaries.Id);
+            SetStatic(typeof(ModsConfig), "ideologyActive", originalIdeology);
+            gelEffect.stages = originalStages;
+            StatDefOf.NegotiationAbility = originalNegotiation;
+            StatDefOf.ConversionPower = originalConversion;
+            StatDefOf.CertaintyLossFactor = originalCertainty;
+            StatDefOf.SlaveSuppressionFallRate = originalSuppression;
+            StatDefOf.Terror = originalTerror;
+            InspirationDefOf.Inspired_Recruitment = originalRecruitmentInspiration;
+            DebugSettings.instantRecruit = originalInstantRecruit;
+        }
+    }
+
+    private static Pawn HypnosisTestPrisoner()
+    {
+        var prisoner = GelConsumer(mood: true);
+        prisoner.kindDef = new PawnKindDef { defName = "HypnosisTestPrisoner", race = human };
+        prisoner.guest = new Pawn_GuestTracker(prisoner);
+        AccessTools.Field(typeof(Pawn_GuestTracker), "guestStatusInt").SetValue(prisoner.guest, GuestStatus.Prisoner);
+        AccessTools.Field(typeof(Pawn_GuestTracker), "hostFactionInt").SetValue(prisoner.guest, hypnosisTestColony);
+        return prisoner;
+    }
+
+    private static float HypnosisTestResistanceDrop(Pawn warden, Pawn prisoner)
+    {
+        Require(!prisoner.AnimalOrWildMan() && !DebugSettings.instantRecruit &&
+            warden.InspirationDef != InspirationDefOf.Inspired_Recruitment,
+            "The warden fixture must use the ordinary resistance branch.");
+        prisoner.guest.resistance = 20f;
+        new InteractionWorker_RecruitAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
+        return 20f - prisoner.guest.resistance;
+    }
+
+    private static bool HypnosisTestDrawPos(ref Vector3 __result)
+    {
+        __result = Vector3.zero;
+        return false;
+    }
+
+    private static bool HypnosisTestMood(ref float __result)
+    {
+        __result = .6f;
+        return false;
+    }
+
+    private static bool HypnosisTestPlayer(ref Faction __result)
+    {
+        __result = hypnosisTestColony;
+        return false;
+    }
+
+    private static bool HypnosisTestIdeologyActive(IEnumerable<string> __0, ref bool __result)
+    {
+        if (!__0.SequenceEqual(new[] { "ludeon.rimworld.ideology" }, StringComparer.OrdinalIgnoreCase)) return true;
+        __result = ModsConfig.IdeologyActive;
+        return false;
+    }
+}

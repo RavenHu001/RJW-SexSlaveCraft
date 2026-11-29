@@ -20,6 +20,9 @@
         <statFactors>
           <Vulnerability>1.50</Vulnerability><SexFrequency>1.50</SexFrequency>
           <SexSatisfaction>1.50</SexSatisfaction><SSC_OrgasmFrequency>1.50</SSC_OrgasmFrequency>
+          <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">1.50</CertaintyLossFactor>
+          <SSC_PrisonerWillAndResistanceLossFactor>1.50</SSC_PrisonerWillAndResistanceLossFactor>
+          <SSC_HypnosisSuppressionFallRateFactor MayRequire="Ludeon.RimWorld.Ideology">0.50</SSC_HypnosisSuppressionFallRateFactor>
         </statFactors>
       </li>
       <li>
@@ -28,6 +31,9 @@
         <statFactors>
           <Vulnerability>2.00</Vulnerability><SexFrequency>2.00</SexFrequency>
           <SexSatisfaction>2.00</SexSatisfaction><SSC_OrgasmFrequency>2.00</SSC_OrgasmFrequency>
+          <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">2.00</CertaintyLossFactor>
+          <SSC_PrisonerWillAndResistanceLossFactor>2.00</SSC_PrisonerWillAndResistanceLossFactor>
+          <SSC_HypnosisSuppressionFallRateFactor MayRequire="Ludeon.RimWorld.Ideology">0.25</SSC_HypnosisSuppressionFallRateFactor>
         </statFactors>
       </li>
       <li>
@@ -36,6 +42,9 @@
         <statFactors>
           <Vulnerability>2.50</Vulnerability><SexFrequency>2.50</SexFrequency>
           <SexSatisfaction>2.50</SexSatisfaction><SSC_OrgasmFrequency>2.50</SSC_OrgasmFrequency>
+          <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">2.50</CertaintyLossFactor>
+          <SSC_PrisonerWillAndResistanceLossFactor>2.50</SSC_PrisonerWillAndResistanceLossFactor>
+          <SSC_HypnosisSuppressionFallRateFactor MayRequire="Ludeon.RimWorld.Ideology">0.10</SSC_HypnosisSuppressionFallRateFactor>
         </statFactors>
       </li>
     </stages>
