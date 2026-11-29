@@ -79,7 +79,7 @@ internal static partial class Program
                 PartnerInitiator(other, receive);
                 PartnerChain(hub); PartnerPrecept(hub, "Unrestricted");
                 PartnerChain(other); PartnerPrecept(other, "Unrestricted");
-                var need = GelUseNeed(target); GelDose(target);
+                var need = GelUseNeed(target); GelMiddleDose(target);
                 SetPartnerTick(1000);
                 GelFire(observed); Near(.025f, need.CurLevel);
                 SetPartnerTick(1299); GelFire(observed); Near(.025f, need.CurLevel);
@@ -93,7 +93,7 @@ internal static partial class Program
                 var receive = PartnerReceiver(source, target);
                 JobDriver_Sex observed = PartnerInitiator(target, receive);
                 PartnerChain(source); PartnerPrecept(source, "Unrestricted");
-                var need = GelUseNeed(target); GelDose(target);
+                var need = GelUseNeed(target); GelMiddleDose(target);
                 int start = Find.TickManager.TicksGame;
                 for (int i = 0; i < 4; i++)
                 {
@@ -134,7 +134,7 @@ internal static partial class Program
                 SetPartnerTick(1000);
                 var target = PartnerPawn(); var source = PartnerPawn(); var receive = PartnerReceiver(target, source);
                 var need = GelUseNeed(target); PartnerChain(source); PartnerPrecept(source, "Unrestricted"); PartnerInitiator(source, receive);
-                GelDose(target); GelFire(receive); Near(.025f, need.CurLevel);
+                GelMiddleDose(target); GelFire(receive); Near(.025f, need.CurLevel);
 
                 // 原生 Scribe 保存截止 tick，而非剩余 tick 或 Job；读档登记真实 Pawn 的跨引用。
                 var cooldown = SSCCulturePartnerCorruptionGameComponent.Current;
@@ -165,7 +165,7 @@ internal static partial class Program
             {
                 var target = PartnerPawn(); var source = PartnerPawn(); var receive = PartnerReceiver(target, source);
                 PartnerChain(source); PartnerPrecept(source, "Unrestricted"); PartnerInitiator(source, receive);
-                var need = GelUseNeed(target); GelDose(target);
+                var need = GelUseNeed(target); GelMiddleDose(target);
                 var profile = SSCCorruptionGainDefOf.SSC_CorruptionGain_Partner;
                 double originalGain = profile.gainPerOrgasmPoints;
                 try

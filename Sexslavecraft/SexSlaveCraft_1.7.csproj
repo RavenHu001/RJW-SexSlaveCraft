@@ -79,6 +79,7 @@
     <Compile Include="Hediff/Hediff_SSCSlaveBreakdown.cs" />
     <Compile Include="Hediff/Hediff_SSCOwnerlessSlave.cs" />
     <Compile Include="common/StatPart_SSCSexSlaveMarketValue.cs" />
+    <Compile Include="common/StatPart_SSCHediffStatOffset.cs" />
     <Compile Include="Hediff/Hediff_SSCBondReleaseAftereffect.cs" />
     <Compile Include="ThePatches/Harmony_BondOwnerDeath.cs" />
     <Compile Include="Comps/Comp_Train.SlaveBreakdown.cs" />
@@ -247,6 +248,7 @@
     <Compile Include="common/SSCCorruptionGelEffectUtility.cs" />
     <Compile Include="common/IngestionOutcomeDoer_SSCCorruptionGel.cs" />
     <Compile Include="ThePatches/Harmony_CorruptionGel.cs" />
+    <Compile Include="ThePatches/Harmony_PrisonerWillAndResistance.cs" />
     <Compile Include="common/SSCPnaProductionUtility.cs" />
     <Compile Include="common/SSCPnaProductionAbilityToggleBackend.cs" />
     <Compile Include="common/SSCUterusAbilityToggleBackend.cs" />

@@ -1,6 +1,7 @@
-// 实际摄入、属性、思绪、倒计时及健康Scribe；只隔离完整世界服务，不仿写药效算法。
+// 实际摄入、属性、思绪、原版衰减及健康 Scribe。
 using System.Reflection;
 using System.Xml;
+using System.Xml.Linq;
 using HarmonyLib;
 using RimWorld;
 using SexSlaveCraft;
@@ -17,6 +18,12 @@ internal static partial class Program
 
     private static void GelThirdStepTests(string repo, Harmony harmony)
     {
+        // 宿主只登记本批使用的属性，值与分档仍由正式 Hediff XML 读入。
+        foreach (string statName in new[] { "Vulnerability", "SexFrequency", "SexSatisfaction", SSCOrgasmFrequencyUtility.DefName })
+            GelIngestionStat(statName, 1);
+        LoadPrisonerStats(repo);
+        if (DefDatabase<PawnCapacityDef>.GetNamedSilentFail("Consciousness") == null)
+            DefDatabase<PawnCapacityDef>.Add(new PawnCapacityDef { defName = "Consciousness" });
         var xml = new XmlDocument(); xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionGelEffect.xml"));
         gelEffect = DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement.SelectSingleNode("HediffDef"), false);
         gelEffectMood = DirectXmlToObject.ObjectFromXml<ThoughtDef>(xml.DocumentElement.SelectSingleNode("ThoughtDef"), false);
@@ -37,8 +44,6 @@ internal static partial class Program
         StatDefOf.FoodPoisonChanceFixedHuman = GelIngestionStat("FoodPoisonChanceFixedHuman", 0);
         var oldStoryteller = Current.Game.storyteller;
         Current.Game.storyteller = Bare<Storyteller>(); Current.Game.storyteller.difficulty = new Difficulty();
-        var work = DefDatabase<StatDef>.GetNamed("WorkSpeedGlobal"); bool oldCacheable = work.cacheable;
-        work.cacheable = true; work.Worker.SetCacheability(false);
         var maker = AccessTools.Method(typeof(HediffMaker), nameof(HediffMaker.MakeHediff));
         var addition = AccessTools.Method(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.AddHediff),
             new[] { typeof(Hediff), typeof(BodyPartRecord), typeof(DamageInfo?), typeof(DamageWorker.DamageResult) });
@@ -60,20 +65,24 @@ internal static partial class Program
                 var p = GelConsumer(); var item = ThingMaker.MakeThing(product); item.stackCount = 3;
                 Equal(0, p.needs.AllNeeds.Count); Require(p.TryGetComp<CompSexSlaveTraining>() == null);
                 item.Ingested(p, 1f); Equal(2, item.stackCount);
-                var effect = SSCCorruptionGelEffectUtility.Find(p); Require(effect != null); Equal(60000, effect.Timer.ticksToDisappear);
-                Near(.95f, GelWork(p)); Equal(0, p.needs.AllNeeds.Count);
-                var cache = (System.Collections.IDictionary)AccessTools.Field(typeof(StatWorker), "temporaryStatCache").GetValue(work.Worker);
-                Require(cache.Contains(p), "must exercise the real stat cache");
+                var effect = SSCCorruptionGelEffectUtility.Find(p); Require(effect != null);
+                Near(.35f, effect.Severity); Equal(0, effect.CurStageIndex); Equal(0, p.needs.AllNeeds.Count);
+                Near(1.5f, SSCOrgasmFrequencyUtility.GetMultiplier(p));
+                var decay = effect.TryGetComp<HediffComp_SeverityPerDay>();
+                Near(-1f, decay.SeverityChangePerDay());
+                Near(8.4f, effect.Severity / -decay.SeverityChangePerDay() * 24f);
             });
-            Check("gel repeat doses refresh the same owner without stacking mood or work", () =>
+            Check("gel doses stack on one owner and native merge caps the severity", () =>
             {
-                var p = GelConsumer(); Require(SSCCorruptionGelEffectUtility.Apply(p, gelEffect));
-                var effect = SSCCorruptionGelEffectUtility.Find(p); effect.Timer.ticksToDisappear = 900;
-                Require(SSCCorruptionGelEffectUtility.Apply(p, gelEffect)); Require(ReferenceEquals(effect, SSCCorruptionGelEffectUtility.Find(p)));
-                Equal(60000, effect.Timer.ticksToDisappear); Near(1, effect.Severity); Near(.95f, GelWork(p));
+                var p = GelConsumer(); GelDose(p);
+                var effect = SSCCorruptionGelEffectUtility.Find(p);
+                GelDose(p); Require(ReferenceEquals(effect, SSCCorruptionGelEffectUtility.Find(p)));
+                Near(.70f, effect.Severity); Equal(1, effect.CurStageIndex);
+                var incoming = HediffMaker.MakeHediff(gelEffect, p); incoming.Severity = .35f;
+                p.health.AddHediff(incoming);
+                Near(1f, effect.Severity); Equal(2, effect.CurStageIndex);
                 Equal(1, p.health.hediffSet.hediffs.Count(h => h.def == gelEffect));
-                Require(GelMoodActive(p)); Near(20, gelEffectMood.stages[0].baseMoodEffect);
-                p.health.AddHediff(gelEffect); Equal(1, p.health.hediffSet.hediffs.Count(h => h.def == gelEffect)); Near(.95f, GelWork(p));
+                Near(2.5f, SSCOrgasmFrequencyUtility.GetMultiplier(p)); Near(.50f, effect.PainFactor);
             });
             Check("gel pre-Doer health replacement cannot receive an old ingestion dose", () =>
             {
@@ -88,15 +97,15 @@ internal static partial class Program
             });
             Check("gel pre-Doer personality replacement cannot renew the old body's dose", () =>
             {
-                var p = GelConsumer(); Require(SSCCorruptionGelEffectUtility.Apply(p, gelEffect));
-                var effect = SSCCorruptionGelEffectUtility.Find(p); effect.Timer.ticksToDisappear = 1234;
+                var p = GelConsumer(); GelDose(p);
+                var effect = SSCCorruptionGelEffectUtility.Find(p); effect.Severity = .10f;
                 p.health.AddHediff(gelIngestionObserver); var item = ThingMaker.MakeThing(product); item.stackCount = 3;
                 gelBeforeDoer = pawn => { Require(SSCPersonalityRuntimeUtility.TryBeginMutation(pawn, out var mutation)); mutation.Dispose(); };
                 try { item.Ingested(p, 1f); }
                 finally { gelBeforeDoer = null; }
                 Equal(2, item.stackCount); Require(ReferenceEquals(effect, SSCCorruptionGelEffectUtility.Find(p)));
-                Equal(1234, effect.Timer.ticksToDisappear);
-                item.Ingested(p, 1f); Equal(60000, effect.Timer.ticksToDisappear);
+                Near(.10f, effect.Severity);
+                item.Ingested(p, 1f); Near(.45f, effect.Severity);
             });
             Check("gel nested native ingestion restores the outer pawn's original context", () =>
             {
@@ -121,87 +130,106 @@ internal static partial class Program
                 Require(SSCCorruptionGelEffectUtility.Find(p) == null, "failed ingestion must not leave a reusable dose context");
                 item.Ingested(p, 1f); Equal(2, item.stackCount); Require(SSCCorruptionGelEffectUtility.Find(p) != null);
             });
-            Check("gel native timer expiry and health removal clear cached effects", () =>
+            Check("gel native decay crosses a stage and expires with cached thoughts cleared", () =>
             {
-                var p = GelConsumer(true); Require(SSCCorruptionGelEffectUtility.Apply(p, gelEffect));
-                var effect = SSCCorruptionGelEffectUtility.Find(p); Near(.95f, GelWork(p)); Require(GelMoodActive(p));
+                var p = GelConsumer(true); GelDose(p);
+                var effect = SSCCorruptionGelEffectUtility.Find(p); effect.Severity = .40f;
                 var thoughts = new List<Thought>(); p.needs.mood.thoughts.situational.AppendMoodThoughts(gelEffectMood, thoughts);
-                Equal(1, thoughts.Count); Near(20, thoughts[0].MoodOffset());
+                Equal(1, thoughts.Count); Near(14, thoughts[0].MoodOffset());
                 var thoughtCache = (System.Collections.IList)AccessTools.Field(typeof(SituationalThoughtHandler), "cachedThoughts").GetValue(p.needs.mood.thoughts.situational);
                 Require(thoughtCache.Count > 0, "must populate the real situational thought cache");
-                effect.Timer.SetDuration(1); effect.PostTick(); Require(effect.ShouldRemove); Near(1, GelWork(p)); Require(!GelMoodActive(p));
+                GelDecayOnce(effect); Equal(0, effect.CurStageIndex);
                 Equal(0, thoughtCache.Count);
-                p.health.RemoveHediff(effect); Require(SSCCorruptionGelEffectUtility.Find(p) == null); Near(1, GelWork(p));
+                thoughts.Clear(); p.needs.mood.thoughts.situational.AppendMoodThoughts(gelEffectMood, thoughts);
+                Equal(1, thoughts.Count); Near(8, thoughts[0].MoodOffset());
+                effect.Severity = .001f;
+                GelDecayOnce(effect); Require(effect.ShouldRemove); Require(!GelMoodActive(p));
+                Equal(0, thoughtCache.Count);
+                SSCCorruptionGelEffectUtility.RefreshBodyState(p);
+                Require(SSCCorruptionGelEffectUtility.Find(p) == null);
             });
             Check("gel masters consume an item without an effect and reject external additions", () =>
             {
                 var p = GelConsumer(); AttachToggleTraining(p).pawnIdentity = PawnIdentity.Master;
                 var item = ThingMaker.MakeThing(product); item.stackCount = 2; item.Ingested(p, 1f); Equal(1, item.stackCount);
                 Require(SSCCorruptionGelEffectUtility.Find(p) == null); p.health.AddHediff(gelEffect);
-                Require(SSCCorruptionGelEffectUtility.Find(p) == null); Near(1, GelWork(p)); Require(!GelMoodActive(p));
+                Require(SSCCorruptionGelEffectUtility.Find(p) == null); Require(!GelMoodActive(p));
             });
             Check("gel identity selection immediately clears the effect and leaving master does not restore it", () =>
             {
                 var p = GelConsumer(true); var training = AttachToggleTraining(p); training.ReplaceMasterQualification(true);
-                Require(SSCCorruptionGelEffectUtility.Apply(p, gelEffect)); Near(.95f, GelWork(p));
+                GelDose(p); Require(GelMoodActive(p));
                 Require(SSCIdentityUtility.TrySetIdentity(p, PawnIdentity.Master));
-                Require(SSCCorruptionGelEffectUtility.Find(p) == null); Near(1, GelWork(p)); Require(!GelMoodActive(p));
+                Require(SSCCorruptionGelEffectUtility.Find(p) == null); Require(!GelMoodActive(p));
                 Require(SSCIdentityUtility.TrySetIdentity(p, PawnIdentity.Unset)); Require(SSCCorruptionGelEffectUtility.Find(p) == null);
             });
-            Check("gel hollow and personality mutation pause effects while the body timer continues", () =>
+            Check("gel hollow and personality mutation pause effects while severity continues to decay", () =>
             {
-                var p = GelConsumer(); Require(SSCCorruptionGelEffectUtility.Apply(p, gelEffect)); var effect = SSCCorruptionGelEffectUtility.Find(p);
+                var p = GelConsumer(); GelDose(p); var effect = SSCCorruptionGelEffectUtility.Find(p);
                 Require(SSCPersonalityRuntimeUtility.TryBeginMutation(p, out var mutation));
-                try { Near(1, GelWork(p)); Require(!GelMoodActive(p)); effect.PostTick(); Equal(59999, effect.Timer.ticksToDisappear); }
+                try
+                {
+                    Near(1, SSCOrgasmFrequencyUtility.GetMultiplier(p)); Require(!GelMoodActive(p));
+                    GelDecayOnce(effect); Near(.34666667f, effect.Severity);
+                }
                 finally { mutation.Dispose(); }
-                Near(.95f, GelWork(p)); Require(GelMoodActive(p));
+                Near(1.5f, SSCOrgasmFrequencyUtility.GetMultiplier(p)); Require(GelMoodActive(p));
                 var hollow = DefDatabase<HediffDef>.GetNamedSilentFail("Hediff_SSC_PersonalityExcreted_Done") ??
                     AddGelDef(new HediffDef { defName = "Hediff_SSC_PersonalityExcreted_Done", hediffClass = typeof(Hediff), initialSeverity = 1 });
                 var oldHollow = SSCDefOf.SSC_PersonalityExcreted_Done; SSCDefOf.SSC_PersonalityExcreted_Done = hollow;
                 try
                 {
-                    var record = p.health.AddHediff(hollow); Near(1, GelWork(p)); Require(!GelMoodActive(p));
-                    p.health.RemoveHediff(record); Near(.95f, GelWork(p)); Equal(59999, effect.Timer.ticksToDisappear);
+                    var record = p.health.AddHediff(hollow); Near(1, SSCOrgasmFrequencyUtility.GetMultiplier(p)); Require(!GelMoodActive(p));
+                    p.health.RemoveHediff(record); Near(1.5f, SSCOrgasmFrequencyUtility.GetMultiplier(p));
                 }
                 finally { SSCDefOf.SSC_PersonalityExcreted_Done = oldHollow; }
             });
-            Check("gel use and production costs multiply and full batch pauses only production", () =>
+            Check("gel production work cost and hypnosis stay independent at a full batch", () =>
             {
-                var p = GelPawn(); GelToggle(p, true); Require(SSCCorruptionGelEffectUtility.Apply(p, gelEffect)); Near(.855f, GelWork(p));
-                gelAccept = false; GelTick(GelComp(p), 120000); Near(.95f, GelWork(p));
-                p.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(p)); Near(1, GelWork(p)); gelAccept = true;
+                var p = GelPawn(); GelToggle(p, true); GelDose(p); Near(.90f, GelWork(p));
+                gelAccept = false; GelTick(GelComp(p), 120000);
+                Near(1f, GelWork(p)); Require(GelMoodActive(p)); gelAccept = true;
             });
             Check("gel a new owner created during MakeHediff is not adopted by the old dose", () =>
             {
                 var p = GelConsumer(); Hediff_SSCCorruptionGelEffect replacement = null;
-                gelEffectOnMake = pawn => { Require(SSCCorruptionGelEffectUtility.Apply(pawn, gelEffect)); replacement = SSCCorruptionGelEffectUtility.Find(pawn); replacement.Timer.ticksToDisappear = 1234; };
-                try { Require(!SSCCorruptionGelEffectUtility.Apply(p, gelEffect)); }
+                gelEffectOnMake = pawn => { Require(SSCCorruptionGelEffectUtility.Apply(pawn, gelEffect, .12f)); replacement = SSCCorruptionGelEffectUtility.Find(pawn); };
+                try { Require(!SSCCorruptionGelEffectUtility.Apply(p, gelEffect, .35f)); }
                 finally { gelEffectOnMake = null; }
-                Require(ReferenceEquals(replacement, SSCCorruptionGelEffectUtility.Find(p))); Equal(1234, replacement.Timer.ticksToDisappear);
+                Require(ReferenceEquals(replacement, SSCCorruptionGelEffectUtility.Find(p))); Near(.12f, replacement.Severity);
             });
             Check("gel health add callbacks cannot transfer a dose to another owner or personality", () =>
             {
                 var p = GelConsumer(); Hediff_SSCCorruptionGelEffect replacement = null;
-                gelEffectOnAdded = pawn => { pawn.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(pawn)); replacement = (Hediff_SSCCorruptionGelEffect)pawn.health.AddHediff(gelEffect); replacement.Timer.ticksToDisappear = 1200; };
-                try { Require(!SSCCorruptionGelEffectUtility.Apply(p, gelEffect)); }
+                gelEffectOnAdded = pawn =>
+                {
+                    pawn.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(pawn));
+                    Require(SSCCorruptionGelEffectUtility.Apply(pawn, gelEffect, .12f));
+                    replacement = SSCCorruptionGelEffectUtility.Find(pawn);
+                };
+                try { Require(!SSCCorruptionGelEffectUtility.Apply(p, gelEffect, .35f)); }
                 finally { gelEffectOnAdded = null; }
-                Require(ReferenceEquals(replacement, SSCCorruptionGelEffectUtility.Find(p))); Equal(1200, replacement.Timer.ticksToDisappear);
+                Require(ReferenceEquals(replacement, SSCCorruptionGelEffectUtility.Find(p))); Near(.12f, replacement.Severity);
                 SSCPersonalityRuntimeUtility.MutationScope mutation = null;
                 var other = GelConsumer(); gelEffectOnAdded = pawn => Require(SSCPersonalityRuntimeUtility.TryBeginMutation(pawn, out mutation));
-                try { Require(!SSCCorruptionGelEffectUtility.Apply(other, gelEffect)); Require(SSCCorruptionGelEffectUtility.Find(other) == null); }
+                try { Require(!SSCCorruptionGelEffectUtility.Apply(other, gelEffect, .35f)); Require(SSCCorruptionGelEffectUtility.Find(other) == null); }
                 finally { gelEffectOnAdded = null; mutation?.Dispose(); }
             });
-            Check("gel remaining duration survives native Scribe and re-save without a fresh dose", () =>
+            Check("gel old timer converts once to severity and survives native re-save", () =>
             {
-                var p = GelConsumer(); Require(SSCCorruptionGelEffectUtility.Apply(p, gelEffect)); SSCCorruptionGelEffectUtility.Find(p).Timer.ticksToDisappear = 1234;
-                var restored = Load(Save(p)); SSCCorruptionGelEffectUtility.RefreshBodyState(restored);
-                Equal(1234, SSCCorruptionGelEffectUtility.Find(restored).Timer.ticksToDisappear);
-                restored = Load(Save(restored)); Equal(1234, SSCCorruptionGelEffectUtility.Find(restored).Timer.ticksToDisappear);
+                var p = GelConsumer(); GelDose(p);
+                var restored = Load(SaveWithLegacyGelTimer(p, 30000), GelConsumer());
+                var effect = SSCCorruptionGelEffectUtility.Find(restored);
+                Near(.50f, effect.Severity); Equal(1, effect.CurStageIndex);
+                Near(-1f, effect.TryGetComp<HediffComp_SeverityPerDay>().SeverityChangePerDay());
+                string migrated = Save(restored);
+                Require(!XDocument.Load(migrated).Descendants("ticksToDisappear").Any());
+                restored = Load(migrated, GelConsumer()); Near(.50f, SSCCorruptionGelEffectUtility.Find(restored).Severity);
                 // 模拟完整加载后的原生协调入口，主人旧档不能保留孤立药效。
                 AttachToggleTraining(restored).pawnIdentity = PawnIdentity.Master; SSCAbilityToggleUtility.SyncMarkers(restored);
                 Require(SSCCorruptionGelEffectUtility.Find(restored) == null);
-                string invalid = Save(p); Edit(invalid, d => d.Descendants("ticksToDisappear").Single().Remove());
-                var expired = Load(invalid); SSCCorruptionGelEffectUtility.RefreshBodyState(expired);
+                var expired = Load(SaveWithLegacyGelTimer(p, null), GelConsumer());
+                Require(!GelMoodActive(expired)); SSCCorruptionGelEffectUtility.RefreshBodyState(expired);
                 Require(SSCCorruptionGelEffectUtility.Find(expired) == null);
             });
             Check("gel clone and personality filters reject source medicine without removing the clone's own dose", () =>
@@ -209,11 +237,12 @@ internal static partial class Program
                 Require(!(bool)AccessTools.Method(typeof(RabbitCloneUtility), "ShouldKeepSscHediff").Invoke(null, new object[] { gelEffect }));
                 var stored = new CompPersonalityStore(); stored.hediffTags[gelEffect] = 1; var copy = new CompPersonalityStore(); copy.CopyFrom(stored);
                 Require(!copy.hediffTags.ContainsKey(gelEffect)); var source = GelConsumer(); var clone = GelConsumer();
-                Require(SSCCorruptionGelEffectUtility.Apply(source, gelEffect)); Require(SSCCorruptionGelEffectUtility.Apply(clone, gelEffect));
-                var own = SSCCorruptionGelEffectUtility.Find(clone); own.Timer.ticksToDisappear = 4321;
+                GelDose(source); GelDose(clone);
+                var own = SSCCorruptionGelEffectUtility.Find(clone); own.Severity = .12f;
                 AccessTools.Method(typeof(RabbitCloneUtility), "CopySscHediffsFromSource").Invoke(null, new object[] { source, clone });
-                Require(ReferenceEquals(own, SSCCorruptionGelEffectUtility.Find(clone))); Equal(4321, own.Timer.ticksToDisappear);
+                Require(ReferenceEquals(own, SSCCorruptionGelEffectUtility.Find(clone))); Near(.12f, own.Severity);
             });
+            HypnosisWardenTests(repo);
             GelFourthStepTests(repo, harmony);
         }
         finally
@@ -221,7 +250,6 @@ internal static partial class Program
             gelEffectOnMake = gelEffectOnAdded = null; gelAccept = true;
             gelBeforeDoer = null;
             Current.Game.storyteller = oldStoryteller;
-            work.cacheable = oldCacheable; work.Worker.DeleteStatCache(); work.Worker.SetCacheability(work.immutable);
             harmony.Unpatch(maker, AccessTools.Method(typeof(Program), nameof(GelEffectMakeCallback)));
             harmony.Unpatch(addition, AccessTools.Method(typeof(Program), nameof(GelEffectAddedCallback)));
             harmony.Unpatch(ingestionNotify, AccessTools.Method(typeof(Program), nameof(GelBeforeDoerCallback)));
@@ -233,6 +261,7 @@ internal static partial class Program
     private static Pawn GelConsumer(bool mood = false)
     {
         var p = NewPawn(); p.ageTracker = new Pawn_AgeTracker(p);
+        AccessTools.Field(typeof(Pawn_AgeTracker), "ageBiologicalTicksInt").SetValue(p.ageTracker, 25L * GenDate.TicksPerYear);
         AccessTools.Field(typeof(Pawn_AgeTracker), "cachedLifeStageIndex").SetValue(p.ageTracker, 0);
         p.story = new Pawn_StoryTracker(p); p.mindState = new Pawn_MindState(p); p.carryTracker = new Pawn_CarryTracker(p);
         if (mood)
@@ -245,6 +274,33 @@ internal static partial class Program
         return p;
     }
     private static bool GelMoodActive(Pawn p) => gelEffectMood.Worker.CurrentState(p).Active;
+
+    private static void GelDecayOnce(Hediff_SSCCorruptionGelEffect effect)
+    {
+        int tick = Find.TickManager.TicksGame;
+        try
+        {
+            while (!effect.pawn.IsHashIntervalTick(200, 1))
+                SetPartnerTick(Find.TickManager.TicksGame + 1);
+            effect.PostTickInterval(1);
+        }
+        finally { SetPartnerTick(tick); }
+    }
+
+    private static string SaveWithLegacyGelTimer(Pawn pawn, int? remaining)
+    {
+        string path = Save(pawn);
+        Edit(path, xml =>
+        {
+            var hediff = xml.Descendants("hediffs").Elements("li")
+                .Single(node => (string)node.Element("def") == SSCCorruptionGelEffectUtility.EffectDefName);
+            hediff.Element("severity").Value = "1";
+            hediff.Element("severityPerDay").Remove();
+            hediff.Add(new XElement("disappearsAfterTicks", 60000));
+            if (remaining.HasValue) hediff.Add(new XElement("ticksToDisappear", remaining.Value));
+        });
+        return path;
+    }
     private static StatDef GelIngestionStat(string name, float value)
     {
         var stat = DefDatabase<StatDef>.GetNamedSilentFail(name);

@@ -1,4 +1,4 @@
-// AI 辅助生成：份数由原生摄入计算，凝胶只应用一层持续效果。
+// AI 辅助生成：份数由原生摄入计算，凝胶向共用催眠提交剂量。
 using System;
 using RimWorld;
 using Verse;
@@ -8,11 +8,12 @@ namespace SexSlaveCraft
     public sealed class IngestionOutcomeDoer_SSCCorruptionGel : IngestionOutcomeDoer
     {
         public HediffDef effect;
+        public float severityPerDose;
         protected override void DoIngestionOutcomeSpecial(Pawn pawn, Thing ingested, int ingestedCount)
         {
             if (ingestedCount <= 0) return;
             if (SSCIdentityUtility.IsMaster(pawn)) { SSCCorruptionGelEffectUtility.RefreshBodyState(pawn); return; }
-            SSCCorruptionGelIngestionRuntime.TryApply(pawn, ingested, effect);
+            SSCCorruptionGelIngestionRuntime.TryApply(pawn, ingested, effect, severityPerDose * ingestedCount);
         }
     }
 
@@ -45,7 +46,7 @@ namespace SexSlaveCraft
         }
 
         /// <summary>每份真实摄入至多申请一次；脱离摄入的Doer不重拍凭据，显式直接输入仍可使用Apply。</summary>
-        internal static bool TryApply(Pawn pawn, Thing item, HediffDef effect)
+        internal static bool TryApply(Pawn pawn, Thing item, HediffDef effect, float dose)
         {
             Frame frame = current;
             if (frame == null || frame.Closed || frame.Claimed || !frame.Eligible || !ReferenceEquals(frame.Pawn, pawn) ||
@@ -54,7 +55,7 @@ namespace SexSlaveCraft
                 !SSCPersonalityRuntimeUtility.IsCurrent(pawn, frame.Personality) ||
                 !ReferenceEquals(SSCCorruptionGelEffectUtility.Find(pawn), frame.Owner) || !SSCCorruptionGelEffectUtility.CanReceive(pawn)) return false;
             frame.Claimed = true;
-            return SSCCorruptionGelEffectUtility.Apply(pawn, effect);
+            return SSCCorruptionGelEffectUtility.Apply(pawn, effect, dose);
         }
 
         /// <summary>正常、早退与异常均退栈；嵌套摄入不会覆盖或泄漏外层的原凭据。</summary>

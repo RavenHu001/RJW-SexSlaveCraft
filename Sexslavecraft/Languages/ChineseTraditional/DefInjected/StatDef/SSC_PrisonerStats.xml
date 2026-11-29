@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_PrisonerWillAndResistanceLossFactor.label>囚犯意志與抵抗下降倍率</SSC_PrisonerWillAndResistanceLossFactor.label>
+  <SSC_PrisonerWillAndResistanceLossFactor.description>此囚犯與監管者互動時損失的意志或抵抗量的倍率。</SSC_PrisonerWillAndResistanceLossFactor.description>
+</LanguageData>

@@ -4,8 +4,12 @@
   <SexSlaveCraft.SSCCorruptionGainDef>
     <defName>SSC_CorruptionGain_Gel</defName>
     <cooldownTicks>300</cooldownTicks>
-    <gainPerOrgasmPoints>2</gainPerOrgasmPoints>
-    <maxPerScenePoints>10</maxPerScenePoints>
+    <!-- 顺序对应共用催眠 Hediff 的三个阶段。 -->
+    <stages>
+      <li><gainPerOrgasmPoints>1</gainPerOrgasmPoints><maxPerScenePoints>5</maxPerScenePoints></li>
+      <li><gainPerOrgasmPoints>2</gainPerOrgasmPoints><maxPerScenePoints>10</maxPerScenePoints></li>
+      <li><gainPerOrgasmPoints>4</gainPerOrgasmPoints><maxPerScenePoints>20</maxPerScenePoints></li>
+    </stages>
   </SexSlaveCraft.SSCCorruptionGainDef>
   <SexSlaveCraft.SSCCorruptionGainDef>
     <defName>SSC_CorruptionGain_Partner</defName>
