@@ -1,10 +1,16 @@
 # RJW-SexSlaveCraft Complete Player Guide
 
-**SSC 2.5.3 guide for RimWorld 1.7.** The package includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.3](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.3)
+**SSC 2.5.4 guide for RimWorld 1.7.** The package includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
-[2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+[2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
 
 
+
+<a id="ssc-254"></a>
+
+## 2.5.4 Training, hypnosis and Corruption
+
+Binding Rituals choose from RJW interactions that fit the participants. If the selected daily Training action is unavailable, RJW tries an alternative for that job. Eligible non-Master trainers can train an unbound pawn at stage zero. First binding through a ritual still requires an assigned Master. Depravity Gel applies shared hypnosis. Four sources record Corruption during play and apply it once when the scene ends. [2.5.4 release notes](Docs/Releases/2.5.4/2.5.4发布说明.md#english)
 
 <a id="ssc-253"></a>
 

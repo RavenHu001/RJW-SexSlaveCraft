@@ -1,16 +1,14 @@
 # 玩家阅读入口 / Player documentation
 
-当前指南适用于 **SSC 2.5.3 正式版 / RimWorld 1.7**。同一安装包为 RimWorld 1.6 提供 SSC 2.4.1。2.5.2 的恶堕成长、印记、奴性爆发与文化结算已随 2.5.3 交付。
+当前指南适用于 **SSC 2.5.4 正式版 / RimWorld 1.7**。同一安装包为 RimWorld 1.6 提供 SSC 2.4.1。
 
-These guides cover **SSC 2.5.3 for RimWorld 1.7**. The same package includes SSC 2.4.1 for RimWorld 1.6, and the 2.5.2 development milestone is included in 2.5.3.
+These guides cover **SSC 2.5.4 for RimWorld 1.7**. The same package includes SSC 2.4.1 for RimWorld 1.6.
 
-2.5.4 开发内容另有双语说明。 / See the separate notes for the unreleased 2.5.4 milestone. [2.5.4 开发说明 / Development notes](../Releases/2.5.4/2.5.4发布说明.md)
-
-[项目首页](../../README.md) · [文档总索引](../README.md) · [双语模组介绍](../模组介绍.md) · [下载 / Download 2.5.3](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.3)
+[项目首页](../../README.md) · [文档总索引](../README.md) · [双语模组介绍](../模组介绍.md) · [下载 / Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
 ## 中文阅读顺序
 
-本版新增规则先读[无主性奴与绑定](../../读我，玩法介绍.md#ssc-253)，完整记录见[机制详解](../../机制详解.md#ssc-253)。
+本版新增规则先读[调教、催眠与恶堕](../../读我，玩法介绍.md#ssc-254)，完整记录见[机制详解](../../机制详解.md#ssc-254)。
 
 1. [模组介绍](../模组介绍.md#中文)：先了解玩法与版本范围。
 2. [快速入门](../../读我，玩法介绍.md#2-第一次游玩怎么开始)：研究、主人资格、身份和调教员设置。
@@ -44,7 +42,7 @@ These guides cover **SSC 2.5.3 for RimWorld 1.7**. The same package includes SSC
 
 ## English reading order
 
-For 2.5.3, start with [unbound slaves and binding](../../QUICK_START_EN.md#ssc-253) and the [full guide](../../PLAYER_GUIDE_EN.md#ssc-253).
+For 2.5.4, read [Training, hypnosis and Corruption](../../QUICK_START_EN.md#ssc-254) and the [full guide](../../PLAYER_GUIDE_EN.md#ssc-254).
 
 1. Read the [mod overview](../模组介绍.md#english).
 2. Follow [Getting Started](../../QUICK_START_EN.md#2-getting-started) for research, qualification, identities and trainers.
@@ -62,6 +60,6 @@ Back up saves and replace the old mod folder completely. Keep the 1.6 and 1.7 fo
 
 ## 版本与资料用途 / Versions and document roles
 
-本版功能变化见[2.5.3 说明](../Releases/2.5.3/2.5.3发布说明.md)，正式构建与安装包验证见[发布归档](../Releases/2.5.3/2.5.3版本验证.md#ssc-253-release)。旧版升级说明按[版本索引](../Releases/README.md)查阅，旧入口摘录在[导航沿革](../Development/Reference/History/索引沿革/文档导航历史摘录.md)。
+本版功能变化见[2.5.4 说明](../Releases/2.5.4/2.5.4发布说明.md)，正式构建与安装包验证见[发布归档](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)。旧版升级说明按[版本索引](../Releases/README.md)查阅，旧入口摘录在[导航沿革](../Development/Reference/History/索引沿革/文档导航历史摘录.md)。
 
-For changes, read the [2.5.3 release notes](../Releases/2.5.3/2.5.3发布说明.md#english). Build and package checks are recorded in the [release archive](../Releases/2.5.3/2.5.3版本验证.md#ssc-253-release). Earlier versions and their upgrade notes remain in the [version index](../Releases/README.md).
+For changes, read the [2.5.4 release notes](../Releases/2.5.4/2.5.4发布说明.md#english). Build and package checks are recorded in the [release archive](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release). Earlier versions and their upgrade notes remain in the [version index](../Releases/README.md).

@@ -1,6 +1,6 @@
 # 更新日志 / Changelog — SexSlaveCraft（TieJin 接续版 / TieJin continuation）
 
-## [2.5.4] — 2026-11-29 — 开发版 / Unreleased
+## [2.5.4] — 2026-11-29 — 正式版 / Release
 
 从 v2.5.3 后归并至 57b82ae1，涵盖 35 个非合并提交、3 个合并提交及 131 个净变更路径。更新仅面向 RimWorld 1.7。[双语说明](Docs/Releases/2.5.4/2.5.4发布说明.md) · [开发归并](Docs/Releases/2.5.4/2.5.4开发归并核对.md) · [验证记录](Docs/Releases/2.5.4/2.5.4版本验证.md)
 
