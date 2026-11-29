@@ -39,8 +39,15 @@ namespace SexSlaveCraft
     [HarmonyPatch(typeof(JobDriver), nameof(JobDriver.Cleanup))]
     internal static class SSCCorruptionGelSceneEndPatch
     {
-        [HarmonyPrefix] internal static void Prefix(JobDriver __instance) => SSCCorruptionGelSceneRuntime.Finish(__instance);
-        [HarmonyFinalizer] internal static void Finalizer(JobDriver __instance) => SSCCorruptionGelSceneRuntime.Finish(__instance);
+        // 原生 Cleanup 前仍能核对原 Job。封存一次后交给 Finalizer，取消、失败和正常结束都走同一路径。
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        internal static void Prefix(JobDriver __instance, out SSCCorruptionGelSceneRuntime.Ending __state)
+            => __state = SSCCorruptionGelSceneRuntime.PrepareFinish(__instance);
+
+        [HarmonyFinalizer]
+        // 保留原清理异常，同时处理已捕获的结束凭据。
+        internal static void Finalizer(SSCCorruptionGelSceneRuntime.Ending __state)
+            => SSCCorruptionGelSceneRuntime.Finish(__state);
     }
 
     [HarmonyPatch(typeof(SSCAbilityToggleUtility), nameof(SSCAbilityToggleUtility.SyncMarkers))]

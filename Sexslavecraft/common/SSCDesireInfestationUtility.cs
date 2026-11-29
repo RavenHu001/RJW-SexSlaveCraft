@@ -18,13 +18,14 @@ namespace SexSlaveCraft
                 target.needs?.TryGetNeed<Need_Corruption>() != null;
         }
 
+#if !SSC_RW17
         public static void ApplyCorruption(Pawn source, Pawn target, Need_Corruption expectedNeed, Func<bool> isCurrent)
         {
             if (Scribe.mode != LoadSaveMode.Inactive || !isCurrent() || !CanAffect(source, target) || expectedNeed == null ||
                 target.needs?.TryGetNeed<Need_Corruption>() != expectedNeed) return;
             // 当前数值在写入前重读。每次侵染最多增加一个百分点，剩余空间不足时只入账实际余量。
             float current = expectedNeed.CurLevel;
-#if SSC_RW17 || SSC_CORRUPTION_LIMIT_TEST
+#if SSC_CORRUPTION_LIMIT_TEST
             float cap = expectedNeed.MaxLevel;
 #else
             float cap = SSCMod.settings?.useOldScoring == true ? expectedNeed.MaxLevel :
@@ -34,5 +35,6 @@ namespace SexSlaveCraft
             float gain = Math.Max(0f, Math.Min(.01f, cap - current));
             if (gain > 0f && isCurrent()) CorruptionUtility.AddCorruption(target, gain);
         }
+#endif
     }
 }

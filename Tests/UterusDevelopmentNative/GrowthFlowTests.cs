@@ -42,7 +42,6 @@ internal static partial class Program
         foreach (var m in AccessTools.GetDeclaredMethods(typeof(SSCPnaSexSupplyUtility)).Where(m => m.Name == "ApplyInfestation" || m.Name == "ApplyFromProducer"))
             harmony.Patch(m, prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
         Patch(typeof(SSCPnaSourceUtility), "IsPnaProducer", nameof(NotProducer));
-        Patch(typeof(SSCDesireInfestationUtility), "ApplyCorruption", nameof(Skip));
         Patch(typeof(SSCDesireInfestationFeedbackUtility), "Capture", nameof(Skip));
         Patch(typeof(SexUtility), "ProcessSex", nameof(GrowthProcessBoundary));
         Patch(typeof(ConditioningUtility), "ExecuteOutcome", nameof(DailyOutcomeBoundary), new[] { typeof(Pawn), typeof(Pawn), typeof(float) });

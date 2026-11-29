@@ -111,7 +111,8 @@ internal static class Program
             foreach (var entry in XDocument.Load(file).Root.Elements())
                 language.keyedReplacements[entry.Name.LocalName] = new LoadedLanguage.KeyedReplacement { value = entry.Value };
         LanguageDatabase.activeLanguage = LanguageDatabase.defaultLanguage = language;
-        SSCDefOf.ChainOfSexSlave = new HediffDef { defName = "ChainOfSexSlave" };
+        SSCDefOf.ChainOfSexSlave = new HediffDef { defName = "Hediff_ChainOfSexSlave" };
+        DefDatabase<HediffDef>.Add(SSCDefOf.ChainOfSexSlave);
         foreach (var item in new[] { ("UAP_GroupSexReceiver", SSCUapGroupApi.Receiver),
             ("UAP_GroupSexInitiator", SSCUapGroupApi.Initiator), ("UAP_GroupPassiveParticipant", SSCUapGroupApi.Passive) })
             DefDatabase<JobDef>.Add(new JobDef { defName = item.Item1, driverClass = item.Item2 });
@@ -299,6 +300,38 @@ internal static class Program
             Require(batch.Closed && !batch.Aborted && ended == 0);
             Require(SSCUapGroupRuntime.Check((JobDriver_Sex)people[1].jobs.curDriver, out bool allowed) && allowed);
         });
+        Check("corruption settles when a UAP actor finalizes or the remaining session aborts", () =>
+        {
+            var batch = Fixture(true, true); Require(SSCUapGroupRuntime.Launch(batch, out _));
+            var profile = new SSCCorruptionGainDef
+            {
+                defName = "SSC_CorruptionGain_SlaveOrgasm", gainPerEventPoints = .3, maxPerScenePoints = 1.5
+            };
+            profile.ResolveReferences();
+            var previous = SSCCorruptionGainDefOf.SSC_CorruptionGain_SlaveOrgasm;
+            SSCCorruptionGainDefOf.SSC_CorruptionGain_SlaveOrgasm = profile;
+            try
+            {
+                var first = (JobDriver_SexBaseInitiator)people[1].jobs.curDriver;
+                var second = (JobDriver_SexBaseInitiator)people[2].jobs.curDriver;
+                var firstNeed = RecordGroupOrgasm(first);
+                var secondNeed = RecordGroupOrgasm(second);
+                Require(firstNeed.CurLevel == 0f && secondNeed.CurLevel == 0f);
+
+                Require(SSCUapGroupRuntime.Find(first, out var firstWork));
+                using (new SSCUapGroupRuntime.CallbackScope(firstWork))
+                    Call(SSCUapGroupApi.Manager, "NotifyInitiatorFinalized", null, first.pawn);
+                Require(Math.Abs(firstNeed.CurLevel - .003f) < .000001f);
+                Require(secondNeed.CurLevel == 0f && !batch.Closed && first.pawn.jobs.curDriver == first);
+
+                Require(SSCUapGroupRuntime.Find(second, out var secondWork));
+                using (new SSCUapGroupRuntime.CallbackScope(secondWork))
+                    Call(SSCUapGroupApi.Manager, "AbortSessionForPawn", null, second.pawn, "fixture abort");
+                Require(batch.Closed && batch.Aborted);
+                Require(Math.Abs(firstNeed.CurLevel - .003f) < .000001f && Math.Abs(secondNeed.CurLevel - .003f) < .000001f);
+            }
+            finally { SSCCorruptionGainDefOf.SSC_CorruptionGain_SlaveOrgasm = previous; }
+        });
         Check("gather cancellation retains replacement UAP gather job", () =>
         {
             var batch = Fixture(true, false);
@@ -405,6 +438,24 @@ internal static class Program
             Require(!scene.TryGetParticipants(out _) && !SSCPartnerCorruptionScene.TryCapture(primary, out _, out _));
         });
         Console.WriteLine($"RESULT: {passed}/{passed} passed"); return 0;
+    }
+
+    private static Need_Corruption RecordGroupOrgasm(JobDriver_SexBaseInitiator driver)
+    {
+        var pawn = driver.pawn;
+        SSCBondUtility.GetChain(pawn).Severity = .2f;
+        var need = new Need_Corruption(pawn);
+        pawn.needs = Bare<Pawn_NeedsTracker>();
+        Set(pawn.needs, "needs", new List<Need> { need });
+        driver.Sexprops = new SexProps(pawn, driver.Partner);
+        Require(SSCRestrictionJobGuard.TryMarkStarted(driver, true));
+        driver.sex_ticks = driver.orgasmstick = 0;
+        // 真实 RJW 调用在凝胶宿主验证。在此隔离引擎副作用，保留同一生产观察器和 UAP 结束入口。
+        var frame = SSCCorruptionGelSceneRuntime.Begin(driver);
+        Require(frame?.SlaveOrgasm == true, "the fixture must qualify for the slave's own orgasm gain");
+        driver.orgasms++;
+        SSCCorruptionGelSceneRuntime.End(driver, frame, null);
+        return need;
     }
 
     /// <summary>建立每例独立游戏、三／四人星形计划和拒绝配置；GUI 变体通过原窗口下令方法取得手动来源。</summary>

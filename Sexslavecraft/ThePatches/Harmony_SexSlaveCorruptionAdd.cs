@@ -10,6 +10,8 @@ using rjw;
 using Verse;
 using Verse.AI;
 
+#if !SSC_RW17
+// 1.6 沿用旧伴侣收益。1.7 的同类收益归高潮本人，由共用账本在场次结束时结算。
 namespace SexSlaveCraft
 {
     [HarmonyPatch(typeof(JobDriver_Sex))]
@@ -49,3 +51,4 @@ namespace SexSlaveCraft
         }
     }
 }
+#endif

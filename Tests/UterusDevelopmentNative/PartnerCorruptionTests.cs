@@ -10,6 +10,7 @@ using Verse.AI;
 internal static partial class Program
 {
     private static readonly HashSet<Pawn> sceneFixturePawns = new();
+    private static Pawn giftSource, giftTarget;
 
     private static void PartnerCorruptionTests(string repo, Harmony harmony)
     {
@@ -23,164 +24,169 @@ internal static partial class Program
         }
         var ideology = AccessTools.Field(typeof(ModsConfig), "ideologyActive");
         object originalIdeology = ideology.GetValue(null);
-        var components = (List<GameComponent>)AccessTools.Field(typeof(Game), "components").GetValue(Current.Game);
-        int originalTick = Find.TickManager.TicksGame;
         var spawned = AccessTools.PropertyGetter(typeof(Thing), "Spawned");
         var setup = AccessTools.Method(typeof(JobDriver_Sex), "SetupOrgasmTicks");
+        var giftEligibility = AccessTools.Method(typeof(SSCDesireInfestationUtility), nameof(SSCDesireInfestationUtility.CanAffect));
         const string ownerlessName = "SSC_Hediff_OwnerlessSlave";
         bool ownsOwnerlessDef = DefDatabase<HediffDef>.GetNamedSilentFail(ownerlessName) == null;
         var ownerlessDef = ImprintBoundaryDef(ownerlessName, typeof(Hediff_SSCOwnerlessSlave));
         harmony.Patch(spawned, prefix: new HarmonyMethod(typeof(Program), nameof(PartnerFixtureSpawned)));
         harmony.Patch(setup, prefix: new HarmonyMethod(typeof(Program), nameof(PartnerFixtureReset)));
+        harmony.Patch(giftEligibility, prefix: new HarmonyMethod(typeof(Program), nameof(GiftEligibilityBoundary)));
         ideology.SetValue(null, true);
         try
         {
-            Check("scene corruption accepts formal ownerless sources and credits only the matching participant's own orgasm", () =>
+            Check("transmission uses a formal ownerless source and only the recipient's genuine orgasm", () =>
             {
                 var hub = PartnerPawn(); var source = PartnerPawn(); var target = PartnerPawn(Gender.Female);
                 var need = GelUseNeed(target); var receive = PartnerReceiver(hub, source);
                 var first = PartnerInitiator(source, receive); var observed = PartnerInitiator(target, receive);
-                PartnerPrecept(target, "Unrestricted"); // 对象自己的启用档不能替施加者发放。
-                var sourceComp = AttachToggleTraining(source); sourceComp.pawnIdentity = PawnIdentity.Slave;
-                PartnerPrecept(source, "FemaleOnly"); GelFire(observed); Near(0, need.CurLevel);
+                PartnerPrecept(target, "Unrestricted");
+                AttachToggleTraining(source).pawnIdentity = PawnIdentity.Slave;
+                PartnerPrecept(source, "FemaleOnly"); GelFire(observed);
                 var record = new Hediff_SSCOwnerlessSlave { def = ownerlessDef, pawn = source, Severity = .2f };
                 source.health.hediffSet.hediffs.Add(record);
-                PartnerPrecept(source, null); GelFire(observed); Near(0, need.CurLevel);
-                PartnerPrecept(source, "Off"); GelFire(observed); Near(0, need.CurLevel);
-                PartnerPrecept(source, "MaleOnly"); GelFire(observed); Near(0, need.CurLevel);
-                PartnerPrecept(source, "FemaleOnly");
-                GelFire(first); Near(0, need.CurLevel);
-                observed.sex_ticks = 100; observed.Orgasm(); Near(0, need.CurLevel);
-                // 原调用中替换的载体不能取得捕获时的资格，即使人物与阶段相同。
+                PartnerPrecept(source, "Off"); GelFire(observed);
+                PartnerPrecept(source, "MaleOnly"); GelFire(observed);
+                PartnerPrecept(source, "FemaleOnly"); GelFire(first);
+                observed.sex_ticks = 100; observed.Orgasm();
                 gelOrgasmCallback = () => source.health.hediffSet.hediffs[source.health.hediffSet.hediffs.IndexOf(record)] =
                     new Hediff_SSCOwnerlessSlave { def = ownerlessDef, pawn = source, Severity = record.Severity };
-                GelFire(observed); Near(0, need.CurLevel);
-                // 两名发起者只共享接收端、没有互相配对，仍是同一活动场次。
-                GelFire(observed); Near(.005f, need.CurLevel);
+                GelFire(observed); observed.Cleanup(JobCondition.Incompletable); Near(0, need.CurLevel);
+                observed = PartnerInitiator(target, receive); GelFire(observed); GelFire(observed);
+                Near(0, need.CurLevel);
+                observed.Cleanup(JobCondition.InterruptForced); Near(.01f, need.CurLevel);
             });
-            Check("scene corruption rejects SSC via a vanilla receiver and rejects stale or newly installed sources", () =>
+            Check("transmission rejects SSC and a source changed during the captured orgasm", () =>
             {
                 var target = PartnerPawn(Gender.Male); var source = PartnerPawn(); var stale = PartnerPawn();
                 var need = GelUseNeed(target); var receive = PartnerReceiver(target, source);
                 PartnerChain(source); PartnerPrecept(source, "MaleOnly");
                 PartnerInitiator(source, receive, new JobDriver_RitualTraining());
-                GelFire(receive); Near(0, need.CurLevel);
+                GelFire(receive); receive.Cleanup(JobCondition.Succeeded); Near(0, need.CurLevel);
+                receive = PartnerReceiver(target, source);
                 receive.parteners.Add(stale); PartnerChain(stale); PartnerPrecept(stale, "Unrestricted");
                 PartnerInitiator(source, receive);
-                // SSC 行为退出后可以结算；但本次回调中换上的新任务不能领旧事件，未开始的登记也不计入。
                 gelOrgasmCallback = () => PartnerInitiator(source, receive);
-                GelFire(receive); Near(0, need.CurLevel);
-                GelFire(receive); Near(.005f, need.CurLevel);
+                GelFire(receive); receive.Cleanup(JobCondition.InterruptForced); Near(0, need.CurLevel);
+                receive = PartnerReceiver(target, source); PartnerInitiator(source, receive);
+                GelFire(receive); receive.Cleanup(JobCondition.Succeeded); Near(.005f, need.CurLevel);
             });
-            Check("scene corruption merges multiple eligible participants once and stacks independently with gel", () =>
+            Check("hypnosis, transmission and slave orgasm stack with independent caps and a single need write", () =>
             {
-                var target = PartnerPawn(Gender.None); var hub = PartnerPawn(); var other = PartnerPawn();
+                var target = PartnerPawn(); var hub = PartnerPawn(); var other = PartnerPawn();
                 var receive = PartnerReceiver(hub, target); var observed = PartnerInitiator(target, receive);
                 PartnerInitiator(other, receive);
                 PartnerChain(hub); PartnerPrecept(hub, "Unrestricted");
                 PartnerChain(other); PartnerPrecept(other, "Unrestricted");
+                PartnerChain(target);
                 var need = GelUseNeed(target); GelMiddleDose(target);
-                SetPartnerTick(1000);
-                GelFire(observed); Near(.025f, need.CurLevel);
-                SetPartnerTick(1299); GelFire(observed); Near(.025f, need.CurLevel);
-                SetPartnerTick(1300); GelFire(observed); Near(.045f, need.CurLevel);
-                SetPartnerTick(1599); GelFire(observed); Near(.045f, need.CurLevel);
-                SetPartnerTick(1600); GelFire(observed); Near(.07f, need.CurLevel);
+                for (int i = 0; i < 8; i++) GelFire(observed);
+                Near(0, need.CurLevel);
+                gelAfterCorruptionWrite = () =>
+                {
+                    Near(.09f, need.CurLevel);
+                    observed.Cleanup(JobCondition.Succeeded);
+                };
+                observed.Cleanup(JobCondition.Succeeded); Near(.09f, need.CurLevel);
+                Require(gelAfterCorruptionWrite == null);
+
+                var next = PartnerInitiator(target, receive);
+                GelFire(next); next.Cleanup(JobCondition.Succeeded);
+                Near(.108f, need.CurLevel);
             });
-            Check("scene corruption and gel restore separate caps onto the same native RJW job", () =>
+            Check("transmission and hypnosis pending gains survive save and reset on the next behavior", () =>
             {
                 var target = PartnerPawn(); var source = PartnerPawn();
                 var receive = PartnerReceiver(source, target);
                 JobDriver_Sex observed = PartnerInitiator(target, receive);
                 PartnerChain(source); PartnerPrecept(source, "Unrestricted");
                 var need = GelUseNeed(target); GelMiddleDose(target);
-                int start = Find.TickManager.TicksGame;
-                for (int i = 0; i < 4; i++)
-                {
-                    SetPartnerTick(start + i * 600);
-                    GelFire(observed);
-                }
-                Near(.10f, need.CurLevel);
+                for (int i = 0; i < 4; i++) GelFire(observed);
                 observed = GelLoad(GelSave(observed), target, source);
-                for (int i = 4; i <= 10; i++)
-                {
-                    SetPartnerTick(start + i * 600);
-                    GelFire(observed);
-                }
-                Near(.15f, need.CurLevel);
-                // 既有场次余额已经用完。降低需求不退账；更换成新的对象 Job 才获得下一场额度。
-                need.SetCorruption(.10f);
-                SetPartnerTick(start + 11 * 600);
-                GelFire(observed); Near(.10f, need.CurLevel);
-                // 原生 float 仍可能写入小于显示精度的一格；新场验证等两条冷却均过期。
-                SetPartnerTick(start + 12 * 600);
-                GelFire(PartnerInitiator(target, receive)); Near(.125f, need.CurLevel);
+                GelFire(observed); GelFire(observed); Near(0, need.CurLevel);
+                observed.Cleanup(JobCondition.Succeeded); Near(.075f, need.CurLevel);
+                observed = PartnerInitiator(target, receive); GelFire(observed);
+                observed.Cleanup(JobCondition.InterruptForced); Near(.09f, need.CurLevel);
             });
-            Check("scene corruption keeps SSC masters and full targets off cooldown and clips the final positive gain", () =>
+            Check("transmission respects disabled Ideology and master immunity without consuming a future scene", () =>
             {
-                var target = PartnerPawn(); var source = PartnerPawn(); var receive = PartnerReceiver(target, source);
+                var target = PartnerPawn(); var source = PartnerPawn();
+                var receive = PartnerReceiver(target, source);
                 PartnerChain(source); PartnerPrecept(source, "Unrestricted"); PartnerInitiator(source, receive);
                 var need = GelUseNeed(target); var comp = AttachToggleTraining(target);
-                comp.pawnIdentity = PawnIdentity.Master; GelFire(receive); Near(0, need.CurLevel);
+                comp.pawnIdentity = PawnIdentity.Master; GelFire(receive);
+                receive.Cleanup(JobCondition.Succeeded); Near(0, need.CurLevel);
                 comp.pawnIdentity = PawnIdentity.Unset;
-                need.SetCorruption(1f); GelFire(receive);
-                Require(SSCCulturePartnerCorruptionGameComponent.Current.CanClaim(target, SSCCorruptionGainSource.Partner));
+                receive = PartnerReceiver(target, source); PartnerInitiator(source, receive);
+                ideology.SetValue(null, false);
+                GelFire(receive); receive.Cleanup(JobCondition.Succeeded); Near(0, need.CurLevel);
+                ideology.SetValue(null, true);
+                receive = PartnerReceiver(target, source); PartnerInitiator(source, receive);
                 need.SetCorruption(.999f); GelFire(receive);
-                Near(1f, need.CurLevel); Near(1f, need.HighestCorruptionLevel);
-                Require(!SSCCulturePartnerCorruptionGameComponent.Current.CanClaim(target, SSCCorruptionGainSource.Partner));
+                receive.Cleanup(JobCondition.Succeeded); Near(1f, need.CurLevel);
             });
-            Check("both cooldowns survive native Scribe and an old culture-only save retains its deadline", () =>
+            Check("slave orgasm follows the doer in ordinary paired and solo behavior", () =>
             {
-                SetPartnerTick(1000);
-                var target = PartnerPawn(); var source = PartnerPawn(); var receive = PartnerReceiver(target, source);
-                var need = GelUseNeed(target); PartnerChain(source); PartnerPrecept(source, "Unrestricted"); PartnerInitiator(source, receive);
-                GelMiddleDose(target); GelFire(receive); Near(.025f, need.CurLevel);
-
-                // 原生 Scribe 保存截止 tick，而非剩余 tick 或 Job；读档登记真实 Pawn 的跨引用。
-                var cooldown = SSCCulturePartnerCorruptionGameComponent.Current;
-                string path = Path.Combine(saveDirectory, "ssc-culture-partner-cooldown.xml");
-                Scribe.saver.InitSaving(path, "Cooldown");
-                Scribe_Deep.Look(ref cooldown, "component"); Scribe.saver.FinalizeSaving();
-                SetPartnerTick(1299);
-                var loaded = LoadPartnerCooldown(path, target);
-                components.Remove(cooldown); components.Add(loaded);
-                var replacement = PartnerPawn(); PartnerChain(replacement); PartnerPrecept(replacement, "Unrestricted");
-                receive = PartnerReceiver(target, replacement); PartnerInitiator(replacement, receive);
-                Near(.025f, need.CurLevel); GelFire(receive); Near(.025f, need.CurLevel);
-                SetPartnerTick(1300); GelFire(receive); Near(.045f, need.CurLevel);
-                SetPartnerTick(1599); GelFire(receive); Near(.045f, need.CurLevel);
-                SetPartnerTick(1600); GelFire(receive); Near(.07f, need.CurLevel);
-
-                // 升级前只有传道冷却节点。凝胶从空表起步，传道继续使用旧档截止时刻。
-                SetPartnerTick(1299);
-                Edit(path, xml => xml.Descendants("sscCorruptionGelDeadlines").Remove());
-                var old = LoadPartnerCooldown(path, target);
-                Require(old.CanClaim(target, SSCCorruptionGainSource.Gel));
-                Require(!old.CanClaim(target, SSCCorruptionGainSource.Partner));
-                Edit(path, xml => xml.Descendants("sscCulturePartnerCorruptionDeadlines").Remove());
-                Require(LoadPartnerCooldown(path, target).CanClaim(target, SSCCorruptionGainSource.Partner));
-                Near(.07f, need.CurLevel);
+                var slave = PartnerPawn(); var partner = PartnerPawn();
+                PartnerChain(slave);
+                var need = GelUseNeed(slave); var recipient = GelUseNeed(partner);
+                var side = PartnerReceiver(partner, slave); var act = PartnerInitiator(slave, side);
+                GelFire(act); act.Cleanup(JobCondition.Succeeded); Near(.003f, need.CurLevel); Near(0, recipient.CurLevel);
+                var solo = GelUseDriver(slave); GelFire(solo); solo.Cleanup(JobCondition.InterruptForced);
+                Near(.006f, need.CurLevel);
             });
-            Check("an invalid route Def closes only that route", () =>
+            Check("blessing counts only the recipient's genuine orgasms, caps at five and settles on interruption", () =>
             {
-                var target = PartnerPawn(); var source = PartnerPawn(); var receive = PartnerReceiver(target, source);
-                PartnerChain(source); PartnerPrecept(source, "Unrestricted"); PartnerInitiator(source, receive);
-                var need = GelUseNeed(target); GelMiddleDose(target);
-                var profile = SSCCorruptionGainDefOf.SSC_CorruptionGain_Partner;
-                double originalGain = profile.gainPerOrgasmPoints;
-                try
+                var source = PartnerPawn(); var target = PartnerPawn();
+                var need = GelUseNeed(target);
+                giftSource = source; giftTarget = target;
+                var receive = PartnerReceiver(target, source); var actor = PartnerInitiator(source, receive);
+                GelFire(receive);
+                actor.Cleanup(JobCondition.InterruptForced); receive.Cleanup(JobCondition.Incompletable); Near(0, need.CurLevel);
+
+                receive = PartnerReceiver(target, source); actor = PartnerInitiator(source, receive);
+                Require(SSCRestrictionJobGuard.TryMarkStarted(actor, true));
+                GelFire(actor);
+                receive.Cleanup(JobCondition.InterruptForced); Near(0, need.CurLevel);
+
+                receive = PartnerReceiver(target, source); actor = PartnerInitiator(source, receive);
+                Require(SSCRestrictionJobGuard.TryMarkStarted(actor, true));
+                actor = (JobDriver_SexBaseInitiator)GelLoad(GelSave(actor), source, target);
+                GelFire(receive); GelFire(receive); Near(0, need.CurLevel);
+                // RJW 先移除伴侣再 Cleanup。清理前的迟到高潮不能拿新恩赐，原两笔仍应发放。
+                receive.parteners.Clear(); GelFire(receive);
+                receive.Cleanup(JobCondition.InterruptForced); Near(.02f, need.CurLevel);
+
+                receive = PartnerReceiver(target, source); actor = PartnerInitiator(source, receive);
+                Require(SSCRestrictionJobGuard.TryMarkStarted(actor, true));
+                for (int i = 0; i < 7; i++) GelFire(receive);
+                Near(.02f, need.CurLevel);
+                receive.Cleanup(JobCondition.InterruptForced); Near(.07f, need.CurLevel);
+                actor.Cleanup(JobCondition.Succeeded); Near(.07f, need.CurLevel);
+            });
+            Check("vanilla Lovin completion without an RJW orgasm does not add blessing corruption", () =>
+            {
+                var source = PartnerPawn(); var target = PartnerPawn();
+                var need = GelUseNeed(target);
+                giftSource = source; giftTarget = target;
+                var actor = LovinSide(source, target);
+                JobDriver_Lovin receive = null;
+                Hidden(typeof(SSCRestrictionLovinGuard), null, "InitializePair", actor, (Action)(() =>
                 {
-                    profile.gainPerOrgasmPoints = double.NaN; profile.ResolveReferences();
-                    Require(profile.ConfigErrors().Any());
-                    GelFire(receive); Near(.02f, need.CurLevel);
-                    Require(SSCCulturePartnerCorruptionGameComponent.Current.CanClaim(target, SSCCorruptionGainSource.Partner));
-                }
-                finally { profile.gainPerOrgasmPoints = originalGain; profile.ResolveReferences(); }
+                    receive = LovinSide(target, source);
+                    Require(SSCRestrictionLovinGuard.Check(receive, false));
+                }));
+                Require(receive != null);
+                Near(0, need.CurLevel);
+                actor.Cleanup(JobCondition.Succeeded); Near(0, need.CurLevel);
+                receive.Cleanup(JobCondition.Succeeded); Near(0, need.CurLevel);
             });
         }
         finally
         {
-            ideology.SetValue(null, originalIdeology); SetPartnerTick(originalTick);
+            ideology.SetValue(null, originalIdeology);
+            giftSource = giftTarget = null;
             var remove = AccessTools.Method(typeof(DefDatabase<PreceptDef>), "Remove");
             foreach (var def in defs) remove.Invoke(null, new object[] { def });
             // All 后续读取生产 XML。仅撤销本组登记的最小定义。
@@ -188,6 +194,7 @@ internal static partial class Program
             sceneFixturePawns.Clear(); gelOrgasmCallback = null;
             harmony.Unpatch(spawned, AccessTools.Method(typeof(Program), nameof(PartnerFixtureSpawned)));
             harmony.Unpatch(setup, AccessTools.Method(typeof(Program), nameof(PartnerFixtureReset)));
+            harmony.Unpatch(giftEligibility, AccessTools.Method(typeof(Program), nameof(GiftEligibilityBoundary)));
         }
     }
 
@@ -206,7 +213,7 @@ internal static partial class Program
     }
 
     private static void PartnerChain(Pawn pawn) => pawn.health.hediffSet.hediffs.Add(new Hediff_ChainOfSexSlave
-        { pawn = pawn, def = SSCDefOf.ChainOfSexSlave });
+        { pawn = pawn, def = SSCDefOf.ChainOfSexSlave, Severity = .2f });
 
     private static T PartnerJob<T>(T driver, Pawn pawn, Pawn partner) where T : JobDriver_Sex
     {
@@ -243,14 +250,21 @@ internal static partial class Program
         __instance.sex_ticks = 100; return false;
     }
 
-    private static void SetPartnerTick(int now) => AccessTools.Field(typeof(TickManager), "ticksGameInt").SetValue(Find.TickManager, now);
-
-    private static SSCCulturePartnerCorruptionGameComponent LoadPartnerCooldown(string path, Pawn target)
+    private static bool GiftEligibilityBoundary(Pawn source, Pawn target, ref bool __result)
     {
-        SSCCulturePartnerCorruptionGameComponent loaded = null;
-        Scribe.loader.InitLoading(path);
-        var directory = (LoadedObjectDirectory)AccessTools.Field(typeof(CrossRefHandler), "loadedObjectDirectory").GetValue(Scribe.loader.crossRefs);
-        directory.RegisterLoaded(target);
-        Scribe_Deep.Look(ref loaded, "component", Current.Game); Scribe.loader.FinalizeLoading(); return loaded;
+        if (source != giftSource && source != giftTarget) return true;
+        __result = source == giftSource && target == giftTarget;
+        return false;
     }
+
+    private static JobDriver_Lovin LovinSide(Pawn pawn, Pawn peer)
+    {
+        pawn.jobs ??= new Pawn_JobTracker(pawn);
+        var driver = new JobDriver_Lovin { pawn = pawn, job = new Job { def = gelJob, loadID = ++nextId, targetA = peer } };
+        pawn.jobs.curJob = driver.job;
+        pawn.jobs.curDriver = driver;
+        return driver;
+    }
+
+    private static void SetPartnerTick(int now) => AccessTools.Field(typeof(TickManager), "ticksGameInt").SetValue(Find.TickManager, now);
 }
