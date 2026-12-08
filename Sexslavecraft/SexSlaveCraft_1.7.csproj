@@ -241,12 +241,14 @@
     <Compile Include="common/SSCCorruptionGelProductionToggleBackend.cs" />
     <Compile Include="common/SSCCorruptionGelSceneRuntime.cs" />
     <Compile Include="common/SSCCorruptionGainUtility.cs" />
+    <Compile Include="common/SSCCorruptionDecayExtension.cs" />
     <Compile Include="common/Culture/SSCCulturePartnerCorruption.cs" />
     <Compile Include="common/Culture/SSCPartnerCorruptionScene.cs" />
     <Compile Include="Hediff/Hediff_SSCCorruptionGelEffect.cs" />
     <Compile Include="common/SSCCorruptionGelEffectUtility.cs" />
     <Compile Include="common/IngestionOutcomeDoer_SSCCorruptionGel.cs" />
     <Compile Include="ThePatches/Harmony_CorruptionGel.cs" />
+    <Compile Include="ThePatches/Harmony_MaintenanceApparelAcquisition.cs" />
     <Compile Include="ThePatches/Harmony_PrisonerWillAndResistance.cs" />
     <Compile Include="common/SSCPnaProductionUtility.cs" />
     <Compile Include="common/SSCPnaProductionAbilityToggleBackend.cs" />

@@ -12,13 +12,13 @@
   </SexSlaveCraft.SSCCorruptionGainDef>
   <SexSlaveCraft.SSCCorruptionGainDef>
     <defName>SSC_CorruptionGain_Partner</defName>
-    <gainPerEventPoints>0.5</gainPerEventPoints>
-    <maxPerScenePoints>2.5</maxPerScenePoints>
+    <gainPerEventPoints>0.2</gainPerEventPoints>
+    <maxPerScenePoints>1</maxPerScenePoints>
   </SexSlaveCraft.SSCCorruptionGainDef>
   <SexSlaveCraft.SSCCorruptionGainDef>
     <defName>SSC_CorruptionGain_SlaveOrgasm</defName>
-    <gainPerEventPoints>0.3</gainPerEventPoints>
-    <maxPerScenePoints>1.5</maxPerScenePoints>
+    <gainPerEventPoints>0.2</gainPerEventPoints>
+    <maxPerScenePoints>1</maxPerScenePoints>
   </SexSlaveCraft.SSCCorruptionGainDef>
   <SexSlaveCraft.SSCCorruptionGainDef>
     <defName>SSC_CorruptionGain_DesireInfestation</defName>

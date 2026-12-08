@@ -30,7 +30,7 @@ namespace SexSlaveCraft
         public int rimTalkMaxGenerationSpeed = 0;
         public string rimTalkTrainingInterruptTemplate = "";
         public bool enableCorruptionDecay = true;
-        public float corruptionDecayPerDay = 0.02f;
+        public float corruptionDecayPerDay = Need_Corruption.DefaultDecayPerDay;
         public bool useOldScoring = false;
 #if SSC_RW17
         private bool enableSlaveBreakdown = true;
@@ -67,7 +67,7 @@ namespace SexSlaveCraft
             Scribe_Values.Look(ref rimTalkMaxGenerationSpeed, "rimTalkMaxGenerationSpeed", 0);
             Scribe_Values.Look(ref rimTalkTrainingInterruptTemplate, "rimTalkTrainingInterruptTemplate", "");
             Scribe_Values.Look(ref enableCorruptionDecay, "enableCorruptionDecay", true);
-            Scribe_Values.Look(ref corruptionDecayPerDay, "corruptionDecayPerDay", 0.02f);
+            Scribe_Values.Look(ref corruptionDecayPerDay, "corruptionDecayPerDay", Need_Corruption.DefaultDecayPerDay);
             Scribe_Values.Look(ref useOldScoring, "useOldScoring", false);
             ExposeMasterQualificationSettings();
             ExposeRestrictionSettings();

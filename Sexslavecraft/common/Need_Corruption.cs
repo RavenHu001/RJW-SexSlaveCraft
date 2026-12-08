@@ -13,6 +13,12 @@ namespace SexSlaveCraft
 {
     public class Need_Corruption : Need
     {
+#if SSC_RW17
+        internal const float DefaultDecayPerDay = 0.10f;
+#else
+        internal const float DefaultDecayPerDay = 0.02f;
+#endif
+
         private float highestCorruptionLevel;
 
         public Need_Corruption(Pawn pawn) : base(pawn)
@@ -263,6 +269,11 @@ namespace SexSlaveCraft
 
         private float CalculateDecayPerDay()
         {
+#if SSC_RW17
+            Need_Sex sexNeed = pawn.needs.TryGetNeed<Need_Sex>();
+            float sexFactor = sexNeed == null ? 1f :
+                def?.GetModExtension<SSCCorruptionDecayExtension>()?.GetSexNeedMultiplier(sexNeed.CurLevel) ?? 1f;
+#else
             float sexLevel = pawn.needs.TryGetNeed<Need_Sex>()?.CurLevel ?? 0.5f;
             float sexFactor = 1f - 1.5f * (sexLevel - 0.8f) * (sexLevel - 0.8f);
             sexFactor = Mathf.Clamp(sexFactor, 0.2f, 1.0f);
@@ -270,6 +281,7 @@ namespace SexSlaveCraft
             CompSexSlaveTraining comp = pawn.TryGetComp<CompSexSlaveTraining>();
             float lastScore = comp?.lastTrainingScore ?? 0f;
             float scoreFactor = Mathf.Clamp(1f - lastScore / 200f, 0.3f, 1.0f);
+#endif
 
             float opinion = 0f;
             Hediff chainForOpinion = pawn.health?.hediffSet?.GetFirstHediffOfDef(
@@ -302,8 +314,12 @@ namespace SexSlaveCraft
                 }
             }
 
-            float baseDecayPerDay = SSCMod.settings?.corruptionDecayPerDay ?? 0.02f;
+            float baseDecayPerDay = SSCMod.settings?.corruptionDecayPerDay ?? DefaultDecayPerDay;
+#if SSC_RW17
+            return baseDecayPerDay * sexFactor * opinionFactor * chainFactor * partFactor * modifier;
+#else
             return baseDecayPerDay * sexFactor * scoreFactor * opinionFactor * chainFactor * partFactor * modifier;
+#endif
         }
 
 #if !SSC_RW17 && !SSC_RITUAL_STAGE_TEST

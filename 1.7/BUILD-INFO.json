@@ -4,13 +4,13 @@
   "binaryOrigin": "rebuilt",
   "sourceVersion": "2.5.4",
   "modVersion": "2.5.4",
-  "sourceCommit": "36ee7d8cf80f90ee4f837d89c3cf5f3a70ff92ff",
+  "sourceCommit": "a01db607acd3d8c552fe0474fbcb6d1bda8ae7f3",
   "sourceWorkingTreeDirty": true,
   "assemblyPath": "1.7/Assemblies/Sexslavecraft.dll",
-  "sha256": "bcd65f71007c4d9564939d876da17beda29548297c03bf8e44f741e6304a5a96",
-  "gameBuild": "1.7.5021 rev1365",
+  "sha256": "012fecdc30e7947c626725a1ba252ff1abbc63dc0e503d6b506b9e2950299097",
+  "gameBuild": "1.7.5028 rev893",
   "gameAssemblyPath": "D:\\STEAM\\steamapps\\common\\RimWorld\\Assembly-CSharp.dll",
-  "gameAssemblySha256": "2cb3c7a43d312f988864d2e8fc17a4e998764bf5fabc67d4c30c8a894c0d9cd9",
+  "gameAssemblySha256": "2c7329071431f108378cc1d2c2b0d2a3dcebd5d3053d7bd4f60684fd00966919",
   "sdkVersion": "10.0.402",
   "references": [
     {

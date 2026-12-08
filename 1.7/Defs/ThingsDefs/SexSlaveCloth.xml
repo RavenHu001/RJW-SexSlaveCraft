@@ -5,8 +5,11 @@
     <description>基础款式的的堕落维持装置，用于保持少女的堕落程度。一定程度上增加堕落值的获取</description>
     <thingClass>Apparel</thingClass>
     <category>Item</category>
-    <tradeability>All</tradeability>
-    <relicChance>1</relicChance>
+    <!-- 暂停正常获取，保留 Def 和旧存档中已有的装备。 -->
+    <tradeability>None</tradeability>
+    <relicChance>0</relicChance>
+    <generateAllowChance>0</generateAllowChance>
+    <generateCommonality>0</generateCommonality>
     <techLevel>Industrial</techLevel>
 
     <!-- 地面/库存贴图 -->
@@ -50,7 +53,7 @@
       <Steel>100</Steel>
     </costList>
 
-    <!-- RecipeMaker：制作半成品 -->
+    <!-- 保留配方标识，供旧存档解析已有订单和半成品。 -->
     <recipeMaker>
       <unfinishedThingDef>UnfinishedApparel</unfinishedThingDef>
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
@@ -60,9 +63,6 @@
       <skillRequirements>
         <Crafting>4</Crafting>
       </skillRequirements>
-      <recipeUsers>
-        <li>ElectricTailoringBench</li>
-      </recipeUsers>
     </recipeMaker>
 
     <!-- 基础属性 -->

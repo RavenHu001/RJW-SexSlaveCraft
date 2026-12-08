@@ -12,8 +12,11 @@
     <description>堕落战斗员的装扮，表面能量附有能量薄膜，能够防御大部分的攻击。全身的战斗媚药注射器能够保证战斗员在战斗中更加亢奋。ps：设计的原型就是yaoki的恶堕战斗员，这里感谢这位佬能带给我灵感（事实上画这衣服的贴图折腾了我一个半月不过还是很感谢）</description>
     <thingClass>Apparel</thingClass>
     <category>Item</category>
-    <tradeability>All</tradeability>
-    <relicChance>1</relicChance>
+    <!-- 暂停正常获取，保留 Def 和旧存档中已有的装备。 -->
+    <tradeability>None</tradeability>
+    <relicChance>0</relicChance>
+    <generateAllowChance>0</generateAllowChance>
+    <generateCommonality>0</generateCommonality>
     <techLevel>Industrial</techLevel>
 
     <!-- 地面/库存贴图 -->
@@ -60,7 +63,7 @@
       <Luciferium>10</Luciferium>
     </costList>
 
-    <!-- RecipeMaker：制作半成品 -->
+    <!-- 保留配方标识，供旧存档解析已有订单和半成品。 -->
     <recipeMaker>
       <unfinishedThingDef>UnfinishedApparel</unfinishedThingDef>
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
@@ -70,9 +73,6 @@
       <skillRequirements>
         <Crafting>8</Crafting>
       </skillRequirements>
-      <recipeUsers>
-        <li>ElectricTailoringBench</li>
-      </recipeUsers>
     </recipeMaker>
 
     <!-- 基础属性 -->

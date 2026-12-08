@@ -13,6 +13,16 @@
     <minIntelligence>Humanlike</minIntelligence>
     <colonistsOnly>false</colonistsOnly>
     <showForCaravanMembers>false</showForCaravanMembers>
+    <modExtensions>
+      <li Class="SexSlaveCraft.SSCCorruptionDecayExtension">
+        <!-- 上限从低到高，取第一个严格高于当前性需求的上限。未匹配时倍率为 1。 -->
+        <sexNeedTiers>
+          <li><belowSexNeed>0.10</belowSexNeed><multiplier>0.50</multiplier></li>
+          <li><belowSexNeed>0.30</belowSexNeed><multiplier>0.70</multiplier></li>
+          <li><belowSexNeed>0.50</belowSexNeed><multiplier>0.90</multiplier></li>
+        </sexNeedTiers>
+      </li>
+    </modExtensions>
   </NeedDef>
   <NeedDef ParentName="DrugAddictionNeedBase">
     <defName>Need_PNA</defName>

@@ -1,5 +1,6 @@
 // AI 辅助生成：实际属性/需求/高潮/原生Scribe；只隔离声效等整场副作用，不仿写事件或催熟算法。
 using System.Reflection;
+using System.Xml;
 using System.Xml.Linq;
 using HarmonyLib;
 using RimWorld;
@@ -78,7 +79,7 @@ internal static partial class Program
                 mutation.Dispose(); Near(.9f, GelWork(p));
                 p.health.RemoveHediff(GelComp(p).parent); Near(1, GelWork(p));
             });
-            GelDecayTests();
+            GelDecayTests(repo);
             Check("gel actual Orgasm counts only actor success and first eligible scene event", () =>
             {
                 var d = GelDriver(); var comp = GelComp(d.pawn); var partner = GelPawn(); GelToggle(partner, true);
@@ -161,7 +162,7 @@ internal static partial class Program
     private static void GelOrgasmSideEffect() { var callback = gelOrgasmCallback; gelOrgasmCallback = null; callback?.Invoke(); }
     private static bool GelCleanupBoundary(JobDriver __instance) { GelFire((JobDriver_Sex)__instance); return false; }
 
-    private static void GelDecayTests()
+    private static void GelDecayTests(string repo)
     {
         Check("gel native NeedInterval multiplies natural decay and preserves global off, zero and old scoring", () =>
         {
@@ -169,9 +170,57 @@ internal static partial class Program
             try
             {
                 SSCMod.settings = new SSCSettings { corruptionDecayPerDay = .2f };
-                var p = GelPawn(); var need = new GelTestCorruption(p); var list = p.needs.AllNeeds; list.Add(need);
+                var xml = new XmlDocument();
+                xml.Load(Path.Combine(repo, "1.7/Defs/NeedDefs/NeedDefs.xml"));
+                var corruptionNode = xml.SelectSingleNode("/Defs/NeedDef[defName='Corruption']");
+                NeedDef LoadCorruptionDef()
+                {
+                    var needDef = DirectXmlToObject.ObjectFromXml<NeedDef>(corruptionNode, false);
+                    needDef.ResolveReferences();
+                    return needDef;
+                }
+
+                var originalDef = LoadCorruptionDef();
+                var p = GelPawn(); var need = new GelTestCorruption(p) { def = originalDef };
+                var list = p.needs.AllNeeds; list.Add(need);
                 need.SetCorruption(.1f); need.NeedInterval(); float normal = .1f - need.CurLevel;
-                Require(normal > 0); GelToggle(p, true); need.SetCorruption(.1f); need.NeedInterval();
+                Require(normal > 0);
+                p.TryGetComp<CompSexSlaveTraining>().lastTrainingScore = 100f;
+                var sexNeed = new Need_Sex(p) { def = new NeedDef { needClass = typeof(Need_Sex) } };
+                list.Add(sexNeed);
+                sexNeed.CurLevel = .5f;
+                need.SetCorruption(.1f); need.NeedInterval();
+                Require(Math.Abs(normal - (.1f - need.CurLevel)) < .0000001f,
+                    "a stored training score and 50% Sex need must use the same decay as an untrained pawn without Sex need");
+                foreach (var (sexLevel, decayFactor) in new[] { (.3f, .9f), (.299f, .7f), (.1f, .7f), (.099f, .5f) })
+                {
+                    sexNeed.CurLevel = sexLevel;
+                    need.SetCorruption(.1f);
+                    need.NeedInterval();
+                    Require(Math.Abs(normal * decayFactor - (.1f - need.CurLevel)) < .0000001f,
+                        $"Sex need at {sexLevel:P1} must reduce decay to {decayFactor:P0}");
+                }
+
+                var firstTier = corruptionNode.SelectSingleNode("modExtensions/li/sexNeedTiers/li[1]");
+                firstTier["belowSexNeed"].InnerText = "0.20";
+                firstTier["multiplier"].InnerText = "0.60";
+                need.def = LoadCorruptionDef();
+                sexNeed.CurLevel = .15f;
+                need.SetCorruption(.1f); need.NeedInterval();
+                Require(Math.Abs(normal * .6f - (.1f - need.CurLevel)) < .0000001f,
+                    "the edited XML threshold and multiplier must affect actual decay");
+
+                firstTier["belowSexNeed"].InnerText = "0.40";
+                need.def = LoadCorruptionDef();
+                Require(need.def.GetModExtension<SSCCorruptionDecayExtension>().ConfigErrors().Any(),
+                    "out-of-order thresholds must report a configuration error");
+                need.SetCorruption(.1f); need.NeedInterval();
+                Require(Math.Abs(normal - (.1f - need.CurLevel)) < .0000001f,
+                    "invalid sex need tiers must fall back to unmodified decay");
+
+                need.def = originalDef;
+                sexNeed.CurLevel = .5f;
+                GelToggle(p, true); need.SetCorruption(.1f); need.NeedInterval();
                 Require(Math.Abs(normal * 2 - (.1f - need.CurLevel)) < 0.0000001f, "active decay must double the baseline");
                 SSCMod.settings.enableCorruptionDecay = false; need.SetCorruption(.1f); need.NeedInterval(); Near(.1f, need.CurLevel);
                 SSCMod.settings.enableCorruptionDecay = true; SSCMod.settings.corruptionDecayPerDay = 0; need.NeedInterval(); Near(.1f, need.CurLevel);

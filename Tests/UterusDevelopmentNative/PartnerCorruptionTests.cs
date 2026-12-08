@@ -55,7 +55,7 @@ internal static partial class Program
                 GelFire(observed); observed.Cleanup(JobCondition.Incompletable); Near(0, need.CurLevel);
                 observed = PartnerInitiator(target, receive); GelFire(observed); GelFire(observed);
                 Near(0, need.CurLevel);
-                observed.Cleanup(JobCondition.InterruptForced); Near(.01f, need.CurLevel);
+                observed.Cleanup(JobCondition.InterruptForced); Near(.004f, need.CurLevel);
             });
             Check("transmission rejects SSC and a source changed during the captured orgasm", () =>
             {
@@ -70,7 +70,7 @@ internal static partial class Program
                 gelOrgasmCallback = () => PartnerInitiator(source, receive);
                 GelFire(receive); receive.Cleanup(JobCondition.InterruptForced); Near(0, need.CurLevel);
                 receive = PartnerReceiver(target, source); PartnerInitiator(source, receive);
-                GelFire(receive); receive.Cleanup(JobCondition.Succeeded); Near(.005f, need.CurLevel);
+                GelFire(receive); receive.Cleanup(JobCondition.Succeeded); Near(.002f, need.CurLevel);
             });
             Check("stacked gains keep independent caps and settle with one write after a scene save", () =>
             {
@@ -86,13 +86,13 @@ internal static partial class Program
                 observed = GelLoad(GelSave(observed), target, hub);
                 for (int i = 0; i < 3; i++) GelFire(observed);
                 Near(0, need.CurLevel);
-                gelAfterCorruptionWrite = () => Near(.09f, need.CurLevel);
-                observed.Cleanup(JobCondition.Succeeded); Near(.09f, need.CurLevel);
+                gelAfterCorruptionWrite = () => Near(.07f, need.CurLevel);
+                observed.Cleanup(JobCondition.Succeeded); Near(.07f, need.CurLevel);
                 Require(gelAfterCorruptionWrite == null);
 
                 var next = PartnerInitiator(target, receive);
                 GelFire(next); next.Cleanup(JobCondition.Succeeded);
-                Near(.108f, need.CurLevel);
+                Near(.084f, need.CurLevel);
             });
             Check("transmission respects disabled Ideology and master immunity without consuming a future scene", () =>
             {
@@ -117,9 +117,9 @@ internal static partial class Program
                 PartnerChain(slave);
                 var need = GelUseNeed(slave); var recipient = GelUseNeed(partner);
                 var side = PartnerReceiver(partner, slave); var act = PartnerInitiator(slave, side);
-                GelFire(act); act.Cleanup(JobCondition.Succeeded); Near(.003f, need.CurLevel); Near(0, recipient.CurLevel);
+                GelFire(act); act.Cleanup(JobCondition.Succeeded); Near(.002f, need.CurLevel); Near(0, recipient.CurLevel);
                 var solo = GelUseDriver(slave); GelFire(solo); solo.Cleanup(JobCondition.InterruptForced);
-                Near(.006f, need.CurLevel);
+                Near(.004f, need.CurLevel);
             });
             Check("blessing counts only the recipient's genuine orgasms, caps at five and settles on interruption", () =>
             {
