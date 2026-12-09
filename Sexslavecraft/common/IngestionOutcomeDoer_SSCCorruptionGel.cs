@@ -45,7 +45,7 @@ namespace SexSlaveCraft
             return frame;
         }
 
-        /// <summary>每份真实摄入至多申请一次；脱离摄入的Doer不重拍凭据，显式直接输入仍可使用Apply。</summary>
+        /// <summary>每份真实摄入至多向通用催眠入口提交一次剂量。</summary>
         internal static bool TryApply(Pawn pawn, Thing item, HediffDef effect, float dose)
         {
             Frame frame = current;
@@ -55,7 +55,7 @@ namespace SexSlaveCraft
                 !SSCPersonalityRuntimeUtility.IsCurrent(pawn, frame.Personality) ||
                 !ReferenceEquals(SSCCorruptionGelEffectUtility.Find(pawn), frame.Owner) || !SSCCorruptionGelEffectUtility.CanReceive(pawn)) return false;
             frame.Claimed = true;
-            return SSCCorruptionGelEffectUtility.Apply(pawn, effect, dose);
+            return SSCCorruptionGelEffectUtility.IsValidEffectDef(effect) && SSCHypnosisUtility.TryApply(pawn, dose);
         }
 
         /// <summary>正常、早退与异常均退栈；嵌套摄入不会覆盖或泄漏外层的原凭据。</summary>

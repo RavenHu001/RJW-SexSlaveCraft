@@ -246,6 +246,7 @@
     <Compile Include="common/Culture/SSCPartnerCorruptionScene.cs" />
     <Compile Include="Hediff/Hediff_SSCCorruptionGelEffect.cs" />
     <Compile Include="common/SSCCorruptionGelEffectUtility.cs" />
+    <Compile Include="common/SSCHypnosisUtility.cs" />
     <Compile Include="common/IngestionOutcomeDoer_SSCCorruptionGel.cs" />
     <Compile Include="ThePatches/Harmony_CorruptionGel.cs" />
     <Compile Include="ThePatches/Harmony_MaintenanceApparelAcquisition.cs" />
