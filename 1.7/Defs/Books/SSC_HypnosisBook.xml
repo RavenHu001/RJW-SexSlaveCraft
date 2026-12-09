@@ -30,6 +30,7 @@
         </verticalGraphic>
         <doers>
           <li Class="SexSlaveCraft.BookOutcomeProperties_SSCHypnosis" />
+          <li Class="BookOutcomeProperties_JoyFactorModifier" />
         </doers>
       </li>
     </comps>
