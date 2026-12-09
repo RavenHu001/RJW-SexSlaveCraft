@@ -1,10 +1,10 @@
 # RJW个人高潮敏感度：第四批简体中文文案交接清单
 
-**整理日期：** 2026-10-27。**当前状态（2026-10-28）：** 维护者已确认[简中v1](RJW个人高潮敏感度简体中文文案稿-v1.md)，44项及四语资源／镜像已落实，首版和后续界面／Stat均已实机验收，见[完成核对](../Completed/个人高潮敏感度系统完成核对.md)。本清单作为资源定位与中文来源依据保留Reference，下方原占位、待写字段和交付要求仅保留起稿时点，不补记逐语言审阅结果。
+**整理日期：** 2026-10-27。**当前状态（2026-10-28）：** 维护者已确认[简中v1](RJW个人高潮敏感度简体中文文案稿-v1.md)，44项及四语资源／镜像已落实，首版和后续界面／Stat均已实机验收，见[完成核对](../../Completed/个人高潮敏感度系统完成核对.md)。本清单作为资源定位与中文来源依据保留Reference，下方原占位、待写字段和交付要求仅保留起稿时点，不补记逐语言审阅结果。
 
-**原交接仅考虑简体中文。** 第27项前三批提交为`b4e5043b`，后续四语与两次验收按各实施记录追溯。界面优化后`SSC_Sensitivity_Summary`、`SSC_Sensitivity_Adjust`、`SSC_Sensitivity_Tip`已停止用于原摘要／按钮前缀／ITab悬浮；旧键与下方原文保留来源和兼容用途。现行接口及展示语义见[接入规范](高潮推进与敏感度接入规范.md)，不将原44项清单当作后续Stat文案的完整清单。
+**原交接仅考虑简体中文。** 第27项前三批提交为`b4e5043b`，后续四语与两次验收按各实施记录追溯。界面优化后`SSC_Sensitivity_Summary`、`SSC_Sensitivity_Adjust`、`SSC_Sensitivity_Tip`已停止用于原摘要／按钮前缀／ITab悬浮；旧键与下方原文保留来源和兼容用途。现行接口及展示语义见[接入规范](../高潮推进与敏感度接入规范.md)，不将原44项清单当作后续Stat文案的完整清单。
 
-[第27项详细规划](../../Design/Archive/RJW个人高潮敏感度调节开发规划.md) · [第三批复核与当前实现](../Completed/高潮敏感度第三批统一推进与余数恢复实现与验证.md#6-提交前复核2026-10-27) · [参考资料入口](README.md)
+[第27项详细规划](../../../Design/Archive/RJW个人高潮敏感度调节开发规划.md) · [第三批复核与当前实现](../../Completed/高潮敏感度第三批统一推进与余数恢复实现与验证.md#6-提交前复核2026-10-27) · [参考资料入口](../README.md)
 
 ## 1. 工作量与文件位置
 
@@ -19,11 +19,11 @@
 
 | 资源 | 简中运行文件 | 对应源码镜像 |
 | --- | --- | --- |
-| Keyed | [SSC_OrgasmSensitivity.xml](../../../1.7/Languages/ChineseSimplified/Keyed/SSC_OrgasmSensitivity.xml) | [同名镜像](../../../Sexslavecraft/Languages/ChineseSimplified/Keyed/SSC_OrgasmSensitivity.xml) |
-| HediffDef注入 | [SSC_OrgasmSensitivity.xml](../../../1.7/Languages/ChineseSimplified/DefInjected/HediffDef/SSC_OrgasmSensitivity.xml) | [同名镜像](../../../Sexslavecraft/Languages/ChineseSimplified/DefInjected/HediffDef/SSC_OrgasmSensitivity.xml) |
-| ThoughtDef注入 | [SSC_OrgasmSensitivity.xml](../../../1.7/Languages/ChineseSimplified/DefInjected/ThoughtDef/SSC_OrgasmSensitivity.xml) | [同名镜像](../../../Sexslavecraft/Languages/ChineseSimplified/DefInjected/ThoughtDef/SSC_OrgasmSensitivity.xml) |
+| Keyed | [SSC_OrgasmSensitivity.xml](../../../../1.7/Languages/ChineseSimplified/Keyed/SSC_OrgasmSensitivity.xml) | [同名镜像](../../../../Sexslavecraft/Languages/ChineseSimplified/Keyed/SSC_OrgasmSensitivity.xml) |
+| HediffDef注入 | [SSC_OrgasmSensitivity.xml](../../../../1.7/Languages/ChineseSimplified/DefInjected/HediffDef/SSC_OrgasmSensitivity.xml) | [同名镜像](../../../../Sexslavecraft/Languages/ChineseSimplified/DefInjected/HediffDef/SSC_OrgasmSensitivity.xml) |
+| ThoughtDef注入 | [SSC_OrgasmSensitivity.xml](../../../../1.7/Languages/ChineseSimplified/DefInjected/ThoughtDef/SSC_OrgasmSensitivity.xml) | [同名镜像](../../../../Sexslavecraft/Languages/ChineseSimplified/DefInjected/ThoughtDef/SSC_OrgasmSensitivity.xml) |
 
-三份镜像不另计创作量。现有基础Def中英文回退、其他语言及其镜像不属于本次简中文案任务；不把它们改成中文。机制取证可读[身体定义](../../../1.7/Defs/HediffDefs/SSC_OrgasmSensitivity.xml)、[思想定义](../../../1.7/Defs/ThoughtDefs/SSC_OrgasmSensitivity.xml)及[界面消费位置](../../../Sexslavecraft/ITab/ITab_SexSlaveTraining.OrgasmSensitivity.cs)。
+三份镜像不另计创作量。现有基础Def中英文回退、其他语言及其镜像不属于本次简中文案任务；不把它们改成中文。机制取证可读[身体定义](../../../../1.7/Defs/HediffDefs/SSC_OrgasmSensitivity.xml)、[思想定义](../../../../1.7/Defs/ThoughtDefs/SSC_OrgasmSensitivity.xml)及[界面消费位置](../../../../Sexslavecraft/ITab/ITab_SexSlaveTraining.OrgasmSensitivity.cs)。
 
 ## 2. 已确认设定与文案边界
 
