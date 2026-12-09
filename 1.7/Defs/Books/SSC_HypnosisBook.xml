@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BookBase">
+    <defName>SSC_HypnosisBook</defName>
+    <label>test book</label>
+    <description>Placeholder description.</description>
+    <graphicData>
+      <texPath>Things/Item/Book/Novel/Novel</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.8</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Item/Book/Novel/Novel</uiIconPath>
+    <statBases>
+      <MarketValue>160</MarketValue>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Book">
+        <nameMaker>SSC_NamerHypnosisBook</nameMaker>
+        <descriptionMaker>SSC_DescriptionHypnosisBook</descriptionMaker>
+        <pickWeight>0.25</pickWeight>
+        <openGraphic>
+          <texPath>Things/Item/Book/Novel/Novel_Open</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>0.7</drawSize>
+        </openGraphic>
+        <verticalGraphic>
+          <texPath>Things/Item/Book/Novel/Novel_Vertical</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <addTopAltitudeBias>true</addTopAltitudeBias>
+        </verticalGraphic>
+        <doers>
+          <li Class="SexSlaveCraft.BookOutcomeProperties_SSCHypnosis" />
+        </doers>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <RulePackDef>
+    <defName>SSC_NamerHypnosisBook</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>title->Test Book</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>SSC_DescriptionHypnosisBook</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>desc->Placeholder description.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+</Defs>
