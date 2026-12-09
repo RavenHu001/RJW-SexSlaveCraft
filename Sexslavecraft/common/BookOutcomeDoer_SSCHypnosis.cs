@@ -1,6 +1,5 @@
 // AI 辅助生成
 using System;
-using System.Globalization;
 using RimWorld;
 using Verse;
 
@@ -34,7 +33,12 @@ namespace SexSlaveCraft
         }
 
         public override string GetBenefitsString(Pawn reader = null)
-            => $" - Hypnosis +{SeverityPerHour.ToString("0.00", CultureInfo.InvariantCulture)}/h";
+        {
+            string rate = SeverityPerHour.ToStringPercent("F0");
+            return "SSC_HypnosisBook_ReadingBenefit".TryTranslate(out var template)
+                ? " - " + template.Formatted(rate)
+                : $" - Hypnosis +{rate}/h";
+        }
 
         // 原版书籍会存下详细简介，旧书也按当前数值配置刷新收益行。
         public override bool BenefitDetailsCanChange(Pawn reader = null) => true;

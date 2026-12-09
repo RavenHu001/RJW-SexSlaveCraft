@@ -49,7 +49,7 @@ internal static partial class Program
                 Require(!string.IsNullOrWhiteSpace(normalBook.Title) && !string.IsNullOrWhiteSpace(normalBook.FlavorUI));
                 var normalReader = GelConsumer();
                 Require(normalBook.ProvidesOutcome(normalReader));
-                Require(normalBook.DescriptionDetailed.Contains("+0.12/h"));
+                Require(normalBook.DescriptionDetailed.Contains("+12%/h"));
                 Require(SSCCorruptionGelEffectUtility.Find(normalReader) == null);
                 normalBook.OnBookReadTick(normalReader, 1250, 1f);
                 normalBook.OnBookReadTick(normalReader, 1875, 1f);
@@ -61,7 +61,7 @@ internal static partial class Program
                 GelDose(legendaryReader);
                 GelDose(legendaryReader);
                 var shared = SSCCorruptionGelEffectUtility.Find(legendaryReader);
-                Require(legendaryBook.DescriptionDetailed.Contains("+0.24/h"));
+                Require(legendaryBook.DescriptionDetailed.Contains("+24%/h"));
                 legendaryBook.OnBookReadTick(legendaryReader, 2500, 1.2f);
                 Near(.9304f, shared.Severity);
                 legendaryBook.OnBookReadTick(legendaryReader, 1000, 1f);
