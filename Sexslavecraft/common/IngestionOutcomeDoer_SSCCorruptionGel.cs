@@ -7,6 +7,7 @@ namespace SexSlaveCraft
 {
     public sealed class IngestionOutcomeDoer_SSCCorruptionGel : IngestionOutcomeDoer
     {
+        // 保留物品 Def 配置的效果引用检查，实际写入的载体由通用入口统一解析。
         public HediffDef effect;
         public float severityPerDose;
         protected override void DoIngestionOutcomeSpecial(Pawn pawn, Thing ingested, int ingestedCount)
@@ -45,7 +46,7 @@ namespace SexSlaveCraft
             return frame;
         }
 
-        /// <summary>每份真实摄入至多申请一次；脱离摄入的Doer不重拍凭据，显式直接输入仍可使用Apply。</summary>
+        /// <summary>同一次原版摄入按实际消耗份数合计剂量，只提交一次。</summary>
         internal static bool TryApply(Pawn pawn, Thing item, HediffDef effect, float dose)
         {
             Frame frame = current;
@@ -55,7 +56,7 @@ namespace SexSlaveCraft
                 !SSCPersonalityRuntimeUtility.IsCurrent(pawn, frame.Personality) ||
                 !ReferenceEquals(SSCCorruptionGelEffectUtility.Find(pawn), frame.Owner) || !SSCCorruptionGelEffectUtility.CanReceive(pawn)) return false;
             frame.Claimed = true;
-            return SSCCorruptionGelEffectUtility.Apply(pawn, effect, dose);
+            return SSCCorruptionGelEffectUtility.IsValidEffectDef(effect) && SSCHypnosisUtility.TryApply(pawn, dose);
         }
 
         /// <summary>正常、早退与异常均退栈；嵌套摄入不会覆盖或泄漏外层的原凭据。</summary>

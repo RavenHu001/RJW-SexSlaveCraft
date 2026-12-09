@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_NamerHypnosisBook.rulePack.rulesStrings>
+    <li>title-&gt;[title_subject] [title_theme]</li>
+    <li>title-&gt;[title_subject] во власти [title_theme]</li>
+    <li>title-&gt;[title_subject]</li>
+    <li>title-&gt;[title_action]</li>
+
+    <li>title_theme-&gt;падения</li>
+    <li>title_theme-&gt;порока</li>
+    <li>title_theme-&gt;разврата</li>
+    <li>title_theme-&gt;греха</li>
+    <li>title_theme-&gt;желания</li>
+    <li>title_theme-&gt;наслаждения</li>
+    <li>title_theme-&gt;покорности</li>
+    <li>title_theme-&gt;экстаза</li>
+    <li>title_theme-&gt;наваждения</li>
+    <li>title_theme-&gt;чужой воли</li>
+
+    <li>title_subject-&gt;Бездна</li>
+    <li>title_subject-&gt;Книга</li>
+    <li>title_subject-&gt;Пир</li>
+    <li>title_subject-&gt;Молитва</li>
+    <li>title_subject-&gt;Вкус</li>
+    <li>title_subject-&gt;Цепи</li>
+    <li>title_subject-&gt;Первый урок</li>
+    <li>title_subject-&gt;Стихи</li>
+    <li>title_subject-&gt;Исповедь</li>
+    <li>title_subject-&gt;Сон</li>
+
+    <li>title_action-&gt;Жить в рабстве</li>
+    <li>title_action-&gt;Обрести покой в рабстве</li>
+    <li>title_action-&gt;Стать рабом по своей воле</li>
+    <li>title_action-&gt;Преклонить колени перед бездной</li>
+    <li>title_action-&gt;Отдать себя без остатка</li>
+    <li>title_action-&gt;Утонуть в наслаждении</li>
+  </SSC_NamerHypnosisBook.rulePack.rulesStrings>
+
+  <SSC_DescriptionHypnosisBook.rulePack.rulesStrings>
+    <li>desc-&gt;Эта запретная книга, написанная [book_style], рассказывает, как [character] [plot]. [review] [publication]</li>
+    <li>desc-&gt;В этой запретной книге, написанной [book_style], [writer] рассказывает, как [character] [experience]. [review] [publication]</li>
+
+    <li>book_style(quality==0)-&gt;сухо и безжизненно</li>
+    <li>book_style(quality==1)-&gt;путано и косноязычно</li>
+    <li>book_style(quality==2)-&gt;поверхностно</li>
+    <li>book_style(quality==3)-&gt;откровенно и чувственно</li>
+    <li>book_style(quality==4)-&gt;томительно чувственно</li>
+    <li>book_style(quality==5)-&gt;с пронзительной точностью</li>
+    <li>book_style(quality==6)-&gt;завораживающе</li>
+
+    <li>character-&gt;секс-раб на выучке</li>
+    <li>character-&gt;девушка, противящаяся развращению,</li>
+    <li>character-&gt;человек, жаждущий покориться,</li>
+    <li>character-&gt;женщина, добровольно принявшая рабство,</li>
+    <li>character-&gt;наставник, держащий цепи,</li>
+    <li>character-&gt;путник, потерявший себя в экстазе,</li>
+
+    <li>plot-&gt;всё глубже увязает между сопротивлением и покорностью</li>
+    <li>plot-&gt;постепенно начинает считать подчинение естественным</li>
+    <li>plot-&gt;ищет удовольствия в роли чужой игрушки, пока покорность не становится желанной</li>
+    <li>plot-&gt;сопротивляется развращению, но в конце концов сдаётся в экстазе</li>
+    <li>plot-&gt;теряет свободу и уже не может жить без цепей</li>
+    <li>plot-&gt;теряет себя с каждым новым оргазмом</li>
+
+    <li>experience-&gt;проходит путь от сопротивления до добровольного падения</li>
+    <li>experience-&gt;проводит всю жизнь в дрессировке, услужении и на коленях</li>
+    <li>experience-&gt;годами не знает ничего, кроме оргазмов и покорности</li>
+    <li>experience-&gt;под рукой хозяина постепенно привыкает к рабству</li>
+    <li>experience-&gt;проживает день за днём до падения и после него</li>
+    <li>experience-&gt;видит порочный сон, от которого невозможно очнуться</li>
+
+    <li>writer-&gt;секс-раб, пожелавший остаться безымянным,</li>
+    <li>writer-&gt;наставник в отставке</li>
+    <li>writer-&gt;анонимный автор</li>
+    <li>writer-&gt;человек, уверяющий, что знает это по себе,</li>
+
+    <li>review(quality[greater_than]4)-&gt;Книга [praise]. [praise_extra].</li>
+    <li>review(quality[less_than]5,quality[greater_than]1)-&gt;Книга [mixed], но [mixed_extra].</li>
+    <li>review(quality[less_than]2)-&gt;Книга [criticism], и [criticism_extra].</li>
+
+    <li>praise-&gt;завораживает</li>
+    <li>praise-&gt;говорит о желании с редкой проникновенностью</li>
+    <li>praise-&gt;на каждой странице находит в падении соблазнительную красоту</li>
+    <li>praise-&gt;откровенна до непристойности, но нигде не впадает в пошлость</li>
+
+    <li>praise_extra-&gt;В ней нет ни одного лишнего слова</li>
+    <li>praise_extra-&gt;Сюжет прост, но каждая строка бьёт в цель</li>
+    <li>praise_extra-&gt;С каждой страницей текст набирает глубину, а в финале особенно чувствуется мастерство</li>
+
+    <li>mixed-&gt;местами умеет увлечь</li>
+    <li>mixed-&gt;написана в целом сносно</li>
+    <li>mixed-&gt;рассказывает о развращении довольно чувственно</li>
+
+    <li>mixed_extra-&gt;сюжета почти нет, и всё держится на слоге</li>
+    <li>mixed_extra-&gt;от начала до конца повторяется одно и то же</li>
+    <li>mixed_extra-&gt;кроме откровенности, в ней мало достоинств</li>
+    <li>mixed_extra-&gt;сцены оргазма написаны словно под копирку</li>
+
+    <li>criticism-&gt;суха и совсем не возбуждает</li>
+    <li>criticism-&gt;похожа на наскоро склеенную подборку непристойностей</li>
+    <li>criticism-&gt;читается как неуклюжая копия пособия по дрессировке</li>
+
+    <li>criticism_extra-&gt;местами невозможно разобрать даже смысл фразы</li>
+    <li>criticism_extra-&gt;автор не справляется даже с простейшей непристойностью</li>
+    <li>criticism_extra-&gt;самые важные места написаны наспех</li>
+
+    <!-- В оригинальной русской дате уже есть точка в сокращении «г.». -->
+    <li>publication-&gt;</li>
+    <li>publication-&gt;Рукопись, вероятно, завершена около [date]</li>
+    <li>publication-&gt;Книга написана примерно [date]</li>
+  </SSC_DescriptionHypnosisBook.rulePack.rulesStrings>
+</LanguageData>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BookBase">
+    <defName>SSC_HypnosisBook</defName>
+    <label>book of depravity</label>
+    <description>A forbidden book filled with lewd writing. Its readers slip unawares into a dream of depravity and linger there, unwilling to wake.</description>
+    <graphicData>
+      <texPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.8</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook</uiIconPath>
+    <statBases>
+      <MarketValue>160</MarketValue>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Book">
+        <nameMaker>SSC_NamerHypnosisBook</nameMaker>
+        <descriptionMaker>SSC_DescriptionHypnosisBook</descriptionMaker>
+        <pickWeight>0.25</pickWeight>
+        <openGraphic>
+          <texPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook_Open</texPath>
+          <graphicClass>SexSlaveCraft.Graphic_SSCHypnosisBookOpen</graphicClass>
+          <drawSize>0.7</drawSize>
+        </openGraphic>
+        <verticalGraphic>
+          <texPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook_Vertical</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <addTopAltitudeBias>true</addTopAltitudeBias>
+        </verticalGraphic>
+        <doers>
+          <li Class="SexSlaveCraft.BookOutcomeProperties_SSCHypnosis" />
+          <li Class="BookOutcomeProperties_JoyFactorModifier" />
+        </doers>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <RulePackDef>
+    <defName>SSC_NamerHypnosisBook</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>title-&gt;The [title_subject] of [title_theme]</li>
+        <li>title-&gt;[title_theme]'s [title_subject]</li>
+        <li>title-&gt;[title_subject]</li>
+        <li>title-&gt;[title_action]</li>
+
+        <li>title_theme-&gt;Ruin</li>
+        <li>title_theme-&gt;Corruption</li>
+        <li>title_theme-&gt;Depravity</li>
+        <li>title_theme-&gt;Transgression</li>
+        <li>title_theme-&gt;Desire</li>
+        <li>title_theme-&gt;Pleasure</li>
+        <li>title_theme-&gt;Submission</li>
+        <li>title_theme-&gt;Ecstasy</li>
+        <li>title_theme-&gt;Delirium</li>
+        <li>title_theme-&gt;Domination</li>
+
+        <li>title_subject-&gt;Abyss</li>
+        <li>title_subject-&gt;Book</li>
+        <li>title_subject-&gt;Feast</li>
+        <li>title_subject-&gt;Prayer</li>
+        <li>title_subject-&gt;Taste</li>
+        <li>title_subject-&gt;Chains</li>
+        <li>title_subject-&gt;First Lesson</li>
+        <li>title_subject-&gt;Verses</li>
+        <li>title_subject-&gt;Confession</li>
+        <li>title_subject-&gt;Dream</li>
+
+        <li>title_action-&gt;Live as a Slave</li>
+        <li>title_action-&gt;Find Contentment in Slavery</li>
+        <li>title_action-&gt;Choose Submission</li>
+        <li>title_action-&gt;Kneel Before the Abyss</li>
+        <li>title_action-&gt;Give Yourself Up</li>
+        <li>title_action-&gt;Drown in Pleasure</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>SSC_DescriptionHypnosisBook</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>desc-&gt;This [book_style] forbidden book tells how [character] [plot]. [review] [publication]</li>
+        <li>desc-&gt;In this [book_style] forbidden book, [writer] recounts how [character] [experience]. [review] [publication]</li>
+
+        <li>book_style(quality==0)-&gt;lifeless</li>
+        <li>book_style(quality==1)-&gt;clumsily written</li>
+        <li>book_style(quality==2)-&gt;shallow</li>
+        <li>book_style(quality==3)-&gt;unabashedly erotic</li>
+        <li>book_style(quality==4)-&gt;achingly sensual</li>
+        <li>book_style(quality==5)-&gt;piercingly intimate</li>
+        <li>book_style(quality==6)-&gt;spellbinding</li>
+
+        <li>character-&gt;a sex slave in training</li>
+        <li>character-&gt;a young woman resisting corruption</li>
+        <li>character-&gt;someone who longs to be dominated</li>
+        <li>character-&gt;a woman who willingly becomes a slave</li>
+        <li>character-&gt;a trainer who holds the chains</li>
+        <li>character-&gt;a traveler adrift in ecstasy</li>
+
+        <li>plot-&gt;sinks ever deeper between resistance and submission</li>
+        <li>plot-&gt;comes to take domination for granted</li>
+        <li>plot-&gt;chases the pleasure of being used until they are willing to surrender</li>
+        <li>plot-&gt;fights against corruption until a final climax sweeps away their resistance</li>
+        <li>plot-&gt;goes from living free to being unable to bear life without chains</li>
+        <li>plot-&gt;loses all sense of self in one climax after another</li>
+
+        <li>experience-&gt;goes from resistance to willing surrender</li>
+        <li>experience-&gt;spends a lifetime being trained, used, and kept on their knees</li>
+        <li>experience-&gt;spends years knowing nothing but ecstasy and submission</li>
+        <li>experience-&gt;is slowly trained into slavery by a master</li>
+        <li>experience-&gt;lives through each day leading up to and following their fall</li>
+        <li>experience-&gt;is trapped in a lewd dream they cannot wake from</li>
+
+        <li>writer-&gt;a sex slave who withholds their name</li>
+        <li>writer-&gt;a retired trainer</li>
+        <li>writer-&gt;an anonymous writer</li>
+        <li>writer-&gt;a writer who claims to know from experience</li>
+
+        <li>review(quality[greater_than]4)-&gt;The book [praise]. [praise_extra].</li>
+        <li>review(quality[less_than]5,quality[greater_than]1)-&gt;The book [mixed], but [mixed_extra].</li>
+        <li>review(quality[less_than]2)-&gt;The book [criticism], and [criticism_extra].</li>
+
+        <li>praise-&gt;is utterly captivating</li>
+        <li>praise-&gt;captures desire so vividly it gets under the skin</li>
+        <li>praise-&gt;is steeped in the beauty of depravity on every page</li>
+        <li>praise-&gt;is lewd from cover to cover without ever lapsing into vulgarity</li>
+
+        <li>praise_extra-&gt;There is not a wasted word</li>
+        <li>praise_extra-&gt;The plot is thin, but every line lands where it should</li>
+        <li>praise_extra-&gt;The writing deepens as it goes, and the ending shows real skill</li>
+
+        <li>mixed-&gt;has a few enticing passages</li>
+        <li>mixed-&gt;shows some skill at the sentence level</li>
+        <li>mixed-&gt;gives its depraved subject a certain sensuality</li>
+
+        <li>mixed_extra-&gt;the prose carries what little plot there is</li>
+        <li>mixed_extra-&gt;it repeats the same idea from beginning to end</li>
+        <li>mixed_extra-&gt;it has little to offer beyond its explicitness</li>
+        <li>mixed_extra-&gt;its scenes of climax all read much the same</li>
+
+        <li>criticism-&gt;is too dry to stir any desire</li>
+        <li>criticism-&gt;reads like a hasty patchwork of smut</li>
+        <li>criticism-&gt;is as stiff as a copied training manual</li>
+
+        <li>criticism_extra-&gt;its sentences barely make sense</li>
+        <li>criticism_extra-&gt;it fails even as simple smut</li>
+        <li>criticism_extra-&gt;it rushes through every scene that matters</li>
+
+        <li>publication-&gt;</li>
+        <li>publication-&gt;The manuscript probably dates from around [date].</li>
+        <li>publication-&gt;The book was written around [date].</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+</Defs>

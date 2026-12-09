@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_NamerHypnosisBook.rulePack.rulesStrings>
+    <li>title-&gt;[title_theme]的[title_subject]</li>
+    <li>title-&gt;[title_theme]之[title_subject]</li>
+    <li>title-&gt;[title_subject]</li>
+    <li>title-&gt;[title_action]</li>
+
+    <li>title_theme-&gt;沉沦</li>
+    <li>title_theme-&gt;堕落</li>
+    <li>title_theme-&gt;淫堕</li>
+    <li>title_theme-&gt;背德</li>
+    <li>title_theme-&gt;欲望</li>
+    <li>title_theme-&gt;欢愉</li>
+    <li>title_theme-&gt;臣服</li>
+    <li>title_theme-&gt;高潮</li>
+    <li>title_theme-&gt;迷梦</li>
+    <li>title_theme-&gt;被支配</li>
+
+    <li>title_subject-&gt;深渊</li>
+    <li>title_subject-&gt;书</li>
+    <li>title_subject-&gt;宴</li>
+    <li>title_subject-&gt;祷词</li>
+    <li>title_subject-&gt;滋味</li>
+    <li>title_subject-&gt;锁链</li>
+    <li>title_subject-&gt;第一课</li>
+    <li>title_subject-&gt;诗篇</li>
+    <li>title_subject-&gt;自白</li>
+    <li>title_subject-&gt;梦</li>
+
+    <li>title_action-&gt;以身为奴</li>
+    <li>title_action-&gt;安于为奴</li>
+    <li>title_action-&gt;甘愿为奴</li>
+    <li>title_action-&gt;跪进深渊</li>
+    <li>title_action-&gt;献出自己</li>
+    <li>title_action-&gt;溺于欢愉</li>
+  </SSC_NamerHypnosisBook.rulePack.rulesStrings>
+
+  <SSC_DescriptionHypnosisBook.rulePack.rulesStrings>
+    <li>desc-&gt;这本[book_style]的禁书，讲述了[character][plot]的故事。[review][publication]</li>
+    <li>desc-&gt;在这本[book_style]的禁书里，[writer]以[character]为主角，记下了[experience]。[review][publication]</li>
+
+    <li>book_style(quality==0)-&gt;味同嚼蜡</li>
+    <li>book_style(quality==1)-&gt;词不达意</li>
+    <li>book_style(quality==2)-&gt;浮于皮肉</li>
+    <li>book_style(quality==3)-&gt;香艳直白</li>
+    <li>book_style(quality==4)-&gt;缠绵入髓</li>
+    <li>book_style(quality==5)-&gt;字字入骨</li>
+    <li>book_style(quality==6)-&gt;勾魂摄魄</li>
+
+    <li>character-&gt;一个被调教的性奴</li>
+    <li>character-&gt;一名抗拒堕落的少女</li>
+    <li>character-&gt;一个渴求被支配的人</li>
+    <li>character-&gt;一位甘愿为奴的妇人</li>
+    <li>character-&gt;一名执链的调教师</li>
+    <li>character-&gt;一个在高潮里迷失自己的旅人</li>
+
+    <li>plot-&gt;如何在抗拒与臣服之间越陷越深</li>
+    <li>plot-&gt;如何一步步把被支配活成了天经地义</li>
+    <li>plot-&gt;如何追寻被使用的欢愉，直到心甘情愿</li>
+    <li>plot-&gt;如何挣扎着抗拒堕落，却在高潮里彻底沉沦</li>
+    <li>plot-&gt;如何从一个自由人变成离不了锁链的奴</li>
+    <li>plot-&gt;如何在一次次高潮里丢掉自己</li>
+
+    <li>experience-&gt;一段从抗拒到甘愿沉沦的经历</li>
+    <li>experience-&gt;被调教、被使用、长跪不起的一生</li>
+    <li>experience-&gt;一段只有高潮与臣服的往事</li>
+    <li>experience-&gt;被主人一点点驯成奴的过程</li>
+    <li>experience-&gt;堕落前后的每一天</li>
+    <li>experience-&gt;一场醒不来的淫梦</li>
+
+    <li>writer-&gt;一名不愿留名的性奴</li>
+    <li>writer-&gt;一位退了休的调教师</li>
+    <li>writer-&gt;一位匿名作者</li>
+    <li>writer-&gt;一个自称「过来人」的人</li>
+
+    <li>review(quality[greater_than]4)-&gt;这本书[praise]。[praise_extra]。</li>
+    <li>review(quality[less_than]5,quality[greater_than]1)-&gt;这本书[mixed]，[mixed_extra]。</li>
+    <li>review(quality[less_than]2)-&gt;这本书[criticism]，[criticism_extra]。</li>
+
+    <li>praise-&gt;写得勾魂摄魄</li>
+    <li>praise-&gt;把欲望写到了骨头里</li>
+    <li>praise-&gt;每一页都浸着堕落之美</li>
+    <li>praise-&gt;通篇淫靡却毫不下作</li>
+
+    <li>praise_extra-&gt;字句间没有一处冗余</li>
+    <li>praise_extra-&gt;情节虽薄，每一笔都落在要害上</li>
+    <li>praise_extra-&gt;越写越深，收尾处尤见功力</li>
+
+    <li>mixed-&gt;有些段落写得撩人</li>
+    <li>mixed-&gt;单看文笔不算差</li>
+    <li>mixed-&gt;写的是淫堕，文字也算缠绵</li>
+
+    <li>mixed_extra-&gt;但情节几乎没有，全靠字句撑着</li>
+    <li>mixed_extra-&gt;但通篇重复着同一件事</li>
+    <li>mixed_extra-&gt;但除了露骨之外乏善可陈</li>
+    <li>mixed_extra-&gt;但高潮场面翻来覆去就那么几笔</li>
+
+    <li>criticism-&gt;写得干瘪，半点催不起兴致</li>
+    <li>criticism-&gt;像东拼西凑的淫词堆砌</li>
+    <li>criticism-&gt;读来生硬，如同照抄的调教手册</li>
+
+    <li>criticism_extra-&gt;而且句子读都读不通</li>
+    <li>criticism_extra-&gt;而且连最基础的下流都写不好</li>
+    <li>criticism_extra-&gt;而且一到关键处就草草带过</li>
+
+    <li>publication-&gt;</li>
+    <li>publication-&gt;约成书于[date]。</li>
+    <li>publication-&gt;在[date]前后写成。</li>
+  </SSC_DescriptionHypnosisBook.rulePack.rulesStrings>
+</LanguageData>

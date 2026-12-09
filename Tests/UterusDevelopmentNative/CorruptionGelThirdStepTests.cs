@@ -72,17 +72,29 @@ internal static partial class Program
                 Near(-1f, decay.SeverityChangePerDay());
                 Near(8.4f, effect.Severity / -decay.SeverityChangePerDay() * 24f);
             });
-            Check("gel doses stack on one owner and native merge caps the severity", () =>
+            Check("gel and the shared hypnosis entry stack on one owner with the native severity cap", () =>
             {
                 var p = GelConsumer(); GelDose(p);
                 var effect = SSCCorruptionGelEffectUtility.Find(p);
-                GelDose(p); Require(ReferenceEquals(effect, SSCCorruptionGelEffectUtility.Find(p)));
-                Near(.70f, effect.Severity); Equal(1, effect.CurStageIndex);
                 var incoming = HediffMaker.MakeHediff(gelEffect, p); incoming.Severity = .35f;
                 p.health.AddHediff(incoming);
+                Near(.70f, effect.Severity); Equal(1, effect.CurStageIndex);
+                Require(SSCHypnosisUtility.TryApply(p, .35f));
+                Require(ReferenceEquals(effect, SSCCorruptionGelEffectUtility.Find(p)));
                 Near(1f, effect.Severity); Equal(2, effect.CurStageIndex);
                 Equal(1, p.health.hediffSet.hediffs.Count(h => h.def == gelEffect));
                 Near(2.5f, SSCOrgasmFrequencyUtility.GetMultiplier(p)); Near(.50f, effect.PainFactor);
+            });
+            Check("gel with an invalid configured effect consumes a dose without applying shared hypnosis", () =>
+            {
+                var p = GelConsumer(); var item = ThingMaker.MakeThing(product); item.stackCount = 2;
+                var outcome = product.ingestible.outcomeDoers.OfType<IngestionOutcomeDoer_SSCCorruptionGel>().Single();
+                HediffDef originalEffect = outcome.effect;
+                outcome.effect = gelIngestionObserver;
+                try { item.Ingested(p, 1f); }
+                finally { outcome.effect = originalEffect; }
+                Equal(1, item.stackCount);
+                Require(SSCCorruptionGelEffectUtility.Find(p) == null);
             });
             Check("gel pre-Doer health replacement cannot receive an old ingestion dose", () =>
             {
@@ -242,6 +254,7 @@ internal static partial class Program
                 AccessTools.Method(typeof(RabbitCloneUtility), "CopySscHediffsFromSource").Invoke(null, new object[] { source, clone });
                 Require(ReferenceEquals(own, SSCCorruptionGelEffectUtility.Find(clone))); Near(.12f, own.Severity);
             });
+            HypnosisBookTests(repo, harmony);
             HypnosisWardenTests(repo);
             GelFourthStepTests(repo, harmony);
         }

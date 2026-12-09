@@ -13,10 +13,13 @@ namespace SexSlaveCraft
 
         public static bool IsEffectDef(HediffDef def) => IsEffectDef(def?.defName);
         public static bool IsEffectDef(string name) => name == EffectDefName;
+        internal static bool IsValidEffectDef(HediffDef def)
+            => IsEffectDef(def) && def.hediffClass == typeof(Hediff_SSCCorruptionGelEffect);
+
         public static Hediff_SSCCorruptionGelEffect Find(Pawn pawn)
             => pawn?.health?.hediffSet?.hediffs.FirstOrDefault(h => h.pawn == pawn && IsEffectDef(h.def)) as Hediff_SSCCorruptionGelEffect;
 
-        /// <summary>首版沿类人服药范围，不要求SSC身份、锁链、生产能力或恶堕／心情需求。</summary>
+        /// <summary>共用催眠作用于存活、健康跟踪器仍归自身所有的类人身体。</summary>
         private static bool IsValidBody(Pawn pawn) => pawn != null && !pawn.Dead && !pawn.Destroyed && !pawn.Discarded &&
             pawn.RaceProps?.Humanlike == true && pawn.health?.hediffSet?.pawn == pawn;
         internal static bool CanReceive(Pawn pawn) => IsValidBody(pawn) && !SSCIdentityUtility.IsMaster(pawn) &&
@@ -65,8 +68,7 @@ namespace SexSlaveCraft
         {
             if (Scribe.mode != LoadSaveMode.Inactive || !IsValidBody(pawn)) return false;
             if (SSCIdentityUtility.IsMaster(pawn)) { RefreshBodyState(pawn); return false; }
-            if (!CanReceive(pawn) || !IsEffectDef(effectDef) || effectDef.hediffClass != typeof(Hediff_SSCCorruptionGelEffect) ||
-                !float.IsFinite(dose) || dose <= 0f) return false;
+            if (!CanReceive(pawn) || !IsValidEffectDef(effectDef) || !float.IsFinite(dose) || dose <= 0f) return false;
             Pawn_HealthTracker health = pawn.health;
             var training = pawn.TryGetComp<CompSexSlaveTraining>();
             object personality = SSCPersonalityRuntimeUtility.Capture(pawn);
