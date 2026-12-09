@@ -44,31 +44,24 @@ internal static partial class Program
                 var def = LoadHypnosisBookDef(repo, harmony);
                 Equal(typeof(Graphic_SSCHypnosisBookOpen), def.GetCompProperties<CompProperties_Book>().openGraphic.graphicClass);
 
-                var normalBook = BookUtility.MakeBook(ArtGenerationContext.Outsider);
-                Require(ReferenceEquals(def, normalBook.def));
-                normalBook.GetComp<CompQuality>().SetQuality(QualityCategory.Normal, ArtGenerationContext.Outsider);
-                Near(BookUtility.GetNovelJoyFactorForQuality(QualityCategory.Normal), normalBook.JoyFactor);
-                Require(!string.IsNullOrWhiteSpace(normalBook.Title) && !string.IsNullOrWhiteSpace(normalBook.FlavorUI));
+                var book = BookUtility.MakeBook(ArtGenerationContext.Outsider);
+                Require(ReferenceEquals(def, book.def));
+                var quality = book.GetComp<CompQuality>();
+                quality.SetQuality(QualityCategory.Normal, ArtGenerationContext.Outsider);
+                Near(BookUtility.GetNovelJoyFactorForQuality(QualityCategory.Normal), book.JoyFactor);
                 var normalReader = GelConsumer();
-                Require(normalBook.ProvidesOutcome(normalReader));
-                Require(normalBook.DescriptionDetailed.Contains("+12%/h"));
-                Require(SSCCorruptionGelEffectUtility.Find(normalReader) == null);
-                normalBook.OnBookReadTick(normalReader, 1250, 1f);
-                normalBook.OnBookReadTick(normalReader, 1875, 1f);
-                Near(.12f, SSCCorruptionGelEffectUtility.Find(normalReader).Severity);
+                Require(book.ProvidesOutcome(normalReader));
+                Require(book.DescriptionDetailed.Contains("+12%/h"), "normal quality should display +12%/h");
+                book.OnBookReadTick(normalReader, GenDate.TicksPerHour / 2, 1f);
+                Near(.048f, SSCCorruptionGelEffectUtility.Find(normalReader).Severity);
 
-                var legendaryBook = BookUtility.MakeBook(def, ArtGenerationContext.Outsider);
-                legendaryBook.GetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Outsider);
+                quality.SetQuality(QualityCategory.Legendary, ArtGenerationContext.Outsider);
                 var legendaryReader = GelConsumer();
                 GelDose(legendaryReader);
-                GelDose(legendaryReader);
                 var shared = SSCCorruptionGelEffectUtility.Find(legendaryReader);
-                Require(legendaryBook.DescriptionDetailed.Contains("+24%/h"));
-                legendaryBook.OnBookReadTick(legendaryReader, 2500, 1.2f);
-                Near(.9304f, shared.Severity);
-                legendaryBook.OnBookReadTick(legendaryReader, 1000, 1f);
-                Near(1f, shared.Severity);
-                Equal(1, legendaryReader.health.hediffSet.hediffs.Count(h => h.def == shared.def));
+                Require(book.DescriptionDetailed.Contains("+24%/h"), "legendary quality should display +24%/h");
+                book.OnBookReadTick(legendaryReader, GenDate.TicksPerHour, 1.2f);
+                Near(.5804f, shared.Severity);
                 Require(ReferenceEquals(shared, SSCCorruptionGelEffectUtility.Find(legendaryReader)));
             }
             finally

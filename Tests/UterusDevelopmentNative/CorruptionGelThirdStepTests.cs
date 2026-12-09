@@ -76,11 +76,11 @@ internal static partial class Program
             {
                 var p = GelConsumer(); GelDose(p);
                 var effect = SSCCorruptionGelEffectUtility.Find(p);
-                Require(SSCHypnosisUtility.TryApply(p, .35f));
-                Require(ReferenceEquals(effect, SSCCorruptionGelEffectUtility.Find(p)));
-                Near(.70f, effect.Severity); Equal(1, effect.CurStageIndex);
                 var incoming = HediffMaker.MakeHediff(gelEffect, p); incoming.Severity = .35f;
                 p.health.AddHediff(incoming);
+                Near(.70f, effect.Severity); Equal(1, effect.CurStageIndex);
+                Require(SSCHypnosisUtility.TryApply(p, .35f));
+                Require(ReferenceEquals(effect, SSCCorruptionGelEffectUtility.Find(p)));
                 Near(1f, effect.Severity); Equal(2, effect.CurStageIndex);
                 Equal(1, p.health.hediffSet.hediffs.Count(h => h.def == gelEffect));
                 Near(2.5f, SSCOrgasmFrequencyUtility.GetMultiplier(p)); Near(.50f, effect.PainFactor);
