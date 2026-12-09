@@ -2,9 +2,15 @@
 
 **SSC 2.5.4 guide for RimWorld 1.7.** The package includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
-[2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+[Book of Depravity (1.7 main)](#ssc-hypnosis-book) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
 
 
+
+<a id="ssc-hypnosis-book"></a>
+
+## Book of Depravity (1.7 main after 2.5.4)
+
+The Book of Depravity joined the RimWorld 1.7 main branch after SSC 2.5.4 was released. It uses vanilla bookshelves, reading controls, and the novel recreation bonus. For autonomous reading, allow this book type in the pawn's reading policy. Eligible readers accumulate depravity hypnosis, sharing the same condition and severity cap as Depravity Gel. The book's details show its base rate per effective reading hour, from 6% to 24% depending on quality. [Implementation and acceptance records](Docs/Development/Completed/书籍催眠/README.md)
 
 <a id="ssc-254"></a>
 

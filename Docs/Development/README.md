@@ -4,6 +4,8 @@
 
 [文档总索引](../README.md) · [2.5.4 版本说明](../Releases/2.5.4/2.5.4发布说明.md) · [开发日志](开发更新记录.md)
 
+2.5.4 发布后合入主线的 1.7 功能从[开发验收索引](Completed/README.md#ssc-post-254-completed)查阅。 [书籍催眠完成索引](Completed/书籍催眠/README.md)
+
 ## 按任务选择资料
 
 | 任务 | 入口与阅读顺序 |

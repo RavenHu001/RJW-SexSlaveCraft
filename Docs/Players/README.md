@@ -4,6 +4,8 @@
 
 These guides cover **SSC 2.5.4 for RimWorld 1.7**. The same package includes SSC 2.4.1 for RimWorld 1.6.
 
+1.7 主线在 2.5.4 发布后加入淫堕之书。 [中文机制](../../机制详解.md#ssc-hypnosis-book) · [English guide](../../PLAYER_GUIDE_EN.md#ssc-hypnosis-book)
+
 [项目首页](../../README.md) · [文档总索引](../README.md) · [双语模组介绍](../模组介绍.md) · [下载 / Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
 ## 中文阅读顺序

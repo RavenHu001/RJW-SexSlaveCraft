@@ -6,7 +6,7 @@
 
 按需求编号查[已完成需求清单](已交付开发索引与历史更新.md#ssc-completed-requirements)，按版本查[实施与验收](../../Development/Completed/README.md)。历次设计归属和原时点更新摘录见[已交付开发索引与历史更新](已交付开发索引与历史更新.md)。
 
-2026-12-09，第 5 项催眠书分支交付通用入口、原版式书种、四语文库和专用美术。 [首批归档设计](书籍催眠首批开发规划.md) · [书籍催眠验收](../../Development/Completed/书籍催眠/README.md)
+2026-12-09，第 5 项的催眠书随 PR #54 合入 `main`，涵盖通用入口、原版式书种、四语文库和专用美术。 [首批归档设计](书籍催眠首批开发规划.md) · [书籍催眠完成索引](../../Development/Completed/书籍催眠/README.md)
 
 第 5 项的四条来源共用场末结算，已通过 1.7 实机验收，并随 PR #53 合入 `main`。 [归档设计](非调教恶堕来源统一结算设计.md) · [实机验收](../../Development/Completed/恶堕结算/非调教恶堕统一结算实施与验收.md#ssc-unified-corruption-runtime-acceptance)
 
