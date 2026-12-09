@@ -26,7 +26,7 @@ internal static partial class Program
                 new[] { typeof(string), typeof(Dictionary<string, string>) });
             var authorBoundary = new HarmonyMethod(typeof(Program), nameof(BookAuthorBoundary));
             var ruleBoundary = new HarmonyMethod(typeof(Program), nameof(BookAuthorRulesBoundary));
-            // 占位书名无需原世界的随机作者。保留原版书籍生成及语法解析。
+            // 独立宿主用空作者上下文，保留实际规则包的原版随机生成和语法解析。
             harmony.Patch(author, prefix: authorBoundary);
             harmony.Patch(authorRules, prefix: ruleBoundary);
             try
@@ -42,10 +42,12 @@ internal static partial class Program
                 RulePackDefOf.ArtDescriptionUtility_Global = emptyRules;
                 RulePackDefOf.GlobalUtility = emptyRules;
                 var def = LoadHypnosisBookDef(repo, harmony);
+                Equal(typeof(Graphic_SSCHypnosisBookOpen), def.GetCompProperties<CompProperties_Book>().openGraphic.graphicClass);
 
                 var normalBook = BookUtility.MakeBook(ArtGenerationContext.Outsider);
                 Require(ReferenceEquals(def, normalBook.def));
                 normalBook.GetComp<CompQuality>().SetQuality(QualityCategory.Normal, ArtGenerationContext.Outsider);
+                Near(BookUtility.GetNovelJoyFactorForQuality(QualityCategory.Normal), normalBook.JoyFactor);
                 Require(!string.IsNullOrWhiteSpace(normalBook.Title) && !string.IsNullOrWhiteSpace(normalBook.FlavorUI));
                 var normalReader = GelConsumer();
                 Require(normalBook.ProvidesOutcome(normalReader));

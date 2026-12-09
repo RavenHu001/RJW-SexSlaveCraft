@@ -19,7 +19,7 @@ namespace SexSlaveCraft
         public static Hediff_SSCCorruptionGelEffect Find(Pawn pawn)
             => pawn?.health?.hediffSet?.hediffs.FirstOrDefault(h => h.pawn == pawn && IsEffectDef(h.def)) as Hediff_SSCCorruptionGelEffect;
 
-        /// <summary>首版沿类人服药范围，不要求SSC身份、锁链、生产能力或恶堕／心情需求。</summary>
+        /// <summary>共用催眠作用于存活、健康跟踪器仍归自身所有的类人身体。</summary>
         private static bool IsValidBody(Pawn pawn) => pawn != null && !pawn.Dead && !pawn.Destroyed && !pawn.Discarded &&
             pawn.RaceProps?.Humanlike == true && pawn.health?.hediffSet?.pawn == pawn;
         internal static bool CanReceive(Pawn pawn) => IsValidBody(pawn) && !SSCIdentityUtility.IsMaster(pawn) &&

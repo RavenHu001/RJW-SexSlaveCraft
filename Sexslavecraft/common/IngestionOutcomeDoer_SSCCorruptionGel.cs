@@ -7,6 +7,7 @@ namespace SexSlaveCraft
 {
     public sealed class IngestionOutcomeDoer_SSCCorruptionGel : IngestionOutcomeDoer
     {
+        // 保留物品 Def 配置的效果引用检查，实际写入的载体由通用入口统一解析。
         public HediffDef effect;
         public float severityPerDose;
         protected override void DoIngestionOutcomeSpecial(Pawn pawn, Thing ingested, int ingestedCount)
@@ -45,7 +46,7 @@ namespace SexSlaveCraft
             return frame;
         }
 
-        /// <summary>每份真实摄入至多向通用催眠入口提交一次剂量。</summary>
+        /// <summary>同一次原版摄入按实际消耗份数合计剂量，只提交一次。</summary>
         internal static bool TryApply(Pawn pawn, Thing item, HediffDef effect, float dose)
         {
             Frame frame = current;
