@@ -20,7 +20,7 @@
         <pickWeight>0.25</pickWeight>
         <openGraphic>
           <texPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook_Open</texPath>
-          <graphicClass>Graphic_Multi</graphicClass>
+          <graphicClass>SexSlaveCraft.Graphic_SSCHypnosisBookOpen</graphicClass>
           <drawSize>0.7</drawSize>
         </openGraphic>
         <verticalGraphic>
