@@ -22,6 +22,7 @@
 
 | 文档或资源 | 用途与状态 |
 | --- | --- |
+| [催眠书原图](SSC_HypnosisBook/Drafts/v9/directional-set/) | 合书、四向展开和四向书柜竖放共九张透明定稿。实机对比后选用 64×64 运行贴图。 [尺寸对照](SSC_HypnosisBook/Drafts/v9/directional-set/comparison-32-64.png) · [验收记录](../Development/Completed/书籍催眠实施与实机验收.md#专用贴图实机验收) |
 | [堕落凝胶专用物品图](../../1.7/Textures/Things/Item/SSC_CorruptionGel.png) | 重黑边 256×256 透明图。选定稿和显示验收见[完成记录](../Development/Completed/堕落凝胶/堕落凝胶四步开发完成核对.md#贴图与文案实机验收2026-11-02)。 |
 | [三档催情发烟器专用贴图](../Development/Completed/催情发烟器/中世纪与工业发烟器实现与验证.md#三档专用美术实机验收关闭) | 香薰炉、工业雾化器和太空发烟器的最终专用图与实机反馈。 |
 | [受孕花苞图标](../../1.7/Textures/UI/Icons/Abilities/SSC_FertilityConception.png) | 128×128 透明技能图标。选稿、导入及显示结果见[接入与验收](../Development/Completed/受孕技能花苞图标接入与验收.md)。 |

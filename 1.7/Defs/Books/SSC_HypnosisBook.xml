@@ -5,11 +5,11 @@
     <label>test book</label>
     <description>Placeholder description.</description>
     <graphicData>
-      <texPath>Things/Item/Book/Novel/Novel</texPath>
+      <texPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>0.8</drawSize>
     </graphicData>
-    <uiIconPath>Things/Item/Book/Novel/Novel</uiIconPath>
+    <uiIconPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook</uiIconPath>
     <statBases>
       <MarketValue>160</MarketValue>
     </statBases>
@@ -19,12 +19,12 @@
         <descriptionMaker>SSC_DescriptionHypnosisBook</descriptionMaker>
         <pickWeight>0.25</pickWeight>
         <openGraphic>
-          <texPath>Things/Item/Book/Novel/Novel_Open</texPath>
+          <texPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook_Open</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>0.7</drawSize>
         </openGraphic>
         <verticalGraphic>
-          <texPath>Things/Item/Book/Novel/Novel_Vertical</texPath>
+          <texPath>Things/Item/Book/SSC_HypnosisBook/SSC_HypnosisBook_Vertical</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <addTopAltitudeBias>true</addTopAltitudeBias>
         </verticalGraphic>
