@@ -4,6 +4,7 @@ using System.Xml;
 using System.Xml.Linq;
 using HarmonyLib;
 using RimWorld;
+using RimWorld.Planet;
 using SexSlaveCraft;
 using Verse;
 using Verse.AI;
@@ -160,7 +161,7 @@ internal static partial class Program
                 SSCCorruptionGelEffectUtility.RefreshBodyState(p);
                 Require(SSCCorruptionGelEffectUtility.Find(p) == null);
             });
-            Check("natural decay stats combine XML modifiers with legacy decay and hypnosis timing", () => GelNaturalDecayStatTest(repo));
+            Check("natural decay stats combine XML modifiers, necklace lifecycle and legacy decay", () => GelNaturalDecayStatTest(repo, harmony));
             Check("gel masters consume an item without an effect and reject external additions", () =>
             {
                 var p = GelConsumer(); AttachToggleTraining(p).pawnIdentity = PawnIdentity.Master;
@@ -301,12 +302,23 @@ internal static partial class Program
         finally { SetPartnerTick(tick); }
     }
 
-    private static void GelNaturalDecayStatTest(string repo)
+    private static void GelNaturalDecayStatTest(string repo, Harmony harmony)
     {
         var previousSettings = SSCMod.settings;
         var addedStats = new List<StatDef>();
+        ThingDef savedNecklaceDef = null;
+        var mapsField = AccessTools.Field(typeof(Game), "maps");
+        var previousMaps = mapsField.GetValue(Current.Game);
+        var previousWorld = Current.Game.World;
+        var apparelRendering = AccessTools.Method(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.Notify_ApparelChanged));
+        var skip = AccessTools.Method(typeof(Program), nameof(Skip));
         try
         {
+            // Scribe 需要阵营管理器。穿脱走原版通知，仅略过图形刷新。
+            mapsField.SetValue(Current.Game, new List<Map>());
+            Current.Game.World = Bare<World>();
+            Current.Game.World.factionManager = new FactionManager();
+            harmony.Patch(apparelRendering, prefix: new HarmonyMethod(skip));
             SSCMod.settings = new SSCSettings { corruptionDecayPerDay = .2f };
             var pawn = GelPawn();
             AccessTools.Field(typeof(Pawn_AgeTracker), "ageBiologicalTicksInt").SetValue(pawn.ageTracker, 25L * GenDate.TicksPerYear);
@@ -372,6 +384,8 @@ internal static partial class Program
             GelDecayOnce(effect);
             Near(.35f - .4f / 300f, effect.Severity);
 
+            xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalNecklaceEffect.xml"));
+            var necklaceEffect = AddGelDef(DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false));
             xml.Load(Path.Combine(repo, "1.7/Defs/ThingsDefs/SSC_CorruptionCrystalNecklace.xml"));
             var necklaceProps = DirectXmlToObject.ObjectFromXml<CompProperties>(
                 xml.DocumentElement.SelectSingleNode("ThingDef/comps/li"), false);
@@ -379,12 +393,19 @@ internal static partial class Program
             Require(errors.Count == 0, string.Join('\n', errors));
 
             var necklace = DecayTestApparel(necklaceProps);
+            savedNecklaceDef = necklace.def;
+            DefDatabase<ThingDef>.Add(savedNecklaceDef);
             var infoRows = necklaceProps.SpecialDisplayStats(StatRequest.For(necklace)).ToList();
             Equal(2, infoRows.Count);
             Require(infoRows.All(row => row.ShouldDisplay(necklace) && row.ValueString == $"×{.5f:0.00}"));
 
             pawn.apparel = new Pawn_ApparelTracker(pawn);
-            pawn.apparel.WornApparel.Add(necklace);
+            var holder = pawn.apparel.GetDirectlyHeldThings();
+            Require(holder.TryAdd(necklace, false));
+            var wornEffect = pawn.health.hediffSet.GetFirstHediffOfDef(necklaceEffect);
+            Require(wornEffect?.TryGetComp<HediffComp_RemoveIfApparelDropped>()?.wornApparel == necklace);
+            Equal(null, wornEffect.Part);
+            Require(wornEffect.Visible && !wornEffect.ShouldRemove);
             Require(Math.Abs(baseline * .4f - MeasureCorruptionLoss()) < .0000001f);
             Near(-.2f, decay.SeverityChangePerDay());
 
@@ -398,8 +419,15 @@ internal static partial class Program
             pawn.apparel.WornApparel.Add(secondApparel);
             Require(Math.Abs(baseline * .32f - MeasureCorruptionLoss()) < .0000001f);
             Near(-.2f, decay.SeverityChangePerDay());
-            pawn.apparel.WornApparel.Remove(necklace);
             pawn.apparel.WornApparel.Remove(secondApparel);
+            VerifyNecklaceSave(pawn, necklaceEffect);
+            holder.Remove(necklace);
+            Require(!pawn.health.hediffSet.HasHediff(necklaceEffect));
+            var replacement = DecayTestApparel(necklaceProps);
+            Require(holder.TryAdd(replacement, false));
+            Require(pawn.health.hediffSet.GetFirstHediffOfDef(necklaceEffect)
+                ?.TryGetComp<HediffComp_RemoveIfApparelDropped>()?.wornApparel == replacement);
+            holder.Remove(replacement);
             Near(-.4f, decay.SeverityChangePerDay());
 
             foreach (var factor in modifier.CurStage.statFactors) factor.value = 0f;
@@ -417,19 +445,63 @@ internal static partial class Program
         }
         finally
         {
+            harmony.Unpatch(apparelRendering, skip);
+            mapsField.SetValue(Current.Game, previousMaps);
+            Current.Game.World = previousWorld;
             SSCMod.settings = previousSettings;
             var remove = AccessTools.DeclaredMethod(typeof(DefDatabase<StatDef>), "Remove");
             foreach (var stat in addedStats) remove.Invoke(null, new object[] { stat });
+            if (savedNecklaceDef != null)
+                AccessTools.DeclaredMethod(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { savedNecklaceDef });
         }
     }
 
     private static Apparel DecayTestApparel(CompProperties props)
     {
         var def = Bare<ThingDef>();
+        def.defName = "SSC_DecayApparelFixture" + ++nextId + "Item";
         def.thingClass = typeof(Apparel);
-        def.apparel = new ApparelProperties();
+        def.category = ThingCategory.Item;
+        def.apparel = new ApparelProperties { layers = new List<ApparelLayerDef> { new ApparelLayerDef() } };
         def.comps = new List<CompProperties> { props };
-        return new Apparel { def = def };
+        var apparel = new Apparel { def = def, thingIDNumber = ++nextId, stackCount = 1 };
+        apparel.InitializeComps();
+        return apparel;
+    }
+
+    private static void VerifyNecklaceSave(Pawn pawn, HediffDef effect)
+    {
+        string path = Path.Combine(saveDirectory, "necklace-" + ++nextId + ".xml");
+        var fixture = new DecayApparelSaveFixture(pawn);
+        Scribe.saver.InitSaving(path, "ApparelFixture");
+        Scribe_Deep.Look(ref fixture, "body");
+        Scribe.saver.FinalizeSaving();
+
+        DecayApparelSaveFixture loaded = null;
+        var body = GelPawn();
+        Scribe.loader.InitLoading(path);
+        Scribe_Deep.Look(ref loaded, "body", body);
+        Scribe.loader.FinalizeLoading();
+        var wearer = loaded.Pawn;
+        var linkedEffect = wearer.health.hediffSet.hediffs.Single(item => item.def == effect);
+        var garment = wearer.apparel.WornApparel.Single();
+        Require(linkedEffect.TryGetComp<HediffComp_RemoveIfApparelDropped>().wornApparel == garment);
+        Near(.2f, SSCNaturalDecayStats.CorruptionFactorFor(wearer));
+        Near(.2f, SSCNaturalDecayStats.HypnosisFactorFor(wearer));
+        wearer.apparel.GetDirectlyHeldThings().Remove(garment);
+        Require(!wearer.health.hediffSet.HasHediff(effect));
+    }
+
+    private sealed class DecayApparelSaveFixture : IExposable
+    {
+        public Pawn Pawn;
+        public DecayApparelSaveFixture(Pawn pawn) => Pawn = pawn;
+
+        public void ExposeData()
+        {
+            Pawn.health.hediffSet.ExposeData();
+            Scribe_Deep.Look(ref Pawn.apparel, "apparel", Pawn);
+        }
     }
 
     private static string SaveWithLegacyGelTimer(Pawn pawn, int? remaining)

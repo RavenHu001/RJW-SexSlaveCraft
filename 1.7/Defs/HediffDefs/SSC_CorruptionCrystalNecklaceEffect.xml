@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>SSC_Hediff_CorruptionCrystalNecklace</defName>
+    <label>crystal warmth</label>
+    <description>A lingering warmth at the chest leaves the mind at ease.</description>
+    <hediffClass>SexSlaveCraft.Hediff_SSCApparelEffect</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <isBad>false</isBad>
+    <tendable>false</tendable>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <statFactors>
+          <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
+          <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_RemoveIfApparelDropped" />
+    </comps>
+  </HediffDef>
+</Defs>

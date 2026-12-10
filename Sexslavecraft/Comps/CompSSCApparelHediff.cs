@@ -1,0 +1,85 @@
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace SexSlaveCraft
+{
+    public sealed class CompProperties_SSCApparelHediff : CompProperties
+    {
+        public HediffDef hediff;
+
+        public CompProperties_SSCApparelHediff() => compClass = typeof(CompSSCApparelHediff);
+
+        public override IEnumerable<string> ConfigErrors(ThingDef parentDef)
+        {
+            foreach (string error in base.ConfigErrors(parentDef))
+                yield return error;
+
+            if (!parentDef.IsApparel)
+                yield return "SSC apparel Hediffs require an apparel definition.";
+            if (hediff == null || hediff.hediffClass != typeof(Hediff_SSCApparelEffect) ||
+                hediff.comps?.Any(comp => comp is HediffCompProperties_RemoveIfApparelDropped) != true ||
+                hediff.stages?.Count != 1)
+                yield return "SSC apparel Hediffs require a single-stage Hediff_SSCApparelEffect with RemoveIfApparelDropped.";
+        }
+
+        public override IEnumerable<StatDrawEntry> SpecialDisplayStats(StatRequest req)
+        {
+            var factors = hediff?.stages?.FirstOrDefault()?.statFactors;
+            if (factors == null)
+                yield break;
+
+            foreach (StatModifier modifier in factors)
+            {
+                if (modifier.stat == null || modifier.value == 1f)
+                    continue;
+
+                yield return new StatDrawEntry(StatCategoryDefOf.EquippedStatOffsets, modifier.stat.LabelCap,
+                    CompProperties_SSCApparelStatFactors.FormatFactor(modifier.value),
+                    $"{hediff.LabelCap}\n{modifier.stat.description}", modifier.stat.displayPriorityInCategory);
+            }
+        }
+    }
+
+    public sealed class CompSSCApparelHediff : ThingComp
+    {
+        private HediffDef Effect => ((CompProperties_SSCApparelHediff)props).hediff;
+
+        public override void Notify_Equipped(Pawn pawn) => EnsureEffect(pawn);
+
+        public override void Notify_Unequipped(Pawn pawn)
+        {
+            var effect = FindEffect(pawn);
+            if (effect != null)
+                pawn.health.RemoveHediff(effect);
+        }
+
+        private void EnsureEffect(Pawn pawn)
+        {
+            if (pawn?.health == null || parent is not Apparel apparel || apparel.Wearer != pawn ||
+                Effect == null || FindEffect(pawn) != null)
+                return;
+
+            var effect = HediffMaker.MakeHediff(Effect, pawn);
+            var link = effect.TryGetComp<HediffComp_RemoveIfApparelDropped>();
+            if (link == null)
+                return;
+
+            // 健康回调可能同步脱下装备，提交前先绑定实际来源以便脱下回调能清理。
+            link.wornApparel = apparel;
+            pawn.health.AddHediff(effect);
+        }
+
+        private Hediff FindEffect(Pawn pawn) => pawn?.health?.hediffSet?.hediffs.FirstOrDefault(effect =>
+            effect.def == Effect && ReferenceEquals(effect.TryGetComp<HediffComp_RemoveIfApparelDropped>()?.wornApparel, parent));
+    }
+
+    public sealed class Hediff_SSCApparelEffect : HediffWithComps
+    {
+        // 原版按 Def 和部位合并 Hediff，每件装备的来源引用需要各自保留。
+        public override bool TryMergeWith(Hediff other) => false;
+
+        public override bool ShouldRemove => pawn?.apparel == null || base.ShouldRemove;
+    }
+}

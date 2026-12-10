@@ -59,13 +59,11 @@
     <equippedStatOffsets>
       <PawnBeauty>1</PawnBeauty>
       <MentalBreakThreshold>-0.05</MentalBreakThreshold>
+      <SlaveSuppressionOffset MayRequire="Ludeon.RimWorld.Ideology">0.05</SlaveSuppressionOffset>
     </equippedStatOffsets>
     <comps>
-      <li Class="SexSlaveCraft.CompProperties_SSCApparelStatFactors">
-        <equippedStatFactors>
-          <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
-          <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
-        </equippedStatFactors>
+      <li Class="SexSlaveCraft.CompProperties_SSCApparelHediff">
+        <hediff>SSC_Hediff_CorruptionCrystalNecklace</hediff>
       </li>
     </comps>
   </ThingDef>
