@@ -40,7 +40,7 @@
 | 50 | [性刺激与高潮独立框架](性刺激与高潮独立框架规划.md) | 整合场景适配与日常新增功能，确定状态规则、保存和界面。 |
 | 51 | [终极成果开关](未来内容开发规划.md#ssc-training-itab-redesign) | 评估开关语义及其对技能、效果和资格的影响。 |
 | 52 | [人格凝胶与空壳身体流通](未来内容开发规划.md#ssc-personality-and-body-circulation) | 评估交易、任务、快速换人格、离体训练和闲置人格再利用。 |
-| 53 | [恶堕增减来源与速率修正](未来内容开发规划.md#ssc-corruption-change-sources) | [恶堕与催眠自然衰减属性](未来内容开发规划.md#ssc-natural-decay-stats)待实现，既有和新增衰减修正统一接入。其他增减来源继续设计。 |
+| 53 | [恶堕增减来源与速率修正](未来内容开发规划.md#ssc-corruption-change-sources) | [恶堕与催眠自然衰减属性](未来内容开发规划.md#ssc-natural-decay-stats)先做定义和结算接入，装备倍率随项链接入，既有来源后续迁移。其他增减来源继续设计。 |
 
 1.7 开发版已调整[默认基础日衰减与两项场末收益](未来内容开发规划.md#ssc-corruption-default-decay)。
 
