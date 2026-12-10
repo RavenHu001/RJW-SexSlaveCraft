@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>SSC_CorruptionCrystalNecklace</defName>
+    <label>depravity crystal necklace</label>
+    <description>A necklace with a warm crystal set in a steel pendant. Its color seems to shift as it catches the light.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <!-- 地面与物品栏暂用单颗结晶图。 -->
+      <texPath>Things/Item/SSC_CorruptionCrystal/Crystal_a</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <thingCategories>
+      <li>Headgear</li>
+    </thingCategories>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <Mass>0.14</Mass>
+      <EquipDelay>1.5</EquipDelay>
+      <WorkToMake>1800</WorkToMake>
+    </statBases>
+    <costList>
+      <SSC_CorruptionCrystal>1</SSC_CorruptionCrystal>
+      <Steel>5</Steel>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <recipeUsers>
+        <li>CraftingSpot</li>
+      </recipeUsers>
+      <researchPrerequisite>SSC_RES_CorruptionCrystalProcessing</researchPrerequisite>
+    </recipeMaker>
+    <apparel>
+      <!-- 沿用原版奴隶项圈的颈部覆盖组和头饰层。省略 wornGraphicPath，不生成穿戴图形。 -->
+      <bodyPartGroups>
+        <li>Neck</li>
+      </bodyPartGroups>
+      <layers>
+        <li>Overhead</li>
+      </layers>
+      <renderSkipFlags>
+        <li>None</li>
+      </renderSkipFlags>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <equippedStatOffsets>
+      <PawnBeauty>1</PawnBeauty>
+      <MentalBreakThreshold>-0.05</MentalBreakThreshold>
+    </equippedStatOffsets>
+    <comps>
+      <li Class="SexSlaveCraft.CompProperties_SSCApparelStatFactors">
+        <equippedStatFactors>
+          <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
+          <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
+        </equippedStatFactors>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

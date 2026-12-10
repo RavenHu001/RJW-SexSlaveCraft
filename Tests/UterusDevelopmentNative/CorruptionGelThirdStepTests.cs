@@ -372,6 +372,36 @@ internal static partial class Program
             GelDecayOnce(effect);
             Near(.35f - .4f / 300f, effect.Severity);
 
+            xml.Load(Path.Combine(repo, "1.7/Defs/ThingsDefs/SSC_CorruptionCrystalNecklace.xml"));
+            var necklaceProps = DirectXmlToObject.ObjectFromXml<CompProperties>(
+                xml.DocumentElement.SelectSingleNode("ThingDef/comps/li"), false);
+            DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+            Require(errors.Count == 0, string.Join('\n', errors));
+
+            var necklace = DecayTestApparel(necklaceProps);
+            var infoRows = necklaceProps.SpecialDisplayStats(StatRequest.For(necklace)).ToList();
+            Equal(2, infoRows.Count);
+            Require(infoRows.All(row => row.ShouldDisplay(necklace) && row.ValueString == $"×{.5f:0.00}"));
+
+            pawn.apparel = new Pawn_ApparelTracker(pawn);
+            pawn.apparel.WornApparel.Add(necklace);
+            Require(Math.Abs(baseline * .4f - MeasureCorruptionLoss()) < .0000001f);
+            Near(-.2f, decay.SeverityChangePerDay());
+
+            var secondApparel = DecayTestApparel(new CompProperties_SSCApparelStatFactors
+            {
+                equippedStatFactors = new List<StatModifier>
+                {
+                    new StatModifier { stat = DefDatabase<StatDef>.GetNamed("SSC_CorruptionDecayFactor"), value = .8f }
+                }
+            });
+            pawn.apparel.WornApparel.Add(secondApparel);
+            Require(Math.Abs(baseline * .32f - MeasureCorruptionLoss()) < .0000001f);
+            Near(-.2f, decay.SeverityChangePerDay());
+            pawn.apparel.WornApparel.Remove(necklace);
+            pawn.apparel.WornApparel.Remove(secondApparel);
+            Near(-.4f, decay.SeverityChangePerDay());
+
             foreach (var factor in modifier.CurStage.statFactors) factor.value = 0f;
             Require(MeasureCorruptionLoss() == 0f);
             float pausedSeverity = effect.Severity;
@@ -391,6 +421,15 @@ internal static partial class Program
             var remove = AccessTools.DeclaredMethod(typeof(DefDatabase<StatDef>), "Remove");
             foreach (var stat in addedStats) remove.Invoke(null, new object[] { stat });
         }
+    }
+
+    private static Apparel DecayTestApparel(CompProperties props)
+    {
+        var def = Bare<ThingDef>();
+        def.thingClass = typeof(Apparel);
+        def.apparel = new ApparelProperties();
+        def.comps = new List<CompProperties> { props };
+        return new Apparel { def = def };
     }
 
     private static string SaveWithLegacyGelTimer(Pawn pawn, int? remaining)

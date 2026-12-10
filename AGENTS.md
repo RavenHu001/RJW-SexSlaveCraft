@@ -2,6 +2,10 @@
 
 本文件适用于整个仓库。接手时先读[开发资料入口](Docs/Development/README.md)、[现行开发规范与历史参考](Docs/Development/Reference/README.md)，再核对当前任务的源码、版本与验收范围。
 
+## 自然衰减属性与装备倍率优先复用现有接口
+
+在 1.7 新增或调整恶堕率、催眠严重度的自然衰减来源，或实现穿戴时的属性乘数，先读[自然衰减属性与装备倍率接入规范](Docs/Development/Reference/自然衰减属性与装备倍率接入规范.md)。自然衰减使用 `SSC_CorruptionDecayFactor` 和 `SSC_HypnosisDecayFactor`，装备乘数使用 `equippedStatFactors`。迁移既有效果时，每个来源只结算一次。
+
 ## 个人能力开关优先复用现有框架
 
 新增或调整同类个人布尔能力，先读[个人能力开关接入规范](Docs/Development/Reference/个人能力开关接入规范.md)，优先复用已有注册、原载体后端、状态查询、UI 行与上下文提交。具体接口和生命周期契约以该规范及当前代码为准；[完成核对](Docs/Development/Completed/通用能力开关框架完成核对.md)和归档规划用于追溯已验收范围。
