@@ -4,11 +4,11 @@
     <defName>SSC_CorruptionCrystal</defName>
     <label>depravity crystal</label>
     <description>Hard and warm to the touch, the crystal radiates an aura that leaves the mind reeling.</description>
-    <!-- Reuse the Core jade graphic until the crystal has its own texture. -->
     <graphicData>
-      <texPath>Things/Item/Resource/Jade</texPath>
+      <texPath>Things/Item/SSC_CorruptionCrystal</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
     </graphicData>
+    <uiIconForStackCount>1</uiIconForStackCount>
     <tradeability>All</tradeability>
     <healthAffectsPrice>false</healthAffectsPrice>
     <statBases>
