@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ResearchProjectDef>
+    <defName>SSC_RES_CorruptionCrystalProcessing</defName>
+    <label>depravity crystal processing</label>
+    <description>Process depravity gel into crystals that can be stored and used to make other items.</description>
+    <techLevel>Medieval</techLevel>
+    <baseCost>800</baseCost>
+    <tab>SSC_ResearchTabDef</tab>
+    <researchViewX>2</researchViewX>
+    <researchViewY>6.5</researchViewY>
+    <prerequisites>
+      <li>SSC_RES_BodyPartTraining</li>
+    </prerequisites>
+  </ResearchProjectDef>
+</Defs>
