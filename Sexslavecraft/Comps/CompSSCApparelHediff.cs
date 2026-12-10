@@ -22,10 +22,13 @@ namespace SexSlaveCraft
                 hediff.comps?.Any(comp => comp is HediffCompProperties_RemoveIfApparelDropped) != true ||
                 hediff.stages?.Count != 1)
                 yield return "SSC apparel Hediffs require a single-stage Hediff_SSCApparelEffect with RemoveIfApparelDropped.";
+            if (hediff?.duplicationAllowed == true)
+                yield return "SSC apparel Hediffs must disable pawn duplication.";
         }
 
         public override IEnumerable<StatDrawEntry> SpecialDisplayStats(StatRequest req)
         {
+            // 物品页预览穿戴后 Hediff 提供的倍率，与角色结算共用 statFactors。
             var factors = hediff?.stages?.FirstOrDefault()?.statFactors;
             if (factors == null)
                 yield break;
@@ -50,6 +53,7 @@ namespace SexSlaveCraft
 
         public override void Notify_Unequipped(Pawn pawn)
         {
+            // 脱下通知发生在容器移除之后，用 Hediff 记录的装备实例来定位来源。
             var effect = FindEffect(pawn);
             if (effect != null)
                 pawn.health.RemoveHediff(effect);
@@ -80,6 +84,7 @@ namespace SexSlaveCraft
         // 原版按 Def 和部位合并 Hediff，每件装备的来源引用需要各自保留。
         public override bool TryMergeWith(Hediff other) => false;
 
+        // 原版组件负责检查装备引用，先处理角色没有服装追踪器的情形。
         public override bool ShouldRemove => pawn?.apparel == null || base.ShouldRemove;
     }
 }

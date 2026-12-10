@@ -2,7 +2,7 @@
 <Defs>
   <HediffDef>
     <defName>SSC_Hediff_CorruptionCrystalNecklace</defName>
-    <label>crystal warmth</label>
+    <label>warmth of depravity</label>
     <description>A lingering warmth at the chest leaves the mind at ease.</description>
     <hediffClass>SexSlaveCraft.Hediff_SSCApparelEffect</hediffClass>
     <initialSeverity>1</initialSeverity>
@@ -10,6 +10,8 @@
     <isBad>false</isBad>
     <tendable>false</tendable>
     <everCurableByItem>false</everCurableByItem>
+    <!-- 原版复制角色时不复制服装，穿戴状态也不随身体复制。 -->
+    <duplicationAllowed>false</duplicationAllowed>
     <stages>
       <li>
         <statFactors>
@@ -22,4 +24,19 @@
       <li Class="HediffCompProperties_RemoveIfApparelDropped" />
     </comps>
   </HediffDef>
+  <!-- 穿戴组件维护 Hediff，心情复用原版的持续思想刷新。 -->
+  <ThoughtDef>
+    <defName>SSC_CorruptionCrystalNecklace_Mood</defName>
+    <thoughtClass>Thought_Situational</thoughtClass>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>SSC_Hediff_CorruptionCrystalNecklace</hediff>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>warmth of depravity</label>
+        <description>My chest stays warm, and my thoughts slowly settle… I think I'll leave it on a little longer.</description>
+        <baseMoodEffect>2</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
 </Defs>

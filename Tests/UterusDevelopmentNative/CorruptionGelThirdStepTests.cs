@@ -386,6 +386,7 @@ internal static partial class Program
 
             xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalNecklaceEffect.xml"));
             var necklaceEffect = AddGelDef(DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false));
+            var necklaceMood = DirectXmlToObject.ObjectFromXml<ThoughtDef>(xml.DocumentElement["ThoughtDef"], false);
             xml.Load(Path.Combine(repo, "1.7/Defs/ThingsDefs/SSC_CorruptionCrystalNecklace.xml"));
             var necklaceProps = DirectXmlToObject.ObjectFromXml<CompProperties>(
                 xml.DocumentElement.SelectSingleNode("ThingDef/comps/li"), false);
@@ -400,14 +401,26 @@ internal static partial class Program
             Require(infoRows.All(row => row.ShouldDisplay(necklace) && row.ValueString == $"×{.5f:0.00}"));
 
             pawn.apparel = new Pawn_ApparelTracker(pawn);
+            pawn.story = new Pawn_StoryTracker(pawn);
+            var situationalThoughts = new SituationalThoughtHandler(pawn);
+            var moodThoughts = new List<Thought>();
             var holder = pawn.apparel.GetDirectlyHeldThings();
             Require(holder.TryAdd(necklace, false));
             var wornEffect = pawn.health.hediffSet.GetFirstHediffOfDef(necklaceEffect);
             Require(wornEffect?.TryGetComp<HediffComp_RemoveIfApparelDropped>()?.wornApparel == necklace);
             Equal(null, wornEffect.Part);
             Require(wornEffect.Visible && !wornEffect.ShouldRemove);
+            situationalThoughts.AppendMoodThoughts(necklaceMood, moodThoughts);
+            Near(2f, moodThoughts.Single().MoodOffset());
             Require(Math.Abs(baseline * .4f - MeasureCorruptionLoss()) < .0000001f);
             Near(-.2f, decay.SeverityChangePerDay());
+
+            // 本体仍戴着项链，分身从身体复制和成熟继承两条路径都不能取得穿戴状态。
+            var clone = GelConsumer();
+            AccessTools.Method(typeof(GameComponent_PawnDuplicator), "CopyHediffs").Invoke(null, new object[] { pawn, clone });
+            Require(!clone.health.hediffSet.HasHediff(necklaceEffect));
+            AccessTools.Method(typeof(RabbitCloneUtility), "CopySscHediffsFromSource").Invoke(null, new object[] { pawn, clone });
+            Require(!clone.health.hediffSet.HasHediff(necklaceEffect));
 
             var secondApparel = DecayTestApparel(new CompProperties_SSCApparelStatFactors
             {
@@ -423,6 +436,10 @@ internal static partial class Program
             VerifyNecklaceSave(pawn, necklaceEffect);
             holder.Remove(necklace);
             Require(!pawn.health.hediffSet.HasHediff(necklaceEffect));
+            // 复查此前已缓存这条心情的同一个思想容器。
+            moodThoughts.Clear();
+            situationalThoughts.AppendMoodThoughts(necklaceMood, moodThoughts);
+            Equal(0, moodThoughts.Count);
             var replacement = DecayTestApparel(necklaceProps);
             Require(holder.TryAdd(replacement, false));
             Require(pawn.health.hediffSet.GetFirstHediffOfDef(necklaceEffect)
