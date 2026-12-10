@@ -12,7 +12,7 @@
     <tradeability>All</tradeability>
     <healthAffectsPrice>false</healthAffectsPrice>
     <statBases>
-      <MarketValue>275</MarketValue>
+      <MarketValue>325</MarketValue>
       <Mass>0.1</Mass>
       <DeteriorationRate>0</DeteriorationRate>
     </statBases>

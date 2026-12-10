@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <ThingDef ParentName="ApparelNoQualityBase">
+  <ThingDef ParentName="ApparelBase">
     <defName>SSC_CorruptionCrystalNecklace</defName>
     <label>depravity crystal necklace</label>
-    <description>A necklace with a warm crystal set in a steel pendant. Its color seems to shift as it catches the light.</description>
+    <description>A necklace with a warm crystal set in a metal pendant. Its color seems to shift as it catches the light.</description>
     <techLevel>Medieval</techLevel>
     <graphicData>
       <!-- 地面与物品栏暂用单颗结晶图。 -->
@@ -14,14 +14,19 @@
       <li>Headgear</li>
     </thingCategories>
     <statBases>
+      <Beauty>5</Beauty>
       <MaxHitPoints>80</MaxHitPoints>
       <Mass>0.14</Mass>
       <EquipDelay>1.5</EquipDelay>
       <WorkToMake>1800</WorkToMake>
     </statBases>
+    <stuffCategories>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>5</costStuffCount>
+    <defaultStuff>Steel</defaultStuff>
     <costList>
       <SSC_CorruptionCrystal>1</SSC_CorruptionCrystal>
-      <Steel>5</Steel>
     </costList>
     <recipeMaker>
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
