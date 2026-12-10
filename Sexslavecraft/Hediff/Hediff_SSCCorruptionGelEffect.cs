@@ -4,6 +4,20 @@ using Verse;
 
 namespace SexSlaveCraft
 {
+    public sealed class HediffCompProperties_SSCHypnosisDecay : HediffCompProperties_SeverityPerDay
+    {
+        public HediffCompProperties_SSCHypnosisDecay() => compClass = typeof(HediffComp_SSCHypnosisDecay);
+    }
+
+    public sealed class HediffComp_SSCHypnosisDecay : HediffComp_SeverityPerDay
+    {
+        public override float SeverityChangePerDay()
+        {
+            float severityChange = base.SeverityChangePerDay();
+            return severityChange < 0f ? severityChange * SSCNaturalDecayStats.HypnosisFactorFor(Pawn) : severityChange;
+        }
+    }
+
     public sealed class Hediff_SSCCorruptionGelEffect : HediffWithComps
     {
         private static readonly HediffStage NeutralStage = new HediffStage();

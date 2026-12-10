@@ -160,6 +160,7 @@ internal static partial class Program
                 SSCCorruptionGelEffectUtility.RefreshBodyState(p);
                 Require(SSCCorruptionGelEffectUtility.Find(p) == null);
             });
+            Check("natural decay stats combine XML modifiers with legacy decay and hypnosis timing", () => GelNaturalDecayStatTest(repo));
             Check("gel masters consume an item without an effect and reject external additions", () =>
             {
                 var p = GelConsumer(); AttachToggleTraining(p).pawnIdentity = PawnIdentity.Master;
@@ -298,6 +299,98 @@ internal static partial class Program
             effect.PostTickInterval(1);
         }
         finally { SetPartnerTick(tick); }
+    }
+
+    private static void GelNaturalDecayStatTest(string repo)
+    {
+        var previousSettings = SSCMod.settings;
+        var addedStats = new List<StatDef>();
+        try
+        {
+            SSCMod.settings = new SSCSettings { corruptionDecayPerDay = .2f };
+            var pawn = GelPawn();
+            AccessTools.Field(typeof(Pawn_AgeTracker), "ageBiologicalTicksInt").SetValue(pawn.ageTracker, 25L * GenDate.TicksPerYear);
+            var need = new GelTestCorruption(pawn);
+            pawn.needs.AllNeeds.Add(need);
+            float MeasureCorruptionLoss()
+            {
+                need.SetCorruption(.1f);
+                need.NeedInterval();
+                return .1f - need.CurLevel;
+            }
+
+            float baseline = MeasureCorruptionLoss();
+            Require(baseline > 0f);
+            Require(SSCHypnosisUtility.TryApply(pawn, .35f));
+            var effect = SSCCorruptionGelEffectUtility.Find(pawn);
+            var decay = effect.TryGetComp<HediffComp_SeverityPerDay>();
+            Near(-1f, decay.SeverityChangePerDay());
+
+            if (DefDatabase<StatCategoryDef>.GetNamedSilentFail("PawnHealth") == null)
+                DefDatabase<StatCategoryDef>.Add(new StatCategoryDef { defName = "PawnHealth" });
+            var xml = new XmlDocument();
+            xml.Load(Path.Combine(repo, "1.7/Defs/StatDefs/SSC_NaturalDecayStats.xml"));
+            foreach (XmlNode statNode in xml.DocumentElement.SelectNodes("StatDef"))
+            {
+                var stat = DirectXmlToObject.ObjectFromXml<StatDef>(statNode, false);
+                DefDatabase<StatDef>.Add(stat);
+                addedStats.Add(stat);
+            }
+            DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+            Require(errors.Count == 0, string.Join('\n', errors));
+            Require(Math.Abs(baseline - MeasureCorruptionLoss()) < .0000001f);
+            Near(-1f, decay.SeverityChangePerDay());
+
+            xml.LoadXml($"""
+                <HediffDef>
+                  <defName>GelNaturalDecayFixture{++nextId}</defName>
+                  <hediffClass>Hediff</hediffClass>
+                  <initialSeverity>1</initialSeverity>
+                  <stages>
+                    <li>
+                      <statOffsets>
+                        <SSC_CorruptionDecayFactor>-0.2</SSC_CorruptionDecayFactor>
+                        <SSC_HypnosisDecayFactor>-0.2</SSC_HypnosisDecayFactor>
+                      </statOffsets>
+                      <statFactors>
+                        <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
+                        <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
+                      </statFactors>
+                    </li>
+                  </stages>
+                </HediffDef>
+                """);
+            var modifierDef = AddGelDef(DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement, false));
+            DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+            Require(errors.Count == 0, string.Join('\n', errors));
+            var modifier = pawn.health.AddHediff(modifierDef);
+            GelToggle(pawn, true);
+            Require(GelComp(pawn).IsProducing);
+            Require(Math.Abs(baseline * 2f * .4f - MeasureCorruptionLoss()) < .0000001f);
+            Near(-.4f, decay.SeverityChangePerDay());
+            Equal("21" + "LetterHour".Translate().ToString(), decay.CompLabelInBracketsExtra.ToString());
+            GelDecayOnce(effect);
+            Near(.35f - .4f / 300f, effect.Severity);
+
+            foreach (var factor in modifier.CurStage.statFactors) factor.value = 0f;
+            Require(MeasureCorruptionLoss() == 0f);
+            float pausedSeverity = effect.Severity;
+            GelDecayOnce(effect);
+            Near(pausedSeverity, effect.Severity);
+            Require(!effect.ShouldRemove);
+
+            pawn.health.RemoveHediff(modifier);
+            Require(Math.Abs(baseline * 2f - MeasureCorruptionLoss()) < .0000001f);
+            Near(-1f, decay.SeverityChangePerDay());
+            GelDecayOnce(effect);
+            Near(pausedSeverity - 1f / 300f, effect.Severity);
+        }
+        finally
+        {
+            SSCMod.settings = previousSettings;
+            var remove = AccessTools.DeclaredMethod(typeof(DefDatabase<StatDef>), "Remove");
+            foreach (var stat in addedStats) remove.Invoke(null, new object[] { stat });
+        }
     }
 
     private static string SaveWithLegacyGelTimer(Pawn pawn, int? remaining)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_CorruptionDecayFactor.label>естественное снижение развращения</SSC_CorruptionDecayFactor.label>
+  <SSC_CorruptionDecayFactor.description>Множитель скорости естественного снижения развращения. При значении 50% развращение снижается вдвое медленнее.</SSC_CorruptionDecayFactor.description>
+  <SSC_HypnosisDecayFactor.label>естественное ослабление гипноза</SSC_HypnosisDecayFactor.label>
+  <SSC_HypnosisDecayFactor.description>Множитель скорости естественного ослабления гипноза. При значении 50% гипноз ослабевает вдвое медленнее.</SSC_HypnosisDecayFactor.description>
+</LanguageData>

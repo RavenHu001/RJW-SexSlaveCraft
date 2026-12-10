@@ -242,6 +242,7 @@
     <Compile Include="common/SSCCorruptionGelSceneRuntime.cs" />
     <Compile Include="common/SSCCorruptionGainUtility.cs" />
     <Compile Include="common/SSCCorruptionDecayExtension.cs" />
+    <Compile Include="common/SSCNaturalDecayStats.cs" />
     <Compile Include="common/Culture/SSCCulturePartnerCorruption.cs" />
     <Compile Include="common/Culture/SSCPartnerCorruptionScene.cs" />
     <Compile Include="Hediff/Hediff_SSCCorruptionGelEffect.cs" />

@@ -316,7 +316,8 @@ namespace SexSlaveCraft
 
             float baseDecayPerDay = SSCMod.settings?.corruptionDecayPerDay ?? DefaultDecayPerDay;
 #if SSC_RW17
-            return baseDecayPerDay * sexFactor * opinionFactor * chainFactor * partFactor * modifier;
+            return baseDecayPerDay * sexFactor * opinionFactor * chainFactor * partFactor * modifier
+                * SSCNaturalDecayStats.CorruptionFactorFor(pawn);
 #else
             return baseDecayPerDay * sexFactor * scoreFactor * opinionFactor * chainFactor * partFactor * modifier;
 #endif

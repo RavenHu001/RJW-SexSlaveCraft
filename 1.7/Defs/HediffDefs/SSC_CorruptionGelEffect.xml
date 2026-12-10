@@ -8,7 +8,7 @@
     <initialSeverity>0</initialSeverity><minSeverity>0</minSeverity><maxSeverity>1</maxSeverity><isBad>false</isBad>
     <tendable>false</tendable><everCurableByItem>false</everCurableByItem>
     <comps>
-      <li Class="HediffCompProperties_SeverityPerDay">
+      <li Class="SexSlaveCraft.HediffCompProperties_SSCHypnosisDecay">
         <severityPerDay>-1</severityPerDay>
         <showHoursToRecover>true</showHoursToRecover>
       </li>
