@@ -3,12 +3,13 @@
   <ThingDef ParentName="ApparelBase">
     <defName>SSC_CorruptionCrystalNecklace</defName>
     <label>depravity crystal necklace</label>
-    <description>A necklace with a warm crystal set in a metal pendant. Its color seems to shift as it catches the light.</description>
+    <description>A metal necklace set with a warm crystal that gives off a gentle, lingering warmth against the chest, quieting the mind and making you want to keep it on.</description>
     <techLevel>Medieval</techLevel>
     <graphicData>
-      <!-- 地面与物品栏暂用单颗结晶图。 -->
-      <texPath>Things/Item/SSC_CorruptionCrystal/Crystal_a</texPath>
+      <!-- 同名 _m 遮罩只为链条、吊环和镶座应用材质颜色。 -->
+      <texPath>Things/Item/SSC_CorruptionCrystalNecklace/Necklace</texPath>
       <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
     </graphicData>
     <thingCategories>
       <li>Headgear</li>
@@ -31,11 +32,12 @@
     <recipeMaker>
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
       <workSkill>Crafting</workSkill>
-      <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+      <requiredGiverWorkType>Smithing</requiredGiverWorkType>
       <effectWorking>Smith</effectWorking>
       <soundWorking>Recipe_Smith</soundWorking>
       <recipeUsers>
-        <li>CraftingSpot</li>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
       </recipeUsers>
       <researchPrerequisite>SSC_RES_CorruptionCrystalProcessing</researchPrerequisite>
     </recipeMaker>
