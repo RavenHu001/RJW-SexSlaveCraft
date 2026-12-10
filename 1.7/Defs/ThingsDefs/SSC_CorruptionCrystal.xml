@@ -3,7 +3,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>SSC_CorruptionCrystal</defName>
     <label>depravity crystal</label>
-    <description>A stable crystal processed from depravity gel. It is used to make items that draw on its influence on the mind.</description>
+    <description>Hard and warm to the touch, the crystal radiates an aura that leaves the mind reeling.</description>
     <!-- Reuse the Core jade graphic until the crystal has its own texture. -->
     <graphicData>
       <texPath>Things/Item/Resource/Jade</texPath>
