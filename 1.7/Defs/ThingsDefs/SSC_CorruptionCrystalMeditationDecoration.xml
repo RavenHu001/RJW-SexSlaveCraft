@@ -39,12 +39,16 @@
     </researchPrerequisites>
     <comps>
       <li Class="SexSlaveCraft.CompProperties_SSCMeditationDecoration">
-        <!-- 宝石遮罩以原建筑深度在光照后叠画。TransparentPostLight 检查深度，关闭深度写入。 -->
+        <!-- 软边泛光在建筑附近以加色叠加，光晕从宝石边缘向外衰减。 -->
         <glowGraphic>
           <texPath>Things/Building/SSC_CorruptionCrystalMeditationDecoration_Glow</texPath>
           <graphicClass>Graphic_Single</graphicClass>
-          <shaderType>TransparentPostLight</shaderType>
-          <color>(0.78,0.44,0.69,0.34)</color>
+          <shaderType>MoteGlow</shaderType>
+          <!-- 320 px 的泛光图四周各留 32 px，等比扩大绘制范围可让宝石与 256 px 底图对齐。 -->
+          <drawSize>(1.25,1.25)</drawSize>
+          <!-- 原版为上缘顶点固定增加 0.01 高度。补偿放大后与底图的最大深度差 0.001，保留深度测试。 -->
+          <drawOffset>(0,0.0013,0)</drawOffset>
+          <color>(0.88,0.47,0.78,0.92)</color>
         </glowGraphic>
       </li>
       <li Class="CompProperties_MeditationFocus">
