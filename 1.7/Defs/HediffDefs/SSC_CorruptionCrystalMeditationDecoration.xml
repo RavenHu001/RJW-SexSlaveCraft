@@ -2,8 +2,8 @@
 <Defs>
   <HediffDef>
     <defName>SSC_Hediff_CorruptionCrystalMeditationDecoration</defName>
-    <label>crystal meditation</label>
-    <description>The warmth of nearby crystals seeps into the mind during meditation, leaving the body relaxed and the thoughts subdued.</description>
+    <label>pleasure of depravity</label>
+    <description>The lingering pleasure induced by depravity crystals quietly guides the mind toward submission.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <initialSeverity>1</initialSeverity>
     <isBad>false</isBad>

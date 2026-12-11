@@ -2,8 +2,8 @@
 <Defs>
   <ThingDef ParentName="FurnitureWithQualityBase">
     <defName>SSC_CorruptionCrystalMeditationDecoration</defName>
-    <label>depravity crystal meditation ornament</label>
-    <description>An ornament inlaid with polished depravity crystals. The crystals give off a gentle warmth that lingers in still air.</description>
+    <label>depravity crystal ornament</label>
+    <description>A finely crafted ornament set with three depravity crystals. The polished gems sometimes give off a soft purplish-red glow.</description>
     <thingClass>Building</thingClass>
     <!-- 建筑底图沿用静态网格，泛光由组件动态提交。 -->
     <drawerType>MapMeshAndRealTime</drawerType>

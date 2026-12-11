@@ -3,7 +3,7 @@
   <HediffDef>
     <defName>SSC_Hediff_CorruptionCrystalNecklace</defName>
     <label>warmth of depravity</label>
-    <description>A lingering warmth at the chest leaves the mind at ease.</description>
+    <description>Lust from the crystal quietly seeps into the mind, and the occasional flicker of doubt melts away in the warmth against the chest.</description>
     <hediffClass>SexSlaveCraft.Hediff_SSCApparelEffect</hediffClass>
     <initialSeverity>1</initialSeverity>
     <maxSeverity>1</maxSeverity>
