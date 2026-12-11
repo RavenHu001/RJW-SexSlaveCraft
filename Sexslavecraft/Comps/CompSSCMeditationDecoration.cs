@@ -1,4 +1,4 @@
-// AI 辅助生成：装饰变动只刷新附近正在执行冥想步骤的角色。
+// AI 辅助生成：冥想覆盖同时决定设施 Hediff 与装饰的常亮状态。
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -8,13 +8,36 @@ namespace SexSlaveCraft
 {
     public sealed class CompProperties_SSCMeditationDecoration : CompProperties
     {
+        public GraphicData glowGraphic;
+
         public CompProperties_SSCMeditationDecoration() => compClass = typeof(CompSSCMeditationDecoration);
     }
 
     public sealed class CompSSCMeditationDecoration : ThingComp
     {
+        // 运行时计数由地图组件随冥想覆盖维护，读档后按恢复的步骤重建。
+        private int eligibleMeditatorCount;
+
         internal static ThingDef DecorationDef =>
             DefDatabase<ThingDef>.GetNamedSilentFail("SSC_CorruptionCrystalMeditationDecoration");
+
+        internal bool IsGlowing => eligibleMeditatorCount > 0;
+
+        internal void ChangeEligibleMeditatorCount(int delta)
+        {
+            bool wasGlowing = IsGlowing;
+            eligibleMeditatorCount += delta;
+            // 同一装饰附近的冥想者共用发光网格，只在首次点亮或最后熄灭时重建。
+            if (wasGlowing != IsGlowing && parent.Map is Map map)
+                parent.DirtyMapMesh(map);
+        }
+
+        public override void PostPrintOnto(SectionLayer layer)
+        {
+            // 叠层与底图按同一建筑位置印入静态网格，沿用人物和前景物件的深度遮挡。
+            if (IsGlowing)
+                ((CompProperties_SSCMeditationDecoration)props).glowGraphic?.Graphic.Print(layer, parent, 0f);
+        }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
@@ -36,9 +59,23 @@ namespace SexSlaveCraft
     {
         // 设施效果按角色和装饰的地面距离判定。焦点选择及装饰互助范围由原版另行计算。
         private const float Radius = 3.9f;
-        private readonly Dictionary<Pawn, JobDriver_Meditate> meditators = new();
+        private static readonly HashSet<CompSSCMeditationDecoration> NoSources = new();
+        private readonly Dictionary<Pawn, Meditation> meditators = new();
+
+        private sealed class Meditation
+        {
+            public JobDriver_Meditate Driver;
+            public HashSet<CompSSCMeditationDecoration> Sources = NoSources;
+        }
 
         public MapComponent_SSCMeditationDecorations(Map map) : base(map) { }
+
+        internal static void RefreshEligibility(Pawn pawn)
+        {
+            // 主人的冥想步骤也保留登记，退出主人身份可以直接刷新当事人。
+            if (Scribe.mode == LoadSaveMode.Inactive && pawn?.jobs?.curDriver is JobDriver_Meditate)
+                pawn.Map?.GetComponent<MapComponent_SSCMeditationDecorations>()?.RefreshRegisteredPawn(pawn);
+        }
 
         public override void FinalizeInit()
         {
@@ -56,18 +93,21 @@ namespace SexSlaveCraft
 
         internal void Begin(JobDriver_Meditate driver)
         {
-            meditators[driver.pawn] = driver;
-            RefreshRegisteredPawn(driver.pawn);
+            Pawn pawn = driver.pawn;
+            if (!meditators.TryGetValue(pawn, out Meditation meditation))
+                meditators.Add(pawn, meditation = new Meditation());
+            meditation.Driver = driver;
+            RefreshRegisteredPawn(pawn);
         }
 
         internal void End(JobDriver_Meditate driver)
         {
             Pawn pawn = driver.pawn;
             // 结束动作只清理这次登记，避免旧任务清掉同一角色的新任务效果。
-            if (meditators.TryGetValue(pawn, out JobDriver_Meditate current) && current == driver)
+            if (meditators.TryGetValue(pawn, out Meditation meditation) && meditation.Driver == driver)
             {
                 meditators.Remove(pawn);
-                SetEffect(pawn, false);
+                UpdateCoverage(pawn, meditation, NoSources);
             }
         }
 
@@ -83,19 +123,38 @@ namespace SexSlaveCraft
 
         internal void RefreshRegisteredPawn(Pawn pawn)
         {
-            if (meditators.ContainsKey(pawn))
-                SetEffect(pawn, IsCovered(pawn.Position));
+            if (meditators.TryGetValue(pawn, out Meditation meditation))
+                UpdateCoverage(pawn, meditation, FindSources(pawn));
         }
 
-        private bool IsCovered(IntVec3 position)
+        private HashSet<CompSSCMeditationDecoration> FindSources(Pawn pawn)
         {
-            ThingDef decoration = CompSSCMeditationDecoration.DecorationDef;
-            foreach (IntVec3 cell in GenRadial.RadialCellsAround(position, Radius, useCenter: true))
+            if (!SSCCorruptionGelEffectUtility.CanReceive(pawn) ||
+                CompSSCMeditationDecoration.DecorationDef is not ThingDef decoration)
+                return NoSources;
+
+            HashSet<CompSSCMeditationDecoration> sources = null;
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(pawn.Position, Radius, useCenter: true))
             {
-                if (cell.InBounds(map) && cell.GetFirstThing(map, decoration) != null)
-                    return true;
+                if (cell.InBounds(map) && cell.GetFirstThing(map, decoration)?.TryGetComp<CompSSCMeditationDecoration>() is { } source)
+                    (sources ??= new()).Add(source);
             }
-            return false;
+            return sources ?? NoSources;
+        }
+
+        private static void UpdateCoverage(Pawn pawn, Meditation meditation, HashSet<CompSSCMeditationDecoration> sources)
+        {
+            // 健康通知可能同步结束原任务。先更新登记和点亮贡献，结束动作就能撤销正确的来源。
+            HashSet<CompSSCMeditationDecoration> previous = meditation.Sources;
+            meditation.Sources = sources;
+            foreach (var source in previous)
+                if (!sources.Contains(source))
+                    source.ChangeEligibleMeditatorCount(-1);
+            foreach (var source in sources)
+                if (!previous.Contains(source))
+                    source.ChangeEligibleMeditatorCount(1);
+
+            SetEffect(pawn, sources.Count > 0);
         }
 
         private static void SetEffect(Pawn pawn, bool covered)

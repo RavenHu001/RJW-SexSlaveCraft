@@ -33,16 +33,21 @@ namespace SexSlaveCraft
         {
             if (pawn == null || Scribe.mode != LoadSaveMode.Inactive) return false;
             State state = states.GetOrCreateValue(pawn);
-            bool entered = hollow && (!state.HollowObserved || !state.Hollow);
+            bool changed = !state.HollowObserved || state.Hollow != hollow;
+            bool entered = hollow && changed;
             // 先写观察值再撤权，避免健康维护重入时把同一次新增当成第二次人格变化。
             state.HollowObserved = true;
             state.Hollow = hollow;
-            if (baseline || !entered || state.Mutation != null) return false;
-            // 无训练 Comp 的自由目标也有原预览 token；只更新凭据，不打开嵌套人格替换作用域。
-            state.Token = new object();
-            // 外部健康事件也能让身体变为空壳，应撤销进行中发作对旧身份的写入权。
-            MentalState_SSCSlaveBreakdown.CurrentFor(pawn)?.InvalidatePersonality();
-            return true;
+            if (baseline || state.Mutation != null) return false;
+            if (entered)
+            {
+                // 外部健康事件也能让身体变为空壳，撤销旧凭据及进行中的发作。
+                state.Token = new object();
+                MentalState_SSCSlaveBreakdown.CurrentFor(pawn)?.InvalidatePersonality();
+            }
+            if (changed)
+                MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+            return entered;
         }
 #endif
 
@@ -66,6 +71,7 @@ namespace SexSlaveCraft
             SSCRomanceLifecycle.InvalidatePersonality(pawn);
             // 暂停身体指令的派生效果，不把身体选择清到人格字典或转移到新人格载荷。
             SSCOrgasmSensitivityUtility.NotifyStateChanged(pawn);
+            MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
 #endif
             return true;
         }
@@ -91,6 +97,8 @@ namespace SexSlaveCraft
                 SSCRomanceLifecycle.Notify(pawn);
                 // 全部人格写入结束后，按最终身份／空壳状态恢复当前身体的有效档位。
                 SSCOrgasmSensitivityUtility.NotifyStateChanged(pawn);
+                // 替换期间曾暂停受药资格，作用域释放后才按当前身份恢复冥想覆盖。
+                MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
 #endif
                 SSCAbilityToggleUtility.SyncMarkers(pawn);
             }

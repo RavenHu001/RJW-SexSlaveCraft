@@ -38,7 +38,15 @@
       <li>SSC_RES_CorruptionCrystalProcessing</li>
     </researchPrerequisites>
     <comps>
-      <li Class="SexSlaveCraft.CompProperties_SSCMeditationDecoration" />
+      <li Class="SexSlaveCraft.CompProperties_SSCMeditationDecoration">
+        <!-- 宝石遮罩以原建筑深度在光照后叠画。TransparentPostLight 检查深度，关闭深度写入。 -->
+        <glowGraphic>
+          <texPath>Things/Building/SSC_CorruptionCrystalMeditationDecoration_Glow</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <shaderType>TransparentPostLight</shaderType>
+          <color>(0.78,0.44,0.69,0.34)</color>
+        </glowGraphic>
+      </li>
       <li Class="CompProperties_MeditationFocus">
         <statDef>MeditationFocusStrength</statDef>
         <focusTypes>

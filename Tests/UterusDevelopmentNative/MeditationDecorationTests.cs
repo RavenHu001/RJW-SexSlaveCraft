@@ -90,12 +90,13 @@ internal static partial class Program
             Require(!duplicate.hediffTags.ContainsKey(facility));
         });
 
-        Check("meditation decoration coverage keeps one marker while either nearby ornament remains", () =>
+        Check("overlapping meditation decorations light independently and share one marker per pawn", () =>
         {
             // 复用原版 ThingGrid。直接模拟生成／离图后的格网状态，避开图形和区块初始化。
             var decoration = Bare<ThingDef>();
             decoration.defName = "SSC_CorruptionCrystalMeditationDecoration";
             decoration.size = IntVec2.One;
+            decoration.comps = new List<CompProperties> { new CompProperties_SSCMeditationDecoration() };
             DefDatabase<ThingDef>.Add(decoration);
             try
             {
@@ -107,36 +108,100 @@ internal static partial class Program
                 var pawn = GelConsumer();
                 pawn.Position = new IntVec3(10, 0, 10);
                 var driver = new JobDriver_Meditate { pawn = pawn };
-                var first = new Building { def = decoration, Position = new IntVec3(13, 0, 12) };
-                var second = new Building { def = decoration, Position = new IntVec3(9, 0, 10) };
-                var outside = new Building { def = decoration, Position = new IntVec3(14, 0, 10) };
+                var first = MeditationOrnamentAt(decoration, new IntVec3(13, 0, 12));
+                var second = MeditationOrnamentAt(decoration, new IntVec3(9, 0, 10));
+                var outside = MeditationOrnamentAt(decoration, new IntVec3(14, 0, 10));
+                var firstLight = first.GetComp<CompSSCMeditationDecoration>();
+                var secondLight = second.GetComp<CompSSCMeditationDecoration>();
                 map.thingGrid.Register(outside);
                 coverage.Begin(driver);
                 Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                Require(!outside.GetComp<CompSSCMeditationDecoration>().IsGlowing);
 
                 map.thingGrid.Register(first);
                 coverage.RefreshNearby(first.Position);
                 var marker = pawn.health.hediffSet.GetFirstHediffOfDef(facility);
-                Require(marker != null);
+                Require(marker != null && firstLight.IsGlowing);
                 map.thingGrid.Register(second);
                 coverage.RefreshNearby(second.Position);
+                Require(firstLight.IsGlowing && secondLight.IsGlowing);
                 map.thingGrid.Deregister(first, doEvenIfDespawned: true);
                 coverage.RefreshNearby(first.Position);
                 Require(ReferenceEquals(marker, pawn.health.hediffSet.GetFirstHediffOfDef(facility)));
+                Require(!firstLight.IsGlowing && secondLight.IsGlowing);
 
                 map.thingGrid.Deregister(second, doEvenIfDespawned: true);
                 coverage.RefreshNearby(second.Position);
-                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null && !secondLight.IsGlowing);
 
                 map.thingGrid.Register(second);
                 coverage.RefreshNearby(second.Position);
                 coverage.End(new JobDriver_Meditate { pawn = pawn });
                 Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) != null);
                 coverage.End(driver);
-                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null && !secondLight.IsGlowing);
             }
             finally
             {
+                AccessTools.Method(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { decoration });
+            }
+        });
+
+        Check("meditation identity changes count only eligible pawns and update lights immediately", () =>
+        {
+            var decoration = Bare<ThingDef>();
+            decoration.defName = "SSC_CorruptionCrystalMeditationDecoration";
+            decoration.size = IntVec2.One;
+            decoration.comps = new List<CompProperties> { new CompProperties_SSCMeditationDecoration() };
+            DefDatabase<ThingDef>.Add(decoration);
+
+            var map = Bare<Map>();
+            map.info = new MapInfo { Size = new IntVec3(20, 1, 20) };
+            map.cellIndices = new CellIndices(map);
+            map.thingGrid = new ThingGrid(map);
+            var coverage = new MapComponent_SSCMeditationDecorations(map);
+            map.components = new List<MapComponent> { coverage };
+            var ornament = MeditationOrnamentAt(decoration, new IntVec3(10, 0, 10));
+            var light = ornament.GetComp<CompSSCMeditationDecoration>();
+            map.thingGrid.Register(ornament);
+            var subject = GelConsumer(true);
+            var other = GelConsumer();
+            subject.Position = new IntVec3(11, 0, 10);
+            other.Position = new IntVec3(9, 0, 10);
+            AttachToggleTraining(subject).ReplaceMasterQualification(true);
+            Require(SSCIdentityUtility.TrySetIdentity(subject, PawnIdentity.Master));
+            subject.jobs ??= new Pawn_JobTracker(subject);
+            var driver = new JobDriver_Meditate { pawn = subject };
+            var otherDriver = new JobDriver_Meditate { pawn = other };
+            subject.jobs.curDriver = driver;
+            var mapsField = AccessTools.Field(typeof(Game), "maps");
+            object previousMaps = mapsField.GetValue(Current.Game);
+            var mapIndex = AccessTools.Field(typeof(Thing), "mapIndexOrState");
+            try
+            {
+                mapsField.SetValue(Current.Game, new List<Map> { map });
+                mapIndex.SetValue(subject, (sbyte)0);
+                coverage.Begin(driver);
+                Require(!light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                Require(SSCIdentityUtility.TrySetIdentity(subject, PawnIdentity.Unset));
+                Require(light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) != null);
+
+                Require(SSCPersonalityRuntimeUtility.TryBeginMutation(subject, out var mutation));
+                using (mutation)
+                    Require(!light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                Require(light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) != null);
+
+                coverage.Begin(otherDriver);
+                Require(SSCIdentityUtility.TrySetIdentity(subject, PawnIdentity.Master));
+                Require(light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                coverage.End(otherDriver);
+                Require(!light.IsGlowing);
+                coverage.End(driver);
+            }
+            finally
+            {
+                mapIndex.SetValue(subject, (sbyte)-1);
+                mapsField.SetValue(Current.Game, previousMaps);
                 AccessTools.Method(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { decoration });
             }
         });
@@ -166,6 +231,13 @@ internal static partial class Program
                 Require(toils[^1].preInitActions?.Count > 0 && toils[^1].finishActions?.Count > 0);
             }
         });
+    }
+
+    private static Building MeditationOrnamentAt(ThingDef def, IntVec3 position)
+    {
+        var building = new Building { def = def, Position = position };
+        building.InitializeComps();
+        return building;
     }
 
     private static void TickMeditationHediffs(Pawn pawn, bool justBeforeSettlement = false)
