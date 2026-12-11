@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-11，[自然衰减迁移](../Docs/Design/未来内容开发规划.md#ssc-natural-decay-migration)在凝胶专项新增 1 项同类部位与好感分档回归，更新原有属性、穿戴、产胶和存读档用例。工作区候选在 RimWorld 1.7.5028 rev893 隔离构建零警告、零错误。`UterusDevelopmentNative --corruption-gel` 独立运行 **82／82**，同一候选的完整原生宿主 **777／777**（包括该专项），`RitualProgression` **38／38**。好感输入由宿主固定，实际分档、部位合并、属性格式与扣减走生产代码。待实机核对信息页和穿戴效果，未执行整仓发布门禁。
+
 **SSC 2.5.4 于 2026-11-29 正式发布。** 完整门禁通过 52 套、6014/6014 项。 两项资源检查及 56 项发布编排通过。[发布归档](../Docs/Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)
 
 2026-11-29，PR #53 合并后净减 4 项 Core，合并重叠的场次存档、封顶和零阶指派夹具。TrainerIdentity 171／171、UterusDevelopmentNative All 765／765，后者的凝胶 70／70、印记 118／118 也分别独立通过。首次绑定和 UAP 原生入口复核 21／21、20／20。[精简与保留范围](../Docs/Development/Completed/恶堕结算/非调教恶堕统一结算实施与验收.md#ssc-unified-corruption-test-pruning)
