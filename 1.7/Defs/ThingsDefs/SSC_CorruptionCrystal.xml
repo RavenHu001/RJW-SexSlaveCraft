@@ -10,6 +10,12 @@
     </graphicData>
     <uiIconForStackCount>1</uiIconForStackCount>
     <tradeability>All</tradeability>
+    <tradeTags>
+      <li>Artifact</li>
+    </tradeTags>
+    <thingSetMakerTags>
+      <li>RewardStandardLowFreq</li>
+    </thingSetMakerTags>
     <healthAffectsPrice>false</healthAffectsPrice>
     <statBases>
       <MarketValue>325</MarketValue>
