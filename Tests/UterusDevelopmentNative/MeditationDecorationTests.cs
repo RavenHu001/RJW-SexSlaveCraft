@@ -1,0 +1,187 @@
+// AI 辅助生成：原版 Toil 和 Hediff 回调中的装饰挂载边界及批次净值。
+using System.Xml;
+using HarmonyLib;
+using RimWorld;
+using SexSlaveCraft;
+using Verse;
+using Verse.AI;
+
+internal static partial class Program
+{
+    private static void MeditationDecorationTests(string repo, Harmony harmony)
+    {
+        var xml = new XmlDocument();
+        xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalMeditationDecoration.xml"));
+        var facility = DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement.SelectSingleNode("HediffDef"), false);
+        DefDatabase<HediffDef>.Add(facility);
+
+        Check("meditation decoration pays at the next native settlement and stops after removal", () =>
+        {
+            var pawn = GelConsumer();
+            var need = GelUseNeed(pawn);
+            var marker = pawn.health.AddHediff(facility);
+            TickMeditationHediffs(pawn, justBeforeSettlement: true);
+            Require(SSCCorruptionGelEffectUtility.Find(pawn) == null);
+            Near(0f, need.CurLevel);
+
+            TickMeditationHediffs(pawn);
+            var hypnosis = SSCCorruptionGelEffectUtility.Find(pawn);
+            Require(hypnosis != null);
+            Near(.0096f, hypnosis.Severity);
+            Near(.0016f, need.CurLevel);
+
+            pawn.health.RemoveHediff(marker);
+            TickMeditationHediffs(pawn);
+            Near(.00626667f, hypnosis.Severity);
+            Near(.0016f, need.CurLevel);
+        });
+
+        Check("meditation dose and decay share a single severity write in either hediff order", () =>
+        {
+            var facilityFirst = GelConsumer();
+            var need = GelUseNeed(facilityFirst);
+            facilityFirst.health.AddHediff(facility);
+            Require(SSCHypnosisUtility.TryApply(facilityFirst, .999f));
+            TickMeditationHediffs(facilityFirst);
+            Near(1f, SSCCorruptionGelEffectUtility.Find(facilityFirst).Severity);
+            Near(.0016f, need.CurLevel);
+
+            var hypnosisFirst = GelConsumer();
+            Require(SSCHypnosisUtility.TryApply(hypnosisFirst, .001f));
+            hypnosisFirst.health.AddHediff(facility);
+            TickMeditationHediffs(hypnosisFirst);
+            Near(.00726667f, SSCCorruptionGelEffectUtility.Find(hypnosisFirst).Severity);
+        });
+
+        Check("meditation decoration stops the batch when the initial hypnosis callback replaces the personality", () =>
+        {
+            var pawn = GelConsumer();
+            var need = GelUseNeed(pawn);
+            pawn.health.AddHediff(facility);
+            SSCPersonalityRuntimeUtility.MutationScope mutation = null;
+            gelEffectOnAdded = target => Require(SSCPersonalityRuntimeUtility.TryBeginMutation(target, out mutation));
+            try
+            {
+                TickMeditationHediffs(pawn);
+                Require(mutation != null);
+                Require(SSCCorruptionGelEffectUtility.Find(pawn) == null);
+                Near(0f, need.CurLevel);
+            }
+            finally
+            {
+                gelEffectOnAdded = null;
+                mutation?.Dispose();
+            }
+        });
+
+        Check("meditation decoration's facility marker is excluded from clone and personality transfer", () =>
+        {
+            var original = GelConsumer();
+            original.health.AddHediff(facility);
+            var clone = GelConsumer();
+            var copyHediffs = AccessTools.Method(typeof(RabbitCloneUtility), "CopySscHediffsFromSource");
+            copyHediffs.Invoke(null, new object[] { original, clone });
+            Require(clone.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+
+            var source = new CompPersonalityStore();
+            source.hediffTags[facility] = 1;
+            var duplicate = new CompPersonalityStore();
+            duplicate.CopyFrom(source);
+            Require(!duplicate.hediffTags.ContainsKey(facility));
+        });
+
+        Check("meditation decoration coverage keeps one marker while either nearby ornament remains", () =>
+        {
+            // 复用原版 ThingGrid。直接模拟生成／离图后的格网状态，避开图形和区块初始化。
+            var decoration = Bare<ThingDef>();
+            decoration.defName = "SSC_CorruptionCrystalMeditationDecoration";
+            decoration.size = IntVec2.One;
+            DefDatabase<ThingDef>.Add(decoration);
+            try
+            {
+                var map = Bare<Map>();
+                map.info = new MapInfo { Size = new IntVec3(20, 1, 20) };
+                map.cellIndices = new CellIndices(map);
+                map.thingGrid = new ThingGrid(map);
+                var coverage = new MapComponent_SSCMeditationDecorations(map);
+                var pawn = GelConsumer();
+                pawn.Position = new IntVec3(10, 0, 10);
+                var driver = new JobDriver_Meditate { pawn = pawn };
+                var first = new Building { def = decoration, Position = new IntVec3(13, 0, 12) };
+                var second = new Building { def = decoration, Position = new IntVec3(9, 0, 10) };
+                var outside = new Building { def = decoration, Position = new IntVec3(14, 0, 10) };
+                map.thingGrid.Register(outside);
+                coverage.Begin(driver);
+                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+
+                map.thingGrid.Register(first);
+                coverage.RefreshNearby(first.Position);
+                var marker = pawn.health.hediffSet.GetFirstHediffOfDef(facility);
+                Require(marker != null);
+                map.thingGrid.Register(second);
+                coverage.RefreshNearby(second.Position);
+                map.thingGrid.Deregister(first, doEvenIfDespawned: true);
+                coverage.RefreshNearby(first.Position);
+                Require(ReferenceEquals(marker, pawn.health.hediffSet.GetFirstHediffOfDef(facility)));
+
+                map.thingGrid.Deregister(second, doEvenIfDespawned: true);
+                coverage.RefreshNearby(second.Position);
+                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+
+                map.thingGrid.Register(second);
+                coverage.RefreshNearby(second.Position);
+                coverage.End(new JobDriver_Meditate { pawn = pawn });
+                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) != null);
+                coverage.End(driver);
+                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+            }
+            finally
+            {
+                AccessTools.Method(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { decoration });
+            }
+        });
+
+        Check("meditation decoration hooks the meditation toil and skips travel for both native drivers", () =>
+        {
+            harmony.CreateClassProcessor(typeof(SSCMeditationToilPatch)).Patch();
+            var setup = AccessTools.Method(typeof(JobDriver), "SetupToils");
+            var toilsField = AccessTools.Field(typeof(JobDriver), "toils");
+            var indexField = AccessTools.Field(typeof(JobDriver), "curToilIndex");
+            foreach (JobDriver_Meditate driver in new JobDriver_Meditate[] { new JobDriver_Meditate(), new JobDriver_Reign() })
+            {
+                var pawn = GelConsumer();
+                pawn.jobs = new Pawn_JobTracker(pawn);
+                driver.pawn = pawn;
+                driver.job = new Job { def = new JobDef { defName = "TestMeditation", joyDuration = 120 } };
+                pawn.jobs.curJob = driver.job;
+                pawn.jobs.curDriver = driver;
+                setup.Invoke(driver, null);
+
+                var toils = (List<Toil>)toilsField.GetValue(driver);
+                Require(toils.Count >= 2);
+                indexField.SetValue(driver, 0);
+                Require(!SSCMeditationToilPatch.IsMeditating(driver));
+                indexField.SetValue(driver, toils.Count - 1);
+                Require(SSCMeditationToilPatch.IsMeditating(driver));
+                Require(toils[^1].preInitActions?.Count > 0 && toils[^1].finishActions?.Count > 0);
+            }
+        });
+    }
+
+    private static void TickMeditationHediffs(Pawn pawn, bool justBeforeSettlement = false)
+    {
+        int originalTick = Find.TickManager.TicksGame;
+        try
+        {
+            while (!pawn.IsHashIntervalTick(200, 1))
+                SetPartnerTick(Find.TickManager.TicksGame + 1);
+            if (justBeforeSettlement)
+                SetPartnerTick(Find.TickManager.TicksGame - 1);
+
+            // 保留原版健康遍历的快照语义。宿主只执行 Hediff 回调，地图及原版免疫模块留给实机验证。
+            foreach (Hediff hediff in pawn.health.hediffSet.hediffs.ToArray())
+                hediff.PostTickInterval(1);
+        }
+        finally { SetPartnerTick(originalTick); }
+    }
+}

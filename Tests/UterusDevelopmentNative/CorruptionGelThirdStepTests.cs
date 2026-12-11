@@ -259,6 +259,7 @@ internal static partial class Program
             HypnosisBookTests(repo, harmony);
             HypnosisWardenTests(repo);
             GelFourthStepTests(repo, harmony);
+            MeditationDecorationTests(repo, harmony);
         }
         finally
         {

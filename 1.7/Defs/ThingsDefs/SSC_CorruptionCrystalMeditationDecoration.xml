@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="FurnitureWithQualityBase">
+    <defName>SSC_CorruptionCrystalMeditationDecoration</defName>
+    <label>depravity crystal meditation ornament</label>
+    <description>An ornament inlaid with polished depravity crystals. The crystals give off a gentle warmth that lingers in still air.</description>
+    <thingClass>Building</thingClass>
+    <altitudeLayer>Building</altitudeLayer>
+    <size>(1,1)</size>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <!-- 原版小雕像贴图暂作占位。 -->
+      <texPath>Things/Building/Art/SculptureSmall</texPath>
+      <graphicClass>Graphic_Random</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>90</MaxHitPoints>
+      <Mass>3</Mass>
+      <Flammability>1</Flammability>
+      <WorkToBuild>6000</WorkToBuild>
+      <Beauty>70</Beauty>
+      <MeditationFocusStrength>0</MeditationFocusStrength>
+    </statBases>
+    <costList>
+      <SSC_CorruptionCrystal>3</SSC_CorruptionCrystal>
+    </costList>
+    <costStuffCount>50</costStuffCount>
+    <stuffCategories>
+      <li>Metallic</li>
+      <li>Woody</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <researchPrerequisites>
+      <li>SSC_RES_CorruptionCrystalProcessing</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="SexSlaveCraft.CompProperties_SSCMeditationDecoration" />
+      <li Class="CompProperties_MeditationFocus">
+        <statDef>MeditationFocusStrength</statDef>
+        <focusTypes>
+          <li>Artistic</li>
+          <li>Sex</li>
+          <li MayRequire="VanillaExpanded.VPsycastsE">VPE_Wealth</li>
+        </focusTypes>
+        <offsets>
+          <li Class="FocusStrengthOffset_Quality">
+            <curve>
+              <points>
+                <li>(0,0.24)</li>
+                <li>(1,0.28)</li>
+                <li>(2,0.32)</li>
+                <li>(3,0.34)</li>
+                <li>(4,0.36)</li>
+                <li>(5,0.38)</li>
+                <li>(6,0.40)</li>
+              </points>
+            </curve>
+          </li>
+          <li Class="FocusStrengthOffset_BuildingDefsWithQuality">
+            <defs>
+              <li>SSC_CorruptionCrystalMeditationDecoration</li>
+            </defs>
+            <!-- 同房间装饰之间的焦点补正，设施 Hediff 的作用半径由地图组件处理。 -->
+            <radius>9.9</radius>
+            <maxBuildings>8</maxBuildings>
+            <focusPerQuality>
+              <points>
+                <li>(0,0)</li>
+                <li>(1,0)</li>
+                <li>(2,0.01)</li>
+                <li>(3,0.01)</li>
+                <li>(4,0.01)</li>
+                <li>(5,0.02)</li>
+                <li>(6,0.02)</li>
+              </points>
+            </focusPerQuality>
+            <explanationKey>SSC_MeditationFocusPerCrystalOrnament</explanationKey>
+            <explanationKeyAbstract>SSC_MeditationFocusPerCrystalOrnamentAbstract</explanationKeyAbstract>
+          </li>
+        </offsets>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PlaceWorker_MeditationOffsetBuildingsNear</li>
+    </placeWorkers>
+  </ThingDef>
+</Defs>
