@@ -116,30 +116,30 @@ internal static partial class Program
                 map.thingGrid.Register(outside);
                 coverage.Begin(driver);
                 Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null);
-                Require(!outside.GetComp<CompSSCMeditationDecoration>().IsGlowing);
+                Require(!outside.GetComp<CompSSCMeditationDecoration>().HasEligibleMeditator);
 
                 map.thingGrid.Register(first);
                 coverage.RefreshNearby(first.Position);
                 var marker = pawn.health.hediffSet.GetFirstHediffOfDef(facility);
-                Require(marker != null && firstLight.IsGlowing);
+                Require(marker != null && firstLight.HasEligibleMeditator);
                 map.thingGrid.Register(second);
                 coverage.RefreshNearby(second.Position);
-                Require(firstLight.IsGlowing && secondLight.IsGlowing);
+                Require(firstLight.HasEligibleMeditator && secondLight.HasEligibleMeditator);
                 map.thingGrid.Deregister(first, doEvenIfDespawned: true);
                 coverage.RefreshNearby(first.Position);
                 Require(ReferenceEquals(marker, pawn.health.hediffSet.GetFirstHediffOfDef(facility)));
-                Require(!firstLight.IsGlowing && secondLight.IsGlowing);
+                Require(!firstLight.HasEligibleMeditator && secondLight.HasEligibleMeditator);
 
                 map.thingGrid.Deregister(second, doEvenIfDespawned: true);
                 coverage.RefreshNearby(second.Position);
-                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null && !secondLight.IsGlowing);
+                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null && !secondLight.HasEligibleMeditator);
 
                 map.thingGrid.Register(second);
                 coverage.RefreshNearby(second.Position);
                 coverage.End(new JobDriver_Meditate { pawn = pawn });
                 Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) != null);
                 coverage.End(driver);
-                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null && !secondLight.IsGlowing);
+                Require(pawn.health.hediffSet.GetFirstHediffOfDef(facility) == null && !secondLight.HasEligibleMeditator);
             }
             finally
             {
@@ -182,20 +182,20 @@ internal static partial class Program
                 mapsField.SetValue(Current.Game, new List<Map> { map });
                 mapIndex.SetValue(subject, (sbyte)0);
                 coverage.Begin(driver);
-                Require(!light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                Require(!light.HasEligibleMeditator && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
                 Require(SSCIdentityUtility.TrySetIdentity(subject, PawnIdentity.Unset));
-                Require(light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) != null);
+                Require(light.HasEligibleMeditator && subject.health.hediffSet.GetFirstHediffOfDef(facility) != null);
 
                 Require(SSCPersonalityRuntimeUtility.TryBeginMutation(subject, out var mutation));
                 using (mutation)
-                    Require(!light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
-                Require(light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) != null);
+                    Require(!light.HasEligibleMeditator && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                Require(light.HasEligibleMeditator && subject.health.hediffSet.GetFirstHediffOfDef(facility) != null);
 
                 coverage.Begin(otherDriver);
                 Require(SSCIdentityUtility.TrySetIdentity(subject, PawnIdentity.Master));
-                Require(light.IsGlowing && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+                Require(light.HasEligibleMeditator && subject.health.hediffSet.GetFirstHediffOfDef(facility) == null);
                 coverage.End(otherDriver);
-                Require(!light.IsGlowing);
+                Require(!light.HasEligibleMeditator);
                 coverage.End(driver);
             }
             finally
@@ -204,6 +204,41 @@ internal static partial class Program
                 mapsField.SetValue(Current.Game, previousMaps);
                 AccessTools.Method(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { decoration });
             }
+        });
+
+        Check("meditation glow fades for 20 and 30 ticks and reverses from the visible brightness", () =>
+        {
+            var light = new CompSSCMeditationDecoration();
+            int originalTick = Find.TickManager.TicksGame;
+            const int start = 10000;
+            try
+            {
+                SetPartnerTick(start);
+                light.ChangeEligibleMeditatorCount(1);
+                Near(0f, light.GlowBrightnessAt(start));
+                Near(.5f, light.GlowBrightnessAt(start + 10));
+
+                SetPartnerTick(start + 10);
+                light.ChangeEligibleMeditatorCount(1);
+                SetPartnerTick(start + 20);
+                Near(1f, light.GlowBrightnessAt(start + 20));
+                light.ChangeEligibleMeditatorCount(-1);
+                Near(1f, light.GlowBrightnessAt(start + 35));
+                light.ChangeEligibleMeditatorCount(-1);
+                Near(0f, light.GlowBrightnessAt(start + 50));
+
+                SetPartnerTick(start + 35);
+                Near(.5f, light.GlowBrightnessAt(start + 35));
+                light.ChangeEligibleMeditatorCount(1);
+                Near(.5f, light.GlowBrightnessAt(start + 35));
+                Near(.75f, light.GlowBrightnessAt(start + 45));
+                Near(1f, light.GlowBrightnessAt(start + 55));
+
+                var restored = new CompSSCMeditationDecoration();
+                restored.ChangeEligibleMeditatorCount(1, animateGlow: false);
+                Near(1f, restored.GlowBrightnessAt(start + 35));
+            }
+            finally { SetPartnerTick(originalTick); }
         });
 
         Check("meditation decoration hooks the meditation toil and skips travel for both native drivers", () =>

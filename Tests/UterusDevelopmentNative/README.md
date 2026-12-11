@@ -1,5 +1,7 @@
 # 子宫开发第 1～5 批原生专项
 
+2026-12-11，结晶冥想装饰泛光渐变候选通过 `--corruption-gel` **81／81** 与 `--imprint` **118／118**。新增用例覆盖 20 tick 渐亮、30 tick 渐灭、中途反转、仍有其他冥想者时维持亮度，以及读档恢复所用的直接点亮分支。维护者实机确认渐亮渐灭与人物遮挡正常。[实机验收](../../Docs/Development/Completed/结晶冥想装饰实施与实机验收.md#ssc-crystal-meditation-fade-acceptance)
+
 2026-12-11，结晶冥想装饰补充主人免疫与持续发光验证。1.7.5028 rev893 隔离候选通过 `--corruption-gel` **80／80** 和 `--imprint` **118／118**。覆盖主人开始冥想、中途切换身份、人格替换期间暂停和恢复、多名冥想者保持常亮，以及重叠装饰分别点亮与角色共用一个设施 Hediff。定稿泛光及人物遮挡的实机验收见[完成记录](../../Docs/Development/Completed/结晶冥想装饰实施与实机验收.md#ssc-crystal-meditation-halo-acceptance)。
 
 2026-12-10，结晶冥想装饰在 `--corruption-gel` 新增 6 项 Core。RimWorld 1.7.5028 rev893 的隔离候选通过 **79／79**。验证第一个结算点发放、移除后停发、两种 Hediff 顺序下的单次净值写入、首次挂催眠时切换人格会撤销旧批次、克隆与人格流转过滤、原版格网内的重叠覆盖，以及普通冥想和王座冥想的实际步骤挂钩。宿主隔离了完整地图的建造和存读档流程。 [装饰设计与验收范围](../../Docs/Design/堕落结晶与跨时代应用设计草案.md#ssc-crystal-meditation-implementation)

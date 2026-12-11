@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace SexSlaveCraft
@@ -9,34 +10,101 @@ namespace SexSlaveCraft
     public sealed class CompProperties_SSCMeditationDecoration : CompProperties
     {
         public GraphicData glowGraphic;
+        private Mesh glowMesh;
 
         public CompProperties_SSCMeditationDecoration() => compClass = typeof(CompSSCMeditationDecoration);
+
+        internal Mesh GlowMesh => glowMesh ??= CreateGlowMesh(glowGraphic.drawSize);
+
+        private static Mesh CreateGlowMesh(Vector2 size)
+        {
+            float halfWidth = size.x * .5f;
+            float halfHeight = size.y * .5f;
+            // 与原版 Printer_Plane 相同的顶点坡度，配合 Def 中已验收的深度偏移。
+            const float topAltitudeBias = .01f;
+            var mesh = new Mesh
+            {
+                name = "SSC crystal ornament halo",
+                vertices = new[]
+                {
+                    new Vector3(-halfWidth, 0f, -halfHeight),
+                    new Vector3(-halfWidth, topAltitudeBias, halfHeight),
+                    new Vector3(halfWidth, topAltitudeBias, halfHeight),
+                    new Vector3(halfWidth, 0f, -halfHeight)
+                },
+                uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right },
+                colors = new[] { Color.white, Color.white, Color.white, Color.white }
+            };
+            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
     }
 
     public sealed class CompSSCMeditationDecoration : ThingComp
     {
+        private const int FadeInTicks = 20;
+        private const int FadeOutTicks = 30;
+        private static MaterialPropertyBlock glowProperties;
+
         // 运行时计数由地图组件随冥想覆盖维护，读档后按恢复的步骤重建。
         private int eligibleMeditatorCount;
+        private int transitionStartTick;
+        private float transitionStartBrightness;
 
         internal static ThingDef DecorationDef =>
             DefDatabase<ThingDef>.GetNamedSilentFail("SSC_CorruptionCrystalMeditationDecoration");
 
-        internal bool IsGlowing => eligibleMeditatorCount > 0;
+        internal bool HasEligibleMeditator => eligibleMeditatorCount > 0;
 
-        internal void ChangeEligibleMeditatorCount(int delta)
+        internal void ChangeEligibleMeditatorCount(int delta, bool animateGlow = true)
         {
-            bool wasGlowing = IsGlowing;
-            eligibleMeditatorCount += delta;
-            // 同一装饰附近的冥想者共用发光网格，只在首次点亮或最后熄灭时重建。
-            if (wasGlowing != IsGlowing && parent.Map is Map map)
-                parent.DirtyMapMesh(map);
+            int nextCount = eligibleMeditatorCount + delta;
+            bool willGlow = nextCount > 0;
+            if (HasEligibleMeditator != willGlow)
+            {
+                int now = Find.TickManager.TicksGame;
+                // 从改变资格前的可见亮度接续，半途反转时维持亮度连续。
+                transitionStartBrightness = animateGlow ? GlowBrightnessAt(now) : (willGlow ? 1f : 0f);
+                transitionStartTick = now;
+            }
+            eligibleMeditatorCount = nextCount;
         }
 
-        public override void PostPrintOnto(SectionLayer layer)
+        internal float GlowBrightnessAt(int tick)
         {
-            // 叠层与底图按同一建筑位置印入静态网格，沿用人物和前景物件的深度遮挡。
-            if (IsGlowing)
-                ((CompProperties_SSCMeditationDecoration)props).glowGraphic?.Graphic.Print(layer, parent, 0f);
+            float target = HasEligibleMeditator ? 1f : 0f;
+            if (transitionStartBrightness == target)
+                return target;
+
+            int duration = HasEligibleMeditator ? FadeInTicks : FadeOutTicks;
+            return Mathf.SmoothStep(transitionStartBrightness, target, (tick - transitionStartTick) / (float)duration);
+        }
+
+        public override void PostDraw()
+        {
+            if (!parent.Spawned || (!HasEligibleMeditator && transitionStartBrightness == 0f))
+                return;
+
+            float brightness = GlowBrightnessAt(Find.TickManager.TicksGame);
+            if (brightness == (HasEligibleMeditator ? 1f : 0f))
+                transitionStartBrightness = brightness;
+            if (brightness <= 0f)
+                return;
+
+            var properties = (CompProperties_SSCMeditationDecoration)props;
+            if (properties.glowGraphic?.Graphic is not Graphic graphic)
+                return;
+
+            Material material = graphic.MatSingle;
+            Color color = material.color;
+            color.a *= brightness;
+            glowProperties ??= new MaterialPropertyBlock();
+            glowProperties.SetColor(ShaderPropertyIDs.Color, color);
+
+            // 原装饰不可旋转，使用与静态叠图相同的中心、UV 和深度。
+            Vector3 center = parent.TrueCenter() + graphic.DrawOffset(parent.Rotation);
+            Graphics.DrawMesh(properties.GlowMesh, Matrix4x4.Translate(center), material, 0, null, 0, glowProperties);
         }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -52,6 +120,7 @@ namespace SexSlaveCraft
             base.PostDeSpawn(map, mode);
             // 原版先从 ThingGrid 移除建筑，再通知组件。剩余覆盖可直接从格网求得。
             map.GetComponent<MapComponent_SSCMeditationDecorations>().RefreshNearby(parent.Position);
+            transitionStartBrightness = 0f;
         }
     }
 
@@ -85,19 +154,19 @@ namespace SexSlaveCraft
             foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned.ToArray())
             {
                 if (pawn.jobs?.curDriver is JobDriver_Meditate driver && SSCMeditationToilPatch.IsMeditating(driver))
-                    Begin(driver);
+                    Begin(driver, animateGlow: false);
                 else
                     SetEffect(pawn, false);
             }
         }
 
-        internal void Begin(JobDriver_Meditate driver)
+        internal void Begin(JobDriver_Meditate driver, bool animateGlow = true)
         {
             Pawn pawn = driver.pawn;
             if (!meditators.TryGetValue(pawn, out Meditation meditation))
                 meditators.Add(pawn, meditation = new Meditation());
             meditation.Driver = driver;
-            RefreshRegisteredPawn(pawn);
+            RefreshRegisteredPawn(pawn, animateGlow);
         }
 
         internal void End(JobDriver_Meditate driver)
@@ -121,10 +190,10 @@ namespace SexSlaveCraft
                 RefreshRegisteredPawn(pawn);
         }
 
-        internal void RefreshRegisteredPawn(Pawn pawn)
+        internal void RefreshRegisteredPawn(Pawn pawn, bool animateGlow = true)
         {
             if (meditators.TryGetValue(pawn, out Meditation meditation))
-                UpdateCoverage(pawn, meditation, FindSources(pawn));
+                UpdateCoverage(pawn, meditation, FindSources(pawn), animateGlow);
         }
 
         private HashSet<CompSSCMeditationDecoration> FindSources(Pawn pawn)
@@ -142,17 +211,17 @@ namespace SexSlaveCraft
             return sources ?? NoSources;
         }
 
-        private static void UpdateCoverage(Pawn pawn, Meditation meditation, HashSet<CompSSCMeditationDecoration> sources)
+        private static void UpdateCoverage(Pawn pawn, Meditation meditation, HashSet<CompSSCMeditationDecoration> sources, bool animateGlow = true)
         {
             // 健康通知可能同步结束原任务。先更新登记和点亮贡献，结束动作就能撤销正确的来源。
             HashSet<CompSSCMeditationDecoration> previous = meditation.Sources;
             meditation.Sources = sources;
             foreach (var source in previous)
                 if (!sources.Contains(source))
-                    source.ChangeEligibleMeditatorCount(-1);
+                    source.ChangeEligibleMeditatorCount(-1, animateGlow);
             foreach (var source in sources)
                 if (!previous.Contains(source))
-                    source.ChangeEligibleMeditatorCount(1);
+                    source.ChangeEligibleMeditatorCount(1, animateGlow);
 
             SetEffect(pawn, sources.Count > 0);
         }

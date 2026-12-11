@@ -5,6 +5,8 @@
     <label>depravity crystal meditation ornament</label>
     <description>An ornament inlaid with polished depravity crystals. The crystals give off a gentle warmth that lingers in still air.</description>
     <thingClass>Building</thingClass>
+    <!-- 建筑底图沿用静态网格，泛光由组件动态提交。 -->
+    <drawerType>MapMeshAndRealTime</drawerType>
     <altitudeLayer>Building</altitudeLayer>
     <size>(1,1)</size>
     <passability>PassThroughOnly</passability>
