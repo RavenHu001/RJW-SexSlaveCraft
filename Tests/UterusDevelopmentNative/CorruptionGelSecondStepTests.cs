@@ -50,20 +50,20 @@ internal static partial class Program
                 var workCache = (System.Collections.IDictionary)AccessTools.Field(typeof(StatWorker), "temporaryStatCache")
                     .GetValue(DefDatabase<StatDef>.GetNamed("WorkSpeedGlobal").Worker);
                 Require(workCache?.Contains(p) == true, "work-speed check must populate the real temporary stat cache");
-                GelToggle(p, true); Near(.9f, GelWork(p)); Near(2, comp.GetDecayMultiplier());
-                GelToggle(p, false); Near(1, GelWork(p)); Near(1, comp.GetDecayMultiplier());
-                GelToggle(p, true); gelLocation = false; GelTick(comp, 1); Near(1, GelWork(p)); Near(1, comp.GetDecayMultiplier());
+                GelToggle(p, true); Near(.9f, GelWork(p)); Near(1.86f, SSCNaturalDecayStats.CorruptionFactorFor(p));
+                GelToggle(p, false); Near(1, GelWork(p)); Near(.93f, SSCNaturalDecayStats.CorruptionFactorFor(p));
+                GelToggle(p, true); gelLocation = false; GelTick(comp, 1); Near(1, GelWork(p)); Near(.93f, SSCNaturalDecayStats.CorruptionFactorFor(p));
                 gelLocation = true; GelTick(comp, 1); Near(.9f, GelWork(p));
-                gelAccept = false; GelTick(comp, 120000); Near(1, GelWork(p)); Near(1, comp.GetDecayMultiplier());
+                gelAccept = false; GelTick(comp, 120000); Near(1, GelWork(p)); Near(.93f, SSCNaturalDecayStats.CorruptionFactorFor(p));
                 // 完成品交付不能被之后的零生产速率阻断；代价仍因无法继续积累而暂停。
                 float rate = comp.Props.progressPerDay;
                 try
                 {
                     comp.Props.progressPerDay = 0; gelAccept = true; GelTick(comp, 250);
-                    Near(0, (float)comp.BatchProgress); Near(1, GelWork(p)); Near(1, comp.GetDecayMultiplier());
+                    Near(0, (float)comp.BatchProgress); Near(1, GelWork(p)); Near(.93f, SSCNaturalDecayStats.CorruptionFactorFor(p));
                 }
                 finally { comp.Props.progressPerDay = rate; }
-                GelTick(comp, 1); Near(.9f, GelWork(p)); Near(2, comp.GetDecayMultiplier());
+                GelTick(comp, 1); Near(.9f, GelWork(p)); Near(1.86f, SSCNaturalDecayStats.CorruptionFactorFor(p));
             });
             Check("gel health and mutation lifecycle immediately suspend and restore work cost", () =>
             {
@@ -79,7 +79,7 @@ internal static partial class Program
                 mutation.Dispose(); Near(.9f, GelWork(p));
                 p.health.RemoveHediff(GelComp(p).parent); Near(1, GelWork(p));
             });
-            GelDecayTests(repo);
+            GelDecayTests(repo, harmony);
             Check("gel actual Orgasm counts only actor success and first eligible scene event", () =>
             {
                 var d = GelDriver(); var comp = GelComp(d.pawn); var partner = GelPawn(); GelToggle(partner, true);
@@ -162,7 +162,7 @@ internal static partial class Program
     private static void GelOrgasmSideEffect() { var callback = gelOrgasmCallback; gelOrgasmCallback = null; callback?.Invoke(); }
     private static bool GelCleanupBoundary(JobDriver __instance) { GelFire((JobDriver_Sex)__instance); return false; }
 
-    private static void GelDecayTests(string repo)
+    private static void GelDecayTests(string repo, Harmony harmony)
     {
         Check("gel native NeedInterval multiplies natural decay and preserves global off, zero and old scoring", () =>
         {
@@ -229,6 +229,77 @@ internal static partial class Program
             }
             finally { SSCMod.settings = previous; }
         });
+        Check("decay adds individual hand and foot offsets before opinion and sex need multipliers", () =>
+        {
+            var previous = SSCMod.settings;
+            // 只固定社交系统的好感输入，实际锁链、档位和需求扣减走生产路径。
+            var opinion = AccessTools.Method(typeof(Pawn_RelationsTracker), nameof(Pawn_RelationsTracker.OpinionOf));
+            var prefix = AccessTools.Method(typeof(Program), nameof(DecayOpinionBoundary));
+            harmony.Patch(opinion, prefix: new HarmonyMethod(prefix));
+            try
+            {
+                SSCMod.settings = new SSCSettings();
+                var p = GelPawn();
+                var xml = new XmlDocument();
+                xml.Load(Path.Combine(repo, "1.7/Defs/NeedDefs/NeedDefs.xml"));
+                var def = DirectXmlToObject.ObjectFromXml<NeedDef>(xml.SelectSingleNode("/Defs/NeedDef[defName='Corruption']"), false);
+                def.ResolveReferences();
+                var config = def.GetModExtension<SSCCorruptionDecayExtension>();
+                Near(1f, config.GetMasterOpinionMultiplier(9));
+                Near(.9f, config.GetMasterOpinionMultiplier(10));
+                Near(.5f, config.GetMasterOpinionMultiplier(90));
+                var need = new GelTestCorruption(p) { def = def };
+                p.needs.AllNeeds.Add(need);
+                Hediff AddPart(string name, float severity)
+                {
+                    var part = DefDatabase<HediffDef>.GetNamed("SSC_Exp_" + name);
+                    var record = new Hediff { def = part, pawn = p, Severity = severity };
+                    p.health.hediffSet.hediffs.Add(record);
+                    return record;
+                }
+                // 已有一个满档部位。两只手和两只脚的不同阶段各自生效，升档只替换该条记录的偏移。
+                var hand = AddPart("Hand", .1f);
+                Near(.928f, SSCNaturalDecayStats.CorruptionFactorFor(p));
+                hand.Severity = .3f;
+                AddPart("Hand", 1f);
+                AddPart("Foot", 1f);
+                var foot = AddPart("Foot", .7f);
+                Near(.84f, SSCNaturalDecayStats.CorruptionFactorFor(p));
+                hand.Severity = foot.Severity = 1f;
+                AddPart("Oral", 1f);
+                AddPart("Genitals", 1f);
+                AddPart("Breast", 1f);
+                Near(.60f, SSCNaturalDecayStats.CorruptionFactorFor(p));
+                p.needs.AllNeeds.Add(new Need_Sex(p) { def = new NeedDef { needClass = typeof(Need_Sex) }, CurLevel = .2f });
+                p.relations = new Pawn_RelationsTracker(p);
+                var master = NewPawn();
+                master.relations = new Pawn_RelationsTracker(master);
+                decayOpinionPair = (p.relations, master);
+                p.health.hediffSet.hediffs.Add(new Hediff_ChainOfSexSlave
+                    { pawn = p, def = SSCDefOf.ChainOfSexSlave, comps = new(), target = master });
+                var stat = DefDatabase<StatDef>.GetNamed(SSCNaturalDecayStats.CorruptionDefName);
+                float factor = SSCNaturalDecayStats.CorruptionFactorFor(p);
+                Near(.252f, factor);
+                var req = StatRequest.For(p);
+                Equal(25.2f.ToString("F1") + "%", new StatDrawEntry(stat.category, stat, factor, req).ValueString);
+                var report = stat.Worker.GetExplanationUnfinalized(req, ToStringNumberSense.Absolute);
+                Equal(4, report.Split((-3f).ToString("F1") + "%").Length - 1);
+                Equal(4, report.Split((-7f).ToString("F1") + "%").Length - 1);
+                // 原版最终报告还要访问宿主未载入的剧本。直接取 XML 注册的 StatPart 生成的两行明细。
+                var factors = stat.parts.OfType<StatPart_SSCCorruptionDecay>().Single().ExplanationPart(req);
+                Require(factors != null && factors.Contains($"×{.7f:0.00}") && factors.Contains($"×{.6f:0.00}"),
+                    "both sex need and bound master opinion must appear in the stat breakdown");
+                need.SetCorruption(.1f);
+                need.NeedInterval();
+                Require(Math.Abs(.000063f - (.1f - need.CurLevel)) < .0000001f);
+            }
+            finally
+            {
+                decayOpinionPair = default;
+                harmony.Unpatch(opinion, prefix);
+                SSCMod.settings = previous;
+            }
+        });
         Check("gel native decay keeps existing protection floor and historical corruption", () =>
         {
             var previous = SSCMod.settings;
@@ -239,10 +310,18 @@ internal static partial class Program
                     comps = new() { new HediffCompProperties_CorruptionModifier { decayMultiplier = 1, minCorruptionLevel = .1f } } };
                 DefDatabase<HediffDef>.Add(floorDef); p.health.AddHediff(floorDef);
                 var need = new GelTestCorruption(p); p.needs.AllNeeds.Add(need); need.SetCorruption(.1f); need.NeedInterval();
-                Near(.1f, need.CurLevel); Near(.1f, need.HighestCorruptionLevel); Near(0, GelComp(p).GetMinCorruption());
+                Near(.1f, need.CurLevel); Near(.1f, need.HighestCorruptionLevel);
             }
             finally { SSCMod.settings = previous; }
         });
+    }
+
+    // 只有这名角色对绑定主人的好感是 85，交换两人或取错目标都应失去该档减免。
+    private static (Pawn_RelationsTracker viewer, Pawn master) decayOpinionPair;
+    private static bool DecayOpinionBoundary(Pawn_RelationsTracker __instance, Pawn __0, ref int __result)
+    {
+        __result = __instance == decayOpinionPair.viewer && __0 == decayOpinionPair.master ? 85 : 0;
+        return false;
     }
 
     private static void GelSceneSaveTests(Harmony harmony)

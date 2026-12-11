@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- 通过同一个 StatPart 接入服装的 equippedStatFactors，原版 statOffsets 和 statFactors 照常参与结算。 -->
+  <!-- 两项属性常驻有恶堕需求的角色信息页。仅恶堕衰减读取性需求与主人好感。 -->
+  <!-- 两项都省略 hideAtValue，让项链与产胶等来源相抵至 100.0% 时仍能展开明细。 -->
   <StatDef>
     <defName>SSC_CorruptionDecayFactor</defName>
     <label>natural corruption decay</label>
     <description>Multiplier for the natural decay of this person's corruption. At 50%, corruption decays at half speed.</description>
     <category>PawnHealth</category>
     <defaultBaseValue>1</defaultBaseValue>
-    <hideAtValue>1</hideAtValue>
+    <workerClass>SexSlaveCraft.StatWorker_SSCNaturalDecay</workerClass>
     <minValue>0</minValue>
-    <toStringStyle>PercentZero</toStringStyle>
+    <toStringStyle>PercentOne</toStringStyle>
     <neverDisabled>true</neverDisabled>
     <parts>
+      <li Class="SexSlaveCraft.StatPart_SSCCorruptionDecay" />
       <li Class="SexSlaveCraft.StatPart_SSCApparelStatFactors" />
     </parts>
   </StatDef>
@@ -22,9 +24,9 @@
     <description>Multiplier for the natural decay of this person's hypnosis severity. At 50%, hypnosis decays at half speed.</description>
     <category>PawnHealth</category>
     <defaultBaseValue>1</defaultBaseValue>
-    <hideAtValue>1</hideAtValue>
+    <workerClass>SexSlaveCraft.StatWorker_SSCNaturalDecay</workerClass>
     <minValue>0</minValue>
-    <toStringStyle>PercentZero</toStringStyle>
+    <toStringStyle>PercentOne</toStringStyle>
     <neverDisabled>true</neverDisabled>
     <parts>
       <li Class="SexSlaveCraft.StatPart_SSCApparelStatFactors" />

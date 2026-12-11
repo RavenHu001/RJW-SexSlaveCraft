@@ -161,7 +161,7 @@ internal static partial class Program
                 SSCCorruptionGelEffectUtility.RefreshBodyState(p);
                 Require(SSCCorruptionGelEffectUtility.Find(p) == null);
             });
-            Check("natural decay stats combine XML modifiers, necklace lifecycle and legacy decay", () => GelNaturalDecayStatTest(repo, harmony));
+            Check("natural decay stats combine XML modifiers, necklace lifecycle and production", () => GelNaturalDecayStatTest(repo, harmony));
             Check("gel masters consume an item without an effect and reject external additions", () =>
             {
                 var p = GelConsumer(); AttachToggleTraining(p).pawnIdentity = PawnIdentity.Master;
@@ -306,7 +306,6 @@ internal static partial class Program
     private static void GelNaturalDecayStatTest(string repo, Harmony harmony)
     {
         var previousSettings = SSCMod.settings;
-        var addedStats = new List<StatDef>();
         ThingDef savedNecklaceDef = null;
         var mapsField = AccessTools.Field(typeof(Game), "maps");
         var previousMaps = mapsField.GetValue(Current.Game);
@@ -323,8 +322,19 @@ internal static partial class Program
             SSCMod.settings = new SSCSettings { corruptionDecayPerDay = .2f };
             var pawn = GelPawn();
             AccessTools.Field(typeof(Pawn_AgeTracker), "ageBiologicalTicksInt").SetValue(pawn.ageTracker, 25L * GenDate.TicksPerYear);
+            var corruptionStat = DefDatabase<StatDef>.GetNamed(SSCNaturalDecayStats.CorruptionDefName);
+            var hypnosisStat = DefDatabase<StatDef>.GetNamed(SSCNaturalDecayStats.HypnosisDefName);
+            var req = StatRequest.For(pawn);
+            Require(!corruptionStat.Worker.ShouldShowFor(req) && !hypnosisStat.Worker.ShouldShowFor(req));
             var need = new GelTestCorruption(pawn);
             pawn.needs.AllNeeds.Add(need);
+            foreach (var stat in new[] { corruptionStat, hypnosisStat })
+            {
+                // 直接给展示条目传入相抵后的 100%，单独检查原版是否隐藏默认值。下方用实际阶段测扣减。
+                var entry = new StatDrawEntry(stat.category, stat, 1f, req);
+                Require(stat.Worker.ShouldShowFor(req) && entry.ShouldDisplay(pawn), stat.defName);
+                Equal(100f.ToString("F1") + "%", entry.ValueString);
+            }
             float MeasureCorruptionLoss()
             {
                 need.SetCorruption(.1f);
@@ -332,27 +342,15 @@ internal static partial class Program
                 return .1f - need.CurLevel;
             }
 
-            float baseline = MeasureCorruptionLoss();
-            Require(baseline > 0f);
+            // 20% 日降，每日 400 次。产胶夹具已具备一个满档部位，另一个偏移要与它直接相加。
+            const float baseline = .0005f;
+            Require(Math.Abs(baseline * .93f - MeasureCorruptionLoss()) < .0000001f);
             Require(SSCHypnosisUtility.TryApply(pawn, .35f));
             var effect = SSCCorruptionGelEffectUtility.Find(pawn);
             var decay = effect.TryGetComp<HediffComp_SeverityPerDay>();
             Near(-1f, decay.SeverityChangePerDay());
 
-            if (DefDatabase<StatCategoryDef>.GetNamedSilentFail("PawnHealth") == null)
-                DefDatabase<StatCategoryDef>.Add(new StatCategoryDef { defName = "PawnHealth" });
             var xml = new XmlDocument();
-            xml.Load(Path.Combine(repo, "1.7/Defs/StatDefs/SSC_NaturalDecayStats.xml"));
-            foreach (XmlNode statNode in xml.DocumentElement.SelectNodes("StatDef"))
-            {
-                var stat = DirectXmlToObject.ObjectFromXml<StatDef>(statNode, false);
-                DefDatabase<StatDef>.Add(stat);
-                addedStats.Add(stat);
-            }
-            DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
-            Require(errors.Count == 0, string.Join('\n', errors));
-            Require(Math.Abs(baseline - MeasureCorruptionLoss()) < .0000001f);
-            Near(-1f, decay.SeverityChangePerDay());
 
             xml.LoadXml($"""
                 <HediffDef>
@@ -379,7 +377,7 @@ internal static partial class Program
             var modifier = pawn.health.AddHediff(modifierDef);
             GelToggle(pawn, true);
             Require(GelComp(pawn).IsProducing);
-            Require(Math.Abs(baseline * 2f * .4f - MeasureCorruptionLoss()) < .0000001f);
+            Require(Math.Abs(baseline * .73f - MeasureCorruptionLoss()) < .0000001f);
             Near(-.4f, decay.SeverityChangePerDay());
             Equal("21" + "LetterHour".Translate().ToString(), decay.CompLabelInBracketsExtra.ToString());
             GelDecayOnce(effect);
@@ -413,7 +411,7 @@ internal static partial class Program
             Require(wornEffect.Visible && !wornEffect.ShouldRemove);
             situationalThoughts.AppendMoodThoughts(necklaceMood, moodThoughts);
             Near(2f, moodThoughts.Single().MoodOffset());
-            Require(Math.Abs(baseline * .4f - MeasureCorruptionLoss()) < .0000001f);
+            Require(Math.Abs(baseline * .365f - MeasureCorruptionLoss()) < .0000001f);
             Near(-.2f, decay.SeverityChangePerDay());
 
             // 本体仍戴着项链，分身从身体复制和成熟继承两条路径都不能取得穿戴状态。
@@ -431,7 +429,7 @@ internal static partial class Program
                 }
             });
             pawn.apparel.WornApparel.Add(secondApparel);
-            Require(Math.Abs(baseline * .32f - MeasureCorruptionLoss()) < .0000001f);
+            Require(Math.Abs(baseline * .292f - MeasureCorruptionLoss()) < .0000001f);
             Near(-.2f, decay.SeverityChangePerDay());
             pawn.apparel.WornApparel.Remove(secondApparel);
             VerifyNecklaceSave(pawn, necklaceEffect);
@@ -456,7 +454,7 @@ internal static partial class Program
             Require(!effect.ShouldRemove);
 
             pawn.health.RemoveHediff(modifier);
-            Require(Math.Abs(baseline * 2f - MeasureCorruptionLoss()) < .0000001f);
+            Require(Math.Abs(baseline * 1.86f - MeasureCorruptionLoss()) < .0000001f);
             Near(-1f, decay.SeverityChangePerDay());
             GelDecayOnce(effect);
             Near(pausedSeverity - 1f / 300f, effect.Severity);
@@ -467,8 +465,6 @@ internal static partial class Program
             mapsField.SetValue(Current.Game, previousMaps);
             Current.Game.World = previousWorld;
             SSCMod.settings = previousSettings;
-            var remove = AccessTools.DeclaredMethod(typeof(DefDatabase<StatDef>), "Remove");
-            foreach (var stat in addedStats) remove.Invoke(null, new object[] { stat });
             if (savedNecklaceDef != null)
                 AccessTools.DeclaredMethod(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { savedNecklaceDef });
         }
@@ -504,7 +500,9 @@ internal static partial class Program
         var linkedEffect = wearer.health.hediffSet.hediffs.Single(item => item.def == effect);
         var garment = wearer.apparel.WornApparel.Single();
         Require(linkedEffect.TryGetComp<HediffComp_RemoveIfApparelDropped>().wornApparel == garment);
-        Near(.2f, SSCNaturalDecayStats.CorruptionFactorFor(wearer));
+        // 满档部位与测试偏移合计 −27 个百分点。读档后产胶与项链相抵，测试乘数仍有效。
+        Require(GelComp(wearer).IsProducing);
+        Near(.365f, SSCNaturalDecayStats.CorruptionFactorFor(wearer));
         Near(.2f, SSCNaturalDecayStats.HypnosisFactorFor(wearer));
         wearer.apparel.GetDirectlyHeldThings().Remove(garment);
         Require(!wearer.health.hediffSet.HasHediff(effect));

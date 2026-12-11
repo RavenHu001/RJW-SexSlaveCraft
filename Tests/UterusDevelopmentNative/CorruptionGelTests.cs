@@ -38,16 +38,50 @@ internal static partial class Program
         // 工作属性只保留本批需要的原版基础值；照明／年龄等无关StatPart不参与凝胶代价验证。
         if (DefDatabase<StatDef>.GetNamedSilentFail("WorkSpeedGlobal") == null)
             DefDatabase<StatDef>.Add(new StatDef { defName = "WorkSpeedGlobal", defaultBaseValue = 1f });
+        // 生产阶段直接引用恶堕属性，须在解析生产 Def 的交叉引用前注册，两批衰减测试共用。
+        if (DefDatabase<StatCategoryDef>.GetNamedSilentFail("PawnHealth") == null)
+            DefDatabase<StatCategoryDef>.Add(new StatCategoryDef { defName = "PawnHealth" });
+        var previousHealthCategory = StatCategoryDefOf.PawnHealth;
+        StatCategoryDefOf.PawnHealth = DefDatabase<StatCategoryDef>.GetNamed("PawnHealth");
+        var decayStats = new List<StatDef>();
+        var xml = new XmlDocument();
+        xml.Load(Path.Combine(repo, "1.7/Defs/StatDefs/SSC_NaturalDecayStats.xml"));
+        foreach (XmlNode node in xml.DocumentElement.SelectNodes("StatDef"))
+        {
+            var stat = DirectXmlToObject.ObjectFromXml<StatDef>(node, false);
+            DefDatabase<StatDef>.Add(stat);
+            decayStats.Add(stat);
+        }
         if (human.race.lifeStageAges.Count == 0)
             human.race.lifeStageAges.Add(new LifeStageAge { minAge = 0, def = new LifeStageDef { defName = "GelAdult", developmentalStage = DevelopmentalStage.Adult } });
+        // 从实际阶段表加载档位及衰减偏移，隔离与衰减无关的器官能力、授予器及其他 Stat。
+        var previousStages = new Dictionary<HediffDef, List<HediffStage>>();
+        var addedParts = new List<HediffDef>();
+        xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/HediffOfTrain.xml"));
+        foreach (XmlNode node in xml.SelectNodes("/Defs/HediffDef[starts-with(defName,'SSC_Exp_')]"))
+        {
+            string name = node["defName"].InnerText;
+            var part = DefDatabase<HediffDef>.GetNamedSilentFail(name);
+            if (part == null)
+            {
+                part = AddGelDef(new HediffDef { defName = name, label = name, hediffClass = typeof(Hediff), initialSeverity = 1, maxSeverity = 1 });
+                addedParts.Add(part);
+            }
+            else previousStages.Add(part, part.stages);
+            var stages = node["stages"];
+            var unrelated = stages.SelectNodes("li/*[not(self::minSeverity or self::statOffsets)] | " +
+                "li/statOffsets/*[not(self::SSC_CorruptionDecayFactor)]");
+            foreach (var field in unrelated.Cast<XmlNode>().ToArray())
+                field.ParentNode.RemoveChild(field);
+            part.stages = DirectXmlToObject.ObjectFromXml<List<HediffStage>>(stages, false);
+        }
+        gelExperience = DefDatabase<HediffDef>.GetNamed("SSC_Exp_Anus");
         // 真正的RJW器官分类判断；身体结构位置由最小身体夹具提供。
-        gelExperience = new HediffDef { defName = "SSC_Exp_Anus", hediffClass = typeof(Hediff), initialSeverity = 1, maxSeverity = 1 };
         gelOrgan = new rjw.HediffDef_SexPart { defName = "GelFixtureAnus", hediffClass = typeof(Hediff), initialSeverity = 1, genitalFamily = rjw.GenitalFamily.Anus };
-        gelExperience = DefDatabase<HediffDef>.GetNamedSilentFail(gelExperience.defName) ?? AddGelDef(gelExperience);
         AddGelDef(gelOrgan);
         var product = Bare<ThingDef>(); product.defName = "SSC_CorruptionGel"; product.category = ThingCategory.Item; product.thingClass = typeof(Thing); product.stackLimit = 75; product.destroyable = true;
         DefDatabase<ThingDef>.Add(product);
-        var xml = new XmlDocument(); xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionGelProduction.xml"));
+        xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionGelProduction.xml"));
         gelProducer = DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement.SelectSingleNode("HediffDef"), false);
         DefDatabase<HediffDef>.Add(gelProducer); DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
         Require(errors.Count == 0, string.Join('\n', errors));
@@ -234,6 +268,12 @@ internal static partial class Program
             harmony.Unpatch(AccessTools.Method(typeof(HediffComp_SSCCorruptionGelProduction), "HasDeliveryLocation"), AccessTools.Method(typeof(Program), nameof(GelLocationBoundary)));
             harmony.Unpatch(AccessTools.Method(typeof(HediffComp_SSCCorruptionGelProduction), "TryDeliverProduct"), AccessTools.Method(typeof(Program), nameof(GelDeliveryBoundary)));
             gelPawns.Clear(); gelAccept = gelLocation = true;
+            StatCategoryDefOf.PawnHealth = previousHealthCategory;
+            var removeStat = AccessTools.DeclaredMethod(typeof(DefDatabase<StatDef>), "Remove");
+            foreach (var stat in decayStats) removeStat.Invoke(null, new object[] { stat });
+            foreach (var (part, stages) in previousStages) part.stages = stages;
+            var removePart = AccessTools.DeclaredMethod(typeof(DefDatabase<HediffDef>), "Remove");
+            foreach (var part in addedParts) removePart.Invoke(null, new object[] { part });
             registeredChainDef.stages = originalChainStages;
             SSCDefOf.ChainOfSexSlave = originalChainDef;
             DefDatabase<NeedDef>.Clear();

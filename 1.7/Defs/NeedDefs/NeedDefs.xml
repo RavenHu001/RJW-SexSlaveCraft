@@ -21,6 +21,14 @@
           <li><belowSexNeed>0.30</belowSexNeed><multiplier>0.70</multiplier></li>
           <li><belowSexNeed>0.50</belowSexNeed><multiplier>0.90</multiplier></li>
         </sexNeedTiers>
+        <!-- 角色对绑定主人的好感，取已达到的最高下限。无绑定或未达第一档时乘 1。 -->
+        <masterOpinionTiers>
+          <li><minOpinion>10</minOpinion><multiplier>0.90</multiplier></li>
+          <li><minOpinion>30</minOpinion><multiplier>0.80</multiplier></li>
+          <li><minOpinion>50</minOpinion><multiplier>0.70</multiplier></li>
+          <li><minOpinion>70</minOpinion><multiplier>0.60</multiplier></li>
+          <li><minOpinion>90</minOpinion><multiplier>0.50</multiplier></li>
+        </masterOpinionTiers>
       </li>
     </modExtensions>
   </NeedDef>

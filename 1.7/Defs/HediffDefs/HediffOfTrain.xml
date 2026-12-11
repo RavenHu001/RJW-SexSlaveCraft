@@ -32,6 +32,7 @@
     </stages>
   </HediffDef>
 
+ <!-- 每条开发记录单独提供恶堕自然衰减偏移。手、脚按单只配置，双侧可处于不同阶段。 -->
  <HediffDef ParentName="SSC_TrainingExpBase">
     <defName>SSC_Exp_Hand</defName>
     <label>恶堕化（手）</label>
@@ -40,6 +41,9 @@
       <li>
         <minSeverity>0</minSeverity>
         <label>开发中</label>
+        <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.002</SSC_CorruptionDecayFactor>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.3</minSeverity>
@@ -48,6 +52,7 @@
           <li><capacity>Manipulation</capacity><offset>0.05</offset></li>
         </capMods>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.01</SSC_CorruptionDecayFactor>
           <ShootingAccuracyPawn>0.03</ShootingAccuracyPawn>
         </statOffsets>
         <statFactors>
@@ -63,6 +68,7 @@
           <li><capacity>Manipulation</capacity><offset>0.10</offset></li>
         </capMods>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.02</SSC_CorruptionDecayFactor>
           <ShootingAccuracyPawn>0.06</ShootingAccuracyPawn>
         </statOffsets>
         <statFactors>
@@ -78,6 +84,7 @@
           <li><capacity>Manipulation</capacity><offset>0.20</offset></li>
         </capMods>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.03</SSC_CorruptionDecayFactor>
           <ShootingAccuracyPawn>0.10</ShootingAccuracyPawn>
         </statOffsets>
         <statFactors>
@@ -97,6 +104,9 @@
       <li>
         <minSeverity>0</minSeverity>
         <label>初步开发</label>
+        <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.005</SSC_CorruptionDecayFactor>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.3</minSeverity>
@@ -108,6 +118,7 @@
           <SocialImpact>1.15</SocialImpact>
         </statFactors>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.03</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.01</SSC_OrgasmFrequency>
         </statOffsets>
       </li>
@@ -121,6 +132,7 @@
           <SocialImpact>1.30</SocialImpact>
         </statFactors>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.045</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.03</SSC_OrgasmFrequency>
           <TradePriceImprovement>0.05</TradePriceImprovement>
           <NegotiationAbility>0.10</NegotiationAbility>
@@ -135,6 +147,7 @@
         <statFactors>
           <SocialImpact>1.50</SocialImpact> </statFactors>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.07</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.05</SSC_OrgasmFrequency>
           <PawnBeauty>1</PawnBeauty> 
           <ConversionPower>0.25</ConversionPower>
@@ -151,6 +164,9 @@
       <li>
         <minSeverity>0</minSeverity>
         <label>开发中</label>
+        <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.002</SSC_CorruptionDecayFactor>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.3</minSeverity>
@@ -159,6 +175,7 @@
           <li><capacity>Moving</capacity><offset>0.05</offset></li>
         </capMods>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.01</SSC_CorruptionDecayFactor>
           <MeleeDodgeChance>5</MeleeDodgeChance>
           <MoveSpeed>0.1</MoveSpeed>
           <CarryingCapacity>5</CarryingCapacity> </statOffsets>
@@ -170,6 +187,7 @@
           <li><capacity>Moving</capacity><offset>0.15</offset></li>
         </capMods>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.02</SSC_CorruptionDecayFactor>
           <MeleeDodgeChance>12</MeleeDodgeChance>
           <MoveSpeed>0.25</MoveSpeed>
           <CarryingCapacity>15</CarryingCapacity>
@@ -182,6 +200,7 @@
           <li><capacity>Moving</capacity><offset>0.25</offset></li>
         </capMods>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.03</SSC_CorruptionDecayFactor>
           <MeleeDodgeChance>20</MeleeDodgeChance> <MoveSpeed>0.4</MoveSpeed> <CarryingCapacity>30</CarryingCapacity> </statOffsets>
       </li>
     </stages>
@@ -195,11 +214,15 @@
       <li>
         <minSeverity>0</minSeverity>
         <label>开发中</label>
+        <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.005</SSC_CorruptionDecayFactor>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.3</minSeverity>
         <label>熟练</label>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.03</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.03</SSC_OrgasmFrequency>
           <PainShockThreshold>0.05</PainShockThreshold>
         </statOffsets>
@@ -211,6 +234,7 @@
         <minSeverity>0.7</minSeverity>
         <label>敏感</label>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.045</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.08</SSC_OrgasmFrequency>
           <PainShockThreshold>0.15</PainShockThreshold>
           <PawnBeauty>1</PawnBeauty>
@@ -223,6 +247,7 @@
         <minSeverity>1.0</minSeverity>
         <label>肉便器化</label>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.07</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.15</SSC_OrgasmFrequency>
           <PawnBeauty>2</PawnBeauty>
           <PainShockThreshold>0.30</PainShockThreshold> </statOffsets>
@@ -246,11 +271,15 @@
       <li>
         <label>改造初期</label>
         <minSeverity>0</minSeverity>
+        <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.005</SSC_CorruptionDecayFactor>
+        </statOffsets>
       </li>
       <li>
         <label>熟练</label>
         <minSeverity>0.3</minSeverity>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.03</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.02</SSC_OrgasmFrequency>
           <PawnBeauty>1</PawnBeauty>
         </statOffsets>
@@ -259,6 +288,7 @@
         <label>彻底改造</label>
         <minSeverity>0.7</minSeverity>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.045</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.05</SSC_OrgasmFrequency>
           <PawnBeauty>2</PawnBeauty>
           <TameAnimalChance>0.10</TameAnimalChance>
@@ -274,6 +304,7 @@
         <label>刻印恶堕化</label>
         <minSeverity>1.0</minSeverity>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.07</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.10</SSC_OrgasmFrequency>
           <PawnBeauty>3</PawnBeauty> <TameAnimalChance>0.20</TameAnimalChance>
           <TrainAnimalChance>0.20</TrainAnimalChance>
@@ -296,6 +327,9 @@
       <li>
         <minSeverity>0</minSeverity>
         <label>初步开发</label>
+        <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.005</SSC_CorruptionDecayFactor>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.3</minSeverity>
@@ -305,6 +339,7 @@
           <ImmunityGainSpeed>1.05</ImmunityGainSpeed>
         </statFactors>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.03</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.02</SSC_OrgasmFrequency>
         </statOffsets>
       </li>
@@ -316,6 +351,7 @@
           <ImmunityGainSpeed>1.15</ImmunityGainSpeed>
         </statFactors>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.045</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.05</SSC_OrgasmFrequency>
           <PainShockThreshold>0.10</PainShockThreshold>
         </statOffsets>
@@ -327,6 +363,7 @@
           <InjuryHealingFactor>2.00</InjuryHealingFactor> <ImmunityGainSpeed>1.30</ImmunityGainSpeed> 
         </statFactors>
         <statOffsets>
+          <SSC_CorruptionDecayFactor>-0.07</SSC_CorruptionDecayFactor>
           <SSC_OrgasmFrequency>0.10</SSC_OrgasmFrequency>
           <PainShockThreshold>0.20</PainShockThreshold>
         </statOffsets>

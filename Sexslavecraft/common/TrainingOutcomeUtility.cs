@@ -162,6 +162,10 @@ namespace SexSlaveCraft
 #endif
         }
 
+        /// <summary>
+        /// 保留旧版按部位类型取首条记录的算法。1.7 已由 HediffOfTrain.xml 的每条阶段偏移参与计算，
+        /// 在自然衰减属性之外再次调用此方法会重复减免，且遗漏左右肢体的进度差异。
+        /// </summary>
         public static float GetPartDecayFactor(Pawn pawn)
         {
             if (pawn?.health?.hediffSet == null) return 1f;
