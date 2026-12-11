@@ -12,9 +12,10 @@
     <fillPercent>0.35</fillPercent>
     <rotatable>false</rotatable>
     <graphicData>
-      <!-- 原版小雕像贴图暂作占位。 -->
-      <texPath>Things/Building/Art/SculptureSmall</texPath>
-      <graphicClass>Graphic_Random</graphicClass>
+      <!-- 同名 _m 遮罩只为托爪和底座应用建材颜色。 -->
+      <texPath>Things/Building/SSC_CorruptionCrystalMeditationDecoration</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
