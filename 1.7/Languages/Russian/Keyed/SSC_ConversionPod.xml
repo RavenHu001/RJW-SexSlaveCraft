@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_LoadDesc>Выберите человека для погружения в анабиоз. Носильщики доставят заключённых и тех, кто не может войти самостоятельно. Для анабиоза не требуются электричество и PNA.</SSC_Pod_LoadDesc>
+  <SSC_Pod_Eject>Открыть капсулу</SSC_Pod_Eject>
+  <SSC_Pod_EjectDesc>Прервать анабиоз и выпустить из капсулы ({0}).</SSC_Pod_EjectDesc>
+  <SSC_Pod_Waiting>Ожидается прибытие — {0}</SSC_Pod_Waiting>
+  <SSC_Pod_Asleep>В анабиозе — {0}</SSC_Pod_Asleep>
+  <SSC_Pod_Master>Хозяева SSC не могут войти в капсулу</SSC_Pod_Master>
+  <SSC_Pod_NoCandidates>Нет подходящих людей</SSC_Pod_NoCandidates>
+  <SSC_Pod_AlreadyAssigned>Для {0} уже выбрана другая капсула.</SSC_Pod_AlreadyAssigned>
+  <SSC_Pod_Blocked>Рядом с капсулой нет места для выхода.</SSC_Pod_Blocked>
+</LanguageData>

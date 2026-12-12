@@ -253,6 +253,8 @@
     <Compile Include="Comps/CompSSCMeditationDecoration.cs" />
     <Compile Include="Comps/CompSSCCrystalLamp.cs" />
     <Compile Include="Comps/SSCCrystalLampPreview.cs" />
+    <Compile Include="Buildings/Building_SSCConversionPod.cs" />
+    <Compile Include="WorkGiver/WorkGiver_SSCConversionPod.cs" />
     <Compile Include="ThePatches/Harmony_MeditationDecoration.cs" />
     <Compile Include="common/SSCCorruptionGelEffectUtility.cs" />
     <Compile Include="common/SSCHypnosisUtility.cs" />

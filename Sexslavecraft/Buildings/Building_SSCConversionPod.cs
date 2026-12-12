@@ -1,0 +1,193 @@
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace SexSlaveCraft
+{
+    /// <summary>
+    /// 单人转化舱。Building_Enterable 负责保存待入舱者和容器，并通过
+    /// IsContentsSuspended 暂停容器内的人员。读档直接沿用这两份数据，无需重新派工。
+    /// </summary>
+    /// <remarks>
+    /// 空舱时两者均空。等待期间只登记 selectedPawn，入舱成功后由 innerContainer 持有人员。
+    /// 单纯休眠始终保留基类 startTick = -1，避免 Working 把等待或休眠时间算作改造工时。
+    /// 拆除和损毁沿用基类 DeSpawn 的释放路径，普通休眠出舱没有额外结算。
+    /// </remarks>
+    public sealed class Building_SSCConversionPod : Building_Enterable
+    {
+        private Pawn Occupant => innerContainer.Count == 0 ? null : innerContainer[0] as Pawn;
+
+        public override Vector3 PawnDrawOffset => Vector3.zero;
+
+        public override void SpawnSetup(Map map, bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map, respawningAfterLoad);
+            // CompPowerTrader 在通电状态读档时会先套用额定功耗。必须等组件初始化结束，
+            // 再把空舱和单纯休眠恢复为待机用电。保留电网连接，供后续启动改造时判断供电。
+            var power = this.GetComp<CompPowerTrader>();
+            power.PowerOutput = -power.Props.idlePowerDraw;
+        }
+
+        protected override void Tick()
+        {
+            base.Tick();
+            // 等待搬运可能跨越多天。目标死亡或被销毁后释放指派，让空舱可重新选人。
+            // 搬运途中目标也会离开地图生成列表，不能用 !Spawned 清理，更不能清空搬运者的容器。
+            if (selectedPawn != null && (selectedPawn.Destroyed || selectedPawn.Dead))
+                selectedPawn = null;
+        }
+
+        // 与原版入舱名单保持相同的殖民地关系限制。SSC 主人仍列在菜单中，由 Admission 给出禁用原因。
+        private static bool IsCandidate(Pawn pawn) =>
+            pawn != null && !pawn.Dead && !pawn.Destroyed && pawn.RaceProps.Humanlike &&
+            (pawn.IsColonist || pawn.IsSlaveOfColony || pawn.IsPrisonerOfColony) && !pawn.IsQuestLodger();
+
+        /// <summary>
+        /// 菜单和入舱任务共用的休眠准入条件。选人时尚无指派，故把指派匹配留给 CanAcceptPawn。
+        /// 无电、无 PNA 均允许休眠。催眠资格、物资和项目条件留到提交改造方案时检查。
+        /// </summary>
+        private AcceptanceReport Admission(Pawn pawn)
+        {
+            if (!Spawned || Faction != Faction.OfPlayer || innerContainer.Count != 0 || !IsCandidate(pawn))
+                return false;
+            // 原版 CarryToBuilding 抱起目标后，目标的 Map 会变成 null。只认可同图搬运者
+            // 当前实际抱着的角色，避免从其他建筑、运输容器或另一张地图直接取人。
+            if (pawn.Spawned)
+            {
+                if (pawn.Map != Map) return false;
+            }
+            else if (pawn.ParentHolder is not Pawn_CarryTracker carrier ||
+                     carrier.CarriedThing != pawn || carrier.pawn.Map != Map) return false;
+            if (SSCIdentityUtility.IsMaster(pawn)) return "SSC_Pod_Master".Translate();
+            return true;
+        }
+
+        public override AcceptanceReport CanAcceptPawn(Pawn pawn)
+        {
+            // EnterBuilding 和 CarryToBuilding 的失败条件都会反复调用此处。
+            // 保持查询无副作用，取消或换人后让旧任务自行失败，不能由查询重新建立指派。
+            if (pawn == null || pawn != selectedPawn) return false;
+            return Admission(pawn);
+        }
+
+        public override void TryAcceptPawn(Pawn pawn)
+        {
+            // 到达后还有原版等待动作。最终交接时再核对指派、身份和容量，检查通过前保留原持有者。
+            if (!CanAcceptPawn(pawn) || !innerContainer.CanAcceptAnyOf(pawn)) return;
+            Map map = Map;
+            IntVec3 previousCell = pawn.Spawned ? pawn.Position : InteractionCell;
+            bool reselect = pawn.DeSpawnOrDeselect();
+            // 自行进入者已从地图移除，搬运目标仍归搬运者持有。TryAddOrTransfer 兼顾这两条路径。
+            // 失败时只放回已经失去持有者的人员，避免在搬运者仍持有目标时又生成一份。
+            if (innerContainer.TryAddOrTransfer(pawn))
+                selectedPawn = null;
+            else if (!pawn.Spawned && pawn.holdingOwner == null && !pawn.Destroyed)
+                GenSpawn.Spawn(pawn, previousCell, map);
+            if (reselect) Find.Selector.Select(pawn, playSound: false, forceDesignatorDeselect: false);
+        }
+
+        private void ShowCandidates()
+        {
+            if (!Spawned || selectedPawn != null || innerContainer.Count != 0) return;
+            var options = new List<FloatMenuOption>();
+            foreach (Pawn pawn in Map.mapPawns.AllPawnsSpawned.Where(IsCandidate)
+                         .OrderBy(p => p.IsPrisonerOfColony).ThenBy(p => p.LabelShort))
+            {
+                AcceptanceReport report = Admission(pawn);
+                if (report.Accepted)
+                    options.Add(new FloatMenuOption(pawn.LabelShortCap, () => SelectPawn(pawn), pawn, Color.white));
+                else if (!report.Reason.NullOrEmpty())
+                    options.Add(new FloatMenuOption(pawn.LabelShortCap + " (" + report.Reason + ")", null, pawn, Color.white));
+            }
+            if (options.Count == 0) options.Add(new FloatMenuOption("SSC_Pod_NoCandidates".Translate(), null));
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        protected override void SelectPawn(Pawn pawn)
+        {
+            // 菜单打开后舱位、角色位置或身份都可能变化。新指派只接受仍在地图上的候选人。
+            if (selectedPawn != null || pawn == null || !pawn.Spawned || !Admission(pawn)) return;
+            // 仅在下令时检查同图同类舱体，防止两座舱同时等待同一人。
+            foreach (Thing other in Map.listerThings.ThingsOfDef(def))
+            {
+                if (other is Building_SSCConversionPod pod && pod.SelectedPawn == pawn)
+                {
+                    Messages.Message("SSC_Pod_AlreadyAssigned".Translate(pawn.LabelShortCap), pod,
+                        MessageTypeDefOf.RejectInput, historical: false);
+                    return;
+                }
+            }
+            // 基类为可行动的非囚犯下达自行进入命令。清醒囚犯及倒地者只登记，
+            // 由搬运工作在有合适人手时领取，避免同时派出两个入舱任务。
+            base.SelectPawn(pawn);
+        }
+
+        private void CancelLoading(Pawn pawn)
+        {
+            if (selectedPawn != pawn) return;
+            selectedPawn = null;
+            // 只打断前往本舱的命令。搬运任务自行通过 CanAcceptPawn 失效并放下目标。
+            if (pawn.CurJobDef == JobDefOf.EnterBuilding && pawn.CurJob.targetA.Thing == this)
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+        }
+
+        private void Eject(Pawn pawn)
+        {
+            if (!Spawned || pawn != Occupant) return;
+            // 直接让容器从正面交互格开始寻找落点。若先 Remove 再放置，失败时会失去持有关系。
+            // TryDrop 失败时人员仍在舱内休眠，玩家腾出空间后可以重试。
+            if (!innerContainer.TryDrop(pawn, InteractionCell, Map, ThingPlaceMode.Near, out _))
+                Messages.Message("SSC_Pod_Blocked".Translate(), this, MessageTypeDefOf.RejectInput, historical: false);
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            // 基类提供舱内角色选择和组件命令（含 PNA 库存与自动补料开关）。
+            // 以下命令捕获生成按钮时对应的人员，执行时复核，防止旧按钮作用于后来入舱的人。
+            foreach (Gizmo gizmo in base.GetGizmos()) yield return gizmo;
+            if (!Spawned || Faction != Faction.OfPlayer) yield break;
+            if (Occupant is Pawn occupant)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "SSC_Pod_Eject".Translate(),
+                    defaultDesc = "SSC_Pod_EjectDesc".Translate(occupant.LabelShortCap),
+                    icon = ContentFinder<Texture2D>.Get("UI/Commands/PodEject"),
+                    action = () => Eject(occupant)
+                };
+            }
+            else if (selectedPawn is Pawn pending)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "CommandCancelLoad".Translate(),
+                    defaultDesc = "CommandCancelLoadDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("UI/Designators/Cancel"),
+                    action = () => CancelLoading(pending)
+                };
+            }
+            else
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "InsertPerson".Translate() + "...",
+                    defaultDesc = "SSC_Pod_LoadDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("UI/Gizmos/InsertPawn"),
+                    action = ShowCandidates
+                };
+            }
+        }
+
+        public override string GetInspectString()
+        {
+            string info = base.GetInspectString();
+            Pawn pawn = Occupant ?? selectedPawn;
+            if (pawn == null) return info;
+            string key = innerContainer.Count > 0 ? "SSC_Pod_Asleep" : "SSC_Pod_Waiting";
+            return (info.NullOrEmpty() ? "" : info + "\n") + key.Translate(pawn.LabelShortCap);
+        }
+    }
+}

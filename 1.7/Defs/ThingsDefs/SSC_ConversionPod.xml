@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_ConversionPod</defName>
+    <label>depravity conversion pod</label>
+    <description>A sealed upright pod fitted with six depravity crystals. It can keep one person in suspended animation indefinitely, even without external power.</description>
+    <thingClass>SexSlaveCraft.Building_SSCConversionPod</thingClass>
+    <techLevel>Spacer</techLevel>
+    <designationCategory>Biotech</designationCategory>
+    <uiOrder>2101</uiOrder>
+    <researchPrerequisites><li>SSC_RES_CorruptionCrystalPrecisionControl</li></researchPrerequisites>
+    <size>(1,1)</size>
+    <passability>Impassable</passability>
+    <canOverlapZones>false</canOverlapZones>
+    <fillPercent>0.5</fillPercent>
+    <castEdgeShadows>true</castEdgeShadows>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <!-- 两种原版入舱任务均以正面的交互格为终点。手动弹出也从此格向附近寻找空位。 -->
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,1)</interactionCellOffset>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <placeWorkers><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
+    <containedPawnsSelectable>true</containedPawnsSelectable>
+    <tickerType>Normal</tickerType>
+    <!-- 首批以 Biotech 基因提取器的四向图占位，不引用其生产或倒计时逻辑。 -->
+    <graphicData>
+      <texPath>Things/Building/Misc/GeneExtractor/GeneExtractor</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.2,1.2)</drawSize>
+    </graphicData>
+    <building><ai_chillDestination>false</ai_chillDestination></building>
+    <statBases>
+      <MaxHitPoints>250</MaxHitPoints>
+      <WorkToBuild>4000</WorkToBuild>
+      <Flammability>0.5</Flammability>
+    </statBases>
+    <constructionSkillPrerequisite>10</constructionSkillPrerequisite>
+    <costList>
+      <SSC_CorruptionCrystal>6</SSC_CorruptionCrystal>
+      <Plasteel>100</Plasteel>
+      <Steel>150</Steel>
+      <ComponentSpacer>4</ComponentSpacer>
+    </costList>
+    <comps>
+      <!-- 额定功耗留给改造运行。无电时仍允许装入、休眠和弹出，因此待机不显示缺电警示。 -->
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>1500</basePowerConsumption>
+        <idlePowerDraw>0</idlePowerDraw>
+        <showPowerNeededIfOff>false</showPowerNeededIfOff>
+      </li>
+      <!-- 普通 PNA 按份储存，库存不超过一半时允许自动补料。保留手动补料和自动补料开关。
+           禁用随时间和难度变化的消耗，只有后续正式启动改造时才一次扣除所需份数。 -->
+      <li Class="CompProperties_Refuelable">
+        <fuelCapacity>100</fuelCapacity>
+        <initialFuelPercent>0</initialFuelPercent>
+        <autoRefuelPercent>0.5</autoRefuelPercent>
+        <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+        <hideGizmosIfNotPlayerFaction>true</hideGizmosIfNotPlayerFaction>
+        <showFuelGizmo>true</showFuelGizmo>
+        <drawOutOfFuelOverlay>false</drawOutOfFuelOverlay>
+        <fuelLabel>PNA</fuelLabel>
+        <fuelGizmoLabel>PNA</fuelGizmoLabel>
+        <fuelFilter><thingDefs><li>Purple_Aphrodisiac_Nanofluid</li></thingDefs></fuelFilter>
+        <factorByDifficulty>false</factorByDifficulty>
+        <fuelConsumptionRate>0</fuelConsumptionRate>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+        <externalTicking>true</externalTicking>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

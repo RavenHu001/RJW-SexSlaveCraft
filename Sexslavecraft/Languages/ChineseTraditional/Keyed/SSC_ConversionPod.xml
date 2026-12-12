@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_LoadDesc>選擇一人進入休眠。囚犯和無法自行進入的人員將由搬運工送入。休眠無需供電，也不消耗 PNA。</SSC_Pod_LoadDesc>
+  <SSC_Pod_Eject>彈出人員</SSC_Pod_Eject>
+  <SSC_Pod_EjectDesc>結束{0}的休眠並將其彈出艙外。</SSC_Pod_EjectDesc>
+  <SSC_Pod_Waiting>等待入艙　{0}</SSC_Pod_Waiting>
+  <SSC_Pod_Asleep>休眠中　{0}</SSC_Pod_Asleep>
+  <SSC_Pod_Master>SSC 主人無法入艙</SSC_Pod_Master>
+  <SSC_Pod_NoCandidates>沒有可入艙的人員</SSC_Pod_NoCandidates>
+  <SSC_Pod_AlreadyAssigned>{0}已被指派到另一座轉化艙。</SSC_Pod_AlreadyAssigned>
+  <SSC_Pod_Blocked>艙門附近沒有可供人員離艙的空間。</SSC_Pod_Blocked>
+</LanguageData>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_LoadDesc>Choose someone to enter suspended animation. Haulers will carry prisoners and anyone unable to enter on their own. Suspended animation requires no power or PNA.</SSC_Pod_LoadDesc>
+  <SSC_Pod_Eject>Eject occupant</SSC_Pod_Eject>
+  <SSC_Pod_EjectDesc>Wake {0} and release them from the pod.</SSC_Pod_EjectDesc>
+  <SSC_Pod_Waiting>Awaiting entry — {0}</SSC_Pod_Waiting>
+  <SSC_Pod_Asleep>In suspended animation — {0}</SSC_Pod_Asleep>
+  <SSC_Pod_Master>SSC masters cannot enter</SSC_Pod_Master>
+  <SSC_Pod_NoCandidates>No eligible occupants</SSC_Pod_NoCandidates>
+  <SSC_Pod_AlreadyAssigned>{0} is already assigned to another pod.</SSC_Pod_AlreadyAssigned>
+  <SSC_Pod_Blocked>There is no room to release the occupant near the pod.</SSC_Pod_Blocked>
+</LanguageData>
