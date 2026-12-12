@@ -10,6 +10,12 @@
     <tendable>false</tendable>
     <everCurableByItem>false</everCurableByItem>
     <duplicationAllowed>false</duplicationAllowed>
+    <!-- 原版 ThoughtWorker_Hediff 按 Hediff 阶段取心情。多盏灯共用一份照射标记。 -->
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
     <comps>
       <!-- 每 200 tick 一批，连续受照每小时平均增加 6 个百分点催眠和 1 个百分点恶堕。 -->
       <li Class="SexSlaveCraft.HediffCompProperties_SSCCrystalFacility">
@@ -18,4 +24,17 @@
       </li>
     </comps>
   </HediffDef>
+  <ThoughtDef>
+    <defName>SSC_CorruptionCrystalLamp_Mood</defName>
+    <thoughtClass>Thought_Situational</thoughtClass>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>SSC_Hediff_CorruptionCrystalLamp</hediff>
+    <stages>
+      <li>
+        <label>corrupting radiance</label>
+        <description>The lamplight feels so warm on my skin… Mmm, stop thinking about it… There I go again…</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
 </Defs>
