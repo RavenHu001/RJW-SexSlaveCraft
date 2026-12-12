@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 项目与基础研究、舱体同时依赖 Biotech。displayOrder 只影响菜单顺序。
+       同一项目限选一次，工时和后遗症按项目数计算，不随档位或 PNA 单价变化。 -->
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Corruption</defName>
+    <label>Induce depravity</label>
+    <description>Increase depravity by the selected amount, up to 100%.</description>
+    <category>Mental</category>
+    <researchPrerequisite>SSC_RES_CorruptionCrystalPrecisionControl</researchPrerequisite>
+    <displayOrder>10</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Corruption</workerClass>
+    <!-- amount 使用 0～1 的需求单位。增量和每档总价都须递增，同一结果只开放最低档。 -->
+    <tiers>
+      <li><amount>0.25</amount><pnaCost>5</pnaCost></li>
+      <li><amount>0.50</amount><pnaCost>10</pnaCost></li>
+      <li><amount>0.75</amount><pnaCost>15</pnaCost></li>
+      <li><amount>1.00</amount><pnaCost>20</pnaCost></li>
+    </tiers>
+  </SexSlaveCraft.SSCConversionProjectDef>
+
+  <!-- 以下三项使用固定价格，省略 tiers。解除死忠与清除抵抗可独立选择，也可同选。 -->
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Loyalty</defName>
+    <label>Break unwavering loyalty</label>
+    <description>Remove unwavering loyalty without changing the subject’s status, will or resistance.</description>
+    <category>Mental</category>
+    <researchPrerequisite>SSC_RES_CorruptionCrystalPrecisionControl</researchPrerequisite>
+    <displayOrder>20</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Loyalty</workerClass>
+    <pnaCost>10</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
+
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Will</defName>
+    <label>Clear will</label>
+    <description>Reduce current will to zero.</description>
+    <category>Mental</category>
+    <researchPrerequisite>SSC_RES_CorruptionCrystalPrecisionControl</researchPrerequisite>
+    <displayOrder>30</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Will</workerClass>
+    <pnaCost>5</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
+
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Resistance</defName>
+    <label>Clear resistance</label>
+    <description>Reduce current recruitment resistance to zero.</description>
+    <category>Mental</category>
+    <researchPrerequisite>SSC_RES_CorruptionCrystalPrecisionControl</researchPrerequisite>
+    <displayOrder>40</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Resistance</workerClass>
+    <pnaCost>5</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
+</Defs>

@@ -260,6 +260,7 @@ internal static partial class Program
             HypnosisWardenTests(repo);
             GelFourthStepTests(repo, harmony);
             MeditationDecorationTests(repo, harmony);
+            ConversionProjectTests(repo);
         }
         finally
         {
