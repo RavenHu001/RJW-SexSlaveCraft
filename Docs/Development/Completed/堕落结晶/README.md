@@ -23,10 +23,22 @@
 
 <a id="ssc-crystal-lamp-runtime"></a>
 
-## 工业照灯的建筑与覆盖
+## 工业照灯的建筑、覆盖与预览
 
-2026-12-12，维护者在 RimWorld 1.7.5028 rev893 测试首轮建筑与覆盖，反馈未发现问题。同步候选的 DLL SHA-256 前缀为 `9b73fda4c1e7`，DLL、构建记录及 16 份 XML 均已与本机安装文件核对。测试使用原版立灯占位图。多灯合并预览与正式贴图留在[后续设计](../../../Design/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp)，整图存读档另行核查。
+2026-12-12，维护者在 RimWorld 1.7.5028 rev893 测试首轮建筑与覆盖，反馈未发现问题。同步候选的 DLL SHA-256 前缀为 `9b73fda4c1e7`，DLL、构建记录及 16 份 XML 均已与本机安装文件核对。测试使用原版立灯占位图。
 
 - [堕落结晶活化](../../../../1.7/Defs/ResearchDefs/SSC_CorruptionCrystal.xml)解锁[照灯](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystalLamp.xml)。首轮用 1 颗结晶、20 钢和 30 W。普通照明与直射判定共用 `glowRadius`，半径 5.8 格。
 - [地图组件](../../../../Sexslavecraft/Comps/CompSSCCrystalLamp.cs)按原版亮灯状态和视线更新覆盖。重叠时每人保留一份[结晶照射](../../../../1.7/Defs/HediffDefs/SSC_CorruptionCrystalLamp.xml)，主人免疫。每 200 tick 与雕饰[共用结算](../../../../Sexslavecraft/Hediff/HediffComp_SSCCrystalFacility.cs)，连续受照每小时平均输入 6 个百分点催眠和 1 个百分点恶堕。
 - [原生宿主](../../../../Tests/UterusDevelopmentNative/README.md)通过 781／781，凝胶专项 85／85、印记专项 119／119 也分别通过。覆盖边界、墙门变化、切换来源、身份变化和重复标记清理见[照灯用例](../../../../Tests/UterusDevelopmentNative/CrystalLampTests.cs)。本次未运行整仓发布门禁。
+
+<a id="ssc-crystal-lamp-preview"></a>
+
+### 多灯合并预览
+
+2026-12-12，维护者在 RimWorld 1.7.5028 rev893 实测多灯合并预览，反馈未发现问题。受测 DLL 的 SHA-256 前缀为 `9848f55f839f`。同步前已核对 16 份相关 XML，实际只更新了 DLL 和构建记录。
+
+- [布置预览](../../../../Sexslavecraft/Comps/SSCCrystalLampPreview.cs)合并本图已建照灯、建造及安装蓝图、施工框架和鼠标虚影，包含断电和关闭的照灯。单选或多选时只合并所选照灯。边线为玫红色 `#E0529C`，不透明度 85%。
+- [地图组件](../../../../Sexslavecraft/Comps/CompSSCCrystalLamp.cs)每帧汇总请求并一次绘制并集边界。预览复用实际照射的距离和遮挡判断，独立维护缓存和监听，不改变角色受照状态。
+- [原生宿主](../../../../Tests/UterusDevelopmentNative/README.md)通过 782／782，凝胶专项 86／86、印记专项 119／119。自动检查覆盖选区与布置切换、规划来源增删、开关门及去重，未执行图形绘制或整仓发布门禁。
+
+当前仍用原版立灯占位图。[正式贴图](../../../Design/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp)待制作，[整图存读档](../../Verification/README.md#ssc-255-open-checks)另行核查。

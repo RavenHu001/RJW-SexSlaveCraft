@@ -2,6 +2,8 @@
 
 [SSC 2.5.5 开发版分批验证](../Docs/Releases/2.5.5/2.5.5版本验证.md)区分书籍、结晶、衰减、仪式与无主修复的受测候选。下列原生宿主结果只覆盖各自范围，2.5.5 整仓门禁尚未执行。
 
+2026-12-12，1.7 [多灯合并预览](UterusDevelopmentNative/CrystalLampTests.cs)新增 1 项 Core。隔离候选通过完整原生宿主 **782／782**，专项 `--corruption-gel` **86／86**、`--imprint` **119／119** 分别通过。[维护者实机反馈](../Docs/Development/Completed/堕落结晶/README.md#ssc-crystal-lamp-preview)未发现问题，未执行整仓门禁。
+
 2026-12-12，1.7 [堕落结晶照灯](../Docs/Design/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp)新增 2 项 Core，隔离候选通过完整原生宿主 **781／781**，专项 `--corruption-gel` **85／85**、`--imprint` **119／119**。维护者反馈建筑和覆盖实测未发现问题。未运行整仓门禁。
 
 2026-12-11，1.7 [结晶设施共用结算](../Docs/Design/堕落结晶与跨时代应用设计草案.md#ssc-crystal-facility-settlement)新增 1 项 Core，以第二个测试 Hediff 验证双来源合并。隔离候选通过完整原生宿主 **779／779**，其中 `--corruption-gel` **83／83** 和 `--imprint` **119／119** 也分别独立通过。未运行整仓门禁或实机测试。

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace SexSlaveCraft
@@ -14,6 +16,16 @@ namespace SexSlaveCraft
     public sealed class CompProperties_SSCCrystalLamp : CompProperties
     {
         public CompProperties_SSCCrystalLamp() => compClass = typeof(CompSSCCrystalLamp);
+
+        public override void DrawGhost(IntVec3 center, Rot4 rot, ThingDef thingDef, Color ghostCol,
+            AltitudeLayer drawAltitude, Thing thing = null)
+        {
+            // 建造和重装都走 GhostDrawer，后者还可能传入待安装的实体。
+            // 只认当前工具和鼠标格，排除其他系统绘制的虚影。照灯占一格，旋转不改变圆心。
+            if (Find.DesignatorManager.SelectedDesignator is Designator_Place placing && placing.PlacingDef == thingDef &&
+                center == UI.MouseCell())
+                Find.CurrentMap?.GetComponent<MapComponent_SSCCrystalLamps>()?.RequestPreview(thingDef, center, placing: true);
+        }
 
         public override IEnumerable<string> ConfigErrors(ThingDef parentDef)
         {
@@ -35,6 +47,14 @@ namespace SexSlaveCraft
         private CompGlower glower;
         private MapComponent_SSCCrystalLamps coverage;
         internal float Radius => glower.Props.glowRadius;
+
+        public override void PostDrawExtraSelectionOverlays()
+        {
+            // 原版对每个选中对象各调用一次。这里只登记位置，逐盏描边会在重叠区留下内部边线。
+            // 断电时仍可查看几何范围，因此不以实际照射是否启用为条件。
+            if (parent.Spawned && parent.Map == Find.CurrentMap)
+                coverage?.RequestPreview(parent.def, parent.Position, placing: false);
+        }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
@@ -66,7 +86,7 @@ namespace SexSlaveCraft
         /// <summary>
         /// 清空并复用调用方的格子列表。以建筑所在格为圆心，包含圆心，开门时可以跨房间。
         /// GenSight 不检查终点，所以先用 CanBeSeenOver 排除地图外、墙体和关门自身所在格。
-        /// 此方法不读取运行状态或修改健康记录，可供未通电建筑和蓝图的范围预览复用。
+        /// 实际照射与规划预览共用此方法，不读取运行状态或修改健康记录。
         /// </summary>
         internal static void CollectCells(Map map, IntVec3 center, float radius, List<IntVec3> cells)
         {
@@ -101,8 +121,39 @@ namespace SexSlaveCraft
         private HediffDef effect;
         private bool ready;
         private bool listening;
+        private SSCCrystalLampPreview preview;
 
         public MapComponent_SSCCrystalLamps(Map map) : base(map) { }
+
+        internal void RequestPreview(ThingDef def, IntVec3 center, bool placing)
+        {
+            // 只有收到首个请求才建立本地图的预览缓存和事件订阅。它们不随存档保存。
+            preview ??= new SSCCrystalLampPreview(map, def);
+            preview.Request(Time.frameCount, center, placing);
+        }
+
+        public override void MapComponentDraw()
+        {
+            if (preview == null) return;
+            // 1.7 在选区和建造虚影之后调用此处。原版按整批格子的四邻接关系画边，
+            // 因而每帧只提交一次并集。缓存只省去视线计算，画线仍需逐帧提交。
+            var cells = preview.CellsForFrame(Time.frameCount);
+            if (cells == null) EndPreview();
+            else if (cells.Count > 0) GenDraw.DrawFieldEdges(cells, SSCCrystalLampPreview.EdgeColor);
+        }
+
+        public override void MapComponentUpdate()
+        {
+            // 切图后旧地图收不到绘制回调。进入世界地图时 CurrentMap 还可能保留，
+            // 但地图界面已停止绘制，两种情况下都要在更新回调中解除临时订阅。
+            if (preview != null && (map != Find.CurrentMap || !WorldRendererUtility.DrawingMap)) EndPreview();
+        }
+
+        private void EndPreview()
+        {
+            preview?.Dispose();
+            preview = null;
+        }
 
         public override void FinalizeInit()
         {
@@ -286,6 +337,7 @@ namespace SexSlaveCraft
 
         public override void MapRemoved()
         {
+            EndPreview();
             SetListening(false);
             counts.Clear();
             lamps.Clear();
