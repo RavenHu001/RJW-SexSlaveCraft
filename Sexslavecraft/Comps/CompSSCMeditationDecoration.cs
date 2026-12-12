@@ -7,45 +7,15 @@ using Verse;
 
 namespace SexSlaveCraft
 {
-    public sealed class CompProperties_SSCMeditationDecoration : CompProperties
+    public sealed class CompProperties_SSCMeditationDecoration : CompProperties_SSCCrystalGlow
     {
-        public GraphicData glowGraphic;
-        private Mesh glowMesh;
-
         public CompProperties_SSCMeditationDecoration() => compClass = typeof(CompSSCMeditationDecoration);
-
-        internal Mesh GlowMesh => glowMesh ??= CreateGlowMesh(glowGraphic.drawSize);
-
-        private static Mesh CreateGlowMesh(Vector2 size)
-        {
-            float halfWidth = size.x * .5f;
-            float halfHeight = size.y * .5f;
-            // 与原版 Printer_Plane 相同的顶点坡度，配合 Def 中已验收的深度偏移。
-            const float topAltitudeBias = .01f;
-            var mesh = new Mesh
-            {
-                name = "SSC crystal ornament halo",
-                vertices = new[]
-                {
-                    new Vector3(-halfWidth, 0f, -halfHeight),
-                    new Vector3(-halfWidth, topAltitudeBias, halfHeight),
-                    new Vector3(halfWidth, topAltitudeBias, halfHeight),
-                    new Vector3(halfWidth, 0f, -halfHeight)
-                },
-                uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right },
-                colors = new[] { Color.white, Color.white, Color.white, Color.white }
-            };
-            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
-            mesh.RecalculateBounds();
-            return mesh;
-        }
     }
 
     public sealed class CompSSCMeditationDecoration : ThingComp
     {
         private const int FadeInTicks = 20;
         private const int FadeOutTicks = 30;
-        private static MaterialPropertyBlock glowProperties;
 
         // 运行时计数由地图组件随冥想覆盖维护，读档后按恢复的步骤重建。
         private int eligibleMeditatorCount;
@@ -87,24 +57,11 @@ namespace SexSlaveCraft
                 return;
 
             float brightness = GlowBrightnessAt(Find.TickManager.TicksGame);
+            // 记住渐变终点，渐灭完成后下一帧即可从上方的空闲分支返回。
+            // 计时保留在每座雕饰上，共用绘制代码只接收本帧亮度。
             if (brightness == (HasEligibleMeditator ? 1f : 0f))
                 transitionStartBrightness = brightness;
-            if (brightness <= 0f)
-                return;
-
-            var properties = (CompProperties_SSCMeditationDecoration)props;
-            if (properties.glowGraphic?.Graphic is not Graphic graphic)
-                return;
-
-            Material material = graphic.MatSingle;
-            Color color = material.color;
-            color.a *= brightness;
-            glowProperties ??= new MaterialPropertyBlock();
-            glowProperties.SetColor(ShaderPropertyIDs.Color, color);
-
-            // 原装饰不可旋转，使用与静态叠图相同的中心、UV 和深度。
-            Vector3 center = parent.TrueCenter() + graphic.DrawOffset(parent.Rotation);
-            Graphics.DrawMesh(properties.GlowMesh, Matrix4x4.Translate(center), material, 0, null, 0, glowProperties);
+            ((CompProperties_SSCMeditationDecoration)props).DrawGlow(parent, brightness);
         }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)

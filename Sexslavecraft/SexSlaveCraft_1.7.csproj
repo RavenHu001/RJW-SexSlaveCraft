@@ -249,6 +249,7 @@
     <Compile Include="common/Culture/SSCPartnerCorruptionScene.cs" />
     <Compile Include="Hediff/Hediff_SSCCorruptionGelEffect.cs" />
     <Compile Include="Hediff/HediffComp_SSCCrystalFacility.cs" />
+    <Compile Include="Comps/CompProperties_SSCCrystalGlow.cs" />
     <Compile Include="Comps/CompSSCMeditationDecoration.cs" />
     <Compile Include="Comps/CompSSCCrystalLamp.cs" />
     <Compile Include="Comps/SSCCrystalLampPreview.cs" />

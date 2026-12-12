@@ -5,20 +5,31 @@
     <label>depravity crystal lamp</label>
     <description>An electric lamp set with a depravity crystal. Its soft light illuminates the surroundings and gradually eases the minds of those who linger nearby.</description>
     <size>(1,1)</size>
-    <!-- 暂用原版立灯贴图，建材及功耗为首轮测试值。 -->
+    <!-- 底图仍由静态网格绘制，通电时由照灯组件动态叠加宝石泛光。 -->
+    <drawerType>MapMeshAndRealTime</drawerType>
     <graphicData>
-      <texPath>Things/Building/Furniture/LampStanding</texPath>
+      <texPath>Things/Building/SSC_CorruptionCrystalLamp</texPath>
+      <!-- _m 红通道仅标记拱架和底座，宝石、吊具与腰箍保留原色。 -->
+      <shaderType>CutoutComplex</shaderType>
       <shadowData>
         <volume>(0.3,0.6,0.3)</volume>
         <offset>(0,0,-0.1)</offset>
       </shadowData>
     </graphicData>
+    <!-- 灯架材质可选，给结晶供电的接点和线路固定消耗钢铁。 -->
     <costList>
-      <Steel>20</Steel>
+      <Steel>5</Steel>
       <SSC_CorruptionCrystal>1</SSC_CorruptionCrystal>
     </costList>
+    <costStuffCount>40</costStuffCount>
+    <stuffCategories>
+      <li>Metallic</li>
+      <li>Stony</li>
+      <li>Woody</li>
+    </stuffCategories>
     <statBases>
       <Mass>4</Mass>
+      <Beauty>35</Beauty>
     </statBases>
     <uiOrder>2991</uiOrder>
     <researchPrerequisites Inherit="False">
@@ -32,11 +43,24 @@
         <basePowerConsumption>30</basePowerConsumption>
       </li>
       <li Class="CompProperties_Glower">
+        <!-- glowColor 控制地图照明。半径同时供照射和预览读取，与灯芯光晕的绘制尺寸无关。 -->
         <glowRadius>5.8</glowRadius>
-        <glowColor>(214,148,94,0)</glowColor>
+        <glowColor>(214,128,184,0)</glowColor>
       </li>
       <!-- 保持在 Glower 后面，读原版开关和供电更新后的亮灯状态。 -->
-      <li Class="SexSlaveCraft.CompProperties_SSCCrystalLamp" />
+      <li Class="SexSlaveCraft.CompProperties_SSCCrystalLamp">
+        <glowGraphic>
+          <!-- 宝石内部保留切面明暗，轮廓外的高亮窄边和柔和光晕已写入贴图 Alpha。 -->
+          <texPath>Things/Building/SSC_CorruptionCrystalLamp_Glow</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <shaderType>MoteGlow</shaderType>
+          <!-- 256 像素底图外各留 32 像素，按 320 / 256 倍绘制才能与宝石逐像素对齐。 -->
+          <drawSize>(1.25,1.25)</drawSize>
+          <!-- 补偿两层网格在底图上沿的深度差，计算见 CompProperties_SSCCrystalGlow。 -->
+          <drawOffset>(0,0.0013,0)</drawOffset>
+          <color>(0.88,0.47,0.78,0.92)</color>
+        </glowGraphic>
+      </li>
     </comps>
   </ThingDef>
 </Defs>

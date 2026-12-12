@@ -41,4 +41,12 @@
 - [地图组件](../../../../Sexslavecraft/Comps/CompSSCCrystalLamp.cs)每帧汇总请求并一次绘制并集边界。预览复用实际照射的距离和遮挡判断，独立维护缓存和监听，不改变角色受照状态。
 - [原生宿主](../../../../Tests/UterusDevelopmentNative/README.md)通过 782／782，凝胶专项 86／86、印记专项 119／119。自动检查覆盖选区与布置切换、规划来源增删、开关门及去重，未执行图形绘制或整仓发布门禁。
 
-当前仍用原版立灯占位图。[正式贴图](../../../Design/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp)待制作，[整图存读档](../../Verification/README.md#ssc-255-open-checks)另行核查。
+<a id="ssc-crystal-lamp-art"></a>
+
+### 照灯建材染色与通电泛光
+
+2026-12-12，维护者在 RimWorld 1.7.5028 rev893 实测正式贴图、建材染色及通电泛光，反馈未发现问题。受测 DLL 的 SHA-256 前缀为 `1dd47fdab66a`。
+
+- [照灯](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystalLamp.xml)改用 40 份可选建材、5 钢和 1 颗结晶。基础美观 35，功耗 30 W。[底图](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp.png)的[建材遮罩](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp_m.png)只标记拱架和底座。
+- 地图照明沿用原版 `CompGlower`。照灯读取亮灯状态，通过与冥想雕饰[共用的绘制方法](../../../../Sexslavecraft/Comps/CompProperties_SSCCrystalGlow.cs)叠加[宝石泛光](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp_Glow.png)。照灯随开关即时亮灭，雕饰保留渐变。
+- 精简[照灯回归](../../../../Tests/UterusDevelopmentNative/CrystalLampTests.cs)后，隔离候选通过凝胶专项 86／86、完整原生宿主 782／782。宿主不执行图形绘制，未运行整仓发布门禁。[整图存读档](../../Verification/README.md#ssc-255-open-checks)另行核查。

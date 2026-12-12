@@ -13,7 +13,7 @@ namespace SexSlaveCraft
     /// 使用同一份 Glower 配置控制普通照明与结晶照射的半径。原版按 comps 的顺序分发信号，
     /// 所以照灯组件必须排在 Glower 后面，避免在断电或操作开关时读到上一次的状态。
     /// </summary>
-    public sealed class CompProperties_SSCCrystalLamp : CompProperties
+    public sealed class CompProperties_SSCCrystalLamp : CompProperties_SSCCrystalGlow
     {
         public CompProperties_SSCCrystalLamp() => compClass = typeof(CompSSCCrystalLamp);
 
@@ -39,7 +39,7 @@ namespace SexSlaveCraft
     }
 
     /// <summary>
-    /// 单盏灯只报告亮灭和进出地图。照射不检查环境亮度，其他光源也不会改变此灯的覆盖。
+    /// 单盏灯负责绘制宝石泛光，向地图报告亮灭和进出地图。其他光源不改变此灯的覆盖。
     /// 同类灯之间的重叠由地图汇总，催眠与恶堕的实际写入由角色的设施 Hediff 负责。
     /// </summary>
     public sealed class CompSSCCrystalLamp : ThingComp
@@ -47,6 +47,14 @@ namespace SexSlaveCraft
         private CompGlower glower;
         private MapComponent_SSCCrystalLamps coverage;
         internal float Radius => glower.Props.glowRadius;
+
+        public override void PostDraw()
+        {
+            // Glows 是原版已维护的亮灯状态。绘制时只读缓存，不扫描覆盖格或检查附近角色。
+            // 灯芯随供电和开关直接亮灭，传 1 表示使用配置亮度，不套用冥想雕饰的渐变。
+            if (parent.Spawned && !parent.BeingTransportedOnGravship && glower?.Glows == true)
+                ((CompProperties_SSCCrystalLamp)props).DrawGlow(parent, 1f);
+        }
 
         public override void PostDrawExtraSelectionOverlays()
         {
@@ -71,6 +79,7 @@ namespace SexSlaveCraft
 
         private void Refresh()
         {
+            // 覆盖由事件更新，与镜头是否能看到灯具无关。不要从 PostDraw 调用 SetActive。
             if (parent.Spawned && !parent.BeingTransportedOnGravship)
                 coverage?.SetActive(this, glower?.Glows == true);
         }
