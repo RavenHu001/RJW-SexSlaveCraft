@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-11，1.7 绑定仪式将原版转奴移到成长和奖励之后。新增 2 项 Core，分别覆盖[奖励回调换链后取消转奴](RitualProgression/Program.cs)和[同场升阶、成功转奴与结果信](UterusDevelopmentNative/RitualEnslavementTests.cs)。两项沿用原套件的默认 Core 归类。隔离构建通过仪式进阶 **39／39**、生命周期 **226／226**、原生宿主 **778／778**，其中印记分区也单独运行 **119／119**。未执行整仓或发布门禁。[修复与实机验收](../Docs/Development/Completed/README.md#ssc-binding-enslavement-order)
+
 2026-12-11，[自然衰减迁移](../Docs/Design/未来内容开发规划.md#ssc-natural-decay-migration)在凝胶专项新增 1 项部位偏移与好感分档回归，并更新既有用例。维护者已实机确认迁移功能正常。之后的百分比一位小数调整仅涉及 XML 显示格式，无需单独手测。精简前在 RimWorld 1.7.5028 rev893 隔离构建零警告、零错误，凝胶专项 **82／82**，完整原生宿主 **777／777**（含该专项），`RitualProgression` **38／38**。
 
 同日精简时保留原有用例和分区登记，删去重复档位输入、逐行百分比字符串比对和重复的产胶倍率检查。六类开发阶段只在[部位叠加用例](UterusDevelopmentNative/CorruptionGelSecondStepTests.cs)中加载，覆盖左右分档、八处满档减免 40 个百分点、好感方向、动态倍率明细和实际扣减。[项链与存读档用例](UterusDevelopmentNative/CorruptionGelThirdStepTests.cs)独立核对穿脱、倍率相抵、暂停与恢复。

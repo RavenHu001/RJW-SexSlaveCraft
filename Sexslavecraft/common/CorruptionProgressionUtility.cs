@@ -5,15 +5,18 @@ using RimWorld;
 using Verse;
 using Verse.Sound;
 
-// 仪式建立绑定、尝试原版转奴，并按本场起始阶段推进性奴化。旧版保留日常建链。
+// 仪式先建立绑定并推进性奴化，原版转奴留给本场最后一个结算入口。旧版保留日常建链。
 namespace SexSlaveCraft
 {
     public static class CorruptionProgressionUtility
     {
         public static string ProcessCorruptionProgression(Pawn master, Pawn sexSlave, bool isRitual, float score = 0f)
 #if SSC_RW17 || SSC_RITUAL_STAGE_TEST
-            => ProcessCorruptionProgression(master, sexSlave, isRitual, score,
-                isRitual ? new RitualChainProgress(master, sexSlave, null) : null);
+        {
+            var progress = isRitual ? new RitualChainProgress(master, sexSlave, null) : null;
+            string details = ProcessCorruptionProgression(master, sexSlave, isRitual, score, progress);
+            return progress == null ? details : progress.FinishEnslavement(details);
+        }
 
         internal static string ProcessCorruptionProgression(Pawn master, Pawn sexSlave, bool isRitual, float score,
             RitualChainProgress progress)
@@ -48,12 +51,7 @@ namespace SexSlaveCraft
                 // CN: 绑定仪式除了日常调教共享阶段外，还会额外处理仪式专属变化。
 #if SSC_RW17 || SSC_RITUAL_STAGE_TEST
                 if (progress.CanContinueAfterBinding(boundChain))
-                {
-                    // 原版囚犯或殖民者转奴和 SSC 锁链成长各有条件。原版调用也可能触发回调，
-                    // 因此 Apply 会复查原链和授权，再读取实际恶堕并尝试推进。
-                    ProcessRitualEnslavement(master, sexSlave, score, changes, need.CurLevel, progress, boundChain);
-                    progress.Apply(changes);
-                }
+                    progress.Apply(changes, score, boundChain);
 #else
                 ProcessRitualEnslavement(master, sexSlave, score, changes, corruption);
                 ProcessRitualCorruptionProgression(sexSlave, changes, corruption);
@@ -111,7 +109,7 @@ namespace SexSlaveCraft
 
         private static void ProcessRitualEnslavement(Pawn master, Pawn sexSlave, float score, List<string> changes, float corruption
 #if SSC_RW17 || SSC_RITUAL_STAGE_TEST
-            , RitualChainProgress progress, Hediff_ChainOfSexSlave boundChain
+            , RitualChainProgress progress, Hediff_ChainOfSexSlave boundChain, int settledStage
 #endif
         )
         {
@@ -131,7 +129,7 @@ namespace SexSlaveCraft
                 float enslaveChance = WillReductionUtility.CalculateEnslaveChance(sexSlave, score, corruption, true, out string chanceDetail);
 #if SSC_RW17 || SSC_RITUAL_STAGE_TEST
                 // 概率计算会读取并整理意志。跨过该调用后，再确认这场仪式有资格提交转奴。
-                if (!progress.CanContinueAfterBinding(boundChain)) return;
+                if (!progress.CanContinueAfterBinding(boundChain, settledStage)) return;
 #endif
                 changes.Add(chanceDetail);
                 currentWillText = sexSlave?.guest != null ? sexSlave.guest.will.ToString("F2") : "null";
@@ -145,7 +143,7 @@ namespace SexSlaveCraft
                 {
                     enslaveSuccess = GenGuest.TryEnslavePrisoner(master, sexSlave);
 #if SSC_RW17 || SSC_RITUAL_STAGE_TEST
-                    if (!progress.CanContinueSettlement()) return;
+                    if (!progress.RecordEnslavementResult(enslaveSuccess)) return;
 #endif
                     string postWillText = sexSlave?.guest != null ? sexSlave.guest.will.ToString("F2") : "null";
                     SSCLog.Important($"[SSC 仪式转奴] 原版转奴调用完成: target={sexSlave?.LabelShort ?? "null"}, apiSuccess={enslaveSuccess}, prisoner={sexSlave?.IsPrisonerOfColony ?? false}, colonist={sexSlave?.IsColonist ?? false}, slave={sexSlave?.IsSlave ?? false}, guestNull={(sexSlave?.guest == null)}, will={postWillText}, faction={sexSlave?.Faction?.Name ?? "null"}");
@@ -215,6 +213,9 @@ namespace SexSlaveCraft
             private readonly Hediff_ChainOfSexSlave chain;
             private readonly Pawn owner;
             private readonly int startingStage;
+            // 只认本场写入的链和结算后的阶段。委派成长未写新链，继续核对原链及其实际主人。
+            private (float Score, Hediff_ChainOfSexSlave Written, int Stage)? pendingEnslavement;
+            private bool converted;
 #if SSC_RW17
             private readonly Pawn_HealthTracker targetHealth;
             private readonly Hediff_SSCOwnerlessSlave ownerless;
@@ -267,7 +268,7 @@ namespace SexSlaveCraft
                 MatchesParticipants() && target.needs?.TryGetNeed<Need_Corruption>() == need &&
                 SSCBondUtility.GetChain(target) == expected && expected?.LinkedPawn == expectedOwner;
 
-            private bool MatchesStartingStage(Hediff_ChainOfSexSlave expected, Pawn expectedOwner) =>
+            private bool MatchesChainStage(Hediff_ChainOfSexSlave expected, Pawn expectedOwner, int? settledStage) =>
                 MatchesChain(expected, expectedOwner) &&
 #if SSC_RW17
                 // 零阶首次建链保留原严重度规则，同样检查当前再绑定冷却。
@@ -277,11 +278,13 @@ namespace SexSlaveCraft
                     (expected != null || Hediff_SSCOwnerlessSlave.Find(target) == zeroOwnerless) &&
                     TrainingOutcomeUtility.GetSexSlaveProgressStage(Hediff_SSCOwnerlessSlave.Find(target)).Stage == 0) &&
 #endif
-                (chain == null || (expected == chain && TrainingOutcomeUtility.GetSexSlaveProgressStage(expected).Stage == startingStage));
+                (chain == null || expected == chain) &&
+                (chain == null && !settledStage.HasValue ||
+                    TrainingOutcomeUtility.GetSexSlaveProgressStage(expected).Stage == (settledStage ?? startingStage));
 
-            private bool CanUseChain(Hediff_ChainOfSexSlave expected, Pawn expectedOwner)
+            private bool CanUseChain(Hediff_ChainOfSexSlave expected, Pawn expectedOwner, int? settledStage = null)
             {
-                if (!CanContinueSettlement() || !MatchesStartingStage(expected, expectedOwner)) return false;
+                if (!CanContinueSettlement() || !MatchesChainStage(expected, expectedOwner, settledStage)) return false;
                 // 正式仪式沿用调教准入。原主人可手动主持，委派主持须满足指派和当前许可。
                 // 许可查询返回后再次核对原载体，避免把旧请求落到该查询期间刚换入的对象。
                 if ((canContinue != null
@@ -291,7 +294,7 @@ namespace SexSlaveCraft
                     ) &&
                     !SSCRestrictionTrainingUtility.Evaluate(SSCRestrictionTrainingUtility.CreateRequest(host, target, true), false).Allowed)
                     return false;
-                return MatchesStartingStage(expected, expectedOwner);
+                return MatchesChainStage(expected, expectedOwner, settledStage);
             }
 
             internal bool CanAdvance() => CanUseChain(chain, owner);
@@ -316,14 +319,36 @@ namespace SexSlaveCraft
             }
 
             // 委派主持未建绑，继续检查原主的链。首次建链则检查这场实际写入的链。
-            internal bool CanContinueAfterBinding(Hediff_ChainOfSexSlave written)
+            internal bool CanContinueAfterBinding(Hediff_ChainOfSexSlave written, int? settledStage = null)
             {
 #if SSC_RW17
                 if (HasOwnerlessProgress)
-                    return bindOwnerless ? CanUseTransferredChain(written) : CanUseOwnerless();
+                    return bindOwnerless ? CanUseTransferredChain(written, settledStage) : CanUseOwnerless(settledStage);
 #endif
-                return written == null ? CanAdvance() : CanUseChain(written, host);
+                return written == null ? CanUseChain(chain, owner, settledStage) : CanUseChain(written, host, settledStage);
             }
+
+            // 最外层调用者在全部 SSC 奖励完成后消费一次。概率计算也会触发回调，提交前再查同一场和载体。
+            internal string FinishEnslavement(string details)
+            {
+                if (pendingEnslavement is not { } pending) return details;
+                pendingEnslavement = null;
+                if (!CanContinueAfterBinding(pending.Written, pending.Stage)) return details;
+                var changes = new List<string>();
+                ProcessRitualEnslavement(host, target, pending.Score, changes, need.CurLevel, this, pending.Written, pending.Stage);
+                if (changes.Count == 0) return details;
+                string result = string.Join("\n", changes);
+                return string.IsNullOrEmpty(details) ? result : details + "\n" + result;
+            }
+
+            internal bool RecordEnslavementResult(bool success)
+            {
+                converted = success && target.IsSlave;
+                return CanReportOutcome();
+            }
+
+            // 原版 MadeSlave 会移除目标的 Lord 角色。仅允许向原参与者报告已完成的结果，不恢复任何奖励资格。
+            internal bool CanReportOutcome() => converted ? target.IsSlave && MatchesParticipants() : CanContinueSettlement();
 
 #if SSC_RW17
             // 无主主持按调教员称呼。主人主持只有实际绑定后才在明细中称为目标的主人。
@@ -336,15 +361,15 @@ namespace SexSlaveCraft
                 need != null && target.needs?.TryGetNeed<Need_Corruption>() == need && SSCIdentityUtility.IsSexSlave(target) &&
                 SSCIdentityUtility.IsMaster(host) == bindOwnerless;
 
-            private bool MatchesOwnerless() => OwnerlessParticipantsCurrent() &&
+            private bool MatchesOwnerless(int? settledStage) => OwnerlessParticipantsCurrent() &&
                 Hediff_SSCOwnerlessSlave.GetPersonalityProgress(target) == ownerless &&
                 (bindOwnerless ? TrainingOutcomeUtility.GetSexSlaveProgressStage(ownerless).Stage > 0
-                    : TrainingOutcomeUtility.GetSexSlaveProgressStage(ownerless).Stage == startingStage);
+                    : TrainingOutcomeUtility.GetSexSlaveProgressStage(ownerless).Stage == (settledStage ?? startingStage));
 
             // 查行为许可可能触发装备等兼容查询。查询后重新核对原需求、载体和主持分支。
-            private bool CanUseOwnerless() => CanContinueSettlement() && MatchesOwnerless() &&
+            private bool CanUseOwnerless(int? settledStage = null) => CanContinueSettlement() && MatchesOwnerless(settledStage) &&
                 SSCRestrictionTrainingUtility.Evaluate(SSCRestrictionTrainingUtility.CreateRequest(host, target, true), false).Allowed &&
-                MatchesOwnerless();
+                MatchesOwnerless(settledStage);
 
             private bool CanPrepareOwnerlessBinding() => CanUseOwnerless() && need.CurLevel >= .1f;
 
@@ -358,8 +383,8 @@ namespace SexSlaveCraft
                 return SSCRestrictionTrainingUtility.Evaluate(request, requireAssignment: true).Allowed && OwnerlessParticipantsCurrent();
             }
 
-            private bool CanUseTransferredChain(Hediff_ChainOfSexSlave written) => written != null &&
-                CanUseChain(written, host) && OwnerlessParticipantsCurrent() && Hediff_SSCOwnerlessSlave.Find(target) == null &&
+            private bool CanUseTransferredChain(Hediff_ChainOfSexSlave written, int? settledStage = null) => written != null &&
+                CanUseChain(written, host, settledStage) && OwnerlessParticipantsCurrent() && Hediff_SSCOwnerlessSlave.Find(target) == null &&
                 SSCBondUtility.GetBridle(host)?.targets.Contains(target) == true;
 
             internal string ApplyOwnerless(float score)
@@ -377,16 +402,13 @@ namespace SexSlaveCraft
 
                     changes.Add(Strings.Bond_BridleAdded(host.LabelShort, target.LabelShort));
                     changes.Add(Strings.Bond_ChainAdded(target.LabelShort, host.LabelShort));
-                    changes.Add("SSC_BreakdownSuccess_CurrentProgress".Translate(
-                        TrainingOutcomeUtility.GetSexSlaveProgressStage(written).Stage, written.Severity.ToStringPercent()));
-                    ProcessRitualEnslavement(host, target, score, changes, need.CurLevel, this, written);
+                    int transferredStage = TrainingOutcomeUtility.GetSexSlaveProgressStage(written).Stage;
+                    changes.Add("SSC_BreakdownSuccess_CurrentProgress".Translate(transferredStage, written.Severity.ToStringPercent()));
+                    pendingEnslavement = (score, written, transferredStage);
                     return string.Join("\n", changes);
                 }
 
-                // 训导官沿用现有委派仪式的原版转奴判定。调用可能改变参与者或归属，先重查许可和起始阶段，
-                // 再用普通收益入账后的实际恶堕和单场额度推进原无主实例。
-                ProcessRitualEnslavement(host, target, score, changes, need.CurLevel, this, null);
-                if (!CanUseOwnerless()) return changes.Count == 0 ? null : string.Join("\n", changes);
+                // 训导官先推进原无主实例。原版转奴可能让目标退出仪式，留到全部奖励发放之后。
                 float before = ownerless.Severity;
                 var stage = TrainingOutcomeUtility.GetSexSlaveProgressStage(ownerless);
                 float next = CalculateChainProgress(before, need.CurLevel, stage.Next);
@@ -395,8 +417,9 @@ namespace SexSlaveCraft
                 // 本场升阶本身是预期结果。健康通知返回后按实际进度发反馈，并复核实例及主持资格。
                 if (!CanContinueSettlement() || !OwnerlessParticipantsCurrent() ||
                     Hediff_SSCOwnerlessSlave.GetPersonalityProgress(target) != ownerless || !SSCIdentityUtility.IsTrainer(host))
-                    return changes.Count == 0 ? null : string.Join("\n", changes);
+                    return null;
                 int reached = TrainingOutcomeUtility.GetSexSlaveProgressStage(ownerless).Stage;
+                pendingEnslavement = (score, null, reached);
                 if (reached > startingStage)
                     changes.Add("SSC_BreakdownSuccess_StageAdvanced".Translate(startingStage, reached));
                 else if (ownerless.Severity > before)
@@ -407,11 +430,16 @@ namespace SexSlaveCraft
             }
 #endif
 
-            internal void Apply(List<string> changes)
+            internal void Apply(List<string> changes, float score, Hediff_ChainOfSexSlave written)
             {
                 // 首次建链按 Def 初始严重度 20% 进入一阶，用完本场额度。
                 // 已有且有主的零阶残链仍按原链处理，本场最多到实际一阶起点。
-                if (chain == null || owner == null || need == null || !CanAdvance()) return;
+                if (chain == null || owner == null)
+                {
+                    pendingEnslavement = (score, written, TrainingOutcomeUtility.GetSexSlaveProgressStage(written ?? chain).Stage);
+                    return;
+                }
+                if (need == null || !CanAdvance()) return;
 
                 float corruption = need.CurLevel;
                 float before = chain.Severity;
@@ -424,6 +452,7 @@ namespace SexSlaveCraft
                 // 此处允许阶段已改变，因为实际升阶就是此写入的预期结果。
                 if (!CanContinueSettlement() || !MatchesChain(chain, owner)) return;
                 int reached = TrainingOutcomeUtility.GetSexSlaveProgressStage(chain).Stage;
+                pendingEnslavement = (score, written, reached);
                 if (reached > startingStage)
                     changes.Add(Strings.Ritual_ChainStageReached(reached));
                 else if (chain.Severity > before)

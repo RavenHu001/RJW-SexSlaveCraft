@@ -296,7 +296,11 @@ internal static class Program
             pawn.IsColonist = true;
             SSCMod.settings.enableRitualEnslavement = true;
             float conversionValue = -1f;
-            WillReductionUtility.OnCalculateEnslaveChance = value => conversionValue = value;
+            WillReductionUtility.OnCalculateEnslaveChance = value =>
+            {
+                Equal(0.45f, SSCBondUtility.GetChain(pawn).Severity);
+                conversionValue = value;
+            };
             SSCRestrictionGameComponent.AfterBind = target => target.needs.TryGetNeed<Need_Corruption>().SetCorruption(0.45f);
             Ritual(pawn);
             Equal(0.45f, SSCBondUtility.GetChain(pawn).Severity);
@@ -325,8 +329,25 @@ internal static class Program
             Pawn host = SSCBondUtility.GetBoundMaster(pawn);
             var progress = new CorruptionProgressionUtility.RitualChainProgress(host, pawn, () => true);
             SSCRestrictionGameComponent.AfterBind = _ => SSCRestrictionTrainingUtility.AuthorizeRitual = () => false;
-            CorruptionProgressionUtility.ProcessCorruptionProgression(host, pawn, true, 0f, progress);
+            string details = CorruptionProgressionUtility.ProcessCorruptionProgression(host, pawn, true, 0f, progress);
+            progress.FinishEnslavement(details);
             Equal(0.4f, SSCBondUtility.GetChain(pawn).Severity);
+        });
+        Check("replacing the chain during rewards cancels deferred conversion even at the same stage", () =>
+        {
+            var pawn = Subject(0.8f, 1f);
+            pawn.IsSlave = false;
+            pawn.IsColonist = true;
+            SSCMod.settings.enableRitualEnslavement = true;
+            WillReductionUtility.OnCalculateEnslaveChance = _ => throw new Exception("stale conversion");
+            var original = SSCBondUtility.GetChain(pawn);
+            Pawn host = original.LinkedPawn;
+            var progress = new CorruptionProgressionUtility.RitualChainProgress(host, pawn, () => true);
+            string details = CorruptionProgressionUtility.ProcessCorruptionProgression(host, pawn, true, 75f, progress);
+            Equal(0.9f, original.Severity);
+            pawn.health.RemoveHediff(original);
+            Hediff_ChainOfSexSlave.AddToPawn(pawn, host).Severity = original.Severity;
+            if (progress.FinishEnslavement(details) != details) throw new Exception("discarded ritual details");
         });
         Check("settlement cannot continue on the same pawn after a personality swap in a callback", () =>
         {
