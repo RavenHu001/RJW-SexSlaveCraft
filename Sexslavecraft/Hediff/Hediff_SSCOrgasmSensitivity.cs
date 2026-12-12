@@ -74,7 +74,7 @@ namespace SexSlaveCraft
     }
 
     /// <summary>跟随当前身体状态的持续思想，不创建高潮事件记忆或按次数堆叠。</summary>
-    public sealed class ThoughtWorker_SSCOrgasmSensitivity : ThoughtWorker
+    public sealed class ThoughtWorker_SSCOrgasmSensitivity : ThoughtWorker_Hediff
     {
         /// <summary>与属性共用有效档位，再查询独立 XML 矩阵；无心情角色不补建需求。</summary>
         protected override ThoughtState CurrentStateInternal(Pawn p)

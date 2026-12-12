@@ -12,7 +12,6 @@ namespace SexSlaveCraft
         public ThingDef product;
         public float progressPerDay = 0.5f;
         public float stageOne = 1f, stageTwo = 1.25f, stageThree = 1.5f, stageFour = 2f;
-        public float decayMultiplier = 2f;
         public double sceneBoost = 0.10d;
         public HediffCompProperties_SSCCorruptionGelProduction() { compClass = typeof(HediffComp_SSCCorruptionGelProduction); }
     }
@@ -21,7 +20,7 @@ namespace SexSlaveCraft
     public sealed class Hediff_SSCCorruptionGelProduction : HediffWithComps
     {
         private static readonly HediffStage NeutralStage = new HediffStage();
-        /// <summary>只有当前身体唯一载体正在积累时提供工作代价；库存、选择仍只保存在Comp。</summary>
+        /// <summary>同一有效阶段提供工作速度和恶堕自然衰减两个乘数。满批待交付时两项同时停止。</summary>
         public override HediffStage CurStage => this.TryGetComp<HediffComp_SSCCorruptionGelProduction>()?.IsProducing == true
             ? base.CurStage : NeutralStage;
         public override bool TryMergeWith(Hediff other) => other?.def == def;
@@ -30,7 +29,7 @@ namespace SexSlaveCraft
     }
 
     /// <summary>开关与批次进度唯一保存源；无位置、关闭或失格时不追补，不提前扣除待交付批次。</summary>
-    public sealed class HediffComp_SSCCorruptionGelProduction : HediffComp, ICorruptionModifierSource
+    public sealed class HediffComp_SSCCorruptionGelProduction : HediffComp
     {
         private bool productionEnabled;
         private double batchProgress;
@@ -55,10 +54,8 @@ namespace SexSlaveCraft
                 return double.IsFinite(rate) && rate > 0d;
             }
         }
+        // 开关和库存可以跨暂停、读档保留。两项属性只在此刻仍能积累进度时生效。
         public bool IsProducing => batchProgress < 1d && CanReceiveSceneBoost;
-        public float GetDecayMultiplier() => IsProducing && float.IsFinite(Props.decayMultiplier) && Props.decayMultiplier > 0f
-            ? Props.decayMultiplier : 1f;
-        public float GetMinCorruption() => 0f;
 
         /// <summary>派生缓存仅在状态转换或明确生命周期通知时清理，不保存第二份有效选择。</summary>
         internal void RefreshEffects(bool force = false)
@@ -67,6 +64,7 @@ namespace SexSlaveCraft
             if (force || observedProducing != active)
             {
                 observedProducing = active;
+                // 恶堕自然衰减每次结算直接按当前 CurStage 求值，无需另存倍率或等待缓存过期。
                 SSCCorruptionGelProductionUtility.ClearWorkSpeedCache(Pawn);
             }
         }

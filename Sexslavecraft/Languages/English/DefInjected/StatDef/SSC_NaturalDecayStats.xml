@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_CorruptionDecayFactor.label>natural corruption decay</SSC_CorruptionDecayFactor.label>
+  <SSC_CorruptionDecayFactor.description>Multiplier for the natural decay of this person's corruption. At 50%, corruption decays at half speed.</SSC_CorruptionDecayFactor.description>
+  <SSC_HypnosisDecayFactor.label>natural hypnosis decay</SSC_HypnosisDecayFactor.label>
+  <SSC_HypnosisDecayFactor.description>Multiplier for the natural decay of this person's hypnosis severity. At 50%, hypnosis decays at half speed.</SSC_HypnosisDecayFactor.description>
+</LanguageData>

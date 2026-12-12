@@ -38,16 +38,32 @@ internal static partial class Program
         // 工作属性只保留本批需要的原版基础值；照明／年龄等无关StatPart不参与凝胶代价验证。
         if (DefDatabase<StatDef>.GetNamedSilentFail("WorkSpeedGlobal") == null)
             DefDatabase<StatDef>.Add(new StatDef { defName = "WorkSpeedGlobal", defaultBaseValue = 1f });
+        // 生产阶段直接引用恶堕属性，须在解析生产 Def 的交叉引用前注册，两批衰减测试共用。
+        if (DefDatabase<StatCategoryDef>.GetNamedSilentFail("PawnHealth") == null)
+            DefDatabase<StatCategoryDef>.Add(new StatCategoryDef { defName = "PawnHealth" });
+        var previousHealthCategory = StatCategoryDefOf.PawnHealth;
+        StatCategoryDefOf.PawnHealth = DefDatabase<StatCategoryDef>.GetNamed("PawnHealth");
+        var decayStats = new List<StatDef>();
+        var xml = new XmlDocument();
+        xml.Load(Path.Combine(repo, "1.7/Defs/StatDefs/SSC_NaturalDecayStats.xml"));
+        foreach (XmlNode node in xml.DocumentElement.SelectNodes("StatDef"))
+        {
+            var stat = DirectXmlToObject.ObjectFromXml<StatDef>(node, false);
+            DefDatabase<StatDef>.Add(stat);
+            decayStats.Add(stat);
+        }
         if (human.race.lifeStageAges.Count == 0)
             human.race.lifeStageAges.Add(new LifeStageAge { minAge = 0, def = new LifeStageDef { defName = "GelAdult", developmentalStage = DevelopmentalStage.Adult } });
+        // 产胶资格只需要满档记录。开发偏移由专门的衰减用例从 XML 加载，避免改变其他用例的基准值。
+        var existingExperience = DefDatabase<HediffDef>.GetNamedSilentFail("SSC_Exp_Anus");
+        gelExperience = existingExperience ?? AddGelDef(new HediffDef
+            { defName = "SSC_Exp_Anus", hediffClass = typeof(Hediff), initialSeverity = 1, maxSeverity = 1 });
         // 真正的RJW器官分类判断；身体结构位置由最小身体夹具提供。
-        gelExperience = new HediffDef { defName = "SSC_Exp_Anus", hediffClass = typeof(Hediff), initialSeverity = 1, maxSeverity = 1 };
         gelOrgan = new rjw.HediffDef_SexPart { defName = "GelFixtureAnus", hediffClass = typeof(Hediff), initialSeverity = 1, genitalFamily = rjw.GenitalFamily.Anus };
-        gelExperience = DefDatabase<HediffDef>.GetNamedSilentFail(gelExperience.defName) ?? AddGelDef(gelExperience);
         AddGelDef(gelOrgan);
         var product = Bare<ThingDef>(); product.defName = "SSC_CorruptionGel"; product.category = ThingCategory.Item; product.thingClass = typeof(Thing); product.stackLimit = 75; product.destroyable = true;
         DefDatabase<ThingDef>.Add(product);
-        var xml = new XmlDocument(); xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionGelProduction.xml"));
+        xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionGelProduction.xml"));
         gelProducer = DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement.SelectSingleNode("HediffDef"), false);
         DefDatabase<HediffDef>.Add(gelProducer); DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
         Require(errors.Count == 0, string.Join('\n', errors));
@@ -234,6 +250,11 @@ internal static partial class Program
             harmony.Unpatch(AccessTools.Method(typeof(HediffComp_SSCCorruptionGelProduction), "HasDeliveryLocation"), AccessTools.Method(typeof(Program), nameof(GelLocationBoundary)));
             harmony.Unpatch(AccessTools.Method(typeof(HediffComp_SSCCorruptionGelProduction), "TryDeliverProduct"), AccessTools.Method(typeof(Program), nameof(GelDeliveryBoundary)));
             gelPawns.Clear(); gelAccept = gelLocation = true;
+            StatCategoryDefOf.PawnHealth = previousHealthCategory;
+            var removeStat = AccessTools.DeclaredMethod(typeof(DefDatabase<StatDef>), "Remove");
+            foreach (var stat in decayStats) removeStat.Invoke(null, new object[] { stat });
+            if (existingExperience == null)
+                AccessTools.DeclaredMethod(typeof(DefDatabase<HediffDef>), "Remove").Invoke(null, new object[] { gelExperience });
             registeredChainDef.stages = originalChainStages;
             SSCDefOf.ChainOfSexSlave = originalChainDef;
             DefDatabase<NeedDef>.Clear();

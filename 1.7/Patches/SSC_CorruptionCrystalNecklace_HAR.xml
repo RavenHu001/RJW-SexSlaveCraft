@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 仅给已核对具备 Neck 的种族添加许可。Epona Bread 的三个种族共用 BaseEponaRaceDef。 -->
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/AlienRace.ThingDef_AlienRace[
+      defName="Milira_Race" or defName="Kiiro_Race" or defName="Wolfein_Race"
+      or defName="Mincho_ThingDef" or @Name="BaseEponaRaceDef"
+    ]/alienRace/raceRestriction[onlyUseRaceRestrictedApparel="true"]/whiteApparelList[not(li="SSC_CorruptionCrystalNecklace")]</xpath>
+    <value>
+      <li>SSC_CorruptionCrystalNecklace</li>
+    </value>
+  </Operation>
+</Patch>

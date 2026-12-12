@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="FurnitureWithQualityBase">
+    <defName>SSC_CorruptionCrystalMeditationDecoration</defName>
+    <label>depravity crystal ornament</label>
+    <description>A finely crafted ornament set with three depravity crystals. The polished gems sometimes give off a soft purplish-red glow.</description>
+    <thingClass>Building</thingClass>
+    <!-- 建筑底图沿用静态网格，泛光由组件动态提交。 -->
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <size>(1,1)</size>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <!-- 同名 _m 遮罩只为托爪和底座应用建材颜色。 -->
+      <texPath>Things/Building/SSC_CorruptionCrystalMeditationDecoration</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>90</MaxHitPoints>
+      <Mass>3</Mass>
+      <Flammability>1</Flammability>
+      <WorkToBuild>6000</WorkToBuild>
+      <Beauty>70</Beauty>
+      <MeditationFocusStrength>0</MeditationFocusStrength>
+    </statBases>
+    <costList>
+      <SSC_CorruptionCrystal>3</SSC_CorruptionCrystal>
+    </costList>
+    <costStuffCount>50</costStuffCount>
+    <stuffCategories>
+      <li>Metallic</li>
+      <li>Woody</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <researchPrerequisites>
+      <li>SSC_RES_CorruptionCrystalProcessing</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="SexSlaveCraft.CompProperties_SSCMeditationDecoration">
+        <!-- 软边泛光在建筑附近以加色叠加，光晕从宝石边缘向外衰减。 -->
+        <glowGraphic>
+          <texPath>Things/Building/SSC_CorruptionCrystalMeditationDecoration_Glow</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <shaderType>MoteGlow</shaderType>
+          <!-- 320 px 的泛光图四周各留 32 px，等比扩大绘制范围可让宝石与 256 px 底图对齐。 -->
+          <drawSize>(1.25,1.25)</drawSize>
+          <!-- 原版为上缘顶点固定增加 0.01 高度。补偿放大后与底图的最大深度差 0.001，保留深度测试。 -->
+          <drawOffset>(0,0.0013,0)</drawOffset>
+          <color>(0.88,0.47,0.78,0.92)</color>
+        </glowGraphic>
+      </li>
+      <li Class="CompProperties_MeditationFocus">
+        <statDef>MeditationFocusStrength</statDef>
+        <focusTypes>
+          <li>Artistic</li>
+          <li>Sex</li>
+          <li MayRequire="VanillaExpanded.VPsycastsE">VPE_Wealth</li>
+        </focusTypes>
+        <offsets>
+          <li Class="FocusStrengthOffset_Quality">
+            <curve>
+              <points>
+                <li>(0,0.24)</li>
+                <li>(1,0.28)</li>
+                <li>(2,0.32)</li>
+                <li>(3,0.34)</li>
+                <li>(4,0.36)</li>
+                <li>(5,0.38)</li>
+                <li>(6,0.40)</li>
+              </points>
+            </curve>
+          </li>
+          <li Class="FocusStrengthOffset_BuildingDefsWithQuality">
+            <defs>
+              <li>SSC_CorruptionCrystalMeditationDecoration</li>
+            </defs>
+            <!-- 同房间装饰之间的焦点补正，设施 Hediff 的作用半径由地图组件处理。 -->
+            <radius>9.9</radius>
+            <maxBuildings>8</maxBuildings>
+            <focusPerQuality>
+              <points>
+                <li>(0,0)</li>
+                <li>(1,0)</li>
+                <li>(2,0.01)</li>
+                <li>(3,0.01)</li>
+                <li>(4,0.01)</li>
+                <li>(5,0.02)</li>
+                <li>(6,0.02)</li>
+              </points>
+            </focusPerQuality>
+            <explanationKey>SSC_MeditationFocusPerCrystalOrnament</explanationKey>
+            <explanationKeyAbstract>SSC_MeditationFocusPerCrystalOrnamentAbstract</explanationKeyAbstract>
+          </li>
+        </offsets>
+      </li>
+    </comps>
+    <placeWorkers>
+      <li>PlaceWorker_MeditationOffsetBuildingsNear</li>
+    </placeWorkers>
+  </ThingDef>
+</Defs>

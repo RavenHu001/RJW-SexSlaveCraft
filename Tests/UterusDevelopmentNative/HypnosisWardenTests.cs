@@ -167,6 +167,25 @@ internal static partial class Program
                 need.NeedInterval();
                 Require(MathF.Abs(need.CurLevel - (.8f - .0025f * .05f)) < .000001f);
 
+                var apparelXml = new XmlDocument();
+                apparelXml.Load(Path.Combine(repo, "1.7/Defs/ThingsDefs/SSC_CorruptionCrystalNecklace.xml"));
+                var offsetNode = apparelXml.SelectSingleNode("/Defs/ThingDef/equippedStatOffsets/SlaveSuppressionOffset");
+                Equal("Ludeon.RimWorld.Ideology", offsetNode.Attributes["MayRequire"].Value);
+                var necklaceDef = Bare<ThingDef>();
+                necklaceDef.equippedStatOffsets = new List<StatModifier>
+                {
+                    DirectXmlToObject.ObjectFromXml<StatModifier>(offsetNode, false)
+                };
+                DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+                restored.apparel = new Pawn_ApparelTracker(restored);
+                var necklace = new Apparel { def = necklaceDef };
+                restored.apparel.WornApparel.Add(necklace);
+                Near(0f, restored.GetStatValue(fallRate));
+                need.CurLevel = .8f;
+                need.NeedInterval();
+                Equal(.8f, need.CurLevel);
+                restored.apparel.WornApparel.Remove(necklace);
+
                 need.CurLevel = .2f;
                 need.NeedInterval();
                 Equal(.2f, need.CurLevel);

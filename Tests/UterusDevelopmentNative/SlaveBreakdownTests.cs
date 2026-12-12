@@ -41,6 +41,14 @@ internal static partial class Program
         __result = false;
         return false;
     }
+
+    private static bool RejectOwnerlessRitualEnslavement(Pawn __1, ref bool __result)
+    {
+        // 转奴入口必须能看到已经移交的锁链或已经升阶的无主进度。
+        if (SSCBondUtility.GetChain(__1) is { } chain) Equal(.8f, chain.Severity);
+        else Equal(.5f, Hediff_SSCOwnerlessSlave.GetPersonalityProgress(__1).Severity);
+        return RejectVanillaBreakdownEnslavement(ref __result);
+    }
     private static bool tickDuringImprintLetter;
 
     private sealed class PnaLoadRemovedCallback : Hediff
@@ -397,6 +405,8 @@ internal static partial class Program
                 }
             });
 
+            Case("successful vanilla enslavement removes the ritual role only after growth and rewards", RitualEnslavementAfterGrowth);
+
             Case("ownerless ritual reuses the enslavement switch without changing the chosen SSC result", () =>
             {
                 var hook = new Harmony("ssc.tests.ownerless-ritual.enslavement");
@@ -405,7 +415,7 @@ internal static partial class Program
                     hook.Patch(AccessTools.Method(typeof(Rand), nameof(Rand.Chance), new[] { typeof(float) }),
                         prefix: new HarmonyMethod(typeof(Program), nameof(AllowBreakdownEnslavementRoll)));
                     hook.Patch(AccessTools.Method(typeof(GenGuest), nameof(GenGuest.TryEnslavePrisoner)),
-                        prefix: new HarmonyMethod(typeof(Program), nameof(RejectVanillaBreakdownEnslavement)));
+                        prefix: new HarmonyMethod(typeof(Program), nameof(RejectOwnerlessRitualEnslavement)));
                     breakdownEnslavementAttempts = 0;
                     var (master, _) = BreakdownPawn(PawnIdentity.Master);
                     var officer = RitualOfficer();

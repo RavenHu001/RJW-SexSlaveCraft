@@ -4,4 +4,6 @@
   <SSC_Setting_EnableCorruptionDecay_Desc>Если отключено, развращение не снижается естественным образом. Минимальные значения от подходящей одежды, эффектов здоровья и стадии цепи продолжают действовать.</SSC_Setting_EnableCorruptionDecay_Desc>
   <SSC_Setting_CorruptionDecayPerDay>Базовое снижение развращения в день: {0}%</SSC_Setting_CorruptionDecayPerDay>
   <SSC_Setting_CorruptionDecayPerDay_Desc>Задаёт базовое суточное снижение развращения до применения поправок на сексуальную потребность, отношение к привязанному хозяину, развитие частей тела, одежду и состояние здоровья. По умолчанию: 10%.</SSC_Setting_CorruptionDecayPerDay_Desc>
+  <SSC_CorruptionDecay_SexNeed>Сексуальная потребность</SSC_CorruptionDecay_SexNeed>
+  <SSC_CorruptionDecay_MasterOpinion>Отношение к привязанному хозяину</SSC_CorruptionDecay_MasterOpinion>
 </LanguageData>

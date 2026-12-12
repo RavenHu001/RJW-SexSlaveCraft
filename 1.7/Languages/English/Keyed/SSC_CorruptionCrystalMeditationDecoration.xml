@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_MeditationFocusPerCrystalOrnament>Nearby crystal ornaments ({0}/{1}, up to {2} each)</SSC_MeditationFocusPerCrystalOrnament>
+  <SSC_MeditationFocusPerCrystalOrnamentAbstract>Up to {0} nearby crystal ornaments, each contributing up to {1}</SSC_MeditationFocusPerCrystalOrnamentAbstract>
+</LanguageData>

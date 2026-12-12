@@ -509,9 +509,11 @@ namespace SexSlaveCraft
             // 初生清理与成熟复制共用此过滤，先排除身体 PNA 与主人阶段，
             // 再判断宽泛的 SSC 前缀。成熟只跳过来源，不删除克隆自身后来获得的状态。
 #if SSC_RW17
-            // 此通道会按 SSC 前缀手动复制。显式排除身体库存、药效和单次发作 Hediff。
+            // 此通道会按 SSC 前缀手动复制。显式排除身体库存、药效、单次发作和装备或设施派生状态。
             // 初生移除来源副本，成熟跳过来源条目，克隆自己后来得到的效果由各自的状态维护。
             if (SSCCorruptionGelProductionUtility.IsBodyStateDef(def) || SSCCorruptionGelEffectUtility.IsEffectDef(def) ||
+                HediffComp_SSCMeditationDecoration.IsEffectDef(def) ||
+                def.hediffClass == typeof(Hediff_SSCApparelEffect) ||
                 def.defName == Hediff_SSCSlaveBreakdown.DefName ||
                 def.defName == Hediff_SSCSlaveBreakdownCooldown.DefName) return false;
 #endif

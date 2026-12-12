@@ -4,4 +4,6 @@
   <SSC_Setting_EnableCorruptionDecay_Desc>關閉後，惡墮不會自然下降；已生效的裝備與健康保底、鎖鏈階段下限仍然適用。</SSC_Setting_EnableCorruptionDecay_Desc>
   <SSC_Setting_CorruptionDecayPerDay>每日基礎惡墮衰減：{0}%</SSC_Setting_CorruptionDecayPerDay>
   <SSC_Setting_CorruptionDecayPerDay_Desc>設定套用性需求、對鎖鏈主人的好感、部位開發、裝備和健康狀態修正前，每天損失的基礎惡墮量。預設值：10%。</SSC_Setting_CorruptionDecayPerDay_Desc>
+  <SSC_CorruptionDecay_SexNeed>性需求</SSC_CorruptionDecay_SexNeed>
+  <SSC_CorruptionDecay_MasterOpinion>對綁定主人的好感</SSC_CorruptionDecay_MasterOpinion>
 </LanguageData>

@@ -46,14 +46,6 @@
       <wearPerDay>0</wearPerDay>
     </apparel>
 
-    <!-- 自定义 Comp -->
-    <comps>
-      <li Class="SexSlaveCraft.CompProperties_CorruptionModifier">
-        <corruptionMultiplier>1.5</corruptionMultiplier>
-        <minCorruptionLevel>1.0</minCorruptionLevel>
-      </li>
-    </comps>
-
     <!-- 制作材料 -->
     <costList>
       <Uranium>40</Uranium>

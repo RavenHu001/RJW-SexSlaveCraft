@@ -1,5 +1,15 @@
 # 测试说明索引
 
+2026-12-11，1.7 无主阶段与常驻心情来源沿用既有原生用例，覆盖低进度旧记录、10% 资格切换、四阶心情及来源、绑定与解绑、性敏感改写手动档和自动档。原生宿主 **778／778** 通过，Def 和语言镜像检查通过。未运行整仓或发布门禁。[修复与实机验收](../Docs/Development/Completed/无主性奴/无主性奴实施与验收.md#ssc-ownerless-native-mood)
+
+2026-12-11，1.7 绑定仪式将原版转奴移到成长和奖励之后。新增 2 项 Core，分别覆盖[奖励回调换链后取消转奴](RitualProgression/Program.cs)和[同场升阶、成功转奴与结果信](UterusDevelopmentNative/RitualEnslavementTests.cs)。两项沿用原套件的默认 Core 归类。隔离构建通过仪式进阶 **39／39**、生命周期 **226／226**、原生宿主 **778／778**，其中印记分区也单独运行 **119／119**。未执行整仓或发布门禁。[修复与实机验收](../Docs/Development/Completed/README.md#ssc-binding-enslavement-order)
+
+2026-12-11，[自然衰减迁移](../Docs/Design/未来内容开发规划.md#ssc-natural-decay-migration)在凝胶专项新增 1 项部位偏移与好感分档回归，并更新既有用例。维护者已实机确认迁移功能正常。之后的百分比一位小数调整仅涉及 XML 显示格式，无需单独手测。精简前在 RimWorld 1.7.5028 rev893 隔离构建零警告、零错误，凝胶专项 **82／82**，完整原生宿主 **777／777**（含该专项），`RitualProgression` **38／38**。
+
+同日精简时保留原有用例和分区登记，删去重复档位输入、逐行百分比字符串比对和重复的产胶倍率检查。六类开发阶段只在[部位叠加用例](UterusDevelopmentNative/CorruptionGelSecondStepTests.cs)中加载，覆盖左右分档、八处满档减免 40 个百分点、好感方向、动态倍率明细和实际扣减。[项链与存读档用例](UterusDevelopmentNative/CorruptionGelThirdStepTests.cs)独立核对穿脱、倍率相抵、暂停与恢复。
+
+精简后复用同一生产 DLL（SHA-256 前缀 `69731959aad9`），仅重编测试宿主，零警告、零错误。`UterusDevelopmentNative --corruption-gel` 单独运行 **82／82**。完整宿主会先注册同名部位定义，该路径也已复核，**777／777**（含专项）。本次未执行整仓发布门禁。
+
 **SSC 2.5.4 于 2026-11-29 正式发布。** 完整门禁通过 52 套、6014/6014 项。 两项资源检查及 56 项发布编排通过。[发布归档](../Docs/Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)
 
 2026-11-29，PR #53 合并后净减 4 项 Core，合并重叠的场次存档、封顶和零阶指派夹具。TrainerIdentity 171／171、UterusDevelopmentNative All 765／765，后者的凝胶 70／70、印记 118／118 也分别独立通过。首次绑定和 UAP 原生入口复核 21／21、20／20。[精简与保留范围](../Docs/Development/Completed/恶堕结算/非调教恶堕统一结算实施与验收.md#ssc-unified-corruption-test-pruning)

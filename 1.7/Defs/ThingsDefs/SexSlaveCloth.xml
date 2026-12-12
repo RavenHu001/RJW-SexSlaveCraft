@@ -38,14 +38,6 @@
       <wearPerDay>0</wearPerDay>
     </apparel>
 
-    <!-- 自定义 Comp -->
-    <comps>
-      <li Class="SexSlaveCraft.CompProperties_CorruptionModifier">
-        <corruptionMultiplier>1.1</corruptionMultiplier>
-        <minCorruptionLevel>0.3</minCorruptionLevel>
-      </li>
-    </comps>
-
     <!-- 制作材料 -->
     <costList>
 	    <ComponentIndustrial>5</ComponentIndustrial>

@@ -86,8 +86,12 @@ namespace SexSlaveCraft
 
         public static string ExecuteRitualOutcome(Pawn master, Pawn sexSlave, float quality, ThoughtDef ritualOutcomeMemory = null)
 #if SSC_RW17
-            => ExecuteRitualOutcome(master, sexSlave, quality, ritualOutcomeMemory,
-                new CorruptionProgressionUtility.RitualChainProgress(master, sexSlave, null));
+        {
+            // 独立调用没有外层仪式奖励。等本入口的记忆、经验和满值印记结算完再转奴。
+            var progress = new CorruptionProgressionUtility.RitualChainProgress(master, sexSlave, null);
+            string details = ExecuteRitualOutcome(master, sexSlave, quality, ritualOutcomeMemory, progress);
+            return progress.FinishEnslavement(details);
+        }
 
         internal static string ExecuteRitualOutcome(Pawn master, Pawn sexSlave, float quality, ThoughtDef ritualOutcomeMemory,
             CorruptionProgressionUtility.RitualChainProgress progress)
@@ -128,7 +132,7 @@ namespace SexSlaveCraft
             );
 
 #if SSC_RW17
-            // 建链、转奴和严重度写入均可触发游戏回调。记忆也可能触发回调，派发经验之前再检查。
+            // 建链和严重度写入均可触发游戏回调。记忆也可能触发回调，派发经验之前再检查。
             if (!progress.CanContinueSettlement()) return "";
 #endif
             ApplyRitualMemories(finalLevel, master, sexSlave);

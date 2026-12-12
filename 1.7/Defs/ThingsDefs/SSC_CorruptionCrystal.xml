@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ResourceBase">
+    <defName>SSC_CorruptionCrystal</defName>
+    <label>depravity crystal</label>
+    <description>Hard and warm to the touch, the crystal radiates an aura that leaves the mind reeling.</description>
+    <graphicData>
+      <texPath>Things/Item/SSC_CorruptionCrystal</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <uiIconForStackCount>1</uiIconForStackCount>
+    <tradeability>All</tradeability>
+    <tradeTags>
+      <li>Artifact</li>
+    </tradeTags>
+    <thingSetMakerTags>
+      <li>RewardStandardLowFreq</li>
+    </thingSetMakerTags>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <statBases>
+      <MarketValue>325</MarketValue>
+      <Mass>0.1</Mass>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+  </ThingDef>
+</Defs>

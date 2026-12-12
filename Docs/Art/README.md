@@ -22,6 +22,7 @@
 
 | 文档或资源 | 用途与状态 |
 | --- | --- |
+| [结晶冥想装饰定稿原图](Source/SSC_CorruptionCrystalMeditationDecoration_Dark_Source.png) | 三颗宝石整体压暗版，1254×1254 透明原图。256×256 运行图与建材染色遮罩见[实机记录](../Development/Completed/结晶冥想装饰实施与实机验收.md#专用贴图实机验收)。[加粗黑边阶段原图](Source/SSC_CorruptionCrystalMeditationDecoration_Source.png)保留供追溯。 |
 | [催眠书定稿原图](SSC_HypnosisBook/Final/) | 合书、四向展开和四向书柜竖放共九张透明原图。64×64 纯黑描边版已通过实机验收并合入 1.7 主线。 [尺寸对照](SSC_HypnosisBook/Final/comparison-32-64.png) · [原始提示词](Source/SSC_HypnosisBook.v9.prompt.txt) · [运行贴图](../../1.7/Textures/Things/Item/Book/SSC_HypnosisBook/) · [验收记录](../Development/Completed/书籍催眠/书籍催眠实施与实机验收.md#专用贴图实机验收) |
 | [堕落凝胶专用物品图](../../1.7/Textures/Things/Item/SSC_CorruptionGel.png) | 重黑边 256×256 透明图。选定稿和显示验收见[完成记录](../Development/Completed/堕落凝胶/堕落凝胶四步开发完成核对.md#贴图与文案实机验收2026-11-02)。 |
 | [三档催情发烟器专用贴图](../Development/Completed/催情发烟器/中世纪与工业发烟器实现与验证.md#三档专用美术实机验收关闭) | 香薰炉、工业雾化器和太空发烟器的最终专用图与实机反馈。 |

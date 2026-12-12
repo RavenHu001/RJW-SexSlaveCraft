@@ -38,7 +38,8 @@ internal static partial class Program
 
         Check("bond release transfers exact third-stage and zero-stage progress and starts one two-day aftereffect", () =>
         {
-            foreach (var (severity, stage) in new[] { (.8076543f, 3), (0f, 0) })
+            var ownerlessMood = DefDatabase<ThoughtDef>.GetNamed("SSC_OwnerlessSlave_Mood");
+            foreach (var (severity, stage, offset) in new[] { (.8076543f, 3, 2f), (0f, 0, -5f) })
             {
                 var (master, subject, other, _) = Bound(severity);
                 var need = AddFullImprintNeed(subject);
@@ -64,16 +65,13 @@ internal static partial class Program
                 Require(!SSCBondUtility.CanBindNewWithProgress(other, subject));
 
                 subject.needs.mood = new Need_Mood(subject);
-                var thoughts = new List<Thought>();
-                subject.needs.mood.thoughts.situational.AppendMoodThoughts(mood, thoughts);
-                Equal(-8f, thoughts.Single().MoodOffset());
+                Equal(-8f, ReadSituationalMood(subject, mood)?.MoodOffset());
+                Equal(offset, ReadSituationalMood(subject, ownerlessMood)?.MoodOffset());
                 Equal(.75f, effect.CurStage.statFactors.Single().value);
                 subject.health.HealthTick();
                 Require(Hediff_SSCBondReleaseAftereffect.Find(subject) == null);
                 Require(SSCBondUtility.CanBindNewWithProgress(other, subject));
-                thoughts.Clear();
-                subject.needs.mood.thoughts.situational.AppendMoodThoughts(mood, thoughts);
-                Require(thoughts.Count == 0);
+                Require(ReadSituationalMood(subject, mood) == null);
             }
         });
 

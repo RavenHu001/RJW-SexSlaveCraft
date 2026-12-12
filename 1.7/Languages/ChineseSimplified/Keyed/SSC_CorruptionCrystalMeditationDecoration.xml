@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_MeditationFocusPerCrystalOrnament>附近的结晶装饰（{0}/{1}，每座最多 {2}）</SSC_MeditationFocusPerCrystalOrnament>
+  <SSC_MeditationFocusPerCrystalOrnamentAbstract>附近最多 {0} 座结晶装饰，每座最多提供 {1}</SSC_MeditationFocusPerCrystalOrnamentAbstract>
+</LanguageData>

@@ -2,7 +2,8 @@
 <Defs>
   <ThoughtDef>
     <defName>SSC_OwnerlessSlave_Mood</defName>
-    <workerClass>SexSlaveCraft.ThoughtWorker_SSCOwnerlessSlave</workerClass>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>SSC_Hediff_OwnerlessSlave</hediff>
     <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li><label>无主烙印（抗拒）</label><description>小穴总没来由地湿着、发着痒，随时都像在等谁来用……越想抗拒，那股痒就越往骨头里钻。</description><baseMoodEffect>-5</baseMoodEffect></li>

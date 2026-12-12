@@ -4,6 +4,39 @@ using Verse;
 
 namespace SexSlaveCraft
 {
+    public sealed class HediffCompProperties_SSCHypnosisDecay : HediffCompProperties_SeverityPerDay
+    {
+        public HediffCompProperties_SSCHypnosisDecay() => compClass = typeof(HediffComp_SSCHypnosisDecay);
+    }
+
+    public sealed class HediffComp_SSCHypnosisDecay : HediffComp_SeverityPerDay
+    {
+        // 与原版 HediffComp_SeverityModifierBase 的结算间隔一致，供设施组件使用同一角色节拍。
+        internal const int SettlementInterval = 200;
+
+        public override float SeverityChangePerDay()
+        {
+            float severityChange = base.SeverityChangePerDay();
+            return severityChange < 0f ? severityChange * SSCNaturalDecayStats.HypnosisFactorFor(Pawn) : severityChange;
+        }
+
+        public override void CompPostTickInterval(ref float severityAdjustment, int delta)
+        {
+            if (!Pawn.IsHashIntervalTick(SettlementInterval, delta))
+                return;
+
+            base.CompPostTickInterval(ref severityAdjustment, delta);
+            HediffDef facilityDef = HediffComp_SSCMeditationDecoration.EffectDef;
+            Hediff facilityEffect = facilityDef == null ? null : Pawn.health.hediffSet.GetFirstHediffOfDef(facilityDef);
+            if (facilityEffect?.TryGetComp<HediffComp_SSCMeditationDecoration>() is { } facility &&
+                SSCCorruptionGelEffectUtility.CanReceive(Pawn))
+            {
+                // 原版以净值写入严重度一次，统一处理档位变化和封顶。
+                severityAdjustment += facility.HypnosisPerBatch;
+            }
+        }
+    }
+
     public sealed class Hediff_SSCCorruptionGelEffect : HediffWithComps
     {
         private static readonly HediffStage NeutralStage = new HediffStage();

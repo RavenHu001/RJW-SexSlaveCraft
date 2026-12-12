@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Make_CorruptionCrystal.label>make depravity crystal</SSC_Make_CorruptionCrystal.label>
+  <SSC_Make_CorruptionCrystal.description>Process two units of depravity gel into one depravity crystal at an art bench.</SSC_Make_CorruptionCrystal.description>
+  <SSC_Make_CorruptionCrystal.jobString>Making a depravity crystal.</SSC_Make_CorruptionCrystal.jobString>
+</LanguageData>

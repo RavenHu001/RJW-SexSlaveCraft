@@ -276,9 +276,16 @@ namespace SexSlaveCraft
                 }
             }
 
-            // 5. 拼装信件
+            // 5. 原版转奴成功后目标会离开仪式。提前取齐依赖角色分配的信件内容，再执行最后的转奴。
+            if (!canContinue()) return;
+            string ritualLabel = jobRitual.Ritual.Label;
+            string breakdown = OutcomeQualityBreakdownDesc(quality, progress, jobRitual);
+#if SSC_RW17
+            if (!canContinue()) return;
+            sscDetails = chainProgress.FinishEnslavement(sscDetails);
+#endif
             StringBuilder finalLetterText = new StringBuilder();
-            finalLetterText.AppendLine(outcome.description.Formatted(jobRitual.Ritual.Label).CapitalizeFirst());
+            finalLetterText.AppendLine(outcome.description.Formatted(ritualLabel).CapitalizeFirst());
             finalLetterText.AppendLine();
 
             // 插入 SSC 的详细结算文本
@@ -293,12 +300,16 @@ namespace SexSlaveCraft
             if (!extraDevPointsText.NullOrEmpty()) finalLetterText.AppendLine("\n" + extraDevPointsText);
 
             finalLetterText.AppendLine();
-            finalLetterText.AppendLine(OutcomeQualityBreakdownDesc(quality, progress, jobRitual));
+            finalLetterText.AppendLine(breakdown);
 
             // 发送弹窗
+#if SSC_RW17
+            if (!chainProgress.CanReportOutcome()) return;
+#else
             if (!canContinue()) return;
+#endif
             Find.LetterStack.ReceiveLetter(
-                "OutcomeLetterLabel".Translate(outcome.label.Named("OUTCOMELABEL"), jobRitual.Ritual.Label.Named("RITUALLABEL")),
+                "OutcomeLetterLabel".Translate(outcome.label.Named("OUTCOMELABEL"), ritualLabel.Named("RITUALLABEL")),
                 finalLetterText.ToString(),
                 outcome.Positive ? LetterDefOf.RitualOutcomePositive : LetterDefOf.RitualOutcomeNegative,
                 letterLookTargets

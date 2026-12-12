@@ -115,6 +115,7 @@ namespace SexSlaveCraft
             return GetMinLevel(0f, MaxLevel);
         }
 
+        // 维持下限取各有效来源的最大值。1.7 仍从旧组件读取下限，衰减速率则只读角色属性。
         private float GetMinLevel(float stageFloor, float stageCap)
         {
             float minLevel = 0f;
@@ -269,10 +270,10 @@ namespace SexSlaveCraft
 
         private float CalculateDecayPerDay()
         {
+            float baseDecayPerDay = SSCMod.settings?.corruptionDecayPerDay ?? DefaultDecayPerDay;
 #if SSC_RW17
-            Need_Sex sexNeed = pawn.needs.TryGetNeed<Need_Sex>();
-            float sexFactor = sexNeed == null ? 1f :
-                def?.GetModExtension<SSCCorruptionDecayExtension>()?.GetSexNeedMultiplier(sexNeed.CurLevel) ?? 1f;
+            // 1.7 的装备、健康阶段和动态档位都已计入角色属性。开关与下限仍由 NeedInterval 处理。
+            return baseDecayPerDay * SSCNaturalDecayStats.CorruptionFactorFor(pawn);
 #else
             float sexLevel = pawn.needs.TryGetNeed<Need_Sex>()?.CurLevel ?? 0.5f;
             float sexFactor = 1f - 1.5f * (sexLevel - 0.8f) * (sexLevel - 0.8f);
@@ -281,7 +282,6 @@ namespace SexSlaveCraft
             CompSexSlaveTraining comp = pawn.TryGetComp<CompSexSlaveTraining>();
             float lastScore = comp?.lastTrainingScore ?? 0f;
             float scoreFactor = Mathf.Clamp(1f - lastScore / 200f, 0.3f, 1.0f);
-#endif
 
             float opinion = 0f;
             Hediff chainForOpinion = pawn.health?.hediffSet?.GetFirstHediffOfDef(
@@ -314,10 +314,6 @@ namespace SexSlaveCraft
                 }
             }
 
-            float baseDecayPerDay = SSCMod.settings?.corruptionDecayPerDay ?? DefaultDecayPerDay;
-#if SSC_RW17
-            return baseDecayPerDay * sexFactor * opinionFactor * chainFactor * partFactor * modifier;
-#else
             return baseDecayPerDay * sexFactor * scoreFactor * opinionFactor * chainFactor * partFactor * modifier;
 #endif
         }

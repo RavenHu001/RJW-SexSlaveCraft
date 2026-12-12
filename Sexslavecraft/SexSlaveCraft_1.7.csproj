@@ -59,6 +59,8 @@
     <Compile Include="JobDriver/JobDriver_SSCPnaMaintenance.cs" />
     <Compile Include="DamageWorker/DamageWorker_SSCPnaBlast.cs" />
     <Compile Include="Comps/CompSSCAphrodisiacEmitter.cs" />
+    <Compile Include="Comps/CompSSCApparelStatFactors.cs" />
+    <Compile Include="Comps/CompSSCApparelHediff.cs" />
     <Compile Include="Comps/CompSSCPnaMistEmitter.cs" />
     <Compile Include="UI/Gizmo_SSCAphrodisiacRadius.cs" />
     <Compile Include="common/SSCTrainerWorkUtility.cs" />
@@ -242,9 +244,13 @@
     <Compile Include="common/SSCCorruptionGelSceneRuntime.cs" />
     <Compile Include="common/SSCCorruptionGainUtility.cs" />
     <Compile Include="common/SSCCorruptionDecayExtension.cs" />
+    <Compile Include="common/SSCNaturalDecayStats.cs" />
     <Compile Include="common/Culture/SSCCulturePartnerCorruption.cs" />
     <Compile Include="common/Culture/SSCPartnerCorruptionScene.cs" />
     <Compile Include="Hediff/Hediff_SSCCorruptionGelEffect.cs" />
+    <Compile Include="Hediff/HediffComp_SSCMeditationDecoration.cs" />
+    <Compile Include="Comps/CompSSCMeditationDecoration.cs" />
+    <Compile Include="ThePatches/Harmony_MeditationDecoration.cs" />
     <Compile Include="common/SSCCorruptionGelEffectUtility.cs" />
     <Compile Include="common/SSCHypnosisUtility.cs" />
     <Compile Include="common/BookOutcomeDoer_SSCHypnosis.cs" />

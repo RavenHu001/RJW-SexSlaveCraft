@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_CorruptionDecayFactor.label>惡墮自然衰減</SSC_CorruptionDecayFactor.label>
+  <SSC_CorruptionDecayFactor.description>影響角色惡墮率自然下降的倍率。50% 表示自然衰減速度減半。</SSC_CorruptionDecayFactor.description>
+  <SSC_HypnosisDecayFactor.label>催眠自然衰減</SSC_HypnosisDecayFactor.label>
+  <SSC_HypnosisDecayFactor.description>影響角色催眠嚴重度自然下降的倍率。50% 表示自然衰減速度減半。</SSC_HypnosisDecayFactor.description>
+</LanguageData>

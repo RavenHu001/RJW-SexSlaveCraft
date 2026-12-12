@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>SSC_Hediff_CorruptionCrystalNecklace</defName>
+    <label>warmth of depravity</label>
+    <description>Lust from the crystal quietly seeps into the mind, and the occasional flicker of doubt melts away in the warmth against the chest.</description>
+    <hediffClass>SexSlaveCraft.Hediff_SSCApparelEffect</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <isBad>false</isBad>
+    <tendable>false</tendable>
+    <everCurableByItem>false</everCurableByItem>
+    <!-- 原版复制角色时不复制服装，穿戴状态也不随身体复制。 -->
+    <duplicationAllowed>false</duplicationAllowed>
+    <stages>
+      <li>
+        <statFactors>
+          <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
+          <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_RemoveIfApparelDropped" />
+    </comps>
+  </HediffDef>
+  <!-- 穿戴组件维护 Hediff，心情复用原版的持续思想刷新。 -->
+  <ThoughtDef>
+    <defName>SSC_CorruptionCrystalNecklace_Mood</defName>
+    <thoughtClass>Thought_Situational</thoughtClass>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>SSC_Hediff_CorruptionCrystalNecklace</hediff>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>warmth of depravity</label>
+        <description>My chest stays warm, and my thoughts slowly settle… I think I'll leave it on a little longer.</description>
+        <baseMoodEffect>2</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+</Defs>

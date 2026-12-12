@@ -12,11 +12,16 @@
       <li Class="SexSlaveCraft.HediffCompProperties_SSCCorruptionGelProduction">
         <product>SSC_CorruptionGel</product><progressPerDay>0.5</progressPerDay>
         <stageOne>1</stageOne><stageTwo>1.25</stageTwo><stageThree>1.5</stageThree><stageFour>2</stageFour>
-        <decayMultiplier>2</decayMultiplier><sceneBoost>0.10</sceneBoost>
+        <sceneBoost>0.10</sceneBoost>
       </li>
     </comps>
     <stages>
-      <li><statFactors><WorkSpeedGlobal>0.90</WorkSpeedGlobal></statFactors></li>
+      <li>
+        <statFactors>
+          <WorkSpeedGlobal>0.90</WorkSpeedGlobal>
+          <SSC_CorruptionDecayFactor>2</SSC_CorruptionDecayFactor>
+        </statFactors>
+      </li>
     </stages>
   </HediffDef>
 </Defs>

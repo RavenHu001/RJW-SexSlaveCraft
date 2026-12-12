@@ -4,4 +4,6 @@
   <SSC_Setting_EnableCorruptionDecay_Desc>When disabled, Corruption does not naturally decrease. Eligible apparel and health effects and the chain stage still set a minimum.</SSC_Setting_EnableCorruptionDecay_Desc>
   <SSC_Setting_CorruptionDecayPerDay>Base Corruption decay per day: {0}%</SSC_Setting_CorruptionDecayPerDay>
   <SSC_Setting_CorruptionDecayPerDay_Desc>Sets the base amount of Corruption lost per day before Sex need, opinion of the bound Master, body-part development, apparel, and health modifiers are applied. Default: 10%.</SSC_Setting_CorruptionDecayPerDay_Desc>
+  <SSC_CorruptionDecay_SexNeed>Sex need</SSC_CorruptionDecay_SexNeed>
+  <SSC_CorruptionDecay_MasterOpinion>Opinion of bound master</SSC_CorruptionDecay_MasterOpinion>
 </LanguageData>

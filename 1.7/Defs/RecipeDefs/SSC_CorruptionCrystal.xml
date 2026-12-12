@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RecipeDef>
+    <defName>SSC_Make_CorruptionCrystal</defName>
+    <label>make depravity crystal</label>
+    <description>Process two units of depravity gel into one depravity crystal at an art bench.</description>
+    <jobString>Making a depravity crystal.</jobString>
+    <workAmount>1200</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <requiredGiverWorkType>Art</requiredGiverWorkType>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Sculpt</soundWorking>
+    <recipeUsers>
+      <li>TableSculpting</li>
+    </recipeUsers>
+    <researchPrerequisite>SSC_RES_CorruptionCrystalProcessing</researchPrerequisite>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>SSC_CorruptionGel</li>
+          </thingDefs>
+        </filter>
+        <count>2</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>SSC_CorruptionGel</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>SSC_CorruptionGel</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+    <products>
+      <SSC_CorruptionCrystal>1</SSC_CorruptionCrystal>
+    </products>
+  </RecipeDef>
+</Defs>

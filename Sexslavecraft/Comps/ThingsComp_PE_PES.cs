@@ -347,9 +347,9 @@ namespace SexSlaveCraft
                 foreach (var pair in other.hediffTags)
                 {
 #if SSC_RW17
-                    // 加工／复制不携带身体开发、凝胶库存或消费药效；原载荷不在此处改写。
+                    // 加工／复制剔除身体开发、凝胶库存、药效和设施派生状态，保留原载荷。
                     if (SSCBodyDevelopmentUtility.IsBodyStateDef(pair.Key) || SSCCorruptionGelProductionUtility.IsBodyStateDef(pair.Key) ||
-                        SSCCorruptionGelEffectUtility.IsEffectDef(pair.Key)) continue;
+                        SSCCorruptionGelEffectUtility.IsEffectDef(pair.Key) || HediffComp_SSCMeditationDecoration.IsEffectDef(pair.Key)) continue;
 #endif
                     // 能力标记不是人格标签；由独立偏好与接收身体的最终身份重新派生。
                     if (SSCAbilityToggleUtility.IsMarkerDef(pair.Key)) continue;
@@ -548,9 +548,9 @@ namespace SexSlaveCraft
             foreach (var recipe in DefDatabase<RecipeDef>.AllDefs.OfType<RecipeDef_PSTag>())
             {
 #if SSC_RW17
-                // 身体开发、凝胶库存和药效属于身体。无主记录由独立字段承接，配方标签不能提供第二份进度。
+                // 身体开发、凝胶库存、药效和设施派生状态留在身体。无主记录由独立字段承接。
                 if (SSCBodyDevelopmentUtility.IsBodyStateDef(recipe.hediffToAdd) || SSCCorruptionGelProductionUtility.IsBodyStateDef(recipe.hediffToAdd) ||
-                    SSCCorruptionGelEffectUtility.IsEffectDef(recipe.hediffToAdd) ||
+                    SSCCorruptionGelEffectUtility.IsEffectDef(recipe.hediffToAdd) || HediffComp_SSCMeditationDecoration.IsEffectDef(recipe.hediffToAdd) ||
                     recipe.hediffToAdd?.defName is Hediff_SSCOwnerlessSlave.DefName or Hediff_SSCBondReleaseAftereffect.DefName) continue;
 #endif
                 if (recipe.hediffToAdd != null && !SSCPnaExposureUtility.IsBodyStateDef(recipe.hediffToAdd) &&

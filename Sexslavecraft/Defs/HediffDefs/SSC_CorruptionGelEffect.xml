@@ -3,12 +3,12 @@
   <!-- 共用催眠：单一严重度同时决定阶段与剩余时间。 -->
   <HediffDef>
     <defName>SSC_Hediff_CorruptionGelEffect</defName><label>depravity hypnosis</label>
-    <description>The mind is steeped in a sex slave's depraved sensations. Reason grows hazy, pain dulls, and bodily pleasure builds layer upon layer, as though for a moment all they wanted was to be dominated.</description>
+    <description>The mind is steeped in depraved sensations. Reason grows hazy, pain dulls, and bodily pleasure builds layer upon layer, until even being dominated becomes a pleasure.</description>
     <hediffClass>SexSlaveCraft.Hediff_SSCCorruptionGelEffect</hediffClass>
     <initialSeverity>0</initialSeverity><minSeverity>0</minSeverity><maxSeverity>1</maxSeverity><isBad>false</isBad>
     <tendable>false</tendable><everCurableByItem>false</everCurableByItem>
     <comps>
-      <li Class="HediffCompProperties_SeverityPerDay">
+      <li Class="SexSlaveCraft.HediffCompProperties_SSCHypnosisDecay">
         <severityPerDay>-1</severityPerDay>
         <showHoursToRecover>true</showHoursToRecover>
       </li>

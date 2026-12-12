@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ApparelBase">
+    <defName>SSC_CorruptionCrystalNecklace</defName>
+    <label>depravity crystal necklace</label>
+    <description>A metal necklace set with a warm crystal that gives off a gentle, lingering warmth against the chest, quieting the mind and making you want to keep it on.</description>
+    <techLevel>Medieval</techLevel>
+    <graphicData>
+      <!-- 同名 _m 遮罩只为链条、吊环和镶座应用材质颜色。 -->
+      <texPath>Things/Item/SSC_CorruptionCrystalNecklace/Necklace</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+    </graphicData>
+    <thingCategories>
+      <li>Headgear</li>
+    </thingCategories>
+    <statBases>
+      <Beauty>5</Beauty>
+      <MaxHitPoints>80</MaxHitPoints>
+      <Mass>0.14</Mass>
+      <EquipDelay>1.5</EquipDelay>
+      <WorkToMake>1800</WorkToMake>
+    </statBases>
+    <stuffCategories>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>5</costStuffCount>
+    <defaultStuff>Steel</defaultStuff>
+    <costList>
+      <SSC_CorruptionCrystal>1</SSC_CorruptionCrystal>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <requiredGiverWorkType>Smithing</requiredGiverWorkType>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Smith</soundWorking>
+      <recipeUsers>
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
+      <researchPrerequisite>SSC_RES_CorruptionCrystalProcessing</researchPrerequisite>
+    </recipeMaker>
+    <apparel>
+      <!-- 沿用原版奴隶项圈的颈部覆盖组和头饰层。省略 wornGraphicPath，不生成穿戴图形。 -->
+      <bodyPartGroups>
+        <li>Neck</li>
+      </bodyPartGroups>
+      <layers>
+        <li>Overhead</li>
+      </layers>
+      <renderSkipFlags>
+        <li>None</li>
+      </renderSkipFlags>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <equippedStatOffsets>
+      <PawnBeauty>1</PawnBeauty>
+      <MentalBreakThreshold>-0.05</MentalBreakThreshold>
+      <SlaveSuppressionOffset MayRequire="Ludeon.RimWorld.Ideology">0.05</SlaveSuppressionOffset>
+    </equippedStatOffsets>
+    <comps>
+      <li Class="SexSlaveCraft.CompProperties_SSCApparelHediff">
+        <hediff>SSC_Hediff_CorruptionCrystalNecklace</hediff>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>
