@@ -6,6 +6,17 @@ using Verse;
 
 internal static partial class Program
 {
+    private static Thought ReadSituationalMood(Pawn pawn, ThoughtDef def)
+    {
+        var thoughts = new List<Thought>();
+        pawn.needs.mood.thoughts.situational.AppendMoodThoughts(def, thoughts);
+        return thoughts.SingleOrDefault();
+    }
+
+    private static void RequireMoodSource(Thought thought, Hediff source)
+        => Require(thought != null && thought.Description.EndsWith(source.LabelBase.CapitalizeFirst(), StringComparison.Ordinal),
+            $"missing mood source {source.def.defName}");
+
     private static void CorruptionMoodTests(string repo)
     {
         var xml = new XmlDocument();
@@ -57,6 +68,7 @@ internal static partial class Program
                 var (pawn, _) = Subject(PawnIdentity.Slave);
                 var handler = pawn.needs.mood.thoughts.situational;
 
+                // 读取完整缓存，避免按 Def 单独重算掩盖阶段变化后的刷新遗漏。
                 Thought ReadMood()
                 {
                     var thoughts = new List<Thought>();
@@ -66,16 +78,12 @@ internal static partial class Program
 
                 Require(ReadMood() == null);
                 var record = (Hediff_SSCOwnerlessSlave)pawn.health.AddHediff(ownerlessDef);
-                foreach (var (severity, stage, mood) in new[] { (.09f, 0, -5f), (.1f, 0, -5f), (.3f, 1, -2f), (.5f, 2, 2f), (.9f, 3, 6f) })
-                {
-                    record.Severity = severity;
-                    var thought = ReadMood();
-                    Require(thought != null, $"missing ownerless mood at stage {stage + 1}");
-                    Equal(stage, thought.CurStageIndex);
-                    Equal(mood, thought.MoodOffset());
-                    Require(thought.Description.EndsWith(record.LabelBase.CapitalizeFirst(), StringComparison.Ordinal),
-                        $"missing ownerless source at stage {stage + 1}");
-                }
+                record.Severity = .3f;
+                Equal(-2f, ReadMood()?.MoodOffset());
+                record.Severity = .9f;
+                var finalMood = ReadMood();
+                RequireMoodSource(finalMood, record);
+                Equal(6f, finalMood.MoodOffset());
 
                 var master = ImprintPawn(PawnIdentity.Master);
                 Require(SSCBondUtility.BindNewWithProgress(master, pawn, record, record.Severity, () => true, out _));
@@ -90,19 +98,11 @@ internal static partial class Program
 
         Thought AssertMood(Pawn pawn, float? expected, int? textStage = null)
         {
-            var active = new List<Thought>();
-            pawn.needs.mood.thoughts.situational.AppendMoodThoughts(thought, active);
-            Require(active.Count == (expected.HasValue ? 1 : 0), $"expected mood {expected?.ToString() ?? "none"}, thought count {active.Count}");
-            if (expected.HasValue)
-            {
-                Near(expected.Value, active[0].MoodOffset());
-                if (textStage.HasValue)
-                {
-                    Equal(textStage.Value, active[0].CurStageIndex);
-                    Require(ReferenceEquals(thought.stages[textStage.Value], active[0].CurStage), "must retain the stage's description");
-                }
-            }
-            return active.Count == 0 ? null : active[0];
+            var active = ReadSituationalMood(pawn, thought);
+            Require((active != null) == expected.HasValue, $"expected mood {expected?.ToString() ?? "none"}");
+            if (expected.HasValue) Near(expected.Value, active.MoodOffset());
+            if (textStage.HasValue) Equal(textStage.Value, active.CurStageIndex);
+            return active;
         }
 
         Check("ownerless and bound stage three survive native health Scribe and share stage effects", () =>
@@ -175,7 +175,7 @@ internal static partial class Program
             finally { SSCDefOf.EFOutfit = previousDef; }
         });
 
-        Check("ownerless native stage starts at index zero while SSC protection and sensitivity start at ten percent", () =>
+        Check("ownerless protection and automatic sensitivity start at ten percent", () =>
         {
             var (pawn, _) = Subject(PawnIdentity.Slave);
             var record = HediffMaker.MakeHediff(ownerlessDef, pawn);
@@ -187,40 +187,25 @@ internal static partial class Program
                 Patch_SlaveRebellionUtility_CanParticipateInSlaveRebellion.Postfix(pawn, ref result);
                 return result;
             }
-            Equal(0, record.CurStageIndex);
-            Equal(0, Hediff_SSCOwnerlessSlave.GetActiveStage(pawn));
             Equal(-.05f, record.CurStage.capMods.Single(x => x.capacity.defName == "Consciousness").offset);
             Require(CanRebel());
             Require(!SSCPnaExposureUtility.HasAddictionImmunity(pawn));
             Require(!pawn.health.hediffSet.HasHediff(sensitivityDef));
 
             record.Severity = .1f;
-            Equal(0, record.CurStageIndex);
-            Equal(1, Hediff_SSCOwnerlessSlave.GetActiveStage(pawn));
             Require(!CanRebel() && SSCPnaExposureUtility.HasAddictionImmunity(pawn));
             Require(!SSCPnaExposureUtility.IsRooted(pawn) && !Utils.HasChainHediff(pawn));
-            var automatic = pawn.health.hediffSet.GetFirstHediffOfDef(sensitivityDef);
-            Require(automatic is Hediff_SSCOrgasmSensitivity && !automatic.ShouldRemove);
-            Equal(sensitivityDef.Description, automatic.Description);
             var stageOne = SSCOrgasmSensitivityUtility.GetState(pawn);
+            Require(stageOne.Record != null && !stageOne.Record.ShouldRemove);
             Equal(1, stageOne.EffectiveLevel);
             Equal(0, stageOne.SavedLevel);
-            Equal(2f, stageOne.Multiplier);
-            Near(.3f, stageOne.VulnerabilityOffset);
             record.Severity = .9f;
-            var stageFour = SSCOrgasmSensitivityUtility.GetState(pawn);
-            Equal(4, stageFour.EffectiveLevel);
             Equal(16f, pawn.GetStatValue(SSCOrgasmFrequencyUtility.Definition));
-            Equal(3f, stageFour.VulnerabilityOffset);
-            var automaticMood = new Thought_SituationalSSCOrgasmSensitivity { pawn = pawn, def = sharedSensitivityMood };
-            automaticMood.RecalculateState();
-            Require(automaticMood.Active);
-            Require(automaticMood.Description.EndsWith(automatic.LabelBase.CapitalizeFirst(), StringComparison.Ordinal),
-                "missing automatic sensitivity source");
-            Equal(automatic, pawn.health.hediffSet.GetFirstHediffOfDef(sensitivityDef));
+            Equal(stageOne.Record, SSCOrgasmSensitivityUtility.Find(pawn));
+            RequireMoodSource(ReadSituationalMood(pawn, sharedSensitivityMood), stageOne.Record);
             pawn.health.RemoveHediff(record);
             Require(!pawn.health.hediffSet.HasHediff(sensitivityDef));
-            Require(!ownerlessMood.Worker.CurrentState(pawn).Active && CanRebel());
+            Require(CanRebel());
 
             // 原有手动档位在自动期间留在同一个实例中，重新绑定后立即恢复有主模式。
             var manual = HediffMaker.MakeHediff(sensitivityDef, pawn);

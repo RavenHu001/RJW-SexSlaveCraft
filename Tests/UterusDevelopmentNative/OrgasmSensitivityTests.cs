@@ -155,8 +155,7 @@ internal static partial class Program
             var p = SensitivityPawn(); var record = SetSensitivity(p, 4);
             var thought = new Thought_SituationalSSCOrgasmSensitivity { pawn = p, def = sensitivityThought };
             Near(6, thought.MoodOffset());
-            Require(thought.Description.EndsWith(record.LabelBase.CapitalizeFirst(), StringComparison.Ordinal),
-                "missing manual sensitivity source");
+            RequireMoodSource(thought, record);
             SetChainStage(p, 2); Near(-2, thought.MoodOffset());
             SSCBondUtility.GetChain(p).target = null; Near(0, thought.MoodOffset()); Require(!thought.Active);
         });
