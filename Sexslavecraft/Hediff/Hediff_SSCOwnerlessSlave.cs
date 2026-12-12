@@ -1,5 +1,4 @@
 // AI 辅助生成
-using RimWorld;
 using Verse;
 
 namespace SexSlaveCraft
@@ -12,6 +11,8 @@ namespace SexSlaveCraft
     public sealed class Hediff_SSCOwnerlessSlave : Hediff
     {
         internal const string DefName = "SSC_Hediff_OwnerlessSlave";
+        // 原版写入严重度时会直接访问 CurStage。尚未挂载或正在交接的记录不提供额外属性。
+        private static readonly HediffStage InactiveStage = new HediffStage();
 
         /// <summary>只查询当前健康列表中的无主记录，供身份锁与阶段解析共用。</summary>
         /// <remarks>手选或印记形成的零阶身份通常没有此记录。缺少定义或健康记录时返回空。</remarks>
@@ -26,35 +27,35 @@ namespace SexSlaveCraft
             => SSCIdentityUtility.IsSexSlave(pawn)
                 ? TrainingOutcomeUtility.GetSexSlaveProgress(pawn) as Hediff_SSCOwnerlessSlave : null;
 
-        /// <summary>返回向行为、心情和共享保护提供效果的无主阶段，零表示这些效果未启用。</summary>
+        /// <summary>行为、自动敏感度和共享保护按 SSC 正阈值生效。常驻心情由原版读取 Hediff 阶段。</summary>
         /// <remarks>
         /// 先检查 SSC 身份，再用第一批的统一进度入口选载体。交接期间锁链和无主记录可能同时存在，
         /// 此时以锁链为准，未被选中的无主记录保留其严重度。持有零阶记录仍会锁定身份。
         /// </remarks>
         internal static int GetActiveStage(Pawn pawn)
-            => SSCIdentityUtility.IsSexSlave(pawn) &&
-                TrainingOutcomeUtility.GetSexSlaveProgress(pawn) is Hediff_SSCOwnerlessSlave record
-                ? TrainingOutcomeUtility.GetSexSlaveProgressStage(record).Stage : 0;
+            => GetPersonalityProgress(pawn)?.ProgressStage ?? 0;
 
-        /// <summary>原版能力与 Stat 系统直接读取此处。非当前载体返回 Def 中没有任何修正的中性阶段。</summary>
+        // 原版阶段索引在 10% 前后均为 0。SSC 的资格通知仍需识别这条界线。
+        private int ProgressStage => TrainingOutcomeUtility.GetSexSlaveProgressStage(this).Stage;
+
+        /// <summary>交接时两份记录可短暂共存，只有当前载体提供属性。</summary>
         public override HediffStage CurStage
-            => SSCIdentityUtility.IsSexSlave(pawn) && ReferenceEquals(TrainingOutcomeUtility.GetSexSlaveProgress(pawn), this)
-                ? base.CurStage : def?.stages?.Count > 0 ? def.stages[0] : null;
+            => ReferenceEquals(GetPersonalityProgress(pawn), this) ? base.CurStage : InactiveStage;
 
         // 解绑可移交旧锁链的零进度。零阶仍持有身份锁，由显式交接或人格清源负责移除。
         public override bool ShouldRemove => false;
 
-        /// <summary>沿用原版裁剪和健康缓存刷新，跨原版阶段索引时另行同步 SSC 规则和共享保护。</summary>
+        /// <summary>沿用原版裁剪和健康缓存刷新，跨 SSC 阈值时另行同步规则和共享保护。</summary>
         public override float Severity
         {
             get => base.Severity;
             set
             {
-                int previous = CurStageIndex;
+                int previous = ProgressStage;
                 base.Severity = value;
                 // 严重度在同一阶内变化只影响进度。判断在原版回调完成后进行，以最终仍在体内的记录为准。
                 // 创建时可以先写严重度，附着的首次同步交给 PostAdd，读取已有存档由各模块的读档入口处理。
-                int current = CurStageIndex;
+                int current = ProgressStage;
                 if (previous != current && ReferenceEquals(Find(pawn), this))
                     NotifyStageChanged(protectionChanged: previous == 0 || current == 0);
             }
@@ -64,14 +65,14 @@ namespace SexSlaveCraft
         {
             base.PostAdd(dinfo);
             // 添加载体即可能改变恶堕允许区间及持续心情，即使恶堕率和初始严重度没有再写入。
-            NotifyStageChanged(protectionChanged: CurStageIndex > 0);
+            NotifyStageChanged(protectionChanged: ProgressStage > 0);
         }
 
         public override void PostRemoved()
         {
             base.PostRemoved();
             // 原版已将本记录从健康列表移出。各消费者读取剩余载体，本记录阶段用于判断是否要重算免瘾。
-            NotifyStageChanged(protectionChanged: CurStageIndex > 0);
+            NotifyStageChanged(protectionChanged: ProgressStage > 0);
         }
 
         private void NotifyStageChanged(bool protectionChanged)
@@ -85,16 +86,6 @@ namespace SexSlaveCraft
             TrainerSpecializationLifecycle.Notify(pawn);
             // 免瘾边界只有零阶与正式阶段之间。跨正阶段不改变 PNA 负荷，也无须额外扫描 PNA。
             if (protectionChanged) SSCPnaExposureUtility.RefreshBodyState(pawn, forceRefresh: true);
-        }
-    }
-
-    /// <summary>ThoughtDef 只存一至四阶，因此玩法阶段 1 对应思想索引 0。</summary>
-    public sealed class ThoughtWorker_SSCOwnerlessSlave : ThoughtWorker
-    {
-        protected override ThoughtState CurrentStateInternal(Pawn p)
-        {
-            int stage = Hediff_SSCOwnerlessSlave.GetActiveStage(p);
-            return stage > 0 && stage <= def.stages.Count ? ThoughtState.ActiveAtStage(stage - 1) : ThoughtState.Inactive;
         }
     }
 }

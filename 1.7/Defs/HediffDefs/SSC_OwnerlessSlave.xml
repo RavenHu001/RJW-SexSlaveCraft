@@ -11,10 +11,9 @@
     <!-- 20% 是新成形的默认进度。已有进度的交接应传入原严重度。 -->
     <initialSeverity>0.2</initialSeverity>
     <maxSeverity>1</maxSeverity>
-    <!-- 原版低于首个阈值时使用第一项。中性零阶让 10% 处正常触发健康刷新，四个正式阶段的本地化索引为 1 到 4。 -->
+    <!-- 与锁链相同，四个阶段和常驻心情一一对应。低于首个阈值的旧记录沿用原版第一项。 -->
     <!-- 能力 offset 是百分点偏移；市值和 RJW 脆弱度通过原版 statFactors 乘算，实际 Stat 读取仍取各自的后处理结果。 -->
     <stages>
-      <li><minSeverity>0</minSeverity></li>
       <li>
         <minSeverity>0.1</minSeverity>
         <label>见习性奴</label>

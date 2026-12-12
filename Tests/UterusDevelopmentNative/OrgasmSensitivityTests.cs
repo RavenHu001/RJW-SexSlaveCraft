@@ -152,9 +152,12 @@ internal static partial class Program
         });
         Check("sensitivity native cached thought consumption rechecks silent chain changes", () =>
         {
-            var p = SensitivityPawn(); SetSensitivity(p, 4);
+            var p = SensitivityPawn(); var record = SetSensitivity(p, 4);
             var thought = new Thought_SituationalSSCOrgasmSensitivity { pawn = p, def = sensitivityThought };
-            Near(6, thought.MoodOffset()); SetChainStage(p, 2); Near(-2, thought.MoodOffset());
+            Near(6, thought.MoodOffset());
+            Require(thought.Description.EndsWith(record.LabelBase.CapitalizeFirst(), StringComparison.Ordinal),
+                "missing manual sensitivity source");
+            SetChainStage(p, 2); Near(-2, thought.MoodOffset());
             SSCBondUtility.GetChain(p).target = null; Near(0, thought.MoodOffset()); Require(!thought.Active);
         });
         Check("sensitivity native StatWorker applies offsets before factors and preserves bounds", () =>

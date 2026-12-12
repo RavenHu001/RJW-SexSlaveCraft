@@ -67,6 +67,10 @@ internal static partial class Program
                 var thoughts = new List<Thought>();
                 subject.needs.mood.thoughts.situational.AppendMoodThoughts(mood, thoughts);
                 Equal(-8f, thoughts.Single().MoodOffset());
+                thoughts.Clear();
+                subject.needs.mood.thoughts.situational.AppendMoodThoughts(
+                    DefDatabase<ThoughtDef>.GetNamed("SSC_OwnerlessSlave_Mood"), thoughts);
+                Equal(stage == 0 ? -5f : 2f, thoughts.Single().MoodOffset());
                 Equal(.75f, effect.CurStage.statFactors.Single().value);
                 subject.health.HealthTick();
                 Require(Hediff_SSCBondReleaseAftereffect.Find(subject) == null);

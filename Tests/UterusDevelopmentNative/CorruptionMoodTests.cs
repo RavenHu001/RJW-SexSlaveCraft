@@ -29,10 +29,10 @@ internal static partial class Program
         }
         xml.Load(Path.Combine(repo, "1.7/Defs/ThoughtDefs/SSC_OrgasmSensitivity.xml"));
         var sharedSensitivityMood = DirectXmlToObject.ObjectFromXml<ThoughtDef>(xml.DocumentElement["ThoughtDef"], false);
-        DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
         xml.Load(Path.Combine(repo, "1.7/Defs/ThoughtDefs/SSC_OwnerlessSlave.xml"));
         var ownerlessMood = DirectXmlToObject.ObjectFromXml<ThoughtDef>(xml.DocumentElement["ThoughtDef"], false);
         DefDatabase<ThoughtDef>.Add(ownerlessMood);
+        DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
 
         (Pawn pawn, Need_Corruption need) Subject(PawnIdentity identity = PawnIdentity.Unset)
         {
@@ -55,7 +55,6 @@ internal static partial class Program
             {
                 ThoughtUtility.Reset();
                 var (pawn, _) = Subject(PawnIdentity.Slave);
-                var record = pawn.health.AddHediff(ownerlessDef);
                 var handler = pawn.needs.mood.thoughts.situational;
 
                 Thought ReadMood()
@@ -65,21 +64,21 @@ internal static partial class Program
                     return thoughts.SingleOrDefault(t => t.def == ownerlessMood);
                 }
 
-                foreach (var (severity, stage, mood) in new[] { (.1f, 0, -5f), (.3f, 1, -2f), (.5f, 2, 2f), (.9f, 3, 6f) })
+                Require(ReadMood() == null);
+                var record = (Hediff_SSCOwnerlessSlave)pawn.health.AddHediff(ownerlessDef);
+                foreach (var (severity, stage, mood) in new[] { (.09f, 0, -5f), (.1f, 0, -5f), (.3f, 1, -2f), (.5f, 2, 2f), (.9f, 3, 6f) })
                 {
                     record.Severity = severity;
                     var thought = ReadMood();
                     Require(thought != null, $"missing ownerless mood at stage {stage + 1}");
                     Equal(stage, thought.CurStageIndex);
                     Equal(mood, thought.MoodOffset());
+                    Require(thought.Description.EndsWith(record.LabelBase.CapitalizeFirst(), StringComparison.Ordinal),
+                        $"missing ownerless source at stage {stage + 1}");
                 }
 
                 var master = ImprintPawn(PawnIdentity.Master);
-                Require(SSCBondUtility.Bind(master, pawn));
-                Require(ReadMood() == null);
-                Require(SSCBondUtility.Unbind(pawn));
-                Equal(6f, ReadMood().MoodOffset());
-                record.Severity = .09f;
+                Require(SSCBondUtility.BindNewWithProgress(master, pawn, record, record.Severity, () => true, out _));
                 Require(ReadMood() == null);
             }
             finally
@@ -176,7 +175,7 @@ internal static partial class Program
             finally { SSCDefOf.EFOutfit = previousDef; }
         });
 
-        Check("ownerless effects, mood and protection activate together at the first threshold", () =>
+        Check("ownerless native stage starts at index zero while SSC protection and sensitivity start at ten percent", () =>
         {
             var (pawn, _) = Subject(PawnIdentity.Slave);
             var record = HediffMaker.MakeHediff(ownerlessDef, pawn);
@@ -189,16 +188,15 @@ internal static partial class Program
                 return result;
             }
             Equal(0, record.CurStageIndex);
-            Require(record.CurStage.statFactors.NullOrEmpty() && record.CurStage.capMods.NullOrEmpty());
-            Require(!ownerlessMood.Worker.CurrentState(pawn).Active && CanRebel());
+            Equal(0, Hediff_SSCOwnerlessSlave.GetActiveStage(pawn));
+            Equal(-.05f, record.CurStage.capMods.Single(x => x.capacity.defName == "Consciousness").offset);
+            Require(CanRebel());
             Require(!SSCPnaExposureUtility.HasAddictionImmunity(pawn));
             Require(!pawn.health.hediffSet.HasHediff(sensitivityDef));
 
             record.Severity = .1f;
-            Equal(1, record.CurStageIndex);
-            Equal(-.05f, record.CurStage.capMods.Single(x => x.capacity.defName == "Consciousness").offset);
-            Equal(0, ownerlessMood.Worker.CurrentState(pawn).StageIndex);
-            Equal(-5f, ownerlessMood.stages[0].baseMoodEffect);
+            Equal(0, record.CurStageIndex);
+            Equal(1, Hediff_SSCOwnerlessSlave.GetActiveStage(pawn));
             Require(!CanRebel() && SSCPnaExposureUtility.HasAddictionImmunity(pawn));
             Require(!SSCPnaExposureUtility.IsRooted(pawn) && !Utils.HasChainHediff(pawn));
             var automatic = pawn.health.hediffSet.GetFirstHediffOfDef(sensitivityDef);
@@ -214,7 +212,11 @@ internal static partial class Program
             Equal(4, stageFour.EffectiveLevel);
             Equal(16f, pawn.GetStatValue(SSCOrgasmFrequencyUtility.Definition));
             Equal(3f, stageFour.VulnerabilityOffset);
-            Require(sharedSensitivityMood.Worker.CurrentState(pawn).Active);
+            var automaticMood = new Thought_SituationalSSCOrgasmSensitivity { pawn = pawn, def = sharedSensitivityMood };
+            automaticMood.RecalculateState();
+            Require(automaticMood.Active);
+            Require(automaticMood.Description.EndsWith(automatic.LabelBase.CapitalizeFirst(), StringComparison.Ordinal),
+                "missing automatic sensitivity source");
             Equal(automatic, pawn.health.hediffSet.GetFirstHediffOfDef(sensitivityDef));
             pawn.health.RemoveHediff(record);
             Require(!pawn.health.hediffSet.HasHediff(sensitivityDef));

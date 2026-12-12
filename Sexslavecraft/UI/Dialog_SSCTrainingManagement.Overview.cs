@@ -578,8 +578,7 @@ namespace SexSlaveCraft
             }
         }
 
-        // 无主 Def 的中性零阶供原版健康计算使用。百分比轨道和头像的编号使用正阈值，
-        // 使阶段数、阶段名和下一档的刻度索引一致。非百分比的主人成长使用原有索引。
+        // 百分比轨道和头像按正阈值编号，兼容额外插入起始阶段的定义。主人成长使用原有索引。
         private static List<HediffStage> GetOverviewStages(Hediff record, bool asPercent)
         {
             var stages = record?.def.stages;

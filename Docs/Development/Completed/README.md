@@ -6,6 +6,8 @@
 
 ## 2.5.4 发布后的开发验收
 
+**2026-12-11，1.7 无主阶段与常驻心情来源已通过实机验收。** 无主记录与有主锁链统一采用四阶段和原版心情判定。无主心情及性敏感改写均显示对应的健康状态来源。[阶段规则与验收记录](无主性奴/无主性奴实施与验收.md#ssc-ownerless-native-mood)
+
 <a id="ssc-binding-enslavement-order"></a>
 
 **2026-12-11，1.7 绑定仪式同场升阶与原版转奴修复已通过实机验收。** 原版转奴成功会使目标退出仪式。现在先完成 SSC 成长和奖励，再复查原参与者、进度载体和主持许可并尝试转奴。成功离场后仅保留结果反馈。[结算入口](../../../Sexslavecraft/Ritual/RitualOutcomeEffectWorker_SSCBinding.cs) · [进度与转奴](../../../Sexslavecraft/common/CorruptionProgressionUtility.cs)
