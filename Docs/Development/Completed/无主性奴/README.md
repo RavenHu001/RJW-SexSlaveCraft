@@ -15,6 +15,7 @@
 
 | 主题 | 记录入口 |
 | --- | --- |
+| 2.5.5 开发版修复 | [绑定仪式转奴顺序](../README.md#ssc-binding-enslavement-order) · [无主四阶、低进度旧档与心情来源](无主性奴实施与验收.md#ssc-ownerless-native-mood) |
 | 零阶调教员指派与首次绑定（2.5.4） | [分批验收](零阶调教员指派与首次绑定验收.md#ssc-zero-stage-trainer-acceptance) |
 | 五批实现、准入和结算 | [分批实施](无主性奴实施与验收.md#ssc-ownerless-implementation-batches) |
 | 主动解绑、主人死亡与凝胶续计 | [第五批实现与验证](无主性奴实施与验收.md#第五批开发与自动验证) |

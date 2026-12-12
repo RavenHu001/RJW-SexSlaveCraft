@@ -4,13 +4,13 @@
 
 [文档总索引](../README.md) · [2.5.4 版本说明](../Releases/2.5.4/2.5.4发布说明.md) · [开发日志](开发更新记录.md)
 
-2.5.4 发布后合入主线的 1.7 功能从[开发验收索引](Completed/README.md#ssc-post-254-completed)查阅。 [书籍催眠完成索引](Completed/书籍催眠/README.md)
+当前开发版为 **SSC 2.5.5**。从[接手顺序](#ssc-255-reading-order)进入各主题，仓库产物状态见[版本验证](../Releases/2.5.5/2.5.5版本验证.md)。
 
 ## 按任务选择资料
 
 | 任务 | 入口与阅读顺序 |
 | --- | --- |
-| 维护现有功能 | [完成索引](Completed/README.md#ssc-254-completed) → 主题完成核对 → 实施／验收记录 → [已交付设计](../Design/Archive/README.md) |
+| 维护现有功能 | [完成索引](Completed/README.md#ssc-255-completed) → 主题完成核对 → 实施／验收记录 → [已交付设计](../Design/Archive/README.md) |
 | 设计后续开发 | [未来开发清单](../Design/README.md#当前专项规划) → 对应专项方案 → [需求编号与开发沿革](../Design/未来内容开发规划.md) |
 | 继续明确的实机核查 | [待验收](Verification/README.md#当前专项) → 对应候选与已确认范围 → 本次验证步骤 |
 | 接入能力或公共规则 | [现行开发规范](Reference/README.md) → 原载体与上下文契约 → 相关源码与必要回归 |
@@ -22,13 +22,21 @@
 
 1.7 调教管理窗口复用能力查询、提交和各功能的保存入口。概况与「身体与外观」共用窗口内的能力行，现行接入与放置规则见[个人能力开关规范](Reference/个人能力开关接入规范.md)。
 
+<a id="ssc-255-reading-order"></a>
+
+## 2.5.5 开发版接手顺序
+
+1. 先看[开发说明](../Releases/2.5.5/2.5.5发布说明.md)和[归并范围](../Releases/2.5.5/2.5.5开发归并核对.md)，确认两个合并批次与此前平衡调整。
+2. 按[完成索引](Completed/README.md#ssc-255-completed)查书籍、结晶、衰减、转奴与无主修复。新增衰减来源先读[自然衰减与装备倍率规范](Reference/自然衰减属性与装备倍率接入规范.md)。
+3. [版本验证](../Releases/2.5.5/2.5.5版本验证.md)区分仓库 DLL 和本机实测候选。实际贸易、奖励、焦点及整图读档查[独立核查](Verification/README.md#ssc-255-open-checks)，未实现的结晶应用查[当前规划](../Design/README.md#当前专项规划)。
+
 <a id="ssc-254-reading-order"></a>
 
-## 2.5.4 接手顺序
+## 2.5.4 正式版接手顺序
 
-1. 读[双语开发说明](../Releases/2.5.4/2.5.4发布说明.md)，确认本期功能范围。
+1. 读[双语版本说明](../Releases/2.5.4/2.5.4发布说明.md)，确认本期功能范围。
 2. 从[完成索引](Completed/README.md#ssc-254-completed)进入调教 RJW 适配、共用催眠、恶堕场末结算及零阶指派，先看实施与验收，再查归档设计。
-3. 查[版本验证](../Releases/2.5.4/2.5.4版本验证.md)和[开发归并](../Releases/2.5.4/2.5.4开发归并核对.md)，核对各批受测候选、主线截止点及正式发布准备。
+3. 查[版本验证](../Releases/2.5.4/2.5.4版本验证.md)和[开发归并](../Releases/2.5.4/2.5.4开发归并核对.md)，核对各批受测候选、主线截止点及正式发布结果。
 4. 新需求查[当前规划](../Design/README.md#当前专项规划)，独立复测查[待验收](Verification/README.md#当前专项)。
 
 <a id="ssc-253-reading-order"></a>

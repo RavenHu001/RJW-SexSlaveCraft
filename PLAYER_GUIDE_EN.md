@@ -1,16 +1,38 @@
 # RJW-SexSlaveCraft Complete Player Guide
 
-**SSC 2.5.4 guide for RimWorld 1.7.** The package includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
+**RimWorld 1.7 · SSC 2.5.5 development guide.** The public release is SSC 2.5.4. Its RimWorld 1.6 files remain at SSC 2.4.1. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
-[Book of Depravity (1.7 main)](#ssc-hypnosis-book) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+[2.5.5 Books, crystals and decay](#ssc-255) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
 
+<a id="ssc-255"></a>
 
+## 2.5.5 · Reading, crystals and natural decay
 
 <a id="ssc-hypnosis-book"></a>
 
-## Book of Depravity (1.7 main after 2.5.4)
+### Book of Depravity
 
-The Book of Depravity joined the RimWorld 1.7 main branch after SSC 2.5.4 was released. It uses vanilla bookshelves, reading controls, and the novel recreation bonus. For autonomous reading, allow this book type in the pawn's reading policy. Eligible readers accumulate depravity hypnosis, sharing the same condition and severity cap as Depravity Gel. The book's details show its base rate per effective reading hour, from 6% to 24% depending on quality. [Implementation and acceptance records](Docs/Development/Completed/书籍催眠/README.md)
+The Book of Depravity uses vanilla bookshelves, reading jobs and the recreation rate of a novel. Allow it in the pawn’s reading policy for autonomous reading. The book’s details show the base hypnosis rate for its quality, from 6% to 24% per effective reading hour. Eligible readers share one hypnosis condition and severity cap across reading and Depravity Gel.
+
+### What to make with Depravity Gel
+
+After Body-part Training, research **Depravity Crystal Processing** and order an art bench to turn two units of gel into one crystal. Crystals have a base market value of 325 and can also appear in artifact trade and low-frequency quest rewards.
+
+| Item | Materials and location | Effect |
+| --- | --- | --- |
+| Depravity Crystal Necklace | 1 crystal + 5 metal at a fueled or electric smithy | +1 beauty, −5 percentage points to mental break threshold, +2 mood and half natural decay for both Corruption and hypnosis. With Ideology, slave suppression offset increases by 0.05. |
+| Depravity Crystal Ornament | 3 crystals + 50 wood, stone or metal under Furniture | Quality affects meditation focus. Eligible non-Masters meditating within 3.9 cells gain +3 mood. The gems glow while the effect is active. |
+
+Every 200 ticks, the meditation effect adds 0.96 percentage points of hypnosis before decay and 0.16 points of Corruption. Overlapping ornaments share one effect. Ending meditation or moving out of all coverage removes it. Check the pawn’s [natural decay rates](#62-daily-decay) to see how long hypnosis will last.
+
+### Progression and mood
+
+- Hypnosis from books, gel and ornaments shares a single scene allowance. Light, moderate and deep hypnosis grant 0.5, 1 and 2 percentage points per qualifying event, with respective scene caps of 2.5, 5 and 10. Bestow Bliss has a separate allowance of 1 point per event and 5 per scene.
+- Preaching Corruption and the slave’s own orgasms each add 0.2 percentage points per qualifying event, each capped at one point per scene. Both settle at scene end.
+- Binding Rituals award progress and rewards before attempting vanilla enslavement. If a reward changes the bond, the ritual checks eligibility again.
+- Unbound records use the bonded thresholds of 10%, 30%, 50% and 90%. Mood effects are −5, −2, +2 and +6. A legacy record below 10% keeps its progress and gets first-stage health and mood effects. SSC eligibility still treats it as stage zero. A pawn with only the identity and no record gets no unbound mood effect. Mood entries for unbound status and sensitivity changes now identify their source.
+
+[2.5.5 development notes](Docs/Releases/2.5.5/2.5.5发布说明.md#english)
 
 <a id="ssc-254"></a>
 
@@ -375,6 +397,22 @@ The opinion memory lasts 15 days and stacks up to 40 times for the same trainer.
 
 ### 6.2 Daily Decay
 
+**SSC 2.5.5 on RimWorld 1.7.** New settings default to 10% base daily Corruption decay. Existing saved values still apply. The slider spans 0–20%. Disabling decay, setting it to zero or using old scoring stops natural Corruption loss. The previous Training score no longer affects decay. Progression floors are 0%, 10%, 30%, 50% and 90%.
+
+For pawns with a Corruption need, open the Health section of the information window. Both natural decay stats start at 100%. Add offsets first, then apply multipliers. Neither stat can fall below zero. The displayed percentage is rounded to one decimal place.
+
+| Source | Effect on natural Corruption decay |
+| --- | --- |
+| Development at initial, 30%, 70% and 100% stages | Subtract 0.2, 1, 2 or 3 percentage points per hand or foot. Subtract 0.5, 3, 4.5 or 7 per mouth, genitals, breasts or anus track. Left and right count separately. |
+| Sex need | Below 10% ×0.50, 10% to below 30% ×0.70, 30% to below 50% ×0.90. Otherwise ×1, including pawns without this need. |
+| Opinion of bonded Master | At 10, 30, 50, 70 and 90, use ×0.90, ×0.80, ×0.70, ×0.60 and ×0.50 respectively. Below 10 or unbound, use ×1. |
+| Active gel production | ×2 while accumulating gel. |
+| Depravity Crystal Necklace | ×0.50 for both Corruption and hypnosis decay. |
+
+For example, eight fully developed tracks reduce the starting rate to 60%. With Sex need at 20% and opinion at 85, the rate becomes 60% × 0.70 × 0.60 = 25.2%. Active gel production and the necklace cancel each other for Corruption. At the default base rate, the pawn loses 2.52 percentage points per day until reaching the applicable floor. Hypnosis still decays at half speed.
+
+**Frozen RimWorld 1.6 rules.** The following formula and tables describe the older version.
+
 Under the current score system, base daily decay `B` is configurable and defaults to `2%`:
 
 ```text
@@ -607,7 +645,7 @@ ritual Corruption gain = 12% × Q
 The ritual also:
 
 - reduces Will;
-- attempts slave conversion;
+- attempts slave conversion after progression and rewards in 2.5.5;
 - gives all participants the matching ritual memory;
 - gives the target a 30-day mood/opinion memory toward the master;
 - grants experience to all six body-part tracks;
@@ -1533,6 +1571,8 @@ Legacy saves migrate once. Unbinding/rebinding retains choices. Permission chang
 
 ## 19. Apparel and Sex Reassignment
 
+**SSC 2.5.5.** Both outfits below are retired from crafting, trade, relics and random generation. Existing items retain their ordinary stats and wear restrictions. Their Corruption floors and decay modifiers have been removed. The recipes and Corruption effects below describe earlier versions.
+
 ### 19.1 Apparel Bulletproof Suit
 
 Official English localization uses the name `Apparel Bulletproof Suit`.
@@ -1565,7 +1605,7 @@ Official English localization uses the name `Apparel Bulletproof Suit`.
 - decay multiplier 1.5;
 - forces denial of non-owner forced reception while bonded and restrictions are enabled.
 
-`Need_Corruption` persistently records the highest Corruption that pawn has ever reached. Apparel floors preserve an unlocked milestone; they do not grant 30% or 100% by themselves. In the current formula, decay multipliers above 1 accelerate decay rather than slowing it.
+`Need_Corruption` persistently records the highest Corruption that pawn has ever reached. Apparel floors preserve an unlocked milestone; they do not grant 30% or 100% by themselves. In the legacy formula, decay multipliers above 1 accelerate decay rather than slowing it.
 
 ### 19.3 Sex Reassignment Surgery (Male to Female)
 
@@ -1610,7 +1650,7 @@ The operation currently does not reference `Sex Reassignment Surgery (Male to Fe
 | Ritual development points (2.4.4 / 1.7) | Off | Uses vanilla development conditions, outcome curve and reform cap; no historical backfill |
 | Allow ritual conversion into slavery | On | Disables only ritual slave conversion, not other ritual rewards |
 | Enable Corruption decay | On | Off stops natural loss; apparel floors and Chain caps remain active |
-| Base Corruption decay per day | 2% | Adjustable from 0% to 20% per day in 0.5% steps |
+| Base Corruption decay per day | 10% in 2.5.5, 2% in 2.5.4 | Adjustable from 0% to 20% per day in 0.5% steps |
 | Use old scoring | Off | Switches to old score, memories, and no natural Corruption decay |
 | Spawn Seed of Desire / trigger claim quest | Action buttons | In the settings debug area; create an item or a free quest, without directly granting personal qualification |
 
@@ -2181,6 +2221,8 @@ Conception now uses a dedicated 128×128 bud PNG; ability eligibility, scenes an
 
 <a id="ssc-249-gel"></a>
 ## 31. 2.4.9 Depravity Gel: production and consumption (1.7)
+
+> This section documents 2.4.9. For the shared hypnosis effect, crystal crafting and current scene rewards, see [2.5.5](PLAYER_GUIDE_EN.md#ssc-255).
 
 [Release scope](Docs/Releases/2.4.9/2.4.9发布说明.md#english) · [Completion record](Docs/Development/Completed/堕落凝胶/堕落凝胶四步开发完成核对.md) · [Ability contract](Docs/Development/Reference/个人能力开关接入规范.md)
 

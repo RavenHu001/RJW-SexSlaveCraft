@@ -1,16 +1,16 @@
 # 玩家阅读入口 / Player documentation
 
-当前指南适用于 **SSC 2.5.4 正式版 / RimWorld 1.7**。同一安装包为 RimWorld 1.6 提供 SSC 2.4.1。
+仓库指南已更新至 **SSC 2.5.5 开发版 / RimWorld 1.7**。当前公开安装包为 2.5.4，包内 RimWorld 1.6 仍使用 SSC 2.4.1。
 
-These guides cover **SSC 2.5.4 for RimWorld 1.7**. The same package includes SSC 2.4.1 for RimWorld 1.6.
+The repository guides cover **SSC 2.5.5 in development for RimWorld 1.7**. The public package remains at 2.5.4 and includes SSC 2.4.1 for RimWorld 1.6.
 
-1.7 主线在 2.5.4 发布后加入淫堕之书。 [中文机制](../../机制详解.md#ssc-hypnosis-book) · [English guide](../../PLAYER_GUIDE_EN.md#ssc-hypnosis-book)
+[2.5.5 双语开发说明 / Development notes](../Releases/2.5.5/2.5.5发布说明.md) · [书籍、结晶与衰减](../../机制详解.md#ssc-255) · [Books, crystals and decay](../../PLAYER_GUIDE_EN.md#ssc-255)
 
 [项目首页](../../README.md) · [文档总索引](../README.md) · [双语模组介绍](../模组介绍.md) · [下载 / Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
 ## 中文阅读顺序
 
-本版新增规则先读[调教、催眠与恶堕](../../读我，玩法介绍.md#ssc-254)，完整记录见[机制详解](../../机制详解.md#ssc-254)。
+开发版先读[2.5.5 快速入门](../../读我，玩法介绍.md#ssc-255)。2.5.4 正式版先读[调教、催眠与恶堕](../../读我，玩法介绍.md#ssc-254)，完整记录见[机制详解](../../机制详解.md#ssc-254)。
 
 1. [模组介绍](../模组介绍.md#中文)：先了解玩法与版本范围。
 2. [快速入门](../../读我，玩法介绍.md#2-第一次游玩怎么开始)：研究、主人资格、身份和调教员设置。
@@ -44,7 +44,7 @@ These guides cover **SSC 2.5.4 for RimWorld 1.7**. The same package includes SSC
 
 ## English reading order
 
-For 2.5.4, read [Training, hypnosis and Corruption](../../QUICK_START_EN.md#ssc-254) and the [full guide](../../PLAYER_GUIDE_EN.md#ssc-254).
+Start with the [2.5.5 quick guide](../../QUICK_START_EN.md#ssc-255) for development features. For 2.5.4, read [Training, hypnosis and Corruption](../../QUICK_START_EN.md#ssc-254) and the [full guide](../../PLAYER_GUIDE_EN.md#ssc-254).
 
 1. Read the [mod overview](../模组介绍.md#english).
 2. Follow [Getting Started](../../QUICK_START_EN.md#2-getting-started) for research, qualification, identities and trainers.
@@ -62,6 +62,6 @@ Back up saves and replace the old mod folder completely. Keep the 1.6 and 1.7 fo
 
 ## 版本与资料用途 / Versions and document roles
 
-本版功能变化见[2.5.4 说明](../Releases/2.5.4/2.5.4发布说明.md)，正式构建与安装包验证见[发布归档](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)。旧版升级说明按[版本索引](../Releases/README.md)查阅，旧入口摘录在[导航沿革](../Development/Reference/History/索引沿革/文档导航历史摘录.md)。
+正式版功能变化见[2.5.4 说明](../Releases/2.5.4/2.5.4发布说明.md)，正式构建与安装包验证见[发布归档](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)。旧版升级说明按[版本索引](../Releases/README.md)查阅，旧入口摘录在[导航沿革](../Development/Reference/History/索引沿革/文档导航历史摘录.md)。
 
-For changes, read the [2.5.4 release notes](../Releases/2.5.4/2.5.4发布说明.md#english). Build and package checks are recorded in the [release archive](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release). Earlier versions and their upgrade notes remain in the [version index](../Releases/README.md).
+For the public release, read the [2.5.4 release notes](../Releases/2.5.4/2.5.4发布说明.md#english). Build and package checks are recorded in the [release archive](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release). Earlier versions and their upgrade notes remain in the [version index](../Releases/README.md).

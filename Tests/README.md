@@ -1,5 +1,7 @@
 # 测试说明索引
 
+[SSC 2.5.5 开发版分批验证](../Docs/Releases/2.5.5/2.5.5版本验证.md)区分书籍、结晶、衰减、仪式与无主修复的受测候选。下列原生宿主结果只覆盖各自范围，2.5.5 整仓门禁尚未执行。
+
 2026-12-11，1.7 无主阶段与常驻心情来源沿用既有原生用例，覆盖低进度旧记录、10% 资格切换、四阶心情及来源、绑定与解绑、性敏感改写手动档和自动档。原生宿主 **778／778** 通过，Def 和语言镜像检查通过。未运行整仓或发布门禁。[修复与实机验收](../Docs/Development/Completed/无主性奴/无主性奴实施与验收.md#ssc-ownerless-native-mood)
 
 2026-12-11，1.7 绑定仪式将原版转奴移到成长和奖励之后。新增 2 项 Core，分别覆盖[奖励回调换链后取消转奴](RitualProgression/Program.cs)和[同场升阶、成功转奴与结果信](UterusDevelopmentNative/RitualEnslavementTests.cs)。两项沿用原套件的默认 Core 归类。隔离构建通过仪式进阶 **39／39**、生命周期 **226／226**、原生宿主 **778／778**，其中印记分区也单独运行 **119／119**。未执行整仓或发布门禁。[修复与实机验收](../Docs/Development/Completed/README.md#ssc-binding-enslavement-order)

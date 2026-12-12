@@ -85,6 +85,9 @@ mono_crash.*
 !/Docs/Releases/2.5.4/
 /Docs/Releases/2.5.4/*
 !/Docs/Releases/2.5.4/*.md
+!/Docs/Releases/2.5.5/
+/Docs/Releases/2.5.5/*
+!/Docs/Releases/2.5.5/*.md
 x64/
 x86/
 [Ww][Ii][Nn]32/

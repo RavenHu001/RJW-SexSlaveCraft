@@ -1,5 +1,7 @@
 # 已交付设计与历史方案
 
+2.5.5 的[书籍催眠首批设计](书籍催眠首批开发规划.md)已归档。结晶仍有后续用途，[混合方案](../堕落结晶与跨时代应用设计草案.md)继续留在当前规划，已实现部分按[完成索引](../../Development/Completed/README.md#ssc-255-completed)查阅。
+
 2.5.4 的已实现设计包括 [RJW 绑定仪式适配](绑定仪式RJW行为与动画部位适配规划.md)、[共用催眠](共用催眠效果设计.md)和[非调教恶堕结算](非调教恶堕来源统一结算设计.md)。实施和原候选验收见[2.5.4 完成索引](../../Development/Completed/README.md#ssc-254-completed)。
 
 当前归档基线为 **SSC 2.5.3 正式版**。第 6／6.1 项无主与解绑、2.5.2 里程碑的恶堕解耦、奴性爆发及文化结算均已交付；先读[本版完成索引](../../Development/Completed/README.md#ssc-253-completed)和[2.5.2 完成索引](../../Development/Completed/README.md#ssc-252-completed)，再查本目录设计原稿。剩余需求统一从[当前规划](../README.md#当前专项规划)进入，明确待验收场景见[待验收索引](../../Development/Verification/README.md#当前专项)。

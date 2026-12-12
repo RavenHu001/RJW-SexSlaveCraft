@@ -1,10 +1,18 @@
 # RJW-SexSlaveCraft Quick Start Guide
 
-**SSC 2.5.4 guide for RimWorld 1.7.** The package includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
+**RimWorld 1.7 · SSC 2.5.5 development guide.** The public release is SSC 2.5.4. Its RimWorld 1.6 files remain at SSC 2.4.1. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
-[2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+[2.5.5 Books, crystals and decay](#ssc-255) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
 
+<a id="ssc-255"></a>
 
+## 2.5.5 · Books, crystals and decay
+
+1. Allow the **Book of Depravity** in a reading policy or order a pawn to read it. It provides recreation and builds the same hypnosis effect as Depravity Gel.
+2. Research **Depravity Crystal Processing**. Turn two units of gel into a crystal at an art bench. Forge a necklace to halve both decay rates or build an ornament for nearby meditators.
+3. Inspect both rates under Health. New settings default to 10% daily Corruption decay. Saved settings are preserved. Binding Rituals now award progress before vanilla enslavement. Unbound mood entries show their source.
+
+[Recipes, effects and existing saves](PLAYER_GUIDE_EN.md#ssc-255)
 
 <a id="ssc-254"></a>
 
@@ -186,7 +194,7 @@ Bound pawns cannot switch SSC identity until their binding is explicitly removed
 
 2.3.9 does not infer SSC identity from old enable settings, assignments or Corruption. An Unset pawn without a Chain can be set to Sex Slave normally. If an Unset pawn retains a valid historical Chain, click `Restore historical sex slave role` on the Training tab and confirm. Recovery restores only the role, preserving ownership, saved Training settings and growth. The option is unavailable for invalid historical relationships. Old tasks with an ineligible receiver stop; growth remains, and a restored pawn needs a new task.
 
-Corruption uses a default base decay of 2% per day. The mod settings can disable it or adjust it from 0% to 20% per day; recent Training quality, opinion of the Master, body-part development, and deeper Chain stages continue to modify the actual loss.
+Base Corruption decay defaults to 10% per day in 2.5.5 and 2% in 2.5.4. Existing settings are retained. You can disable it or adjust it from 0% to 20%. In 2.5.5, check [natural decay](PLAYER_GUIDE_EN.md#62-daily-decay) for Sex need, opinion, body development and equipment effects.
 
 The current Chain stage brakes Corruption at the next threshold: the first stage can reach 30%, the second can reach 50%, and the third can reach 90%. After reaching a threshold, a Binding Ritual resolution is still required to advance the Chain stage.
 
@@ -597,6 +605,8 @@ After both pawns actually sleep together, the slave receives a one-day, non-stac
 
 ## 17. Special Apparel
 
+**SSC 2.5.5.** Both outfits below are retired from crafting, trade, relics and random generation. Existing items retain their ordinary stats and wear restrictions. Their Corruption floors and decay modifiers have been removed. The recipes and Corruption effects below describe earlier versions.
+
 ### Apparel Bulletproof Suit
 
 - inexpensive entry-level outfit;
@@ -615,7 +625,7 @@ After both pawns actually sleep together, the slave receives a one-day, non-stac
 - forces denial of non-owner forced reception while bonded and restrictions are enabled;
 - the floor only applies inside the current Chain-stage interval.
 
-The current decay-multiplier direction does not match the item descriptions. Minimum-Corruption effects preserve only milestones the pawn has already reached inside the current Chain interval.
+The legacy decay-multiplier direction does not match the item descriptions. Minimum-Corruption effects preserve only milestones the pawn has already reached inside the current Chain interval.
 
 ## 18. Important Settings
 
@@ -627,7 +637,7 @@ For a first game, keep defaults and review:
 - Default behavior rules (separate window; batch overwrite requires confirmation);
 - `Allow ritual enslavement`;
 - `Enable Corruption decay`;
-- `Base Corruption decay per day` (default 2%);
+- `Base Corruption decay per day` (default 10% in 2.5.5, 2% in 2.5.4);
 - The frozen 1.6 runtime retains `Enable Full Gelatinization Body Tint`; 2.4.2 on 1.7 uses the per-pawn switch on the Training tab instead;
 - `Use Old Scoring`.
 
@@ -832,6 +842,8 @@ Conception now has a dedicated bud icon; ability eligibility and cooldown are un
 
 <a id="ssc-249-gel"></a>
 ### Depravity Gel (2.4.9 supplement)
+
+> This section documents 2.4.9. For the shared hypnosis effect, crystal crafting and current scene rewards, see [2.5.5](PLAYER_GUIDE_EN.md#ssc-255).
 
 An ingestible item separate from Personality Gel used for personality transfer. Eligible SSC slaves with completed anal development and the required present organ can enable **Depravity Gel production** under body management; it defaults to Off.
 
