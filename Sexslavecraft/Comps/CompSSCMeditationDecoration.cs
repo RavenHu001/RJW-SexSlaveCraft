@@ -228,7 +228,7 @@ namespace SexSlaveCraft
 
         private static void SetEffect(Pawn pawn, bool covered)
         {
-            HediffDef def = HediffComp_SSCMeditationDecoration.EffectDef;
+            HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail("SSC_Hediff_CorruptionCrystalMeditationDecoration");
             if (def == null || pawn.health == null)
                 return;
 

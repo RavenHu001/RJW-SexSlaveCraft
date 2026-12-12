@@ -25,15 +25,10 @@ namespace SexSlaveCraft
             if (!Pawn.IsHashIntervalTick(SettlementInterval, delta))
                 return;
 
+            // 原版 HediffWithComps 在全部组件回调结束后才把 severityAdjustment 写回一次。
+            // 先取含角色倍率的自然衰减，再加设施总剂量，避免先触底移除或先封顶再扣衰减。
             base.CompPostTickInterval(ref severityAdjustment, delta);
-            HediffDef facilityDef = HediffComp_SSCMeditationDecoration.EffectDef;
-            Hediff facilityEffect = facilityDef == null ? null : Pawn.health.hediffSet.GetFirstHediffOfDef(facilityDef);
-            if (facilityEffect?.TryGetComp<HediffComp_SSCMeditationDecoration>() is { } facility &&
-                SSCCorruptionGelEffectUtility.CanReceive(Pawn))
-            {
-                // 原版以净值写入严重度一次，统一处理档位变化和封顶。
-                severityAdjustment += facility.HypnosisPerBatch;
-            }
+            severityAdjustment += HediffComp_SSCCrystalFacility.SettleBatch(parent);
         }
     }
 

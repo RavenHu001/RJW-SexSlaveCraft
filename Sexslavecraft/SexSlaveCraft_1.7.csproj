@@ -248,7 +248,7 @@
     <Compile Include="common/Culture/SSCCulturePartnerCorruption.cs" />
     <Compile Include="common/Culture/SSCPartnerCorruptionScene.cs" />
     <Compile Include="Hediff/Hediff_SSCCorruptionGelEffect.cs" />
-    <Compile Include="Hediff/HediffComp_SSCMeditationDecoration.cs" />
+    <Compile Include="Hediff/HediffComp_SSCCrystalFacility.cs" />
     <Compile Include="Comps/CompSSCMeditationDecoration.cs" />
     <Compile Include="ThePatches/Harmony_MeditationDecoration.cs" />
     <Compile Include="common/SSCCorruptionGelEffectUtility.cs" />

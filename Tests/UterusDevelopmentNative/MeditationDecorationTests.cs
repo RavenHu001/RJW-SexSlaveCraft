@@ -14,6 +14,17 @@ internal static partial class Program
         xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalMeditationDecoration.xml"));
         var facility = DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement.SelectSingleNode("HediffDef"), false);
         DefDatabase<HediffDef>.Add(facility);
+        // 只模拟第二种设施在身时的剂量，独立于照灯的建筑、供电和覆盖判定。
+        var lamp = new HediffDef
+        {
+            defName = "SSC_TestCrystalLamp",
+            hediffClass = typeof(HediffWithComps),
+            initialSeverity = 1f,
+            comps = new List<HediffCompProperties>
+            {
+                new HediffCompProperties_SSCCrystalFacility { hypnosisPerBatch = .0048f, corruptionPerBatch = .0008f }
+            }
+        };
 
         Check("meditation decoration pays at the next native settlement and stops after removal", () =>
         {
@@ -53,13 +64,55 @@ internal static partial class Program
             Near(.00726667f, SSCCorruptionGelEffectUtility.Find(hypnosisFirst).Severity);
         });
 
+        Check("crystal facilities combine distinct sources once on initial and continuing hypnosis", () =>
+        {
+            var pawn = GelConsumer();
+            var need = GelUseNeed(pawn);
+            var marker = pawn.health.AddHediff(facility);
+            pawn.health.AddHediff(lamp);
+            // 模拟外部留下的同 Def 重复记录，不能按灯数发放。
+            pawn.health.hediffSet.hediffs.Add(HediffMaker.MakeHediff(lamp, pawn));
+            var write = AccessTools.Method(typeof(Need_Corruption), nameof(Need_Corruption.SetCorruption));
+            var count = AccessTools.Method(typeof(Program), nameof(CountCrystalWrites));
+            crystalWrites = 0;
+            harmony.Patch(write, postfix: new HarmonyMethod(count));
+            try
+            {
+                TickMeditationHediffs(pawn);
+                var hypnosis = SSCCorruptionGelEffectUtility.Find(pawn);
+                Near(.0144f, hypnosis.Severity);
+                Near(.0024f, need.CurLevel);
+                Require(crystalWrites == 1);
+
+                TickMeditationHediffs(pawn, batchesLater: 1);
+                Near(.02546667f, hypnosis.Severity);
+                Near(.0048f, need.CurLevel);
+                Require(crystalWrites == 2);
+
+                pawn.health.RemoveHediff(marker);
+                TickMeditationHediffs(pawn, batchesLater: 2);
+                Near(.02693333f, hypnosis.Severity);
+                Near(.0056f, need.CurLevel);
+                Require(crystalWrites == 3);
+            }
+            finally { harmony.Unpatch(write, count); }
+        });
+
         Check("meditation decoration stops the batch when the initial hypnosis callback replaces the personality", () =>
         {
             var pawn = GelConsumer();
             var need = GelUseNeed(pawn);
             pawn.health.AddHediff(facility);
+            var firstLamp = pawn.health.AddHediff(lamp);
+            pawn.health.hediffSet.hediffs.Add(HediffMaker.MakeHediff(lamp, pawn));
             SSCPersonalityRuntimeUtility.MutationScope mutation = null;
-            gelEffectOnAdded = target => Require(SSCPersonalityRuntimeUtility.TryBeginMutation(target, out mutation));
+            gelEffectOnAdded = target =>
+            {
+                Require(SSCPersonalityRuntimeUtility.TryBeginMutation(target, out mutation));
+                // 通知移除了同 Def 的首条记录。替换结束后，快照中幸存的副本也不能向新人格补发。
+                using (mutation)
+                    target.health.RemoveHediff(firstLamp);
+            };
             try
             {
                 TickMeditationHediffs(pawn);
@@ -70,7 +123,6 @@ internal static partial class Program
             finally
             {
                 gelEffectOnAdded = null;
-                mutation?.Dispose();
             }
         });
 
@@ -78,16 +130,20 @@ internal static partial class Program
         {
             var original = GelConsumer();
             original.health.AddHediff(facility);
+            original.health.AddHediff(lamp);
             var clone = GelConsumer();
             var copyHediffs = AccessTools.Method(typeof(RabbitCloneUtility), "CopySscHediffsFromSource");
             copyHediffs.Invoke(null, new object[] { original, clone });
             Require(clone.health.hediffSet.GetFirstHediffOfDef(facility) == null);
+            Require(clone.health.hediffSet.GetFirstHediffOfDef(lamp) == null);
 
             var source = new CompPersonalityStore();
             source.hediffTags[facility] = 1;
+            source.hediffTags[lamp] = 1;
             var duplicate = new CompPersonalityStore();
             duplicate.CopyFrom(source);
             Require(!duplicate.hediffTags.ContainsKey(facility));
+            Require(!duplicate.hediffTags.ContainsKey(lamp));
         });
 
         Check("overlapping meditation decorations light independently and share one marker per pawn", () =>
@@ -275,13 +331,17 @@ internal static partial class Program
         return building;
     }
 
-    private static void TickMeditationHediffs(Pawn pawn, bool justBeforeSettlement = false)
+    private static int crystalWrites;
+    private static void CountCrystalWrites() => crystalWrites++;
+
+    private static void TickMeditationHediffs(Pawn pawn, bool justBeforeSettlement = false, int batchesLater = 0)
     {
         int originalTick = Find.TickManager.TicksGame;
         try
         {
             while (!pawn.IsHashIntervalTick(200, 1))
                 SetPartnerTick(Find.TickManager.TicksGame + 1);
+            SetPartnerTick(Find.TickManager.TicksGame + batchesLater * 200);
             if (justBeforeSettlement)
                 SetPartnerTick(Find.TickManager.TicksGame - 1);
 

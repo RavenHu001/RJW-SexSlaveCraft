@@ -518,7 +518,7 @@ namespace SexSlaveCraft
 #if SSC_RW17
                             // 历史／外部凝胶的身体开发、库存、药效和设施标签均由宿主自己的状态接管。
                             if (SSCBodyDevelopmentUtility.IsBodyStateDef(hediffDef) || SSCCorruptionGelProductionUtility.IsBodyStateDef(hediffDef) ||
-                                SSCCorruptionGelEffectUtility.IsEffectDef(hediffDef) || HediffComp_SSCMeditationDecoration.IsEffectDef(hediffDef)) continue;
+                                SSCCorruptionGelEffectUtility.IsEffectDef(hediffDef) || HediffComp_SSCCrystalFacility.IsEffectDef(hediffDef)) continue;
                             // 印记和无主进度各有精确恢复入口。扩展配方的普通标签仍走下方的严重度合并规则。
                             if (SSCImprintUtility.IsImprintDef(hediffDef) || FertilitySpecializationUtility.IsTag(hediffDef) ||
                                 hediffDef?.defName is Hediff_SSCOwnerlessSlave.DefName or Hediff_SSCBondReleaseAftereffect.DefName) continue;
