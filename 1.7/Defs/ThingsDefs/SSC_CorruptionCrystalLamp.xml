@@ -3,7 +3,7 @@
   <ThingDef ParentName="LampBase">
     <defName>SSC_CorruptionCrystalLamp</defName>
     <label>depravity crystal lamp</label>
-    <description>An electric lamp set with a depravity crystal. Its soft light illuminates the surroundings and gradually eases the minds of those who linger nearby.</description>
+    <description>An elegant standing lamp. When powered, the depravity crystal suspended at the center of the frame gives off a soft, intoxicating purplish-red glow.</description>
     <size>(1,1)</size>
     <!-- 底图仍由静态网格绘制，通电时由照灯组件动态叠加宝石泛光。 -->
     <drawerType>MapMeshAndRealTime</drawerType>

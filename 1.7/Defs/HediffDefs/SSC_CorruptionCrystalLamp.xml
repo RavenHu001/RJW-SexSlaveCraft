@@ -2,8 +2,8 @@
 <Defs>
   <HediffDef>
     <defName>SSC_Hediff_CorruptionCrystalLamp</defName>
-    <label>crystal exposure</label>
-    <description>The soft glow of a depravity crystal envelops the body, easing the mind with its warmth.</description>
+    <label>corrupting radiance</label>
+    <description>In the soft glow, the mind drifts, and the thought of yielding to another's every whim grows ever more tempting.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <initialSeverity>1</initialSeverity>
     <isBad>false</isBad>
