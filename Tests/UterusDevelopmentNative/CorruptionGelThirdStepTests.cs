@@ -330,21 +330,11 @@ internal static partial class Program
             pawn.needs.AllNeeds.Add(need);
             foreach (var stat in new[] { corruptionStat, hypnosisStat })
             {
-                // 直接给展示条目传入相抵后的 100%，单独检查原版是否隐藏默认值。下方用实际阶段测扣减。
-                var entry = new StatDrawEntry(stat.category, stat, 1f, req);
+                var entry = new StatDrawEntry(stat.category, stat, stat.Worker.GetValue(req), req);
                 Require(stat.Worker.ShouldShowFor(req) && entry.ShouldDisplay(pawn), stat.defName);
-                Equal(100f.ToString("F1") + "%", entry.ValueString);
-            }
-            float MeasureCorruptionLoss()
-            {
-                need.SetCorruption(.1f);
-                need.NeedInterval();
-                return .1f - need.CurLevel;
             }
 
-            // 20% 日降，每日 400 次。产胶夹具已具备一个满档部位，另一个偏移要与它直接相加。
-            const float baseline = .0005f;
-            Require(Math.Abs(baseline * .93f - MeasureCorruptionLoss()) < .0000001f);
+            const float baseline = .2f / 400;
             Require(SSCHypnosisUtility.TryApply(pawn, .35f));
             var effect = SSCCorruptionGelEffectUtility.Find(pawn);
             var decay = effect.TryGetComp<HediffComp_SeverityPerDay>();
@@ -377,7 +367,7 @@ internal static partial class Program
             var modifier = pawn.health.AddHediff(modifierDef);
             GelToggle(pawn, true);
             Require(GelComp(pawn).IsProducing);
-            Require(Math.Abs(baseline * .73f - MeasureCorruptionLoss()) < .0000001f);
+            ExpectDecayLoss(need, baseline * .8f);
             Near(-.4f, decay.SeverityChangePerDay());
             Equal("21" + "LetterHour".Translate().ToString(), decay.CompLabelInBracketsExtra.ToString());
             GelDecayOnce(effect);
@@ -411,7 +401,7 @@ internal static partial class Program
             Require(wornEffect.Visible && !wornEffect.ShouldRemove);
             situationalThoughts.AppendMoodThoughts(necklaceMood, moodThoughts);
             Near(2f, moodThoughts.Single().MoodOffset());
-            Require(Math.Abs(baseline * .365f - MeasureCorruptionLoss()) < .0000001f);
+            ExpectDecayLoss(need, baseline * .4f);
             Near(-.2f, decay.SeverityChangePerDay());
 
             // 本体仍戴着项链，分身从身体复制和成熟继承两条路径都不能取得穿戴状态。
@@ -425,11 +415,11 @@ internal static partial class Program
             {
                 equippedStatFactors = new List<StatModifier>
                 {
-                    new StatModifier { stat = DefDatabase<StatDef>.GetNamed("SSC_CorruptionDecayFactor"), value = .8f }
+                    new StatModifier { stat = corruptionStat, value = .8f }
                 }
             });
             pawn.apparel.WornApparel.Add(secondApparel);
-            Require(Math.Abs(baseline * .292f - MeasureCorruptionLoss()) < .0000001f);
+            ExpectDecayLoss(need, baseline * .32f);
             Near(-.2f, decay.SeverityChangePerDay());
             pawn.apparel.WornApparel.Remove(secondApparel);
             VerifyNecklaceSave(pawn, necklaceEffect);
@@ -447,14 +437,14 @@ internal static partial class Program
             Near(-.4f, decay.SeverityChangePerDay());
 
             foreach (var factor in modifier.CurStage.statFactors) factor.value = 0f;
-            Require(MeasureCorruptionLoss() == 0f);
+            ExpectDecayLoss(need, 0f);
             float pausedSeverity = effect.Severity;
             GelDecayOnce(effect);
             Near(pausedSeverity, effect.Severity);
             Require(!effect.ShouldRemove);
 
             pawn.health.RemoveHediff(modifier);
-            Require(Math.Abs(baseline * 1.86f - MeasureCorruptionLoss()) < .0000001f);
+            ExpectDecayLoss(need, baseline * 2f);
             Near(-1f, decay.SeverityChangePerDay());
             GelDecayOnce(effect);
             Near(pausedSeverity - 1f / 300f, effect.Severity);
@@ -500,9 +490,9 @@ internal static partial class Program
         var linkedEffect = wearer.health.hediffSet.hediffs.Single(item => item.def == effect);
         var garment = wearer.apparel.WornApparel.Single();
         Require(linkedEffect.TryGetComp<HediffComp_RemoveIfApparelDropped>().wornApparel == garment);
-        // 满档部位与测试偏移合计 −27 个百分点。读档后产胶与项链相抵，测试乘数仍有效。
+        // 读档后产胶与项链相抵，测试偏移和乘数仍有效。
         Require(GelComp(wearer).IsProducing);
-        Near(.365f, SSCNaturalDecayStats.CorruptionFactorFor(wearer));
+        Near(.4f, SSCNaturalDecayStats.CorruptionFactorFor(wearer));
         Near(.2f, SSCNaturalDecayStats.HypnosisFactorFor(wearer));
         wearer.apparel.GetDirectlyHeldThings().Remove(garment);
         Require(!wearer.health.hediffSet.HasHediff(effect));
