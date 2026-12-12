@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="LampBase">
+    <defName>SSC_CorruptionCrystalLamp</defName>
+    <label>depravity crystal lamp</label>
+    <description>An electric lamp set with a depravity crystal. Its soft light illuminates the surroundings and gradually eases the minds of those who linger nearby.</description>
+    <size>(1,1)</size>
+    <!-- 暂用原版立灯贴图，建材及功耗为首轮测试值。 -->
+    <graphicData>
+      <texPath>Things/Building/Furniture/LampStanding</texPath>
+      <shadowData>
+        <volume>(0.3,0.6,0.3)</volume>
+        <offset>(0,0,-0.1)</offset>
+      </shadowData>
+    </graphicData>
+    <costList>
+      <Steel>20</Steel>
+      <SSC_CorruptionCrystal>1</SSC_CorruptionCrystal>
+    </costList>
+    <statBases>
+      <Mass>4</Mass>
+    </statBases>
+    <uiOrder>2991</uiOrder>
+    <researchPrerequisites Inherit="False">
+      <li>SSC_RES_CorruptionCrystalActivation</li>
+    </researchPrerequisites>
+    <!-- 原版立灯预览会从半径扣除 2.1 格，不能作为直射边界。 -->
+    <placeWorkers Inherit="False" />
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>30</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5.8</glowRadius>
+        <glowColor>(214,148,94,0)</glowColor>
+      </li>
+      <!-- 保持在 Glower 后面，读原版开关和供电更新后的亮灯状态。 -->
+      <li Class="SexSlaveCraft.CompProperties_SSCCrystalLamp" />
+    </comps>
+  </ThingDef>
+</Defs>

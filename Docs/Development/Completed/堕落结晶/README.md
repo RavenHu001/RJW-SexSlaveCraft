@@ -19,4 +19,14 @@
 
 `1d3df8a4` 在[物品定义](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystal.xml)上保留双向交易 `All`，增加 `tradeTags/Artifact` 和 `thingSetMakerTags/RewardStandardLowFreq`。前者供原版贸易筛选，后者供低频奖励筛选。实际出现概率和数量由原版生成器决定。
 
-[待验收](../../Verification/README.md#ssc-255-open-checks)分别跟踪贸易、任务发放与雕饰焦点、整图读档。工业照灯及更高科技应用仍在设计阶段。
+[待验收](../../Verification/README.md#ssc-255-open-checks)分别跟踪贸易、任务发放与雕饰焦点、整图读档。
+
+<a id="ssc-crystal-lamp-runtime"></a>
+
+## 工业照灯的建筑与覆盖
+
+2026-12-12，维护者在 RimWorld 1.7.5028 rev893 测试首轮建筑与覆盖，反馈未发现问题。同步候选的 DLL SHA-256 前缀为 `9b73fda4c1e7`，DLL、构建记录及 16 份 XML 均已与本机安装文件核对。测试使用原版立灯占位图。多灯合并预览与正式贴图留在[后续设计](../../../Design/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp)，整图存读档另行核查。
+
+- [堕落结晶活化](../../../../1.7/Defs/ResearchDefs/SSC_CorruptionCrystal.xml)解锁[照灯](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystalLamp.xml)。首轮用 1 颗结晶、20 钢和 30 W。普通照明与直射判定共用 `glowRadius`，半径 5.8 格。
+- [地图组件](../../../../Sexslavecraft/Comps/CompSSCCrystalLamp.cs)按原版亮灯状态和视线更新覆盖。重叠时每人保留一份[结晶照射](../../../../1.7/Defs/HediffDefs/SSC_CorruptionCrystalLamp.xml)，主人免疫。每 200 tick 与雕饰[共用结算](../../../../Sexslavecraft/Hediff/HediffComp_SSCCrystalFacility.cs)，连续受照每小时平均输入 6 个百分点催眠和 1 个百分点恶堕。
+- [原生宿主](../../../../Tests/UterusDevelopmentNative/README.md)通过 781／781，凝胶专项 85／85、印记专项 119／119 也分别通过。覆盖边界、墙门变化、切换来源、身份变化和重复标记清理见[照灯用例](../../../../Tests/UterusDevelopmentNative/CrystalLampTests.cs)。本次未运行整仓发布门禁。

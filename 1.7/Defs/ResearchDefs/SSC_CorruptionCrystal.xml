@@ -13,4 +13,18 @@
       <li>SSC_RES_BodyPartTraining</li>
     </prerequisites>
   </ResearchProjectDef>
+  <ResearchProjectDef>
+    <defName>SSC_RES_CorruptionCrystalActivation</defName>
+    <label>depravity crystal activation</label>
+    <description>Supply power to depravity crystals to harness their influence in powered devices.</description>
+    <techLevel>Industrial</techLevel>
+    <baseCost>1200</baseCost>
+    <tab>SSC_ResearchTabDef</tab>
+    <researchViewX>3</researchViewX>
+    <researchViewY>6.5</researchViewY>
+    <prerequisites>
+      <li>SSC_RES_CorruptionCrystalProcessing</li>
+      <li>Electricity</li>
+    </prerequisites>
+  </ResearchProjectDef>
 </Defs>

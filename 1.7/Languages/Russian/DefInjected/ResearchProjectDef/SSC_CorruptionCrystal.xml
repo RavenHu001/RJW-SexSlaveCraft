@@ -2,4 +2,6 @@
 <LanguageData>
   <SSC_RES_CorruptionCrystalProcessing.label>обработка кристаллов развращения</SSC_RES_CorruptionCrystalProcessing.label>
   <SSC_RES_CorruptionCrystalProcessing.description>Перерабатывайте гель развращения в кристаллы, которые можно хранить и использовать для изготовления других предметов.</SSC_RES_CorruptionCrystalProcessing.description>
+  <SSC_RES_CorruptionCrystalActivation.label>активация кристаллов развращения</SSC_RES_CorruptionCrystalActivation.label>
+  <SSC_RES_CorruptionCrystalActivation.description>Подавайте энергию на кристаллы развращения, чтобы использовать их воздействие в электрических устройствах.</SSC_RES_CorruptionCrystalActivation.description>
 </LanguageData>

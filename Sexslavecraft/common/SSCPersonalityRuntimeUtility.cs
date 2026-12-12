@@ -46,7 +46,10 @@ namespace SexSlaveCraft
                 MentalState_SSCSlaveBreakdown.CurrentFor(pawn)?.InvalidatePersonality();
             }
             if (changed)
+            {
                 MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+                MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
+            }
             return entered;
         }
 #endif
@@ -72,6 +75,7 @@ namespace SexSlaveCraft
             // 暂停身体指令的派生效果，不把身体选择清到人格字典或转移到新人格载荷。
             SSCOrgasmSensitivityUtility.NotifyStateChanged(pawn);
             MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+            MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
 #endif
             return true;
         }
@@ -97,8 +101,9 @@ namespace SexSlaveCraft
                 SSCRomanceLifecycle.Notify(pawn);
                 // 全部人格写入结束后，按最终身份／空壳状态恢复当前身体的有效档位。
                 SSCOrgasmSensitivityUtility.NotifyStateChanged(pawn);
-                // 替换期间曾暂停受药资格，作用域释放后才按当前身份恢复冥想覆盖。
+                // 替换期间曾暂停受药资格，作用域释放后才按当前身份恢复两类结晶设施的效果。
                 MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+                MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
 #endif
                 SSCAbilityToggleUtility.SyncMarkers(pawn);
             }

@@ -2,4 +2,6 @@
 <LanguageData>
   <SSC_RES_CorruptionCrystalProcessing.label>depravity crystal processing</SSC_RES_CorruptionCrystalProcessing.label>
   <SSC_RES_CorruptionCrystalProcessing.description>Process depravity gel into crystals that can be stored and used to make other items.</SSC_RES_CorruptionCrystalProcessing.description>
+  <SSC_RES_CorruptionCrystalActivation.label>depravity crystal activation</SSC_RES_CorruptionCrystalActivation.label>
+  <SSC_RES_CorruptionCrystalActivation.description>Supply power to depravity crystals to harness their influence in powered devices.</SSC_RES_CorruptionCrystalActivation.description>
 </LanguageData>

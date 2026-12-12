@@ -306,8 +306,9 @@ namespace SexSlaveCraft
             SSCCorruptionStages.NotifyContextChanged(pawn);
             // 身份先落地即撤销凝胶受药；后续成长／仪式回调提前退出也不能留下主人的药效。
             SSCCorruptionGelEffectUtility.RefreshBodyState(pawn);
-            // 冥想中的设施 Hediff 和发光贡献随本次身份提交一起对账。
+            // 身份落地后只刷新当事人的两类设施标记和冥想发光贡献。
             MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+            MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
             if (!SyncSexSlaveTraitAfterIdentityWrite(pawn, comp, identity, personalityToken)) return false;
             SSCPersonalityExcretionAdmission.RemoveForbiddenPreparation(pawn);
             // 身份写入后立即观察退出事件，不能等后续资格回调结束才撤销旧命令。

@@ -2,4 +2,6 @@
 <LanguageData>
   <SSC_RES_CorruptionCrystalProcessing.label>墮落結晶加工</SSC_RES_CorruptionCrystalProcessing.label>
   <SSC_RES_CorruptionCrystalProcessing.description>將墮落凝膠加工成便於儲存和利用的結晶。</SSC_RES_CorruptionCrystalProcessing.description>
+  <SSC_RES_CorruptionCrystalActivation.label>墮落結晶活化</SSC_RES_CorruptionCrystalActivation.label>
+  <SSC_RES_CorruptionCrystalActivation.description>透過供能主動發揮結晶的作用，用於製作能在運作時施加影響的設備。</SSC_RES_CorruptionCrystalActivation.description>
 </LanguageData>

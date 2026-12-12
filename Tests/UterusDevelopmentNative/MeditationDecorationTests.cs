@@ -14,17 +14,9 @@ internal static partial class Program
         xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalMeditationDecoration.xml"));
         var facility = DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement.SelectSingleNode("HediffDef"), false);
         DefDatabase<HediffDef>.Add(facility);
-        // 只模拟第二种设施在身时的剂量，独立于照灯的建筑、供电和覆盖判定。
-        var lamp = new HediffDef
-        {
-            defName = "SSC_TestCrystalLamp",
-            hediffClass = typeof(HediffWithComps),
-            initialSeverity = 1f,
-            comps = new List<HediffCompProperties>
-            {
-                new HediffCompProperties_SSCCrystalFacility { hypnosisPerBatch = .0048f, corruptionPerBatch = .0008f }
-            }
-        };
+        xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalLamp.xml"));
+        var lamp = AddGelDef(DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false));
+        CrystalLampTests(repo, lamp);
 
         Check("meditation decoration pays at the next native settlement and stops after removal", () =>
         {
