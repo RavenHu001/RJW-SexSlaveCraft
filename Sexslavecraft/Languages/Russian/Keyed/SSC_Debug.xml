@@ -2,4 +2,6 @@
 <LanguageData>
   <SSC_DEV_CompleteSpecialization>DEV: Специализация 100%</SSC_DEV_CompleteSpecialization>
   <SSC_DEV_CompleteSpecialization_Desc>Установить прогресс обучения текущей выбранной специализации на 100%, сохранить его и сразу обновить обычные эффекты обучения. Не выполняет финализацию и не выдаёт финальные способности напрямую.</SSC_DEV_CompleteSpecialization_Desc>
+  <SSC_DEV_CompleteConversion>DEV: Завершить преобразование</SSC_DEV_CompleteConversion>
+  <SSC_DEV_CompleteConversion_Desc>Пропустить оставшееся время, применить обычные эффекты преобразования после выхода из капсулы. Работает даже без питания.</SSC_DEV_CompleteConversion_Desc>
 </LanguageData>

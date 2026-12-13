@@ -126,6 +126,32 @@ internal static partial class Program
                 Require(p.guest.will == 4f && p.guest.resistance == 7f);
             });
 
+            // 最小地图只隔离容器通知、供电图标和落点搜索。仍由生产舱体扣料、推进和结算。
+            foreach (string method in new[] { "NotifyAdded", "NotifyRemoved" })
+                scope.Patch(AccessTools.Method(typeof(ThingOwner), method, new[] { typeof(Thing) }),
+                    prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+            scope.Patch(AccessTools.Method(typeof(CompPowerTrader), "UpdateOverlays"),
+                prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+            // CompRefuelable 初次使用时会创建燃料条材质。宿主不加载着色器，保留真实库存和用尽信号。
+            scope.Patch(AccessTools.Method(typeof(SolidColorMaterials), "SimpleSolidColorMaterial",
+                new[] { typeof(UnityEngine.Color), typeof(bool) }), prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+            scope.Patch(AccessTools.Method(typeof(ThingOwner), "TryDrop", new[] {
+                typeof(Thing), typeof(IntVec3), typeof(Map), typeof(ThingPlaceMode), typeof(Thing).MakeByRefType(),
+                typeof(Action<Thing, int>), typeof(Predicate<IntVec3>), typeof(bool) }),
+                prefix: new HarmonyMethod(typeof(Program), nameof(ConversionDrop)));
+            scope.Patch(AccessTools.Method(typeof(Messages), nameof(Messages.Message),
+                new[] { typeof(string), typeof(LookTargets), typeof(MessageTypeDef), typeof(bool) }),
+                prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+
+            static Building_SSCConversionPod TestPod()
+            {
+                var pod = new Building_SSCConversionPod { def = Bare<ThingDef>() };
+                pod.def.hasInteractionCell = true;
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(pod, Faction.OfPlayer);
+                AccessTools.Field(typeof(Thing), "mapIndexOrState").SetValue(pod, (sbyte)0);
+                return pod;
+            }
+
             Check("conversion draft replaces a tier, removes a project and cannot follow another occupant or personality", () =>
             {
                 var p = Member(GuestStatus.Prisoner);
@@ -134,14 +160,7 @@ internal static partial class Program
                 p.guest.will = 4f;
                 // 直接登记测试地图与所有权，绕开图形和电网初始化。用真实的 Building_Enterable 容器
                 // 区分“等待入舱”和“已经休眠”，无电无料也必须允许试选。
-                // 最小地图没有渲染资源和整图物品通知服务。只隔离通知，保留容器存取、持有关系和休眠查询。
-                foreach (string method in new[] { "NotifyAdded", "NotifyRemoved" })
-                    scope.Patch(AccessTools.Method(typeof(ThingOwner), method, new[] { typeof(Thing) }),
-                        prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
-                var pod = new Building_SSCConversionPod { def = Bare<ThingDef>() };
-                // 完整宿主还装有手术分区的玩家阵营入口，按当前实际返回值给舱体设置所有权。
-                AccessTools.Field(typeof(Thing), "factionInt").SetValue(pod, Faction.OfPlayer);
-                AccessTools.Field(typeof(Thing), "mapIndexOrState").SetValue(pod, (sbyte)0);
+                var pod = TestPod();
                 pod.SelectedPawn = p;
                 Require(!pod.IsResting(p));
                 pod.SelectedPawn = null;
@@ -220,7 +239,7 @@ internal static partial class Program
                 Require(p.guest.will == 0 && p.guest.resistance == 0 && p.IsSlaveOfColony);
             });
 
-            Check("conversion leaves unset colonist values alone and rejects a stale combined quote before writing", () =>
+            Check("conversion skips only the changed project after payment and leaves unset colonist values alone", () =>
             {
                 var p = Member(GuestStatus.Guest);
                 Require(p.IsColonist && !SSCConversionUtility.TryQuote(p, new[] { will }, out _, out _));
@@ -229,14 +248,175 @@ internal static partial class Program
                 p.guest.resistance = 5f;
                 Require(SSCConversionUtility.TryQuote(p, new[] { will, resistance }, out var quote, out _));
                 Release(p);
-                // 两项仍可选，但抵抗已与报价不同，不能先清掉意志再发现后一项失效。
+                // 抵抗与付款时的值不同，只跳过这一项。
                 p.guest.resistance = 3f;
-                Require(!SSCConversionUtility.ApplyProjects(p, quote) && p.guest.will == 9f && p.guest.resistance == 3f);
-                p.guest.resistance = 0f;
-                Require(!SSCConversionUtility.ApplyProjects(p, quote) && p.guest.will == 9f);
-                p.guest.resistance = 5f;
                 Require(SSCConversionUtility.ApplyProjects(p, quote));
-                Require(p.guest.will == 0 && p.guest.resistance == 0);
+                Require(p.guest.will == 0 && p.guest.resistance == 3f);
+            });
+
+            Check("conversion reload cannot reauthorize an invalidated tracker with identical values", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                var original = GelUseNeed(p);
+                p.guest.will = 4f;
+                Require(SSCConversionUtility.TryQuote(p, new[] { will, induction }, out var quote, out _));
+                var plan = new SSCConversionPlan(p, quote);
+
+                // 身体、人格、恶堕率数值均未变，只有需求实例被外部系统替换。
+                // 读档后重新建立运行期引用也不能允许旧项目写到新的需求上。
+                Require(p.needs.AllNeeds.Remove(original));
+                var replacement = GelUseNeed(p);
+                Require(!ReferenceEquals(original, replacement));
+                plan = ReloadConversion(plan, p);
+                Require(plan.Bind(p) && plan.Quote.PnaCost == 15 && plan.RemainingTicks == 25000);
+                for (int i = 0; i < 25000; i++) plan.Advance(true);
+                Release(p);
+                plan.Settle(p);
+                Near(0f, replacement.CurLevel);
+                Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+                Require(p.guest.will == 0f);
+            });
+
+            Check("conversion pays once, pauses on an empty tank without power, reloads and releases only valid projects", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                p.guest.will = 8f;
+                p.guest.Recruitable = false;
+                var pod = TestPod();
+                var grid = new PowerNet(Array.Empty<CompPower>()) { hasPowerSource = true };
+                var props = new CompProperties_Power { idlePowerDraw = 0f };
+                AccessTools.Field(typeof(CompProperties_Power), "basePowerConsumption").SetValue(props, 1500f);
+                var trader = new CompPowerTrader { parent = pod, props = props, transNet = grid };
+                var source = new CompPowerTrader { PowerOutput = 100 };
+                var on = AccessTools.Field(typeof(CompPowerTrader), "powerOnInt");
+                on.SetValue(source, true);
+                on.SetValue(trader, true);
+                grid.transmitters.Add(source);
+                grid.powerComps.AddRange(new[] { source, trader });
+                var fuel = new CompRefuelable { parent = pod, props = new CompProperties_Refuelable() };
+                AccessTools.Field(typeof(ThingWithComps), "comps").SetValue(pod, new List<ThingComp> { trader, fuel });
+                Require(pod.innerContainer.TryAdd(p));
+                var draft = new SSCConversionDraft(pod, p);
+                draft.Change(will.Project, 0);
+                draft.Change(loyalty.Project, 0);
+                Require(pod.TryStartConversion(p, draft) == "SSC_Pod_NoPower");
+                source.PowerOutput = 1500;
+                Require(pod.TryStartConversion(p, draft) == "SSC_Pod_NotEnough");
+                AccessTools.Field(typeof(CompRefuelable), "fuel").SetValue(fuel, 15f);
+                p.guest.will = 7f;
+                Require(pod.TryStartConversion(p, draft) == "SSC_Pod_Changed" && fuel.Fuel == 15f);
+                p.guest.will = 8f;
+                Require(pod.TryStartConversion(p, draft) == null);
+                Require(pod.Working && fuel.Fuel == 0 && trader.PowerOutput == -1500);
+                Require(pod.TryStartConversion(p, draft) != null);
+                var field = AccessTools.Field(typeof(Building_SSCConversionPod), "plan");
+                var plan = (SSCConversionPlan)field.GetValue(pod);
+                var tick = AccessTools.Method(typeof(Building_SSCConversionPod), "TickConversion").CreateDelegate<Action>(pod);
+                tick();
+                on.SetValue(trader, false);
+                tick();
+                Require(plan.RemainingTicks == 24999);
+                var loaded = ReloadConversion(plan, p);
+                Require(loaded.Subject == p && loaded.RemainingTicks == 24999);
+                field.SetValue(pod, loaded);
+                trader.PowerOutput = 0f; // 读档后接线组件重设了空闲功耗。
+                tick();
+                Require(loaded.Quote.PnaCost == 15 && loaded.RemainingTicks == 24999 && trader.PowerOutput == -1500);
+                on.SetValue(trader, true);
+                // 其他来源已解除死忠。剩余工时、消耗和另一项的效果不变。
+                p.guest.Recruitable = true;
+                for (int i = 0; i < 24998; i++) tick();
+                Require(p.Suspended && p.guest.will == 8f && loaded.RemainingTicks == 1);
+                // 完成时舱门受阻，存读档后只重试释放。此时未写入、无功耗且不再需要供电。
+                blockedConversionPawn = p;
+                try { tick(); }
+                finally { blockedConversionPawn = null; }
+                Require(loaded.Phase == SSCConversionPhase.Completed && trader.PowerOutput == 0f &&
+                    p.Suspended && p.guest.will == 8f && SSCCorruptionGelEffectUtility.Find(p) == null);
+                loaded = ReloadConversion(loaded, p);
+                field.SetValue(pod, loaded);
+                on.SetValue(trader, false);
+                tick();
+                Require(loaded.WaitingForSpace && loaded.RemainingTicks == 0 && p.Suspended && pod.Working);
+                var retry = AccessTools.Method(typeof(Building_SSCConversionPod), "ReleasePlan")
+                    .CreateDelegate<Action<SSCConversionPlan>>(pod);
+                retry(loaded);
+                Require(p.Spawned && !p.Suspended && !pod.Working && field.GetValue(pod) == null);
+                Require(p.guest.will == 0 && trader.PowerOutput == 0f && fuel.Fuel == 0);
+                var effect = SSCCorruptionGelEffectUtility.Find(p);
+                Near(1f, effect.Severity);
+                effect.Severity = .5f;
+                retry(loaded);
+                loaded.Settle(p);
+                Near(.5f, effect.Severity);
+            });
+
+            Check("conversion debug finish only completes the original paid plan and uses normal release while unpowered", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                p.guest.will = 4f;
+                var pod = TestPod();
+                Require(pod.innerContainer.TryAdd(p));
+                // 直接装入已付款计划，模拟断电。正常付款和自然计时由前一项独立验证。
+                var power = new CompPowerTrader { parent = pod, props = new CompProperties_Power { idlePowerDraw = 0 } };
+                AccessTools.Field(typeof(ThingWithComps), "comps").SetValue(pod, new List<ThingComp> { power });
+                Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
+                var plan = new SSCConversionPlan(p, quote);
+                AccessTools.Field(typeof(Building_SSCConversionPod), "plan").SetValue(pod, plan);
+                var prefs = (PrefsData)AccessTools.Field(typeof(Prefs), "data").GetValue(null);
+                var index = AccessTools.Field(typeof(Game), "currentMapIndex");
+                object oldIndex = index.GetValue(game);
+                bool dev = prefs.devMode;
+                var settings = SSCMod.settings;
+                try
+                {
+                    index.SetValue(game, (sbyte)0);
+                    SSCMod.settings = new SSCSettings { enableDebugGizmos = false };
+                    prefs.devMode = true;
+                    pod.DebugFinishConversion(plan, p);
+                    SSCMod.settings.enableDebugGizmos = true;
+                    prefs.devMode = false;
+                    pod.DebugFinishConversion(plan, p);
+                    prefs.devMode = true;
+                    pod.DebugFinishConversion(new SSCConversionPlan(p, quote), p);
+                    Require(plan.Running && plan.Progress == 0f && p.Suspended);
+                    pod.DebugFinishConversion(plan, p);
+                    Require(plan.Phase == SSCConversionPhase.Completed && plan.RemainingTicks == 0 && p.Spawned);
+                    Require(p.guest.will == 0 && !pod.HoldsPlan(plan, p));
+                    Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+                }
+                finally
+                {
+                    index.SetValue(game, oldIndex);
+                    prefs.devMode = dev;
+                    SSCMod.settings = settings;
+                }
+            });
+
+            Check("conversion abort at zero progress still hypnotizes, but a revoked plan stays revoked through save", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                p.guest.will = 4f;
+                Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
+                var plan = new SSCConversionPlan(p, quote);
+                plan.Abort();
+                Require(!plan.Advance(true) && plan.Progress == 0f);
+                Release(p);
+                plan.Settle(p);
+                Require(p.guest.will == 4f);
+                Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+
+                var other = Member(GuestStatus.Prisoner);
+                other.guest.will = 6f;
+                Require(SSCConversionUtility.TryQuote(other, new[] { will }, out var next, out _));
+                var invalid = new SSCConversionPlan(other, next);
+                Require(SSCPersonalityRuntimeUtility.TryBeginMutation(other, out var mutation));
+                mutation.Dispose();
+                invalid = ReloadConversion(invalid, other);
+                Require(invalid.Phase == SSCConversionPhase.Revoked);
+                Release(other);
+                invalid.Settle(other);
+                Require(other.guest.will == 6f && SSCCorruptionGelEffectUtility.Find(other) == null);
             });
         }
         finally
@@ -247,5 +427,37 @@ internal static partial class Program
             maps.SetValue(game, previousMaps);
             game.World = previousWorld;
         }
+    }
+    private static Pawn blockedConversionPawn;
+
+    // 隔离原版地图寻路和生成事件，仍要求先从同一座舱中移出角色，再模拟生成完成。
+    private static bool ConversionDrop(ThingOwner __instance, Thing __0, ref bool __result)
+    {
+        if (__instance.Owner is not Building_SSCConversionPod) return true;
+        if (__0 == blockedConversionPawn)
+        {
+            __result = false;
+            return false;
+        }
+        Require(__instance.Remove(__0));
+        AccessTools.Field(typeof(Thing), "mapIndexOrState").SetValue(__0, (sbyte)0);
+        __result = true;
+        return false;
+    }
+
+    private static SSCConversionPlan ReloadConversion(SSCConversionPlan plan, Pawn pawn)
+    {
+        string path = Path.Combine(saveDirectory, "conversion-" + ++nextId + ".xml");
+        Scribe.saver.InitSaving(path, "Conversion");
+        Scribe_Deep.Look(ref plan, "plan");
+        Scribe.saver.FinalizeSaving();
+        SSCConversionPlan loaded = null;
+        Scribe.loader.InitLoading(path);
+        var directory = (LoadedObjectDirectory)AccessTools.Field(typeof(CrossRefHandler), "loadedObjectDirectory")
+            .GetValue(Scribe.loader.crossRefs);
+        directory.RegisterLoaded(pawn);
+        Scribe_Deep.Look(ref loaded, "plan");
+        Scribe.loader.FinalizeLoading();
+        return loaded;
     }
 }

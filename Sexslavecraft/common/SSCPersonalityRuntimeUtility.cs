@@ -43,6 +43,7 @@ namespace SexSlaveCraft
             {
                 // 外部健康事件也能让身体变为空壳，撤销旧凭据及进行中的发作。
                 state.Token = new object();
+                Building_SSCConversionPod.RevokeFor(pawn);
                 MentalState_SSCSlaveBreakdown.CurrentFor(pawn)?.InvalidatePersonality();
             }
             if (changed)
@@ -67,6 +68,7 @@ namespace SexSlaveCraft
             state.Mutation = scope;
 #if SSC_RW17
             // 读档后发作可能还没重新捕获运行期凭据，立即失效以免认领换入后的人格。
+            Building_SSCConversionPod.RevokeFor(pawn);
             MentalState_SSCSlaveBreakdown.CurrentFor(pawn)?.InvalidatePersonality();
             // 已换 token 且已占用替换作用域后，才终止前任待用种子任务，阻止其结果落到换入者。
             SSCImprintUtility.CancelPendingSeedUse(pawn);

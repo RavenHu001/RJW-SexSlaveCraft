@@ -2,4 +2,6 @@
 <LanguageData>
   <SSC_DEV_CompleteSpecialization>DEV: Specialization 100%</SSC_DEV_CompleteSpecialization>
   <SSC_DEV_CompleteSpecialization_Desc>Set the currently selected specialization training progress to 100%, save its progress, and immediately synchronize ordinary training effects. Does not finalize the specialization or directly grant final abilities.</SSC_DEV_CompleteSpecialization_Desc>
+  <SSC_DEV_CompleteConversion>DEV: Finish conversion</SSC_DEV_CompleteConversion>
+  <SSC_DEV_CompleteConversion_Desc>Skip the remaining time and finish the current conversion with normal ejection and effects. Works even without power.</SSC_DEV_CompleteConversion_Desc>
 </LanguageData>

@@ -13,10 +13,23 @@
   <SSC_Pod_Start>Начать</SSC_Pod_Start>
   <SSC_Pod_OpenDesc>Выберите процедуры для {0} и оцените их результаты и расход обычного PNA.</SSC_Pod_OpenDesc>
   <SSC_Pod_Powered>Питание есть</SSC_Pod_Powered>
-  <SSC_Pod_NoPower>Нет питания</SSC_Pod_NoPower>
+  <SSC_Pod_NoPower>Не хватает энергии</SSC_Pod_NoPower>
   <SSC_Pod_Stock>Запас: {0} PNA</SSC_Pod_Stock>
   <SSC_Pod_NotEnough>В капсуле недостаточно обычного PNA.</SSC_Pod_NotEnough>
-  <SSC_Pod_PreviewOnly>Пока доступен только предварительный просмотр.</SSC_Pod_PreviewOnly>
+  <SSC_Pod_Changed>Персонаж в капсуле или план преобразования изменился. Выберите процедуры заново.</SSC_Pod_Changed>
+  <SSC_Pod_View>План преобразования</SSC_Pod_View>
+  <SSC_Pod_ViewDesc>Показать выбранные процедуры и оставшееся время для {0}.</SSC_Pod_ViewDesc>
+  <SSC_Pod_Running>Преобразование</SSC_Pod_Running>
+  <SSC_Pod_Paused>Нет питания, пауза</SSC_Pod_Paused>
+  <SSC_Pod_Progress>Выполнено {0}   Осталось {1}</SSC_Pod_Progress>
+  <SSC_Pod_Paid>Расход {0} PNA</SSC_Pod_Paid>
+  <SSC_Pod_Abort>Прервать и извлечь</SSC_Pod_Abort>
+  <SSC_Pod_AbortDesc>Прервать преобразование и извлечь {0} из капсулы.</SSC_Pod_AbortDesc>
+  <SSC_Pod_AbortConfirm>Прервать преобразование и извлечь {0} из капсулы?\n\nВсе процедуры будут отменены. Потраченные {1} ед. обычного PNA не вернутся. При выходе из капсулы уровень гипноза всё равно достигнет 100%.</SSC_Pod_AbortConfirm>
+  <SSC_Pod_Pending>Ожидает извлечения — {0}</SSC_Pod_Pending>
+  <SSC_Pod_Retry>Повторить извлечение</SSC_Pod_Retry>
+  <SSC_Pod_RetryDesc>Освободите место у капсулы и повторите попытку извлечь {0}.</SSC_Pod_RetryDesc>
+  <SSC_Pod_Missing>Процедура недоступна</SSC_Pod_Missing>
   <SSC_Pod_Prisoner>Заключённый</SSC_Pod_Prisoner>
   <SSC_Pod_Slave>Раб</SSC_Pod_Slave>
   <SSC_Pod_Colonist>Поселенец</SSC_Pod_Colonist>

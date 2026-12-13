@@ -13,10 +13,23 @@
   <SSC_Pod_Start>開始轉化</SSC_Pod_Start>
   <SSC_Pod_OpenDesc>為休眠中的{0}選擇轉化項目，預覽效果與所需的普通 PNA。</SSC_Pod_OpenDesc>
   <SSC_Pod_Powered>供電正常</SSC_Pod_Powered>
-  <SSC_Pod_NoPower>未供電</SSC_Pod_NoPower>
+  <SSC_Pod_NoPower>供電不足</SSC_Pod_NoPower>
   <SSC_Pod_Stock>庫存 {0} PNA</SSC_Pod_Stock>
   <SSC_Pod_NotEnough>艙內的普通 PNA 不足。</SSC_Pod_NotEnough>
-  <SSC_Pod_PreviewOnly>目前僅可預覽方案。</SSC_Pod_PreviewOnly>
+  <SSC_Pod_Changed>艙內人員或轉化方案已變化，請重新選擇。</SSC_Pod_Changed>
+  <SSC_Pod_View>查看轉化方案</SSC_Pod_View>
+  <SSC_Pod_ViewDesc>查看{0}正在進行的轉化項目和剩餘時間。</SSC_Pod_ViewDesc>
+  <SSC_Pod_Running>轉化中</SSC_Pod_Running>
+  <SSC_Pod_Paused>斷電暫停</SSC_Pod_Paused>
+  <SSC_Pod_Progress>進度 {0}　剩餘 {1}</SSC_Pod_Progress>
+  <SSC_Pod_Paid>已耗 {0} PNA</SSC_Pod_Paid>
+  <SSC_Pod_Abort>中止並彈出</SSC_Pod_Abort>
+  <SSC_Pod_AbortDesc>中止轉化並將{0}彈出艙外。</SSC_Pod_AbortDesc>
+  <SSC_Pod_AbortConfirm>確定要中止轉化並彈出{0}嗎？\n\n所有轉化項目都將作廢，已消耗的 {1} 份普通 PNA 不會退還。出艙時催眠嚴重度仍將達到 100%。</SSC_Pod_AbortConfirm>
+  <SSC_Pod_Pending>等待彈出　{0}</SSC_Pod_Pending>
+  <SSC_Pod_Retry>重試彈出</SSC_Pod_Retry>
+  <SSC_Pod_RetryDesc>騰出艙門附近的空間後，再次嘗試彈出{0}。</SSC_Pod_RetryDesc>
+  <SSC_Pod_Missing>項目已失效</SSC_Pod_Missing>
   <SSC_Pod_Prisoner>殖民地囚犯</SSC_Pod_Prisoner>
   <SSC_Pod_Slave>殖民地奴隸</SSC_Pod_Slave>
   <SSC_Pod_Colonist>殖民者</SSC_Pod_Colonist>

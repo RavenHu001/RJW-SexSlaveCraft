@@ -1,6 +1,8 @@
 # 测试说明索引
 
-2026-12-13，转化舱[第 3 步预览](../Docs/Design/淫堕转化舱设计.md#ssc-pod-checks)在[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)新增 1 项默认 Core，验证草稿改档、撤选、换人和人格替换。1.7.5028 rev893 隔离构建通过，`--corruption-gel` 93／93，完整原生宿主 789／789（含专项）。维护者复测建造分类和多选预览窗口未发现问题。实际疗程尚未接入，未运行整仓门禁。
+2026-12-13，转化舱[第 4 步疗程与出舱](../Docs/Design/淫堕转化舱设计.md#ssc-pod-checks)更新[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)，区分付款前整组复核与付款后跳过失效项目。新增 4 项默认 Core，覆盖实际扣料、暂停和 Scribe 恢复、受阻重试、立即中止、人格失效、调试权限及断电直接完工。复查时复现并修正了需求对象被替换后读档恢复旧项目资格的问题。1.7.5028 rev893 隔离构建通过，`--corruption-gel` 97／97，完整原生宿主 793／793（含专项）。宿主模拟落点及角色生成。维护者另行实测第 4 步，含正常完工，未发现问题。未运行整仓门禁。
+
+2026-12-13，转化舱[第 3 步预览](../Docs/Design/淫堕转化舱设计.md#ssc-pod-checks)在[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)新增 1 项默认 Core，验证草稿改档、撤选、换人和人格替换。1.7.5028 rev893 隔离构建通过，`--corruption-gel` 93／93，完整原生宿主 789／789（含专项）。维护者复测建造分类和多选预览窗口未发现问题。当时未接入实际疗程，未运行整仓门禁。
 
 2026-12-12，1.7 [淫堕转化舱项目](UterusDevelopmentNative/ConversionProjectTests.cs)新增 6 项默认 Core，覆盖四项改造的报价、准入、人格变更和出舱写入。复查修订后的隔离候选通过 `--corruption-gel` **92／92** 及包含该分区的完整原生宿主 **788／788**。[实施范围](../Docs/Design/淫堕转化舱设计.md#ssc-pod-checks)仅到首批第 2 步，未实机验收或运行整仓门禁。
 

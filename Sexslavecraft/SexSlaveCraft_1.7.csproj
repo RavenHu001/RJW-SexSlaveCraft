@@ -257,6 +257,8 @@
     <Compile Include="Buildings/SSCConversionProjectDef.cs" />
     <Compile Include="Buildings/SSCConversionWorker.cs" />
     <Compile Include="Buildings/SSCConversionUtility.cs" />
+    <Compile Include="Buildings/SSCConversionPlan.cs" />
+    <Compile Include="Buildings/Building_SSCConversionPod.Conversion.cs" />
     <Compile Include="UI/SSCConversionDraft.cs" />
     <Compile Include="UI/Dialog_SSCConversionPod.cs" />
     <Compile Include="WorkGiver/WorkGiver_SSCConversionPod.cs" />

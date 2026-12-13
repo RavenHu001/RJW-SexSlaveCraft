@@ -37,10 +37,18 @@ namespace SexSlaveCraft
             need = pawn.needs?.TryGetNeed<Need_Corruption>();
         }
 
-        internal bool IsCurrent(Pawn pawn) => pawn != null && ReferenceEquals(pawn, subject) &&
-            ReferenceEquals(health, pawn.health) && ReferenceEquals(guest, pawn.guest) &&
-            ReferenceEquals(need, pawn.needs?.TryGetNeed<Need_Corruption>()) &&
+        internal bool IsOwner(Pawn pawn) => pawn != null && ReferenceEquals(pawn, subject) &&
+            ReferenceEquals(health, pawn.health) &&
             SSCPersonalityRuntimeUtility.IsCurrent(pawn, personality);
+
+        // 提交前整份草稿必须有效。启动后某个指标的载体变了，只跳过依赖该载体的项目。
+        internal bool HasTracker(Pawn pawn, SSCConversionMeasure measure) =>
+            measure == SSCConversionMeasure.Corruption
+                ? ReferenceEquals(need, pawn.needs?.TryGetNeed<Need_Corruption>())
+                : ReferenceEquals(guest, pawn.guest);
+
+        internal bool IsCurrent(Pawn pawn) => IsOwner(pawn) && ReferenceEquals(guest, pawn.guest) &&
+            ReferenceEquals(need, pawn.needs?.TryGetNeed<Need_Corruption>());
     }
 
     /// <summary>
@@ -170,23 +178,26 @@ namespace SexSlaveCraft
         }
 
         /// <summary>
-        /// 仅供正常完成且成功出舱后调用。先复核整组项目，再写入任何字段。
-        /// 调用方负责疗程的单次结算、扣料和催眠，中止路径不调用此方法。
+        /// 仅供正常完成且成功出舱后调用。按提交时的顺序逐项核对，跳过失效项。
+        /// 只返回是否实际执行过项目。即便全部失效，原受术者仍按已启动疗程结算催眠。
         /// </summary>
         internal static bool ApplyProjects(Pawn pawn, SSCConversionQuote quote)
         {
-            if (quote == null || pawn == null || !pawn.Spawned || pawn.Suspended || !quote.Subject.IsCurrent(pawn))
-                return false;
-            // 必须将校验与写入分成两轮。比较完整预览能检出仍然大于零、但数值已经改变的意志或抵抗，
-            // 也能检出恶堕档位被更低档覆盖的情况。任意一项失效时，前面的项目同样不生效。
+            if (quote == null || pawn == null) return false;
+            bool applied = false;
             foreach (var item in quote.Items)
-                if (ValidateSelection(pawn, item.Selection, out var current) != null || current != item)
-                    return false;
-
-            if (!quote.Subject.IsCurrent(pawn)) return false;
-            foreach (var item in quote.Items)
+            {
+                if (!pawn.Spawned || pawn.Suspended || !quote.Subject.IsOwner(pawn)) break;
+                // 保留已付价格。配置调价不会补扣，也不把变动后的数值或新档位套到旧选择上。
+                if (!quote.Subject.HasTracker(pawn, item.Measure) ||
+                    ValidateSelection(pawn, item.Selection, out var current) != null ||
+                    current.Measure != item.Measure || current.Before != item.Before || current.After != item.After)
+                    continue;
+                if (!quote.Subject.IsOwner(pawn) || !quote.Subject.HasTracker(pawn, item.Measure)) continue;
                 item.Selection.Project.Worker.Apply(pawn, item.Selection);
-            return true;
+                applied = true;
+            }
+            return applied;
         }
     }
 }

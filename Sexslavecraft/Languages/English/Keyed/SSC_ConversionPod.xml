@@ -13,10 +13,23 @@
   <SSC_Pod_Start>Start conversion</SSC_Pod_Start>
   <SSC_Pod_OpenDesc>Choose procedures for {0} in suspended animation and preview the results and PNA cost.</SSC_Pod_OpenDesc>
   <SSC_Pod_Powered>Powered</SSC_Pod_Powered>
-  <SSC_Pod_NoPower>No power</SSC_Pod_NoPower>
+  <SSC_Pod_NoPower>Insufficient power</SSC_Pod_NoPower>
   <SSC_Pod_Stock>Stock: {0} PNA</SSC_Pod_Stock>
   <SSC_Pod_NotEnough>Not enough standard PNA in the pod.</SSC_Pod_NotEnough>
-  <SSC_Pod_PreviewOnly>Only the preview is available for now.</SSC_Pod_PreviewOnly>
+  <SSC_Pod_Changed>The occupant or the conversion plan has changed. Please select the procedures again.</SSC_Pod_Changed>
+  <SSC_Pod_View>View conversion plan</SSC_Pod_View>
+  <SSC_Pod_ViewDesc>View the procedures and remaining time for {0}.</SSC_Pod_ViewDesc>
+  <SSC_Pod_Running>Converting</SSC_Pod_Running>
+  <SSC_Pod_Paused>Paused, no power</SSC_Pod_Paused>
+  <SSC_Pod_Progress>Progress {0}   Time left {1}</SSC_Pod_Progress>
+  <SSC_Pod_Paid>Spent {0} PNA</SSC_Pod_Paid>
+  <SSC_Pod_Abort>Abort and eject</SSC_Pod_Abort>
+  <SSC_Pod_AbortDesc>Abort the conversion and release {0}.</SSC_Pod_AbortDesc>
+  <SSC_Pod_AbortConfirm>Abort the conversion and release {0}?\n\nAll procedures will be cancelled. The {1} units of standard PNA already spent will not be refunded. Hypnosis will still reach 100% on release.</SSC_Pod_AbortConfirm>
+  <SSC_Pod_Pending>Awaiting release — {0}</SSC_Pod_Pending>
+  <SSC_Pod_Retry>Retry ejection</SSC_Pod_Retry>
+  <SSC_Pod_RetryDesc>Clear space near the pod and try to release {0} again.</SSC_Pod_RetryDesc>
+  <SSC_Pod_Missing>Procedure unavailable</SSC_Pod_Missing>
   <SSC_Pod_Prisoner>Prisoner</SSC_Pod_Prisoner>
   <SSC_Pod_Slave>Slave</SSC_Pod_Slave>
   <SSC_Pod_Colonist>Colonist</SSC_Pod_Colonist>

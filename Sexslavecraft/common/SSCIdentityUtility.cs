@@ -300,6 +300,7 @@ namespace SexSlaveCraft
             onWritten?.Invoke();
             if (identity == PawnIdentity.Master)
             {
+                Building_SSCConversionPod.RevokeFor(pawn);
                 SSCFullCorruptionImprint.CancelForMaster(pawn);
                 SSCSlaveBreakdownGameComponent.Current?.CancelFullRequest(pawn);
             }

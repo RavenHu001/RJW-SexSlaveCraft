@@ -14,19 +14,16 @@ namespace SexSlaveCraft
     /// <remarks>
     /// 空舱时两者均空。等待期间只登记 selectedPawn，入舱成功后由 innerContainer 持有人员。
     /// 单纯休眠始终保留基类 startTick = -1，避免 Working 把等待或休眠时间算作改造工时。
-    /// 拆除和损毁沿用基类 DeSpawn 的释放路径，普通休眠出舱没有额外结算。
+    /// 只有付款后才建立疗程。正常释放、手动中止和拆毁的统一结算见 Conversion 部分。
     /// </remarks>
-    public sealed class Building_SSCConversionPod : Building_Enterable
+    public sealed partial class Building_SSCConversionPod : Building_Enterable
     {
         private Pawn Occupant => innerContainer.Count == 0 ? null : innerContainer[0] as Pawn;
 
         // 窗口绑定已入舱的人员。等待名单、当前地图选中的小人都不能代替容器里的本人。
-        internal bool IsResting(Pawn pawn) => Spawned && Faction == Faction.OfPlayer && !Working &&
+        internal bool IsResting(Pawn pawn) => Spawned && Faction == Faction.OfPlayer && !Working && plan == null && !releasing &&
             pawn != null && ReferenceEquals(Occupant, pawn) && !pawn.Dead && !pawn.Destroyed;
 
-        // 休眠功耗为零，单看 PowerOn 无法排除没有发电或储能的孤立电网。
-        internal bool HasConversionPower => this.GetComp<CompPowerTrader>() is
-            { PowerOn: true, PowerNet.HasActivePowerSource: true };
         internal float AvailablePna => this.GetComp<CompRefuelable>().Fuel;
 
         public override Vector3 PawnDrawOffset => Vector3.zero;
@@ -34,10 +31,8 @@ namespace SexSlaveCraft
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
-            // CompPowerTrader 在通电状态读档时会先套用额定功耗。必须等组件初始化结束，
-            // 再把空舱和单纯休眠恢复为待机用电。保留电网连接，供后续启动改造时判断供电。
-            var power = this.GetComp<CompPowerTrader>();
-            power.PowerOutput = -power.Props.idlePowerDraw;
+            power = GetComp<CompPowerTrader>();
+            UpdateLoad();
         }
 
         protected override void Tick()
@@ -47,6 +42,7 @@ namespace SexSlaveCraft
             // 搬运途中目标也会离开地图生成列表，不能用 !Spawned 清理，更不能清空搬运者的容器。
             if (selectedPawn != null && (selectedPawn.Destroyed || selectedPawn.Dead))
                 selectedPawn = null;
+            TickConversion();
         }
 
         // 与原版入舱名单保持相同的殖民地关系限制。SSC 主人仍列在菜单中，由 Admission 给出禁用原因。
@@ -60,7 +56,8 @@ namespace SexSlaveCraft
         /// </summary>
         private AcceptanceReport Admission(Pawn pawn)
         {
-            if (!Spawned || Faction != Faction.OfPlayer || innerContainer.Count != 0 || !IsCandidate(pawn))
+            if (!Spawned || Faction != Faction.OfPlayer || plan != null || releasing ||
+                innerContainer.Count != 0 || !IsCandidate(pawn))
                 return false;
             // 原版 CarryToBuilding 抱起目标后，目标的 Map 会变成 null。只认可同图搬运者
             // 当前实际抱着的角色，避免从其他建筑、运输容器或另一张地图直接取人。
@@ -145,7 +142,7 @@ namespace SexSlaveCraft
 
         private void Eject(Pawn pawn)
         {
-            if (!Spawned || pawn != Occupant) return;
+            if (!IsResting(pawn)) return;
             // 直接让容器从正面交互格开始寻找落点。若先 Remove 再放置，失败时会失去持有关系。
             // TryDrop 失败时人员仍在舱内休眠，玩家腾出空间后可以重试。
             if (!innerContainer.TryDrop(pawn, InteractionCell, Map, ThingPlaceMode.Near, out _))
@@ -157,9 +154,14 @@ namespace SexSlaveCraft
             // 基类提供舱内角色选择和组件命令（含 PNA 库存与自动补料开关）。
             // 以下命令捕获生成按钮时对应的人员，执行时复核，防止旧按钮作用于后来入舱的人。
             foreach (Gizmo gizmo in base.GetGizmos()) yield return gizmo;
-            if (!Spawned || Faction != Faction.OfPlayer) yield break;
+            if (!Spawned || Faction != Faction.OfPlayer || releasing) yield break;
             if (Occupant is Pawn occupant)
             {
+                if (plan != null)
+                {
+                    foreach (var command in ConversionCommands(plan, occupant)) yield return command;
+                    yield break;
+                }
                 if (IsResting(occupant))
                 {
                     yield return new Command_Action
@@ -181,6 +183,7 @@ namespace SexSlaveCraft
                     defaultLabel = "SSC_Pod_Eject".Translate(),
                     defaultDesc = "SSC_Pod_EjectDesc".Translate(occupant.LabelShortCap),
                     icon = ContentFinder<Texture2D>.Get("UI/Commands/PodEject"),
+                    groupable = false,
                     action = () => Eject(occupant)
                 };
             }
@@ -211,6 +214,8 @@ namespace SexSlaveCraft
             string info = base.GetInspectString();
             Pawn pawn = Occupant ?? selectedPawn;
             if (pawn == null) return info;
+            if (plan != null)
+                return (info.NullOrEmpty() ? "" : info + "\n") + ConversionStatus(pawn);
             string key = innerContainer.Count > 0 ? "SSC_Pod_Asleep" : "SSC_Pod_Waiting";
             return (info.NullOrEmpty() ? "" : info + "\n") + key.Translate(pawn.LabelShortCap);
         }

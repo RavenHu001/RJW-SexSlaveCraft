@@ -2,4 +2,6 @@
 <LanguageData>
   <SSC_DEV_CompleteSpecialization>DEV：當前特化 100%</SSC_DEV_CompleteSpecialization>
   <SSC_DEV_CompleteSpecialization_Desc>將當前已選擇的特化培養進度設為 100%，儲存本方向進度並立即同步普通培養狀態。不自動終極化，也不直接授予終極能力。</SSC_DEV_CompleteSpecialization_Desc>
+  <SSC_DEV_CompleteConversion>DEV：直接完成轉化</SSC_DEV_CompleteConversion>
+  <SSC_DEV_CompleteConversion_Desc>跳過剩餘工時，立即按正常流程彈出並結算目前的療程。斷電時也可使用。</SSC_DEV_CompleteConversion_Desc>
 </LanguageData>

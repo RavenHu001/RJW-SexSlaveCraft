@@ -13,10 +13,23 @@
   <SSC_Pod_Start>开始转化</SSC_Pod_Start>
   <SSC_Pod_OpenDesc>为休眠中的{0}选择转化项目，预览效果与所需的普通 PNA。</SSC_Pod_OpenDesc>
   <SSC_Pod_Powered>供电正常</SSC_Pod_Powered>
-  <SSC_Pod_NoPower>未供电</SSC_Pod_NoPower>
+  <SSC_Pod_NoPower>供电不足</SSC_Pod_NoPower>
   <SSC_Pod_Stock>库存 {0} PNA</SSC_Pod_Stock>
   <SSC_Pod_NotEnough>舱内的普通 PNA 不足。</SSC_Pod_NotEnough>
-  <SSC_Pod_PreviewOnly>目前仅可预览方案。</SSC_Pod_PreviewOnly>
+  <SSC_Pod_Changed>舱内人员或转化方案已变化，请重新选择。</SSC_Pod_Changed>
+  <SSC_Pod_View>查看转化方案</SSC_Pod_View>
+  <SSC_Pod_ViewDesc>查看{0}正在进行的转化项目和剩余时间。</SSC_Pod_ViewDesc>
+  <SSC_Pod_Running>转化中</SSC_Pod_Running>
+  <SSC_Pod_Paused>断电暂停</SSC_Pod_Paused>
+  <SSC_Pod_Progress>进度 {0}　剩余 {1}</SSC_Pod_Progress>
+  <SSC_Pod_Paid>已耗 {0} PNA</SSC_Pod_Paid>
+  <SSC_Pod_Abort>中止并弹出</SSC_Pod_Abort>
+  <SSC_Pod_AbortDesc>中止转化并将{0}弹出舱外。</SSC_Pod_AbortDesc>
+  <SSC_Pod_AbortConfirm>确定要中止转化并弹出{0}吗？\n\n所有转化项目都将作废，已消耗的 {1} 份普通 PNA 不会退还。出舱时催眠严重度仍将达到 100%。</SSC_Pod_AbortConfirm>
+  <SSC_Pod_Pending>等待弹出　{0}</SSC_Pod_Pending>
+  <SSC_Pod_Retry>重试弹出</SSC_Pod_Retry>
+  <SSC_Pod_RetryDesc>腾出舱门附近的空间后，再次尝试弹出{0}。</SSC_Pod_RetryDesc>
+  <SSC_Pod_Missing>项目已失效</SSC_Pod_Missing>
   <SSC_Pod_Prisoner>殖民地囚犯</SSC_Pod_Prisoner>
   <SSC_Pod_Slave>殖民地奴隶</SSC_Pod_Slave>
   <SSC_Pod_Colonist>殖民者</SSC_Pod_Colonist>

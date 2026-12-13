@@ -1,5 +1,6 @@
 // AI 辅助生成
 using System.Collections.Generic;
+using System.Linq;
 using Verse;
 
 namespace SexSlaveCraft
@@ -37,6 +38,16 @@ namespace SexSlaveCraft
         // 0 是固定价项目，只有 null 才表示未选。
         internal int? Tier(SSCConversionProjectDef project) =>
             selected.TryGetValue(project, out var selection) ? selection.Tier : null;
+
+        // 付款前整单复核。不能静默接受调价、改档、效果变化，或把旧窗口交给另一座舱。
+        internal bool Matches(Building_SSCConversionPod target, Pawn pawn)
+        {
+            var shown = Quote;
+            return pod == target && pawn == occupant && shown != null && IsCurrent &&
+                SSCConversionUtility.TryQuote(pawn, selected.Values, out var current, out _) &&
+                shown == Quote && IsCurrent && shown.PnaCost == current.PnaCost &&
+                shown.Items.SequenceEqual(current.Items);
+        }
 
         /// <summary>仅在操作项目时重新核价。清空最后一项时同样走空方案判定，避免留下上一轮的工时与后效。</summary>
         internal void Change(SSCConversionProjectDef project, int? tier)
