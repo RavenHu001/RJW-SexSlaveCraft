@@ -20,6 +20,15 @@ namespace SexSlaveCraft
     {
         private Pawn Occupant => innerContainer.Count == 0 ? null : innerContainer[0] as Pawn;
 
+        // 窗口绑定已入舱的人员。等待名单、当前地图选中的小人都不能代替容器里的本人。
+        internal bool IsResting(Pawn pawn) => Spawned && Faction == Faction.OfPlayer && !Working &&
+            pawn != null && ReferenceEquals(Occupant, pawn) && !pawn.Dead && !pawn.Destroyed;
+
+        // 休眠功耗为零，单看 PowerOn 无法排除没有发电或储能的孤立电网。
+        internal bool HasConversionPower => this.GetComp<CompPowerTrader>() is
+            { PowerOn: true, PowerNet.HasActivePowerSource: true };
+        internal float AvailablePna => this.GetComp<CompRefuelable>().Fuel;
+
         public override Vector3 PawnDrawOffset => Vector3.zero;
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
@@ -151,6 +160,22 @@ namespace SexSlaveCraft
             if (!Spawned || Faction != Faction.OfPlayer) yield break;
             if (Occupant is Pawn occupant)
             {
+                if (IsResting(occupant))
+                {
+                    yield return new Command_Action
+                    {
+                        defaultLabel = "SSC_Pod_Start".Translate(),
+                        defaultDesc = "SSC_Pod_OpenDesc".Translate(occupant.LabelShortCap),
+                        icon = def.uiIcon,
+                        // 多选建筑时每座舱有不同的受术者，不能合并执行。
+                        groupable = false,
+                        action = () =>
+                        {
+                            if (IsResting(occupant) && Map == Find.CurrentMap)
+                                Find.WindowStack.Add(new Dialog_SSCConversionPod(this, occupant));
+                        }
+                    };
+                }
                 yield return new Command_Action
                 {
                     defaultLabel = "SSC_Pod_Eject".Translate(),

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 只负责建筑师菜单分组。各建筑自行声明研究与 DLC 条件，未启用 Biotech 仍可建造其他设施。 -->
+  <DesignationCategoryDef>
+    <defName>SSC_Architect</defName>
+    <label>SexSlaveCraft</label>
+    <order>245</order>
+    <specialDesignatorClasses>
+      <li>Designator_Cancel</li>
+      <li>Designator_Deconstruct</li>
+    </specialDesignatorClasses>
+  </DesignationCategoryDef>
+</Defs>

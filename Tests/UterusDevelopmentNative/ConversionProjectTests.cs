@@ -126,6 +126,52 @@ internal static partial class Program
                 Require(p.guest.will == 4f && p.guest.resistance == 7f);
             });
 
+            Check("conversion draft replaces a tier, removes a project and cannot follow another occupant or personality", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                var need = GelUseNeed(p);
+                need.SetCorruption(.35f);
+                p.guest.will = 4f;
+                // 直接登记测试地图与所有权，绕开图形和电网初始化。用真实的 Building_Enterable 容器
+                // 区分“等待入舱”和“已经休眠”，无电无料也必须允许试选。
+                // 最小地图没有渲染资源和整图物品通知服务。只隔离通知，保留容器存取、持有关系和休眠查询。
+                foreach (string method in new[] { "NotifyAdded", "NotifyRemoved" })
+                    scope.Patch(AccessTools.Method(typeof(ThingOwner), method, new[] { typeof(Thing) }),
+                        prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+                var pod = new Building_SSCConversionPod { def = Bare<ThingDef>() };
+                // 完整宿主还装有手术分区的玩家阵营入口，按当前实际返回值给舱体设置所有权。
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(pod, Faction.OfPlayer);
+                AccessTools.Field(typeof(Thing), "mapIndexOrState").SetValue(pod, (sbyte)0);
+                pod.SelectedPawn = p;
+                Require(!pod.IsResting(p));
+                pod.SelectedPawn = null;
+                Require(pod.innerContainer.TryAdd(p), "The container must accept the test occupant.");
+                Require(p.Suspended, "A held occupant must be suspended.");
+                Require(pod.IsResting(p), "An occupied idle player pod must allow a preview.");
+                var draft = new SSCConversionDraft(pod, p);
+                draft.Change(will.Project, 0);
+                draft.Change(induction.Project, 1);
+                draft.Change(induction.Project, 3);
+                Require(draft.Count == 2 && draft.Tier(will.Project) == 0 && draft.Quote.PnaCost == 20);
+                draft.Change(will.Project, null);
+                Require(draft.Count == 1 && draft.Quote.Items.Single().After == 1f &&
+                        draft.Quote.PnaCost == 15 && draft.Quote.WorkTicks == 6 * GenDate.TicksPerHour);
+                Near(.35f, need.CurLevel);
+                Require(p.guest.will == 4f);
+
+                var other = Member(GuestStatus.Prisoner);
+                other.guest.will = 4f;
+                Require(pod.innerContainer.Remove(p) && pod.innerContainer.TryAdd(other));
+                draft.Change(will.Project, 0);
+                Require(!draft.IsCurrent && draft.Quote == null && draft.Tier(will.Project) == null);
+                var next = new SSCConversionDraft(pod, other);
+                Require(next.IsCurrent && next.Count == 0);
+                Require(SSCPersonalityRuntimeUtility.TryBeginMutation(other, out var mutation));
+                mutation.Dispose();
+                next.Change(will.Project, 0);
+                Require(!next.IsCurrent && next.Quote == null && next.Count == 0);
+            });
+
             Check("conversion rejects a full treatment if the subject becomes a master", () =>
             {
                 var p = Member(GuestStatus.Prisoner);

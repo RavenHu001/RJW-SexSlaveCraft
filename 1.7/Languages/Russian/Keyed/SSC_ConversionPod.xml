@@ -9,4 +9,32 @@
   <SSC_Pod_NoCandidates>Нет подходящих людей</SSC_Pod_NoCandidates>
   <SSC_Pod_AlreadyAssigned>Для {0} уже выбрана другая капсула.</SSC_Pod_AlreadyAssigned>
   <SSC_Pod_Blocked>Рядом с капсулой нет места для выхода.</SSC_Pod_Blocked>
+
+  <SSC_Pod_Start>Начать</SSC_Pod_Start>
+  <SSC_Pod_OpenDesc>Выберите процедуры для {0} и оцените их результаты и расход обычного PNA.</SSC_Pod_OpenDesc>
+  <SSC_Pod_Powered>Питание есть</SSC_Pod_Powered>
+  <SSC_Pod_NoPower>Нет питания</SSC_Pod_NoPower>
+  <SSC_Pod_Stock>Запас: {0} PNA</SSC_Pod_Stock>
+  <SSC_Pod_NotEnough>В капсуле недостаточно обычного PNA.</SSC_Pod_NotEnough>
+  <SSC_Pod_PreviewOnly>Пока доступен только предварительный просмотр.</SSC_Pod_PreviewOnly>
+  <SSC_Pod_Prisoner>Заключённый</SSC_Pod_Prisoner>
+  <SSC_Pod_Slave>Раб</SSC_Pod_Slave>
+  <SSC_Pod_Colonist>Поселенец</SSC_Pod_Colonist>
+  <SSC_Pod_State>Показатель</SSC_Pod_State>
+  <SSC_Pod_Now>Сейчас</SSC_Pod_Now>
+  <SSC_Pod_After>Итог</SSC_Pod_After>
+  <SSC_Pod_Corruption>Развращение</SSC_Pod_Corruption>
+  <SSC_Pod_Loyalty>Верность</SSC_Pod_Loyalty>
+  <SSC_Pod_Will>Воля</SSC_Pod_Will>
+  <SSC_Pod_Resistance>Сопротивление</SSC_Pod_Resistance>
+  <SSC_Pod_Hypnosis>Гипноз при выходе</SSC_Pod_Hypnosis>
+  <SSC_Pod_Effects>Последствия</SSC_Pod_Effects>
+  <SSC_Pod_Mild>Лёгкие</SSC_Pod_Mild>
+  <SSC_Pod_Moderate>Умеренные</SSC_Pod_Moderate>
+  <SSC_Pod_Severe>Тяжёлые</SSC_Pod_Severe>
+  <SSC_Pod_Hours>{0} ч</SSC_Pod_Hours>
+  <SSC_Pod_Mental>Базовое воздействие на психику</SSC_Pod_Mental>
+  <SSC_Pod_Count>Выбрано: {0}</SSC_Pod_Count>
+  <SSC_Pod_Cost>Расход: {0} PNA</SSC_Pod_Cost>
+  <SSC_Pod_Work>Время в капсуле: {0}</SSC_Pod_Work>
 </LanguageData>

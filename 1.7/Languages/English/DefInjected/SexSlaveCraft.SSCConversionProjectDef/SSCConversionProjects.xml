@@ -2,7 +2,7 @@
 <LanguageData>
   <SSC_Conversion_Corruption.label>Induce depravity</SSC_Conversion_Corruption.label>
   <SSC_Conversion_Corruption.description>Increase depravity by the selected amount, up to 100%.</SSC_Conversion_Corruption.description>
-  <SSC_Conversion_Loyalty.label>Break unwavering loyalty</SSC_Conversion_Loyalty.label>
+  <SSC_Conversion_Loyalty.label>Clear unwavering loyalty</SSC_Conversion_Loyalty.label>
   <SSC_Conversion_Loyalty.description>Remove unwavering loyalty without changing the subject’s status, will or resistance.</SSC_Conversion_Loyalty.description>
   <SSC_Conversion_Will.label>Clear will</SSC_Conversion_Will.label>
   <SSC_Conversion_Will.description>Reduce current will to zero.</SSC_Conversion_Will.description>

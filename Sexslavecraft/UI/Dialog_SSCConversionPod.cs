@@ -1,0 +1,351 @@
+// AI 辅助生成
+using System;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using static SexSlaveCraft.SSCTrainingWindowTheme;
+
+namespace SexSlaveCraft
+{
+    /// <summary>单舱多选预览。左侧只看受术者与出舱结果，右侧选择项目，底栏保留总价和工时。</summary>
+    internal sealed class Dialog_SSCConversionPod : Window
+    {
+        // 窗口沿用调教管理的底色。玫紫色只标出玩家的选择和实际变化，铜色保留给费用及后效。
+        private static readonly Color Accent = CorruptionAccent(1, 1);
+        private static readonly Color Highlight = Color.Lerp(SettingsPanelColor, SelectedColor, .62f);
+        private static readonly Color ActiveButton = Color.Lerp(SelectedColor, Accent, .14f);
+        // 状态表和不可选项目仍是需要阅读的信息。禁用状态另有横杠、暗底和悬浮提示。
+        private static readonly Color BodyInk = Color.Lerp(SecondaryText, PrimaryText, .68f);
+        private static readonly Color MutedInk = Color.Lerp(DisabledText, SecondaryText, .8f);
+        private static readonly Color Gold = Color.Lerp(CopperColor, PrimaryText, .55f);
+        private static readonly Color Online = new(.63f, .83f, .74f);
+        private const float TierHeight = 54f;
+        private const float ButtonPadding = 4f;
+        private readonly Building_SSCConversionPod pod;
+        private readonly Pawn pawn;
+        private readonly SSCConversionDraft draft;
+        private readonly ProjectRow[] rows;
+        private readonly bool powered;
+        private readonly int stock;
+        private Vector2 scroll;
+
+        /// <summary>
+        /// 保留所有档位及其禁用原因。过滤掉重复收益档位会使剩余按钮的序号偏移，
+        /// 例如恶堕率 65% 时仍应看到四档，但只有前两档可点。
+        /// </summary>
+        private sealed class ProjectRow
+        {
+            internal readonly SSCConversionProjectDef Def;
+            internal readonly (SSCConversionSelection Selection, SSCConversionPreview Preview, string ReasonKey)[] Options;
+            internal readonly int? DefaultTier;
+            internal readonly bool HasTiers;
+            internal ProjectRow(Pawn pawn, SSCConversionProjectDef def)
+            {
+                Def = def;
+                HasTiers = def.tiers?.Count > 0 && def.ConfigurationError() == null;
+                Options = SSCConversionUtility.GetOptions(pawn, def).ToArray();
+                // 点击整行时采用首个可用档，直接点档位时则使用所点的档位。
+                // 固定价选项的 0 是有效值，只有整行都不可用时 DefaultTier 才为 null。
+                foreach (var option in Options)
+                {
+                    if (option.ReasonKey != null) continue;
+                    DefaultTier = option.Selection.Tier;
+                    break;
+                }
+            }
+
+            internal int DisplayCost(int? selected)
+            {
+                // 未勾选时展示勾选本行的价格，不计入底栏。禁用选项没有有效报价，
+                // 固定项目显示 XML 原价，分档项目显示首档价，不能读取默认 Preview 的零值。
+                if (!DefaultTier.HasValue) return HasTiers ? Def.tiers[0].pnaCost : Def.pnaCost;
+                int tier = selected ?? DefaultTier.Value;
+                return Options[HasTiers ? tier - 1 : 0].Preview.PnaCost;
+            }
+        }
+
+        /// <summary>
+        /// 开窗时暂停游戏，电网、库存和各档资格只读一次，避免每次重绘都遍历电网或重新报价。
+        /// 只有勾选、撤选、改档才刷新合计。以后启动实际疗程时仍须由舱体重新核验，不能据此扣料。
+        /// </summary>
+        internal Dialog_SSCConversionPod(Building_SSCConversionPod pod, Pawn pawn)
+        {
+            this.pod = pod;
+            this.pawn = pawn;
+            draft = new SSCConversionDraft(pod, pawn);
+            powered = pod.HasConversionPower;
+            stock = Mathf.FloorToInt(pod.AvailablePna);
+            rows = DefDatabase<SSCConversionProjectDef>.AllDefsListForReading
+                .OrderBy(def => def.displayOrder).ThenBy(def => def.defName, StringComparer.Ordinal)
+                .Select(def => new ProjectRow(pawn, def)).ToArray();
+            forcePause = true;
+            absorbInputAroundWindow = true;
+            closeOnCancel = true;
+            closeOnAccept = false;
+            doCloseX = true;
+        }
+
+        public override Vector2 InitialSize => new(Mathf.Min(990f, UI.screenWidth - 24f),
+            Mathf.Min(550f, UI.screenHeight - 24f));
+
+        public override void DoWindowContents(Rect rect)
+        {
+            // 不跟随地图选择，不在失效后用当前舱内人员重建草稿。
+            if (Scribe.mode != LoadSaveMode.Inactive || Find.CurrentMap != draft.OriginalMap || !draft.IsCurrent)
+            {
+                Close(false);
+                return;
+            }
+
+            var font = Text.Font;
+            var anchor = Text.Anchor;
+            bool wrap = Text.WordWrap;
+            try
+            {
+                Text.Font = GameFont.Medium;
+                Text.WordWrap = false;
+                Widgets.DrawBoxSolid(rect, WindowColor);
+                DrawHeader(new Rect(0, 0, rect.width, 46));
+                var area = new Rect(0, 48, rect.width, rect.height - 110);
+                float left = Mathf.Floor(area.width * .39f);
+                // 先处理右侧本次点击，再让角色对照和底栏读取同一份新报价。
+                DrawProjects(new Rect(left + 12, area.y, area.width - left - 12, area.height));
+                DrawSubject(new Rect(0, area.y, left, area.height));
+                DrawFooter(new Rect(0, rect.height - 56, rect.width, 56));
+            }
+            finally
+            {
+                Text.Font = font;
+                Text.Anchor = anchor;
+                Text.WordWrap = wrap;
+            }
+        }
+
+        private static void Label(Rect rect, string text, Color color, TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            var font = Text.Font;
+            var anchor = Text.Anchor;
+            try
+            {
+                Text.Anchor = align;
+                // 窄屏、长人名或译文放不下时只缩小这一项，按实际使用的字体截断并保留全文提示。
+                string shown = text;
+                if (Text.LineHeight > rect.height || Text.CalcSize(text).x > rect.width)
+                {
+                    Text.Font = GameFont.Small;
+                    shown = text.Truncate(rect.width);
+                }
+                using (new TextTint(color)) Widgets.Label(rect, shown);
+                if (shown != text) TooltipHandler.TipRegion(rect, text);
+            }
+            finally
+            {
+                Text.Font = font;
+                Text.Anchor = anchor;
+            }
+        }
+
+        private void DrawHeader(Rect rect)
+        {
+            float right = rect.xMax - 22;
+            float slot = Mathf.Min(196, rect.width * .255f);
+            float divider = right - slot;
+            Label(new Rect(14, 0, divider - slot - 20, rect.height), pod.def.LabelCap, PrimaryText);
+            string power = (powered ? "SSC_Pod_Powered" : "SSC_Pod_NoPower").Translate();
+            float span = Mathf.Min(slot - 32, Text.CalcSize(power).x + 2);
+            Widgets.DrawBoxSolid(new Rect(divider - span - 32, 20, 7, 7), powered ? Online : Gold);
+            Label(new Rect(divider - span - 16, 0, span, rect.height), power, BodyInk, TextAnchor.MiddleRight);
+            Widgets.DrawBoxSolid(new Rect(divider, 14, 1, 18), DividerColor);
+            Label(new Rect(divider + 16, 0, slot - 16, rect.height), "SSC_Pod_Stock".Translate(stock), PrimaryText);
+        }
+
+        private void DrawSubject(Rect panel)
+        {
+            Widgets.DrawBoxSolid(panel, PanelColor);
+            Rect r = panel.ContractedBy(14);
+            float row = r.height / 10f;
+            float side = row * 2.4f;
+            Rect portrait = new(r.x, r.y, side, side);
+            Widgets.DrawBoxSolidWithOutline(portrait, ControlColor, DividerColor, 1);
+            GUI.DrawTexture(portrait, PortraitsCache.Get(pawn, new Vector2(128, 128), Rot4.South, cameraZoom: 1.5f));
+            float x = portrait.xMax + 12;
+            Label(new Rect(x, r.y, r.xMax - x, side / 2), pawn.LabelShortCap, PrimaryText, TextAnchor.LowerLeft);
+            string status = pawn.IsPrisonerOfColony ? "SSC_Pod_Prisoner" :
+                pawn.IsSlaveOfColony ? "SSC_Pod_Slave" : "SSC_Pod_Colonist";
+            Label(new Rect(x, r.y + side / 2, r.xMax - x, side / 2), status.Translate(), BodyInk);
+
+            float y = r.y + 2.6f * row;
+            void Compare(string title, string before, string after, bool heading = false)
+            {
+                bool changed = !heading && before != after;
+                Color ink = heading ? Gold : changed ? PrimaryText : BodyInk;
+                Label(new Rect(r.x, y, r.width * .42f, row), title, heading ? ink : BodyInk);
+                Label(new Rect(r.x + r.width * .42f, y, r.width * .22f, row), before, ink, TextAnchor.MiddleCenter);
+                if (changed)
+                    Label(new Rect(r.x + r.width * .64f, y, r.width * .09f, row), "→", Accent, TextAnchor.MiddleCenter);
+                Label(new Rect(r.x + r.width * .73f, y, r.width * .27f, row), after,
+                    changed ? Accent : ink, TextAnchor.MiddleRight);
+                y += row;
+            }
+            Compare("SSC_Pod_State".Translate(), "SSC_Pod_Now".Translate(), "SSC_Pod_After".Translate(), true);
+            Widgets.DrawBoxSolid(new Rect(r.x, y, r.width, 1), DividerColor);
+            // 未选项目沿用当前值。已选项目同时使用报价里的前、后值，避免重复实现封顶和资格规则。
+            // 未初始化的意志、抵抗和缺失的需求显示空值，不能把不可用选项的默认 Preview 当作 0。
+            void Metric(SSCConversionMeasure measure, string key, float? value)
+            {
+                float? result = value;
+                if (draft.Quote != null)
+                    foreach (var item in draft.Quote.Items)
+                        if (item.Measure == measure) { value = item.Before; result = item.After; break; }
+                Compare(key.Translate(), Format(measure, value), Format(measure, result));
+            }
+            Metric(SSCConversionMeasure.Corruption, "SSC_Pod_Corruption", pawn.needs?.TryGetNeed<Need_Corruption>()?.CurLevel);
+            Metric(SSCConversionMeasure.Unwavering, "SSC_Pod_Loyalty",
+                pawn.guest == null || !(pawn.IsSlaveOfColony || pawn.IsPrisonerOfColony) || pawn.IsSubhuman
+                    ? null : pawn.guest.Recruitable ? 0f : 1f);
+            Metric(SSCConversionMeasure.Will, "SSC_Pod_Will", pawn.guest?.will);
+            Metric(SSCConversionMeasure.Resistance, "SSC_Pod_Resistance", pawn.guest?.resistance);
+
+            y += row * .2f;
+            Widgets.DrawBoxSolid(new Rect(r.x, y, r.width, 1), DividerColor);
+            y += row * .2f;
+            var quote = draft.Quote;
+            Label(new Rect(r.x, y, r.width * .7f, row), "SSC_Pod_Hypnosis".Translate(), BodyInk);
+            Label(new Rect(r.x + r.width * .7f, y, r.width * .3f, row), quote?.Hypnosis.ToStringPercent() ?? "—",
+                quote == null ? MutedInk : Accent, TextAnchor.MiddleRight);
+            Label(new Rect(r.x, y + row, r.width * .45f, row), "SSC_Pod_Effects".Translate(), BodyInk);
+            string effects = quote == null ? "—" : ("SSC_Pod_" + quote.Aftereffect).Translate() + " · " + Hours(quote.RecoveryTicks);
+            Label(new Rect(r.x + r.width * .45f, y + row, r.width * .55f, row), effects,
+                quote == null ? MutedInk : Gold, TextAnchor.MiddleRight);
+        }
+
+        private static string Format(SSCConversionMeasure measure, float? value)
+        {
+            if (value is not float v || !float.IsFinite(v) || v < 0) return "—";
+            return measure switch
+            {
+                SSCConversionMeasure.Unwavering => (v > 0 ? "Yes" : "No").Translate(),
+                SSCConversionMeasure.Corruption => v.ToStringPercent(),
+                _ => v.ToString("0.0")
+            };
+        }
+
+        private static string Hours(int ticks) => "SSC_Pod_Hours".Translate(ticks / GenDate.TicksPerHour);
+
+        private void DrawProjects(Rect rect)
+        {
+            Widgets.DrawBoxSolid(rect, WindowColor);
+            Widgets.DrawBoxSolid(new Rect(rect.x, rect.y, rect.width, 40), HeaderColor);
+            Label(new Rect(rect.x + 14, rect.y, rect.width * .65f, 40), "SSC_Pod_Mental".Translate(), PrimaryText);
+            Label(new Rect(rect.x + rect.width * .66f, rect.y, rect.width * .34f - 12, 40),
+                "SSC_Pod_Count".Translate(draft.Count), draft.Count == 0 ? BodyInk : Accent, TextAnchor.MiddleRight);
+
+            // 仅项目区滚动，低分辨率下切换档位时仍能看到左侧结果和底栏合计。
+            Rect viewport = new(rect.x, rect.y + 42, rect.width, rect.height - 42);
+            float tierHeight = 0;
+            foreach (var row in rows) if (row.HasTiers) tierHeight += TierHeight;
+            float height = Mathf.Max(46, (viewport.height - tierHeight) / Mathf.Max(1, rows.Length));
+            float total = rows.Length * height + tierHeight;
+            float width = viewport.width - (total > viewport.height ? 18 : 0);
+            Widgets.BeginScrollView(viewport, ref scroll, new Rect(0, 0, width, total));
+            try
+            {
+                float y = 0;
+                foreach (var row in rows)
+                {
+                    float h = height + (row.HasTiers ? TierHeight : 0);
+                    DrawRow(new Rect(0, y, width, h - 2), row);
+                    y += h;
+                }
+            }
+            finally { Widgets.EndScrollView(); }
+        }
+
+        private void DrawRow(Rect rect, ProjectRow row)
+        {
+            int? selected = draft.Tier(row.Def);
+            bool enabled = row.DefaultTier.HasValue;
+            Widgets.DrawBoxSolid(rect, selected.HasValue ? Highlight : enabled ? SettingsPanelColor : ControlColor);
+            if (selected.HasValue) Widgets.DrawBoxSolid(new Rect(rect.x, rect.y, 3, rect.height), Accent);
+            Rect toggle = new(rect.x, rect.y, rect.width, rect.height - (row.HasTiers ? TierHeight : 0));
+            // 空框可选，勾表示已选，横杠表示不可用。用同一套几何标记避免把未选误读成错误。
+            Rect mark = new(rect.x + 15, Mathf.Floor(toggle.center.y) - 8, 16, 16);
+            Widgets.DrawBoxSolidWithOutline(mark, selected.HasValue ? Accent : WindowColor,
+                selected.HasValue ? Accent : enabled ? SecondaryText : DividerColor, 1);
+            if (selected.HasValue)
+            {
+                var corner = new Vector2(mark.x + 7, mark.y + 11);
+                Widgets.DrawLine(new Vector2(mark.x + 3, mark.y + 7), corner, WindowColor, 2);
+                Widgets.DrawLine(corner, new Vector2(mark.x + 13, mark.y + 4), WindowColor, 2);
+            }
+            else if (!enabled) Widgets.DrawBoxSolid(new Rect(mark.x + 4, mark.y + 7, 8, 2), DisabledText);
+            Label(new Rect(43, rect.y, rect.width - 166, toggle.height), row.Def.LabelCap,
+                enabled ? PrimaryText : MutedInk);
+            Label(new Rect(rect.xMax - 116, rect.y, 104, toggle.height), row.DisplayCost(selected) + " PNA",
+                selected.HasValue ? Gold : enabled ? BodyInk : MutedInk, TextAnchor.MiddleRight);
+            if (enabled)
+            {
+                Widgets.DrawHighlightIfMouseover(toggle);
+                if (Widgets.ButtonInvisible(toggle))
+                    draft.Change(row.Def, selected.HasValue ? null : row.DefaultTier);
+            }
+            else TooltipHandler.TipRegion(toggle, row.Options[0].ReasonKey.Translate());
+
+            // 整行按钮只占上半行，档位有独立的点击区域，避免一次点击先撤选又选中。
+            if (!row.HasTiers) return;
+            float width = (rect.width - 50) / row.Options.Length;
+            foreach (var option in row.Options)
+            {
+                int level = option.Selection.Tier;
+                Rect button = new(43 + (level - 1) * width, rect.yMax - 50, width - 6, 40);
+                // 正常宽度同时显示档号和增量。窄窗口优先保证增量可读。
+                string amount = "+" + row.Def.tiers[level - 1].amount.ToStringPercent();
+                string number = level switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", _ => level.ToString() };
+                string label = number + "  " + amount;
+                if (Text.CalcSize(label).x > button.width - 2 * ButtonPadding) label = amount;
+                if (PanelButton(button, label, option.ReasonKey == null, selected == level))
+                    draft.Change(row.Def, level);
+                TooltipHandler.TipRegion(button, option.ReasonKey == null
+                    ? option.Preview.PnaCost + " PNA" : option.ReasonKey.Translate().ToString());
+            }
+        }
+
+        // 只替换本窗口的按钮外观。禁用时不注册点击区域，仍由外层显示档位或启动受限的原因。
+        private static bool PanelButton(Rect rect, string text, bool enabled, bool selected = false)
+        {
+            bool active = enabled && GUI.enabled;
+            bool hover = active && Mouse.IsOver(rect);
+            Color fill = selected ? ActiveButton : hover ? SelectedColor : active ? HeaderColor : ControlColor;
+            Color edge = selected ? Accent : hover ? ProgressNext : DividerColor;
+            Widgets.DrawBoxSolidWithOutline(rect, fill, edge, selected ? 2 : 1);
+            Label(new Rect(rect.x + ButtonPadding, rect.y, rect.width - 2 * ButtonPadding, rect.height),
+                text, active ? PrimaryText : MutedInk, TextAnchor.MiddleCenter);
+            return active && Widgets.ButtonInvisible(rect);
+        }
+
+        private void DrawFooter(Rect rect)
+        {
+            Widgets.DrawBoxSolid(rect, ControlColor);
+            var quote = draft.Quote;
+            float button = Mathf.Min(172, rect.width * .2f);
+            Rect start = new(rect.xMax - button - 10, rect.y + 8, button, 40);
+            Rect cancel = new(start.x - button - 8, start.y, button, 40);
+            string cost = "SSC_Pod_Cost".Translate(quote?.PnaCost.ToString() ?? "—");
+            float width = Mathf.Min(Text.CalcSize(cost).x + 4, (cancel.x - 54) * .5f);
+            Label(new Rect(14, rect.y, width, rect.height), cost,
+                quote == null ? BodyInk : quote.PnaCost > stock ? Accent : Gold);
+            Widgets.DrawBoxSolid(new Rect(width + 30, rect.center.y - 9, 1, 18), DividerColor);
+            Label(new Rect(width + 46, rect.y, cancel.x - width - 54, rect.height),
+                "SSC_Pod_Work".Translate(quote == null ? "—" : Hours(quote.WorkTicks)),
+                quote == null ? BodyInk : PrimaryText);
+            if (PanelButton(cancel, "Cancel".Translate(), true)) Close();
+
+            // 第 3 步仅允许编辑与预览。后续由舱体接管最终校验、扣料与建立疗程，窗口不写入项目。
+            string reason = draft.ReasonKey ?? (!powered ? "SSC_Pod_NoPower" :
+                stock < quote.PnaCost ? "SSC_Pod_NotEnough" : "SSC_Pod_PreviewOnly");
+            PanelButton(start, "SSC_Pod_Start".Translate(), false);
+            TooltipHandler.TipRegion(start, reason.Translate());
+        }
+    }
+}

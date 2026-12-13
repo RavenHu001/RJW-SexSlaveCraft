@@ -6,8 +6,8 @@
     <description>A sealed upright pod fitted with six depravity crystals. It can keep one person in suspended animation indefinitely, even without external power.</description>
     <thingClass>SexSlaveCraft.Building_SSCConversionPod</thingClass>
     <techLevel>Spacer</techLevel>
-    <designationCategory>Biotech</designationCategory>
-    <uiOrder>2101</uiOrder>
+    <designationCategory>SSC_Architect</designationCategory>
+    <uiOrder>80</uiOrder>
     <researchPrerequisites><li>SSC_RES_CorruptionCrystalPrecisionControl</li></researchPrerequisites>
     <size>(1,1)</size>
     <passability>Impassable</passability>

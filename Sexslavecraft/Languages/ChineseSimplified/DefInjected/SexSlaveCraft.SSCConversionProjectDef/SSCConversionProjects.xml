@@ -2,7 +2,7 @@
 <LanguageData>
   <SSC_Conversion_Corruption.label>恶堕诱导</SSC_Conversion_Corruption.label>
   <SSC_Conversion_Corruption.description>按所选档位提高恶堕率，最高达到 100%。</SSC_Conversion_Corruption.description>
-  <SSC_Conversion_Loyalty.label>忠诚瓦解</SSC_Conversion_Loyalty.label>
+  <SSC_Conversion_Loyalty.label>死忠清除</SSC_Conversion_Loyalty.label>
   <SSC_Conversion_Loyalty.description>解除死忠，保留当前身份、意志和抵抗。</SSC_Conversion_Loyalty.description>
   <SSC_Conversion_Will.label>意志清除</SSC_Conversion_Will.label>
   <SSC_Conversion_Will.description>将当前意志降至零。</SSC_Conversion_Will.description>

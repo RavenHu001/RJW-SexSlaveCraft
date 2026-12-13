@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-13，转化舱[第 3 步预览](../Docs/Design/淫堕转化舱设计.md#ssc-pod-checks)在[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)新增 1 项默认 Core，验证草稿改档、撤选、换人和人格替换。1.7.5028 rev893 隔离构建通过，`--corruption-gel` 93／93，完整原生宿主 789／789（含专项）。维护者复测建造分类和多选预览窗口未发现问题。实际疗程尚未接入，未运行整仓门禁。
+
 2026-12-12，1.7 [淫堕转化舱项目](UterusDevelopmentNative/ConversionProjectTests.cs)新增 6 项默认 Core，覆盖四项改造的报价、准入、人格变更和出舱写入。复查修订后的隔离候选通过 `--corruption-gel` **92／92** 及包含该分区的完整原生宿主 **788／788**。[实施范围](../Docs/Design/淫堕转化舱设计.md#ssc-pod-checks)仅到首批第 2 步，未实机验收或运行整仓门禁。
 
 [SSC 2.5.5 开发版分批验证](../Docs/Releases/2.5.5/2.5.5版本验证.md)区分书籍、结晶、衰减、仪式与无主修复的受测候选。下列原生宿主结果只覆盖各自范围，2.5.5 整仓门禁尚未执行。

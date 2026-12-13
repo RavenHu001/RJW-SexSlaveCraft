@@ -22,7 +22,7 @@
   <!-- 以下三项使用固定价格，省略 tiers。解除死忠与清除抵抗可独立选择，也可同选。 -->
   <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>SSC_Conversion_Loyalty</defName>
-    <label>Break unwavering loyalty</label>
+    <label>Clear unwavering loyalty</label>
     <description>Remove unwavering loyalty without changing the subject’s status, will or resistance.</description>
     <category>Mental</category>
     <researchPrerequisite>SSC_RES_CorruptionCrystalPrecisionControl</researchPrerequisite>

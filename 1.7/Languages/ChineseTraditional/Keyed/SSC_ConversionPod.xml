@@ -9,4 +9,32 @@
   <SSC_Pod_NoCandidates>沒有可入艙的人員</SSC_Pod_NoCandidates>
   <SSC_Pod_AlreadyAssigned>{0}已被指派到另一座轉化艙。</SSC_Pod_AlreadyAssigned>
   <SSC_Pod_Blocked>艙門附近沒有可供人員離艙的空間。</SSC_Pod_Blocked>
+
+  <SSC_Pod_Start>開始轉化</SSC_Pod_Start>
+  <SSC_Pod_OpenDesc>為休眠中的{0}選擇轉化項目，預覽效果與所需的普通 PNA。</SSC_Pod_OpenDesc>
+  <SSC_Pod_Powered>供電正常</SSC_Pod_Powered>
+  <SSC_Pod_NoPower>未供電</SSC_Pod_NoPower>
+  <SSC_Pod_Stock>庫存 {0} PNA</SSC_Pod_Stock>
+  <SSC_Pod_NotEnough>艙內的普通 PNA 不足。</SSC_Pod_NotEnough>
+  <SSC_Pod_PreviewOnly>目前僅可預覽方案。</SSC_Pod_PreviewOnly>
+  <SSC_Pod_Prisoner>殖民地囚犯</SSC_Pod_Prisoner>
+  <SSC_Pod_Slave>殖民地奴隸</SSC_Pod_Slave>
+  <SSC_Pod_Colonist>殖民者</SSC_Pod_Colonist>
+  <SSC_Pod_State>狀態</SSC_Pod_State>
+  <SSC_Pod_Now>目前</SSC_Pod_Now>
+  <SSC_Pod_After>轉化後</SSC_Pod_After>
+  <SSC_Pod_Corruption>惡墮率</SSC_Pod_Corruption>
+  <SSC_Pod_Loyalty>死忠</SSC_Pod_Loyalty>
+  <SSC_Pod_Will>意志</SSC_Pod_Will>
+  <SSC_Pod_Resistance>抵抗</SSC_Pod_Resistance>
+  <SSC_Pod_Hypnosis>出艙催眠</SSC_Pod_Hypnosis>
+  <SSC_Pod_Effects>後遺症</SSC_Pod_Effects>
+  <SSC_Pod_Mild>輕度</SSC_Pod_Mild>
+  <SSC_Pod_Moderate>中度</SSC_Pod_Moderate>
+  <SSC_Pod_Severe>重度</SSC_Pod_Severe>
+  <SSC_Pod_Hours>{0} 小時</SSC_Pod_Hours>
+  <SSC_Pod_Mental>基礎精神干涉</SSC_Pod_Mental>
+  <SSC_Pod_Count>已選 {0} 項</SSC_Pod_Count>
+  <SSC_Pod_Cost>消耗 {0} PNA</SSC_Pod_Cost>
+  <SSC_Pod_Work>佔艙 {0}</SSC_Pod_Work>
 </LanguageData>

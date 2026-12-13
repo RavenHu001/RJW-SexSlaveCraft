@@ -1,0 +1,58 @@
+// AI 辅助生成
+using System.Collections.Generic;
+using Verse;
+
+namespace SexSlaveCraft
+{
+    /// <summary>仅由本次开窗持有。切换档位替换原选择，关闭时不向舱体或角色保存任何数据。</summary>
+    internal sealed class SSCConversionDraft
+    {
+        private readonly Building_SSCConversionPod pod;
+        private readonly Pawn occupant;
+        private readonly SSCConversionSubject original;
+        // 一个项目只保留一个档位。这里不缓存累计价格，所有合计随完整报价一起替换。
+        private readonly Dictionary<SSCConversionProjectDef, SSCConversionSelection> selected = new();
+
+        internal Map OriginalMap { get; }
+        internal SSCConversionQuote Quote { get; private set; }
+        internal string ReasonKey { get; private set; } = "SSC_Conversion_Empty";
+        internal int Count => selected.Count;
+
+        /// <summary>
+        /// 必须先于选项查询捕获原舱、地图和受术者。原版 SelectedPawn 是待入舱者，
+        /// 人员进入容器后便会清空，不能用它判断谁拥有这份草稿。
+        /// </summary>
+        internal SSCConversionDraft(Building_SSCConversionPod pod, Pawn occupant)
+        {
+            this.pod = pod;
+            this.occupant = occupant;
+            OriginalMap = pod.Map;
+            original = new SSCConversionSubject(occupant);
+        }
+
+        // 同一个 Pawn 仍在原舱也可能已经换过人格或需求对象；反过来，原角色也可能已经出舱。
+        // 两组凭据都必须成立。缺电、缺料只影响启动，不阻止查看或试选。
+        internal bool IsCurrent => pod.Map == OriginalMap && pod.IsResting(occupant) && original.IsCurrent(occupant);
+
+        // 0 是固定价项目，只有 null 才表示未选。
+        internal int? Tier(SSCConversionProjectDef project) =>
+            selected.TryGetValue(project, out var selection) ? selection.Tier : null;
+
+        /// <summary>仅在操作项目时重新核价。清空最后一项时同样走空方案判定，避免留下上一轮的工时与后效。</summary>
+        internal void Change(SSCConversionProjectDef project, int? tier)
+        {
+            // 先撤掉上一次报价。即便新人员的项目和数值完全相同，也不能沿用此窗口的选择。
+            Quote = null;
+            ReasonKey = "SSC_Conversion_Ineligible";
+            if (!IsCurrent) return;
+            if (tier.HasValue) selected[project] = new SSCConversionSelection(project, tier.Value);
+            else selected.Remove(project);
+
+            SSCConversionUtility.TryQuote(occupant, selected.Values, out var quote, out var reason);
+            // 报价中的项目查询可能经过其他模组的回调。即使新报价自身有效，也要再核对开窗时的舱位。
+            if (!IsCurrent) return;
+            Quote = quote;
+            ReasonKey = reason;
+        }
+    }
+}

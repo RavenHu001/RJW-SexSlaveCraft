@@ -2,7 +2,7 @@
 <LanguageData>
   <SSC_Conversion_Corruption.label>Усиление развращения</SSC_Conversion_Corruption.label>
   <SSC_Conversion_Corruption.description>Повышает уровень развращения на выбранную величину, но не выше 100%.</SSC_Conversion_Corruption.description>
-  <SSC_Conversion_Loyalty.label>Подавление преданности</SSC_Conversion_Loyalty.label>
+  <SSC_Conversion_Loyalty.label>Устранение непоколебимой преданности</SSC_Conversion_Loyalty.label>
   <SSC_Conversion_Loyalty.description>Устраняет непоколебимую преданность, сохраняя статус, волю и сопротивление.</SSC_Conversion_Loyalty.description>
   <SSC_Conversion_Will.label>Подавление воли</SSC_Conversion_Will.label>
   <SSC_Conversion_Will.description>Снижает текущую волю до нуля.</SSC_Conversion_Will.description>

@@ -9,4 +9,32 @@
   <SSC_Pod_NoCandidates>No eligible occupants</SSC_Pod_NoCandidates>
   <SSC_Pod_AlreadyAssigned>{0} is already assigned to another pod.</SSC_Pod_AlreadyAssigned>
   <SSC_Pod_Blocked>There is no room to release the occupant near the pod.</SSC_Pod_Blocked>
+
+  <SSC_Pod_Start>Start conversion</SSC_Pod_Start>
+  <SSC_Pod_OpenDesc>Choose procedures for {0} in suspended animation and preview the results and PNA cost.</SSC_Pod_OpenDesc>
+  <SSC_Pod_Powered>Powered</SSC_Pod_Powered>
+  <SSC_Pod_NoPower>No power</SSC_Pod_NoPower>
+  <SSC_Pod_Stock>Stock: {0} PNA</SSC_Pod_Stock>
+  <SSC_Pod_NotEnough>Not enough standard PNA in the pod.</SSC_Pod_NotEnough>
+  <SSC_Pod_PreviewOnly>Only the preview is available for now.</SSC_Pod_PreviewOnly>
+  <SSC_Pod_Prisoner>Prisoner</SSC_Pod_Prisoner>
+  <SSC_Pod_Slave>Slave</SSC_Pod_Slave>
+  <SSC_Pod_Colonist>Colonist</SSC_Pod_Colonist>
+  <SSC_Pod_State>State</SSC_Pod_State>
+  <SSC_Pod_Now>Now</SSC_Pod_Now>
+  <SSC_Pod_After>After</SSC_Pod_After>
+  <SSC_Pod_Corruption>Depravity</SSC_Pod_Corruption>
+  <SSC_Pod_Loyalty>Unwavering</SSC_Pod_Loyalty>
+  <SSC_Pod_Will>Will</SSC_Pod_Will>
+  <SSC_Pod_Resistance>Resistance</SSC_Pod_Resistance>
+  <SSC_Pod_Hypnosis>Hypnosis on exit</SSC_Pod_Hypnosis>
+  <SSC_Pod_Effects>Aftereffects</SSC_Pod_Effects>
+  <SSC_Pod_Mild>Mild</SSC_Pod_Mild>
+  <SSC_Pod_Moderate>Moderate</SSC_Pod_Moderate>
+  <SSC_Pod_Severe>Severe</SSC_Pod_Severe>
+  <SSC_Pod_Hours>{0} h</SSC_Pod_Hours>
+  <SSC_Pod_Mental>Basic mental conditioning</SSC_Pod_Mental>
+  <SSC_Pod_Count>Selected: {0}</SSC_Pod_Count>
+  <SSC_Pod_Cost>Cost: {0} PNA</SSC_Pod_Cost>
+  <SSC_Pod_Work>Pod time: {0}</SSC_Pod_Work>
 </LanguageData>

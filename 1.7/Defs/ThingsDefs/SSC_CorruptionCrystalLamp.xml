@@ -31,7 +31,8 @@
       <Mass>4</Mass>
       <Beauty>35</Beauty>
     </statBases>
-    <uiOrder>2991</uiOrder>
+    <designationCategory>SSC_Architect</designationCategory>
+    <uiOrder>70</uiOrder>
     <researchPrerequisites Inherit="False">
       <li>SSC_RES_CorruptionCrystalActivation</li>
     </researchPrerequisites>
