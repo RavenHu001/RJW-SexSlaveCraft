@@ -18,6 +18,7 @@ namespace SexSlaveCraft
         private Material openChamber;
         private Material filledChamber;
         internal Material FrontGlass { get; private set; }
+        internal Material RunningGlow { get; private set; }
 
         public override void Init(GraphicRequest req)
         {
@@ -36,6 +37,11 @@ namespace SexSlaveCraft
             openChamber = MaterialPool.MatFrom(open, req.shader, color, req.renderQueue);
             filledChamber = MaterialPool.MatFrom(filled, req.shader, color, req.renderQueue);
             FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white, OccupantQueue + 1);
+
+            // Glow 与机壳共用 256×256 画布。RGB 区分灯芯、光晕和舱液，alpha 控制各处强度。
+            // 用白色共享材质保留原色。泛光缺失时仍可照常显示分层舱体和人物。
+            Texture2D glow = ContentFinder<Texture2D>.Get(Folder + "Glow");
+            RunningGlow = glow == null ? null : MaterialPool.MatFrom(glow, ShaderDatabase.MoteGlow, Color.white);
         }
 
         public override void Print(SectionLayer layer, Thing thing, float extraRotation)
@@ -52,8 +58,13 @@ namespace SexSlaveCraft
 
     public sealed partial class Building_SSCConversionPod
     {
-        // 从后向前依次为舱底、人物、前玻璃、机壳。相邻平面沿用已验证的人物与舱底间距。
+        // 从后向前依次为舱底、人物、前玻璃、机壳、运行泛光。各层共用同一斜率。
         private const float ChamberLayerStep = .0005f;
+
+        // PNA 已在启动时扣除，库存清零不影响运行。出舱受阻时 Working 仍可能为真，
+        // 但疗程已停止。与有效工时共用供电判定，断电、EMP 和耀斑都立即熄灭。
+        internal bool RunningGlowActive => plan is { Running: true, Subject: { } subject }
+            && ReferenceEquals(Occupant, subject) && RunningPowered;
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
@@ -79,6 +90,12 @@ namespace SexSlaveCraft
             // 共用舱底的画布和斜率，只调整世界高度。前玻璃压住人物，机壳仍能遮住接缝。
             matrix.m13 += ChamberLayerStep * 2f;
             Graphics.DrawMesh(MeshPool.plane10, matrix, pod.FrontGlass, 0);
+
+            // 前玻璃低于机壳一层。再抬两层使泛光略高于机壳，灯带不会被机壳深度截去。
+            // MoteGlow 保留深度测试，只补画一次，不改地图照明或人物取图缓存。
+            if (!RunningGlowActive || pod.RunningGlow == null) return;
+            matrix.m13 += ChamberLayerStep * 2f;
+            Graphics.DrawMesh(MeshPool.plane10, matrix, pod.RunningGlow, 0);
         }
 
         private static Matrix4x4 ChamberMatrix(Vector3 center, Vector2 size)

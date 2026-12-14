@@ -459,8 +459,10 @@ internal static partial class Program
                 p.guest.will = 7f;
                 Require(pod.TryStartConversion(p, draft) == "SSC_Pod_Changed" && fuel.Fuel == 15f);
                 p.guest.will = 8f;
+                Require(!pod.RunningGlowActive, "Resting in a powered pod must not light the bands.");
                 Require(pod.TryStartConversion(p, draft) == null);
                 Require(pod.Working && fuel.Fuel == 0 && trader.PowerOutput == -1500);
+                Require(pod.RunningGlowActive, "Consuming the last PNA must not turn off the running glow.");
                 Require(SSCConversionPodSleepUtility.IsSleeping(p) && !pod.IsResting(p));
                 Require(pod.TryStartConversion(p, draft) != null);
                 var field = AccessTools.Field(typeof(Building_SSCConversionPod), "plan");
@@ -470,6 +472,7 @@ internal static partial class Program
                 on.SetValue(trader, false);
                 tick();
                 Require(plan.RemainingTicks == 24999 && SSCConversionPodSleepUtility.IsSleeping(p));
+                Require(!pod.RunningGlowActive, "An unpowered plan must retain the resting appearance.");
                 var loaded = ReloadConversion(plan, p);
                 Require(loaded.Subject == p && loaded.RemainingTicks == 24999);
                 field.SetValue(pod, loaded);
@@ -477,6 +480,7 @@ internal static partial class Program
                 tick();
                 Require(loaded.Quote.PnaCost == 15 && loaded.RemainingTicks == 24999 && trader.PowerOutput == -1500);
                 on.SetValue(trader, true);
+                Require(pod.RunningGlowActive, "Power restoration must relight the loaded plan.");
                 // 其他来源已解除死忠。剩余工时、消耗和另一项的效果不变。
                 p.guest.Recruitable = true;
                 for (int i = 0; i < 24998; i++) tick();
@@ -487,6 +491,7 @@ internal static partial class Program
                 finally { blockedConversionPawn = null; }
                 Require(loaded.Phase == SSCConversionPhase.Completed && trader.PowerOutput == 0f &&
                     p.Suspended && p.guest.will == 8f && SSCCorruptionGelEffectUtility.Find(p) == null);
+                Require(!pod.RunningGlowActive, "A finished plan waiting for space must not glow.");
                 Require(HediffComp_SSCConversionRecovery.Find(p) == null);
                 loaded = ReloadConversion(loaded, p);
                 field.SetValue(pod, loaded);
