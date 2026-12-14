@@ -72,6 +72,7 @@ namespace SexSlaveCraft
             plan = new SSCConversionPlan(pawn, quote);
             startTick = Find.TickManager.TicksGame;
             UpdateLoad();
+            UpdateRunningGlow(RunningPowered, starting: true);
             fuel.ConsumeFuel(quote.PnaCost);
             return null;
         }
@@ -116,7 +117,10 @@ namespace SexSlaveCraft
         {
             if (plan.Running)
             {
-                if (!plan.Advance(RunningPowered, finishNow)) return;
+                // 断电当刻停止工时，只有泛光会继续渐灭。两者共用同一次实际供电判定。
+                bool powered = RunningPowered;
+                UpdateRunningGlow(powered);
+                if (!plan.Advance(powered, finishNow)) return;
                 UpdateLoad();
             }
             // 撤销可能发生在存档前最后一个事件里。读档后照常尝试首次放人，

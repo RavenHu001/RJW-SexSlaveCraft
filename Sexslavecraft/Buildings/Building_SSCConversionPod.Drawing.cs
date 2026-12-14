@@ -61,10 +61,47 @@ namespace SexSlaveCraft
         // 从后向前依次为舱底、人物、前玻璃、机壳、运行泛光。各层共用同一斜率。
         private const float ChamberLayerStep = .0005f;
 
-        // PNA 已在启动时扣除，库存清零不影响运行。出舱受阻时 Working 仍可能为真，
-        // 但疗程已停止。与有效工时共用供电判定，断电、EMP 和耀斑都立即熄灭。
-        internal bool RunningGlowActive => plan is { Running: true, Subject: { } subject }
-            && ReferenceEquals(Occupant, subject) && RunningPowered;
+        private const int GlowFadeInTicks = 20;
+        private const int GlowFadeOutTicks = 30;
+        private static MaterialPropertyBlock glowProperties;
+
+        // 每座舱只记最近一次切换的起点和目标。过渡不写存档，读档时等电网恢复后
+        // 直接采用首次计时的供电状态，避免把已运行的疗程当作新启动。
+        private bool? glowTarget;
+        private int glowChangeTick;
+        private float glowFrom;
+
+        private void UpdateRunningGlow(bool powered, bool starting = false)
+        {
+            if (!starting && glowTarget == powered) return;
+
+            // 即便镜头移出地图区域也照常记录切换。反向时先沿旧曲线取值，再更新目标。
+            int now = Find.TickManager.TicksGame;
+            if (starting) glowFrom = 0f;
+            else if (glowTarget.HasValue) glowFrom = GlowAt(now, glowTarget.Value);
+            else glowFrom = powered ? 1f : 0f;
+            glowChangeTick = now;
+            glowTarget = powered;
+        }
+
+        private float GlowAt(int now, bool lit)
+        {
+            float target = lit ? 1f : 0f;
+            int duration = lit ? GlowFadeInTicks : GlowFadeOutTicks;
+            int elapsed = now - glowChangeTick;
+            if (elapsed >= duration || glowFrom == target) return target;
+            return Mathf.SmoothStep(glowFrom, target, elapsed / (float)duration);
+        }
+
+        internal float RunningGlowBrightnessAt(int now)
+        {
+            // 仅暂停供电保留余光。离舱、换人、完工或撤销立即熄灭，即便弹出受阻也是如此。
+            if (plan is not { Running: true, Subject: { } subject } || !ReferenceEquals(Occupant, subject))
+                return 0f;
+            if (glowTarget.HasValue) return GlowAt(now, glowTarget.Value);
+            // 读档后首帧可能早于首次计时。
+            return RunningPowered ? 1f : 0f;
+        }
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
@@ -93,9 +130,21 @@ namespace SexSlaveCraft
 
             // 前玻璃低于机壳一层。再抬两层使泛光略高于机壳，灯带不会被机壳深度截去。
             // MoteGlow 保留深度测试，只补画一次，不改地图照明或人物取图缓存。
-            if (!RunningGlowActive || pod.RunningGlow == null) return;
+            if (pod.RunningGlow == null) return;
+            float brightness = RunningGlowBrightnessAt(Find.TickManager.TicksGame);
+            if (brightness <= 0f) return;
             matrix.m13 += ChamberLayerStep * 2f;
-            Graphics.DrawMesh(MeshPool.plane10, matrix, pod.RunningGlow, 0);
+            if (brightness >= 1f)
+            {
+                Graphics.DrawMesh(MeshPool.plane10, matrix, pod.RunningGlow, 0);
+                return;
+            }
+
+            // 白色材质的 alpha 统一控制灯带和舱液。DrawMesh 提交时复制属性块，
+            // 多座舱可以共用临时块，互不改变对方的亮度或共享材质。
+            glowProperties ??= new MaterialPropertyBlock();
+            glowProperties.SetColor(ShaderPropertyIDs.Color, new Color(1f, 1f, 1f, brightness));
+            Graphics.DrawMesh(MeshPool.plane10, matrix, pod.RunningGlow, 0, null, 0, glowProperties);
         }
 
         private static Matrix4x4 ChamberMatrix(Vector3 center, Vector2 size)

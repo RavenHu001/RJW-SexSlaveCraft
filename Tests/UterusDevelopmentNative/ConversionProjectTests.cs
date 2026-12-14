@@ -459,31 +459,59 @@ internal static partial class Program
                 p.guest.will = 7f;
                 Require(pod.TryStartConversion(p, draft) == "SSC_Pod_Changed" && fuel.Fuel == 15f);
                 p.guest.will = 8f;
-                Require(!pod.RunningGlowActive, "Resting in a powered pod must not light the bands.");
+                int start = Find.TickManager.TicksGame;
+                Near(0f, pod.RunningGlowBrightnessAt(start));
                 Require(pod.TryStartConversion(p, draft) == null);
                 Require(pod.Working && fuel.Fuel == 0 && trader.PowerOutput == -1500);
-                Require(pod.RunningGlowActive, "Consuming the last PNA must not turn off the running glow.");
+                Near(0f, pod.RunningGlowBrightnessAt(start));
+                Near(.5f, pod.RunningGlowBrightnessAt(start + 10));
+                Near(1f, pod.RunningGlowBrightnessAt(start + 20));
                 Require(SSCConversionPodSleepUtility.IsSleeping(p) && !pod.IsResting(p));
                 Require(pod.TryStartConversion(p, draft) != null);
                 var field = AccessTools.Field(typeof(Building_SSCConversionPod), "plan");
                 var plan = (SSCConversionPlan)field.GetValue(pod);
                 var tick = AccessTools.Method(typeof(Building_SSCConversionPod), "TickConversion").CreateDelegate<Action>(pod);
-                tick();
-                on.SetValue(trader, false);
-                tick();
-                Require(plan.RemainingTicks == 24999 && SSCConversionPodSleepUtility.IsSleeping(p));
-                Require(!pod.RunningGlowActive, "An unpowered plan must retain the resting appearance.");
+                try
+                {
+                    SetPartnerTick(start + 20);
+                    tick();
+                    on.SetValue(trader, false);
+                    tick();
+                    Near(1f, pod.RunningGlowBrightnessAt(start + 20));
+                    Near(.5f, pod.RunningGlowBrightnessAt(start + 35));
+                    Near(0f, pod.RunningGlowBrightnessAt(start + 50));
+
+                    // 断电过半即复电，计时继续，亮度从半亮衔接，重复通电 tick 不重启渐变。
+                    SetPartnerTick(start + 35);
+                    on.SetValue(trader, true);
+                    tick();
+                    Near(.5f, pod.RunningGlowBrightnessAt(start + 35));
+                    SetPartnerTick(start + 45);
+                    tick();
+                    Near(.75f, pod.RunningGlowBrightnessAt(start + 45));
+                    Near(1f, pod.RunningGlowBrightnessAt(start + 55));
+                    on.SetValue(trader, false);
+                    tick();
+                    Near(.75f, pod.RunningGlowBrightnessAt(start + 45));
+                    Near(0f, pod.RunningGlowBrightnessAt(start + 75));
+                }
+                finally { SetPartnerTick(start); }
+                Require(plan.RemainingTicks == 24997 && SSCConversionPodSleepUtility.IsSleeping(p));
                 var loaded = ReloadConversion(plan, p);
-                Require(loaded.Subject == p && loaded.RemainingTicks == 24999);
+                Require(loaded.Subject == p && loaded.RemainingTicks == 24997);
                 field.SetValue(pod, loaded);
+                AccessTools.Field(typeof(Building_SSCConversionPod), "glowTarget").SetValue(pod, null);
                 trader.PowerOutput = 0f; // 读档后接线组件重设了空闲功耗。
+                Near(0f, pod.RunningGlowBrightnessAt(start));
                 tick();
-                Require(loaded.Quote.PnaCost == 15 && loaded.RemainingTicks == 24999 && trader.PowerOutput == -1500);
+                Require(loaded.Quote.PnaCost == 15 && loaded.RemainingTicks == 24997 && trader.PowerOutput == -1500);
                 on.SetValue(trader, true);
-                Require(pod.RunningGlowActive, "Power restoration must relight the loaded plan.");
+                tick();
+                Near(0f, pod.RunningGlowBrightnessAt(start));
+                Near(1f, pod.RunningGlowBrightnessAt(start + 20));
                 // 其他来源已解除死忠。剩余工时、消耗和另一项的效果不变。
                 p.guest.Recruitable = true;
-                for (int i = 0; i < 24998; i++) tick();
+                for (int i = loaded.RemainingTicks - 1; i > 0; i--) tick();
                 Require(p.Suspended && p.guest.will == 8f && loaded.RemainingTicks == 1);
                 // 完成时舱门受阻，存读档后只重试释放。此时未写入、无功耗且不再需要供电。
                 blockedConversionPawn = p;
@@ -491,7 +519,7 @@ internal static partial class Program
                 finally { blockedConversionPawn = null; }
                 Require(loaded.Phase == SSCConversionPhase.Completed && trader.PowerOutput == 0f &&
                     p.Suspended && p.guest.will == 8f && SSCCorruptionGelEffectUtility.Find(p) == null);
-                Require(!pod.RunningGlowActive, "A finished plan waiting for space must not glow.");
+                Near(0f, pod.RunningGlowBrightnessAt(start + 20));
                 Require(HediffComp_SSCConversionRecovery.Find(p) == null);
                 loaded = ReloadConversion(loaded, p);
                 field.SetValue(pod, loaded);
