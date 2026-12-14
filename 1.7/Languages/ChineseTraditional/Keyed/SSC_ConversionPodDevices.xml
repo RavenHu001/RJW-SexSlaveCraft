@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_Devices>艙內裝置</SSC_Pod_Devices>
+  <SSC_Pod_Visor>機械眼罩</SSC_Pod_Visor>
+  <SSC_Pod_Cover>私處遮片</SSC_Pod_Cover>
+  <SSC_Pod_DeviceShow>顯示</SSC_Pod_DeviceShow>
+  <SSC_Pod_DeviceReset>重設</SSC_Pod_DeviceReset>
+  <SSC_Pod_DeviceScale>大小</SSC_Pod_DeviceScale>
+  <SSC_Pod_DeviceHeight>高度</SSC_Pod_DeviceHeight>
+  <SSC_Pod_DeviceShare>設為同種族、同體型的預設值</SSC_Pod_DeviceShare>
+  <SSC_Pod_DeviceShareTip>確認後，目前角色將沿用這組預設值。其他角色單獨調整過的裝置會保留各自的設定。</SSC_Pod_DeviceShareTip>
+  <SSC_Pod_DeviceHint>僅調整目前角色。高度為正時上移，為負時下移。</SSC_Pod_DeviceHint>
+  <SSC_Pod_DeviceGroupHint>其他角色單獨調整過的裝置會保留各自的設定。</SSC_Pod_DeviceGroupHint>
+  <SSC_Pod_DeviceResetAll>全部重設</SSC_Pod_DeviceResetAll>
+  <SSC_Pod_DeviceInherit>沿用同類</SSC_Pod_DeviceInherit>
+</LanguageData>

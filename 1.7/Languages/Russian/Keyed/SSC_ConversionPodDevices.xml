@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_Devices>Устройства</SSC_Pod_Devices>
+  <SSC_Pod_Visor>Маска</SSC_Pod_Visor>
+  <SSC_Pod_Cover>Паховый щиток</SSC_Pod_Cover>
+  <SSC_Pod_DeviceShow>Видно</SSC_Pod_DeviceShow>
+  <SSC_Pod_DeviceReset>Сброс</SSC_Pod_DeviceReset>
+  <SSC_Pod_DeviceScale>Размер</SSC_Pod_DeviceScale>
+  <SSC_Pod_DeviceHeight>Высота</SSC_Pod_DeviceHeight>
+  <SSC_Pod_DeviceShare>По умолчанию для этой расы и телосложения</SSC_Pod_DeviceShare>
+  <SSC_Pod_DeviceShareTip>После подтверждения этот персонаж будет использовать новые настройки по умолчанию. Индивидуальные настройки устройств других персонажей сохранятся.</SSC_Pod_DeviceShareTip>
+  <SSC_Pod_DeviceHint>Только этот персонаж. Плюс — вверх, минус — вниз.</SSC_Pod_DeviceHint>
+  <SSC_Pod_DeviceGroupHint>Личные настройки других персонажей сохранятся.</SSC_Pod_DeviceGroupHint>
+  <SSC_Pod_DeviceResetAll>Сбросить</SSC_Pod_DeviceResetAll>
+  <SSC_Pod_DeviceInherit>Как у всех</SSC_Pod_DeviceInherit>
+</LanguageData>

@@ -21,6 +21,9 @@
     <defaultPlacingRot>South</defaultPlacingRot>
     <placeWorkers><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
     <containedPawnsSelectable>true</containedPawnsSelectable>
+    <inspectorTabs>
+      <li>SexSlaveCraft.ITab_SSCConversionPodDevices</li>
+    </inspectorTabs>
     <tickerType>Normal</tickerType>
     <!-- 实际建筑将机壳印入地图，DrawAt 按舱内人员选择敞开或充液舱体。 -->
     <drawerType>MapMeshAndRealTime</drawerType>

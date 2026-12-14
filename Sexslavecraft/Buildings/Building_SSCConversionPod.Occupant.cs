@@ -214,7 +214,7 @@ namespace SexSlaveCraft
                 // 非标准渲染树等拿不到身体定位时才读回 RGBA，保留原有的空图检测。
                 bool positioned = tree.rootNode != null &&
                     TryFitBody(tree, cameraPosition, actualZoom, out occupantTransform);
-                // 仅有整张图的轮廓时分不清头身和附属物，不能用轮廓中心猜测装置位置。
+                // 仅有整张图的轮廓时分不清头身和附属物。回退时由 BindDevices 提供可调的画布起点。
                 if (positioned) MeasureDeviceGuides(tree, cameraPosition, actualZoom);
                 if (!positioned && tree.rootNode != null && renderer.TryReadPixels(occupantTexture, out byte[] pixels))
                 {
@@ -243,6 +243,7 @@ namespace SexSlaveCraft
                 occupantMaterial.mainTexture = occupantTexture;
                 occupantMaterial.color = Color.white;
                 occupantMotion = new OccupantMotion(thingIDNumber, occupantTransform);
+                BindDevices(pawn);
                 ready = true;
             }
             catch (Exception ex)
@@ -344,6 +345,10 @@ namespace SexSlaveCraft
             occupantMaterial = null;
             occupantTexture = null;
             visorGuide = coverGuide = default;
+            // 解除预览必须早于下次绑定。同一乘员重新取图也可能已改变体型或部位锚点。
+            deviceEdit = null;
+            deviceOwner = default;
+            deviceSettings = null;
             imagePawn = null;
             imageRoot = null;
         }

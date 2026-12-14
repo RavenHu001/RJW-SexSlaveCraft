@@ -14,6 +14,11 @@ namespace SexSlaveCraft
         private DeviceGuide visorGuide, coverGuide;
         private static Material guideMaterial;
         private static MaterialPropertyBlock guideProperties;
+        private SSCConversionPodDeviceSettings deviceSettings;
+        private PodDeviceOwner deviceOwner;
+        private int deviceRevision;
+        private PodDeviceLayout savedDevices;
+        private DeviceEdit deviceEdit;
 
         /// <summary>
         /// 从人物取图相机投影到完整人物纹理。这里不乘舱体尺寸或体型补偿，
@@ -29,6 +34,23 @@ namespace SexSlaveCraft
                 Center = new Vector2(.5f + (point.x - camera.x) * scale, .5f + (point.z - camera.z) * scale);
                 Size = size * scale;
             }
+
+            private DeviceGuide(Vector2 center, Vector2 size)
+            {
+                Center = center;
+                Size = size;
+            }
+
+            // 保留自动测量的中心，围绕它等比缩放。升降位移只换算一次，不能因放大装置而增加。
+            internal DeviceGuide Adjusted(PodDeviceAdjustment adjustment, float canvasHeight) =>
+                new(new Vector2(Center.x, Center.y + adjustment.Lift / canvasHeight),
+                    Size * (adjustment.Percent / 100f));
+
+            // 极少数种族只有轮廓回退图，或既无 SA 图层也没有双腿锚点。
+            // 在已成功取图的前提下给出可手调的起点，不让发型、尾巴改变横向位置。
+            internal static DeviceGuide FromCanvas(Matrix4x4 fit, float y, float width, float height) =>
+                new(new Vector2(.5f - fit.m03 / fit.m00, .5f + (.5f - y / CanvasSize - fit.m23) / fit.m22),
+                    new Vector2(width / (CanvasSize * fit.m00), height / (CanvasSize * fit.m22)));
 
             // 与人物一起移动采样点，再将目标区域映射到框线。透明外沿配合 Clamp，
             // 让区域外的片元完全透明。实际标记使用原纹理中间的 7/8。
@@ -180,17 +202,90 @@ namespace SexSlaveCraft
             return false;
         }
 
+        // 只在人物图和裁切网格都可用后绑定。两处独立回退，保留另一处已经测得的精确锚点。
+        // FromCanvas 的 Y 从画布顶部向下计，手调 Lift 则以向上为正。
+        private void BindDevices(Pawn pawn)
+        {
+            if (visorGuide.Size.x <= 0f) visorGuide = DeviceGuide.FromCanvas(occupantTransform, 113f, 33f, 12f);
+            if (coverGuide.Size.x <= 0f) coverGuide = DeviceGuide.FromCanvas(occupantTransform, 176f, 18f, 15f);
+            deviceOwner = PodDeviceOwner.Capture(pawn);
+            deviceSettings = Current.Game?.GetComponent<SSCConversionPodDeviceSettings>();
+            deviceRevision = -1;
+            savedDevices = PodDeviceLayout.Auto;
+        }
+
+        // 两个框都隐藏时仍允许重新进入页签。疗程、供电和恢复状态不限制纯外观调整。
+        internal bool DevicesAvailable => Occupant is Pawn pawn && CanEditDevices(pawn);
+
+        private bool CanEditDevices(Pawn pawn) =>
+            Spawned && Map == Find.CurrentMap && Faction == Faction.OfPlayer && !releasing &&
+            ReferenceEquals(Occupant, pawn) && ReferenceEquals(imagePawn, pawn) && occupantMesh != null &&
+            deviceSettings != null && deviceOwner == PodDeviceOwner.Capture(pawn);
+
+        /// <summary>
+        /// 一次预览对应一座舱的一次取图。即使同一角色离舱后立刻回来，
+        /// 新图也会解除原草稿的绑定，旧页签不能向新会话提交或撤销设置。
+        /// </summary>
+        internal sealed class DeviceEdit
+        {
+            private readonly Building_SSCConversionPod pod;
+            private readonly Map map;
+            internal readonly Pawn Pawn;
+            internal readonly PodDeviceOwner Owner;
+            internal readonly PodDeviceLayout Shared;
+            internal PodDeviceLayout Draft;
+
+            internal DeviceEdit(Building_SSCConversionPod pod)
+            {
+                this.pod = pod;
+                map = pod.Map;
+                Pawn = pod.imagePawn;
+                Owner = pod.deviceOwner;
+                Shared = pod.deviceSettings.Shared(Owner);
+                Draft = pod.deviceSettings.Resolve(Owner);
+            }
+
+            internal bool Current => Scribe.mode == LoadSaveMode.Inactive && ReferenceEquals(pod.deviceEdit, this) &&
+                pod.Map == map && pod.deviceOwner == Owner && pod.CanEditDevices(Pawn) &&
+                ITab_SSCConversionPodDevices.IsOpenFor(pod);
+
+            internal void Save(bool share)
+            {
+                // 预览期间可解除暂停并操作地图。提交时必须复核原会话，不能重新读取当前选中者写入。
+                if (Current) pod.deviceSettings.Save(Owner, Draft, share);
+            }
+
+            internal void End()
+            {
+                if (ReferenceEquals(pod.deviceEdit, this)) pod.deviceEdit = null;
+            }
+        }
+
+        // 只由已核对 DevicesAvailable 的当前页签调用。地图绘制与页签使用同一份临时值。
+        internal DeviceEdit BeginDeviceEdit() => deviceEdit = new DeviceEdit(this);
+
         private void DrawDeviceGuides(Matrix4x4 matrix, float offset)
         {
-            if (visorGuide.Size.x <= 0f && coverGuide.Size.x <= 0f) return;
+            // 只在换人或提交设置后解析存档。修改同类默认值时，其他可见舱下一帧便能跟随。
+            if (deviceSettings != null && deviceRevision != deviceSettings.Revision)
+            {
+                savedDevices = deviceSettings.Resolve(deviceOwner);
+                deviceRevision = deviceSettings.Revision;
+            }
+            // 原版换页、取消选中时不会统一通知 ITab 关闭。只有带草稿的舱需要检查，
+            // 页签失效后立即退回已保存的布局，不能让隐藏的草稿继续控制地图预览。
+            if (deviceEdit != null && !deviceEdit.Current) deviceEdit.End();
+            var layout = deviceEdit?.Draft ?? savedDevices;
+            if (layout.Visor.Hidden && layout.Cover.Hidden) return;
             if (guideMaterial == null) guideMaterial = CreateGuideMaterial();
             guideProperties ??= new MaterialPropertyBlock();
-            Draw(visorGuide, new Color(.15f, 1f, 1f));
-            Draw(coverGuide, new Color(1f, .84f, .15f));
+            Draw(visorGuide, layout.Visor, new Color(.15f, 1f, 1f));
+            Draw(coverGuide, layout.Cover, new Color(1f, .84f, .15f));
 
-            void Draw(DeviceGuide guide, Color tint)
+            void Draw(DeviceGuide guide, PodDeviceAdjustment adjustment, Color tint)
             {
-                if (guide.Size.x <= 0f) return;
+                if (adjustment.Hidden || guide.Size.x <= 0f) return;
+                guide = guide.Adjusted(adjustment, occupantTransform.m22 * CanvasSize);
                 guideProperties.SetVector("_MainTex_ST", guide.TextureST(offset));
                 guideProperties.SetColor(ShaderPropertyIDs.Color, tint);
                 Graphics.DrawMesh(occupantMesh, matrix, guideMaterial, 0, null, 0, guideProperties);

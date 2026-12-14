@@ -259,6 +259,8 @@
     <Compile Include="Buildings/Building_SSCConversionPod.Bubbles.cs" />
     <Compile Include="Buildings/Building_SSCConversionPod.Occupant.cs" />
     <Compile Include="Buildings/Building_SSCConversionPod.DeviceGuides.cs" />
+    <Compile Include="Buildings/SSCConversionPodDeviceSettings.cs" />
+    <Compile Include="ITab/ITab_SSCConversionPodDevices.cs" />
     <Compile Include="Buildings/Building_SSCConversionPod.Framing.cs" />
     <Compile Include="Buildings/SSCConversionPodSleepFace.cs" />
     <Compile Include="Buildings/SSCConversionPodSleepUtility.cs" />

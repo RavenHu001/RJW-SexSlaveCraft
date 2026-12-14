@@ -261,6 +261,40 @@ internal static partial class Program
             });
 
             Check("conversion framing anchors the body across attachments, camera zoom and race scale", ConversionBodyFraming);
+            Check("conversion pod devices inherit independently and preserve manual corrections through Scribe", () =>
+            {
+                var race = Bare<ThingDef>(); // 隔离宿主没有加载着色器，只需要两个稳定的定义名。
+                race.defName = "TestRace";
+                var a = new PodDeviceOwner(1, race, new BodyTypeDef { defName = "Female" });
+                var b = a with { Id = 2 };
+                var other = a with { Id = 3, Body = new BodyTypeDef { defName = "Thin" } };
+                var prefs = new SSCConversionPodDeviceSettings(game);
+                var auto = PodDeviceLayout.Auto;
+                // A 单独隐藏并缩小眼罩。B 修改同类默认值时 A 的遮片仍跟随，眼罩保留原修正。
+                var visor = new PodDeviceAdjustment(20, -62, true);
+                prefs.Save(a, auto with { Visor = visor }, false);
+                var shared = new PodDeviceLayout(new(240, 48, false), new(182, -80, true));
+                prefs.Save(b, shared, true);
+                Require(prefs.Resolve(a) == new PodDeviceLayout(visor, shared.Cover));
+                Require(prefs.Resolve(other) == auto);
+
+                string path = Path.Combine(saveDirectory, "pod-devices-" + ++nextId + ".xml");
+                Scribe.saver.InitSaving(path, "Devices");
+                prefs.ExposeData();
+                Scribe.saver.FinalizeSaving();
+                var loaded = new SSCConversionPodDeviceSettings(game);
+                Scribe.loader.InitLoading(path);
+                loaded.ExposeData();
+                Scribe.loader.FinalizeLoading();
+                Require(loaded.Resolve(a) == new PodDeviceLayout(visor, shared.Cover));
+                Require(loaded.Resolve(b) == shared && loaded.Resolve(other) == auto);
+                // 个人重置可覆盖已有的同类设置。再次设为同类默认时，撤掉自己的独立修正。
+                loaded.Save(a, auto, false);
+                Require(loaded.Resolve(a) == auto && loaded.Resolve(b) == shared);
+                loaded.Save(a, shared, true);
+                loaded.Save(b, auto, true);
+                Require(loaded.Resolve(a) == auto && loaded.Resolve(b) == auto);
+            });
             Check("conversion occupant floats within the glass on an unscaled, pause-aware clock", () =>
             {
                 var clock = new Building_SSCConversionPod.OccupantClock();
@@ -289,6 +323,15 @@ internal static partial class Program
                 Near(.5f, (.5f + .26f * .375f) * marker.x + marker.z);
                 Near(.9375f, (.5f - .27f * .375f - initial.w) * marker.y + marker.w);
                 Near(.0625f, (.5f - .43f * .375f - initial.w) * marker.y + marker.w);
+                // 缺少定位点时，画布上给定的位置和大小须在不同取景下保持一致。
+                // 调整高度按画布像素换算，与装置缩放和浮动互不相乘。
+                var shifted = Matrix4x4.Translate(new Vector3(.08f, 0f, -.03f));
+                shifted.m00 = shifted.m22 = 1.5f;
+                var fallback = Building_SSCConversionPod.DeviceGuide.FromCanvas(shifted, 176, 18, 15);
+                var adjusted = fallback.Adjusted(new PodDeviceAdjustment(250, 67, false), shifted.m22 * 256);
+                Near(128, 128 + ((adjusted.Center.x - .5f) * shifted.m00 + shifted.m03) * 256);
+                Near(109, 128 - ((adjusted.Center.y - .5f) * shifted.m22 + shifted.m23) * 256);
+                Near(45, adjusted.Size.x * shifted.m00 * 256);
                 fit.m22 = 1.5f;
                 var zoomed = new Building_SSCConversionPod.OccupantMotion(1, fit);
                 Near(initial.w, zoomed.TextureST(first).w * fit.m22);
