@@ -256,6 +256,9 @@
     <Compile Include="Comps/SSCCrystalLampPreview.cs" />
     <Compile Include="Buildings/Building_SSCConversionPod.cs" />
     <Compile Include="Buildings/Building_SSCConversionPod.Drawing.cs" />
+    <Compile Include="Buildings/Building_SSCConversionPod.Occupant.cs" />
+    <Compile Include="Buildings/SSCConversionPodSleepFace.cs" />
+    <Compile Include="Buildings/SSCConversionPodSizedApparel.cs" />
     <Compile Include="Buildings/SSCConversionProjectDef.cs" />
     <Compile Include="Buildings/SSCConversionWorker.cs" />
     <Compile Include="Buildings/SSCConversionUtility.cs" />

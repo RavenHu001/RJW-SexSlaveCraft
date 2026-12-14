@@ -13,22 +13,26 @@ namespace SexSlaveCraft
         private Graphic shell;
         private Material openChamber;
         private Material filledChamber;
+        internal Material FrontGlass { get; private set; }
 
         public override void Init(GraphicRequest req)
         {
             base.Init(req);
 
             // 跟随 GraphicDatabase 在主线程初始化，所有转化舱共享材质。
-            // 三张图必须配套。缺图时仍按完整空舱显示，避免地图上只剩上下机壳。
+            // 等机壳、两种舱体和前玻璃全部就绪再启用分层。缺图时回退到完整空舱。
             Texture2D open = ContentFinder<Texture2D>.Get(Folder + "ChamberOpen");
             Texture2D filled = ContentFinder<Texture2D>.Get(Folder + "ChamberFilled");
-            if (open == null || filled == null || ContentFinder<Texture2D>.Get(Folder + "Shell") == null)
+            Texture2D glass = ContentFinder<Texture2D>.Get(Folder + "ChamberGlass");
+            if (open == null || filled == null || glass == null || ContentFinder<Texture2D>.Get(Folder + "Shell") == null)
                 return;
 
             shell = GraphicDatabase.Get<Graphic_Single>(
                 Folder + "Shell", req.shader, drawSize, color, colorTwo, data);
             openChamber = MaterialPool.MatFrom(open, req.shader, color, req.renderQueue);
             filledChamber = MaterialPool.MatFrom(filled, req.shader, color, req.renderQueue);
+            // 和培育舱的 TopGraphic 一样使用 Transparent 的默认队列。Cutout 会丢掉半透明液色。
+            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white);
         }
 
         public override void Print(SectionLayer layer, Thing thing, float extraRotation)
@@ -45,6 +49,9 @@ namespace SexSlaveCraft
 
     public sealed partial class Building_SSCConversionPod
     {
+        // 从后向前依次为舱底、人物、前玻璃、机壳。相邻平面沿用已验证的人物与舱底间距。
+        private const float ChamberLayerStep = .0005f;
+
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
             // 基类负责轮廓和组件；未生成时基类会直接绘制完整的定义图。
@@ -52,26 +59,34 @@ namespace SexSlaveCraft
             if (!Spawned || Graphic is not Graphic_SSCConversionPod pod) return;
 
             // 指派、搬运不关闭舱体。实际入舱才换图，断电或弹出受阻时继续充液。
-            // 每次只提交其中一种舱体，不保存状态，也不因换人重建地图网格。
-            Material chamber = pod.ChamberFor(Occupant != null);
+            // 不保存视觉状态，也不因换人重建地图网格。
+            Pawn occupant = Occupant;
+            Material chamber = pod.ChamberFor(occupant != null);
             if (chamber == null) return;
 
             Rot4 rotation = Rotation;
             Vector3 center = drawLoc + pod.DrawOffset(rotation);
             Vector2 size = rotation.IsHorizontal ? pod.drawSize.Rotated() : pod.drawSize;
-            Graphics.DrawMesh(MeshPool.plane10, ChamberMatrix(center, size), chamber, 0);
+            Matrix4x4 matrix = ChamberMatrix(center, size);
+            Graphics.DrawMesh(MeshPool.plane10, matrix, chamber, 0);
+            // 空舱也通知人物层清理残留的缓存。前玻璃只取决于容器，取图失败时仍完整显示液面。
+            DrawOccupant(occupant, matrix);
+            if (occupant == null) return;
+
+            // 共用舱底的画布和斜率，只调整世界高度。前玻璃压住人物，机壳仍能遮住接缝。
+            matrix.m13 += ChamberLayerStep * 2f;
+            Graphics.DrawMesh(MeshPool.plane10, matrix, pod.FrontGlass, 0);
         }
 
         private static Matrix4x4 ChamberMatrix(Vector3 center, Vector2 size)
         {
-            // 与 Printer_Plane 的斜面平行，整张舱体比机壳低 0.001 格。
+            // 与 Printer_Plane 的斜面平行，在机壳下留出人物和前玻璃的深度。
             // 接缝有少量重叠，靠机壳的 Cutout 深度遮挡收口，缩放时不露出地面。
             const float topLift = 0.01f;
-            const float inset = 0.001f;
 
             // plane10 的局部 z 为 [-0.5, 0.5]。只修改本次矩阵，不改共享网格；
             // m12 将局部 z 映射到高度，抬升量不随 drawSize 变化。
-            center.y += topLift * 0.5f - inset;
+            center.y += topLift * 0.5f - ChamberLayerStep * 3f;
             Matrix4x4 matrix = Matrix4x4.Translate(center);
             matrix.m00 = size.x;
             matrix.m22 = size.y;

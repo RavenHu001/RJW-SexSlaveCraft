@@ -161,6 +161,8 @@ namespace SexSlaveCraft
 
         public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
         {
+            // 飞船转移或替换时容器可能完整保留，地图上的人物图仍需随建筑卸载。
+            ClearOccupantImage();
             // 原版 WillReplace 自行保留内容。飞船整体转移时同样保留原容器和进度，
             // 仅在基类尝试掉落内容的调用期间隔离原容器，底层建筑仍接收原始移除模式。
             if (BeingTransportedOnGravship && mode != DestroyMode.WillReplace && innerContainer.Count > 0)

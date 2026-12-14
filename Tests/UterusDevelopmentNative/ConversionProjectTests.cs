@@ -203,6 +203,70 @@ internal static partial class Program
                 return pod;
             }
 
+            Check("conversion sleep follows containment through power loss and blocked release", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                var pod = TestPod();
+                var previous = p.RaceProps.alwaysAwake;
+                try
+                {
+                    // 夹具没有完整脑部容量。先给原版 Awake 一个确定的清醒基线，验证真实查询入口。
+                    p.RaceProps.alwaysAwake = true;
+                    scope.CreateClassProcessor(typeof(SSCConversionPodAwakePatch)).Patch();
+                    pod.SelectedPawn = p;
+                    Require(p.Awake());
+                    pod.SelectedPawn = null;
+                    Require(pod.innerContainer.TryAdd(p) && p.Suspended && !p.Awake());
+                    blockedConversionPawn = p;
+                    Require(!pod.innerContainer.TryDrop(p, default, pod.Map, ThingPlaceMode.Near, out _));
+                    Require(!p.Awake());
+                    Require(pod.innerContainer.Remove(p) && p.Awake());
+                }
+                finally
+                {
+                    blockedConversionPawn = null;
+                    p.RaceProps.alwaysAwake = previous;
+                }
+            });
+
+            Check("conversion occupant fits asymmetric attachments inside the glass without stretching smaller bodies", () =>
+            {
+                // 512 取图与旧版 256 画布覆盖相同视野。用半开区间指定边界，两个孤立点代表附属物。
+                const int size = 512;
+                static int Alpha(int x, int y) => (y * size + x) * 4 + 3;
+                var rgba = new byte[size * size * 4];
+                rgba[0] = 255;
+                Require(!Building_SSCConversionPod.TryFitOccupant(rgba, out _));
+                rgba[Alpha(80, 40)] = 255;
+                rgba[Alpha(400 - 1, 200 - 1)] = 255;
+                Require(Building_SSCConversionPod.TryFitOccupant(rgba, out var fit));
+                // 将边界从 plane10 局部坐标投影回舱体画布，宽度封顶为 78，中心在 (128,132)。
+                var corner = fit.MultiplyPoint3x4(new UnityEngine.Vector3(40f / 256 - .5f, 0f, .5f - 20f / 256));
+                Near(89f, 128f + corner.x * 256);
+                Near(112.5f, 128f - corner.z * 256);
+                Near(fit.m00, fit.m22);
+                rgba[Alpha(400 - 1, 200 - 1)] = 0;
+                rgba[Alpha(160 - 1, 440 - 1)] = 255;
+                Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit));
+                Near(124f, fit.m22 * 200);
+                rgba[Alpha(160 - 1, 440 - 1)] = 0;
+                rgba[Alpha(160 - 1, 120 - 1)] = 255;
+                Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit));
+                Near(.8f / .75f, fit.m22);
+                Near(.0005f, fit.m13);
+
+                // 右侧多出尾尖时保持人物原点。左侧的反向附属物只有越过玻璃才允许推动人物。
+                Array.Clear(rgba);
+                rgba[Alpha(222, 170)] = rgba[Alpha(320, 300)] = 255;
+                Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit));
+                Near(0f, fit.m03);
+                Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit, .025f));
+                Near(-.01f, fit.m03);
+                rgba[Alpha(176, 249)] = 255;
+                Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit));
+                Near(89f, 128f + (fit.m03 + fit.m00 * (176f / size - .5f)) * 256f);
+            });
+
             Check("conversion draft replaces a tier, removes a project and cannot follow another occupant or personality", () =>
             {
                 var p = Member(GuestStatus.Prisoner);
