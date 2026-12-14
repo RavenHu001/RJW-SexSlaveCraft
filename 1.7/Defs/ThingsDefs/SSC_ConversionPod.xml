@@ -22,11 +22,13 @@
     <placeWorkers><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
     <containedPawnsSelectable>true</containedPawnsSelectable>
     <tickerType>Normal</tickerType>
-    <!-- 首批以 Biotech 基因提取器的四向图占位，不引用其生产或倒计时逻辑。 -->
+    <!-- 四个朝向共用直立舱体，旋转只改变交互格方向。上移图面，使底座落在占地格内。 -->
     <graphicData>
-      <texPath>Things/Building/Misc/GeneExtractor/GeneExtractor</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.2,1.2)</drawSize>
+      <texPath>Things/Building/SSC_ConversionPod/Empty</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawRotated>false</drawRotated>
+      <drawSize>(1.94,1.94)</drawSize>
+      <drawOffset>(0,0,0.425)</drawOffset>
     </graphicData>
     <building><ai_chillDestination>false</ai_chillDestination></building>
     <statBases>
