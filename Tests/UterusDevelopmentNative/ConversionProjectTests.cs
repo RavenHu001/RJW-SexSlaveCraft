@@ -5,6 +5,8 @@ using RimWorld;
 using RimWorld.Planet;
 using SexSlaveCraft;
 using Verse;
+using Matrix4x4 = UnityEngine.Matrix4x4;
+using Vector3 = UnityEngine.Vector3;
 
 internal static partial class Program
 {
@@ -258,7 +260,8 @@ internal static partial class Program
                 Require(target > call && code[target + 1].LoadsField(AccessTools.Field(typeof(ColonistBarColonistDrawer), "Icon_Sleeping")));
             });
 
-            Check("conversion occupant fits asymmetric attachments inside the glass without stretching smaller bodies", () =>
+            Check("conversion framing anchors the body across attachments, camera zoom and race scale", ConversionBodyFraming);
+            Check("conversion occupant fits the visible bounds only as a fallback", () =>
             {
                 // 512 取图与旧版 256 画布覆盖相同视野。用半开区间指定边界，两个孤立点代表附属物。
                 const int size = 512;
@@ -291,6 +294,11 @@ internal static partial class Program
                 Near(0f, fit.m03);
                 Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit, .025f));
                 Near(-.01f, fit.m03);
+                // 模组将相机和身体同向移动等量时，像素回退仍应保持原点。
+                Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit, .025f, .75f, .025f));
+                Near(0f, fit.m03);
+                Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit, float.NaN));
+                Near(128f, 128f + fit.m03 * 256 + fit.m00 * ((222 + 321) * .25f - 128f));
                 rgba[Alpha(176, 249)] = 255;
                 Require(Building_SSCConversionPod.TryFitOccupant(rgba, out fit));
                 Near(89f, 128f + (fit.m03 + fit.m00 * (176f / size - .5f)) * 256f);
@@ -751,6 +759,79 @@ internal static partial class Program
             game.World = previousWorld;
         }
     }
+    private static void ConversionBodyFraming()
+    {
+        // 隔离地图和 GPU。直接使用原版渲染树的标签、绘制请求和 1.7 网格，附属物故意
+        // 排在身体前面并偏向一侧。角色的正面头身原点相距 0.34 格，头部另有横向偏移。
+        var oldBody = PawnRenderNodeTagDefOf.Body;
+        var oldHead = PawnRenderNodeTagDefOf.Head;
+        var mesh = new UnityEngine.Mesh();
+        try
+        {
+            var body = Bare<PawnRenderNode>();
+            var head = Bare<PawnRenderNode>();
+            var tree = Bare<PawnRenderTree>();
+            var requests = new List<PawnGraphicDrawRequest>();
+            AccessTools.Field(typeof(PawnRenderTree), "drawRequests").SetValue(tree, requests);
+            AccessTools.Field(typeof(PawnRenderTree), "nodesByTag").SetValue(tree,
+                new Dictionary<PawnRenderNodeTagDef, PawnRenderNode>
+                {
+                    [PawnRenderNodeTagDefOf.Body ??= Bare<PawnRenderNodeTagDef>()] = body,
+                    [PawnRenderNodeTagDefOf.Head ??= Bare<PawnRenderNodeTagDef>()] = head
+                });
+            mesh.bounds = new UnityEngine.Bounds(Vector3.zero, new Vector3(1.5f, 0f, 1.5f));
+            PawnGraphicDrawRequest Part(PawnRenderNode node, float x, float z, float size)
+            {
+                var matrix = Matrix4x4.Translate(new Vector3(x, .05f, z));
+                matrix.m00 = matrix.m22 = size;
+                return new PawnGraphicDrawRequest(node, mesh, null) { preDrawnComputedMatrix = matrix };
+            }
+
+            void CheckFit(float zoom, float displayed, Vector3 camera = default)
+            {
+                Require(Building_SSCConversionPod.TryFitBody(tree, camera, zoom, out var fit));
+                // 身体 x=0.12，身体和头部纵向中点 z=0.07。将该点从正交相机投影回舱体。
+                var anchor = fit.MultiplyPoint3x4(new Vector3(.12f - camera.x, 0f, .07f - camera.z) * (zoom * .5f));
+                Near(128f, 128f + anchor.x * 256);
+                Near(132f, 128f - anchor.z * 256);
+                Near(.0005f, anchor.y);
+                Near(displayed, fit.m00 * zoom);
+                Near(fit.m00, fit.m22);
+            }
+
+            requests.Add(Part(Bare<PawnRenderNode>(), -2f, 3f, 5f));
+            requests.Add(Part(head, .2f, .24f, 1f));
+            Require(!Building_SSCConversionPod.TryFitBody(tree, Vector3.zero, .75f, out _));
+            requests.Add(Part(body, .12f, -.10f, 1f));
+            CheckFit(.75f, .8f);
+            CheckFit(.5f, .8f, new Vector3(-.15f, 10f, .13f));
+            requests.RemoveAt(0);
+            requests[1] = Part(body, .12f, -.10f, .7f);
+            CheckFit(.75f, .8f);
+            requests[1] = Part(body, .12f, -.10f, 1.5f);
+            CheckFit(.75f, .8f * 1.1f / 1.5f);
+            requests[0] = Part(head, .2f, .24f, 2f);
+            CheckFit(.75f, .8f * 1.1f / 2f);
+            Require(!Building_SSCConversionPod.TryFitBody(tree, Vector3.zero, float.NaN, out _));
+
+            // 只剩五官子节点时，改走原版的正面头部偏移。网格自身的宽度与矩阵缩放
+            // 要各算一次，不能再把 HAR 的种族倍率乘第二次。
+            var pawn = GelConsumer();
+            pawn.story.bodyType = new BodyTypeDef { headOffset = new UnityEngine.Vector2(.1f, .34f) };
+            AccessTools.Field(typeof(PawnRenderTree), "pawn").SetValue(tree, pawn);
+            requests[0] = Part(Bare<PawnRenderNode>(), 1f, 4f, 5f);
+            requests[1] = Part(body, .12f, -.10f, 1f);
+            mesh.bounds = new UnityEngine.Bounds(Vector3.zero, new Vector3(1.8f, 0f, 1.5f));
+            CheckFit(.5f, .8f * 1.1f / 1.2f);
+        }
+        finally
+        {
+            PawnRenderNodeTagDefOf.Body = oldBody;
+            PawnRenderNodeTagDefOf.Head = oldHead;
+            UnityEngine.Object.Destroy(mesh);
+        }
+    }
+
     private static Pawn blockedConversionPawn;
     private static Action<Pawn> conversionPortraitObserver;
     private static void ObserveConversionPortrait(Pawn __0) => conversionPortraitObserver?.Invoke(__0);

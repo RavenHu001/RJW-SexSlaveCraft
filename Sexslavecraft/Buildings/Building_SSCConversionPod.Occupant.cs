@@ -14,8 +14,7 @@ namespace SexSlaveCraft
         private const float CanvasSize = 256f;
         private const float CaptureZoom = .75f;
         private const float DisplayZoom = .8f;
-        // 宽高取自 256×256 的 ChamberFilled.png。以 (128, 132) 为中心的矩形完全在玻璃内，
-        // 上下机壳和四角都留有余量。替换舱体美术时需要一起复核。
+        // 仅在无法定位身体时使用旧版轮廓范围。正常路径允许头发、翅膀等超出这个矩形。
         private const float MaxWidth = 78f;
         private const float MaxHeight = 124f;
         private const float CenterBelowCanvas = 4f;
@@ -61,8 +60,8 @@ namespace SexSlaveCraft
         }
 
         /// <summary>
-        /// 只在地图绘制时调用。相机忙时不记录本次请求，下帧可重试。正常取图和像素读回
-        /// 都在这里一次完成，之后只需提交带有本舱材质的平面。
+        /// 只在地图绘制时调用。相机忙时不记录本次请求，下帧可重试。
+        /// 每次生成缓存时确定人物变换，之后只需提交带有本舱材质的平面。
         /// </summary>
         private void CaptureOccupant(Pawn pawn, PawnRenderTree tree)
         {
@@ -82,6 +81,21 @@ namespace SexSlaveCraft
 
             float oldSize = camera.orthographicSize;
             Rect oldRect = camera.rect;
+            Vector3 oldPosition = camera.transform.position;
+            // 零倍率表示未收到本次相机回调，不能用预设倍率猜测网格在纹理里的位置。
+            float actualZoom = 0f;
+            Vector3 cameraPosition = default;
+            // HAR 等模组可以修改 RenderPawn 的 cameraZoom。原版在返回前还原相机，
+            // 因此趁 Camera.Render 正在执行，记录本次正交视野和原点。这里只读取相机，
+            // 1.7 此时尚未调用 PawnCacheRenderer.OnPostRender 生成本次人物绘制请求。
+            void RecordView(Camera current)
+            {
+                // 这是全局回调。另一个相机或同一相机嵌套生成的其他肖像都不能覆盖记录。
+                if (current != camera || current.targetTexture != occupantTexture) return;
+                actualZoom = 1f / current.orthographicSize;
+                cameraPosition = current.transform.position;
+            }
+
             bool ready = false;
             try
             {
@@ -93,19 +107,32 @@ namespace SexSlaveCraft
                 occupantTexture.filterMode = FilterMode.Bilinear;
                 // 与地图人物缓存采用相同的外观参数。衣帽开关只作用于这次取图，
                 // 不改装备、RJW 状态或操作窗口的肖像。四向舱体均显示正面。
-                // 睡眠表情已由角色的渲染树提供。SA 遮挡和尺寸调整只包住同步取图，
-                // 在像素读回之前恢复，确保普通肖像照常显示穿戴。
+                // 睡眠表情已由角色的渲染树提供。SA 临时替换只包住这次取图。
                 using (SSCConversionPodSizedApparel.TryBegin(pawn))
                 {
-                    Find.PawnCacheRenderer.RenderPawn(pawn, occupantTexture, Vector3.zero, CaptureZoom, 0f,
-                        Rot4.South, renderHeadgear: false, renderClothes: false, portrait: false);
+                    // 只订阅这次同步渲染。即使第三方绘制抛错，也要解除全局事件对舱的引用。
+                    Camera.onPostRender += RecordView;
+                    try
+                    {
+                        Find.PawnCacheRenderer.RenderPawn(pawn, occupantTexture, Vector3.zero, CaptureZoom, 0f,
+                            Rot4.South, renderHeadgear: false, renderClothes: false, portrait: false);
+                    }
+                    finally
+                    {
+                        Camera.onPostRender -= RecordView;
+                    }
                 }
 
-                // 1.7 的 Texture2D.ReadPixels 也从这里取得自上而下的 RGBA 数据。
-                // 直接用这一次读回测量轮廓，避免创建临时 Texture2D 和第二份翻转后的像素数组。
-                if (tree.rootNode == null ||
-                    !renderer.TryReadPixels(occupantTexture, out byte[] pixels) ||
-                    !TryFitOccupant(pixels, out occupantTransform, pawn.ageTracker.CurLifeStage.bodyDrawOffset.x))
+                // RenderPawn 已同步完成。只读这次绘制留下的矩阵，不再触发第二次人物绘制。
+                // 非标准渲染树等拿不到身体定位时才读回 RGBA，保留原有的空图检测。
+                bool positioned = tree.rootNode != null &&
+                    TryFitBody(tree, cameraPosition, actualZoom, out occupantTransform);
+                if (!positioned && tree.rootNode != null && renderer.TryReadPixels(occupantTexture, out byte[] pixels))
+                {
+                    positioned = TryFitOccupant(pixels, out occupantTransform,
+                        pawn.ageTracker.CurLifeStage.bodyDrawOffset.x, actualZoom, cameraPosition.x);
+                }
+                if (!positioned)
                 {
                     Log.WarningOnce($"[SSC] No visible occupant image for {pawn} in {this}.", thingIDNumber ^ 0x687345);
                     return;
@@ -124,9 +151,10 @@ namespace SexSlaveCraft
             }
             finally
             {
-                // RenderPawn 正常返回时会解绑目标和恢复缩放。第三方绘制抛错时也要
-                // 先恢复共享相机，再销毁本舱纹理。传入零位移，不改变相机位置。
+                // 原版在 Render 后还原相机，异常时可能跳过。即使传入零位移，第三方
+                // 也可能调整取景位置。先恢复共享相机，再销毁本舱纹理，防止影响下一张肖像。
                 camera.targetTexture = null;
+                if (!camera.transform.position.Equals(oldPosition)) camera.transform.position = oldPosition;
                 camera.orthographicSize = oldSize;
                 camera.rect = oldRect;
                 // 首次取图可能刚刚创建了渲染树。失败也记下本次身份和根节点，
@@ -141,11 +169,13 @@ namespace SexSlaveCraft
             }
         }
 
-        /// <summary>测量高分辨率人物图，按舱体画布计算相对变换。两者均以左上角为原点。</summary>
-        internal static bool TryFitOccupant(ReadOnlySpan<byte> rgba, out Matrix4x4 transform, float bodyOffsetX = 0f)
+        /// <summary>兼容回退。测量高分辨率人物图，按舱体画布计算相对变换。两者均以左上角为原点。</summary>
+        internal static bool TryFitOccupant(ReadOnlySpan<byte> rgba, out Matrix4x4 transform, float bodyOffsetX = 0f,
+            float zoom = CaptureZoom, float cameraX = 0f)
         {
             transform = default;
             if (rgba.Length != CaptureSize * CaptureSize * 4) return false;
+            if (!float.IsFinite(zoom) || zoom <= 0f) zoom = CaptureZoom;
             // RGBA 每四字节的最后一字节为 Alpha。透明区即使残留 RGB 也不占尺寸；
             // 所有可见像素统一计算，不能只取身体中心的连通区域，否则可能漏算悬浮的种族部件。
             int left = CaptureSize, top = CaptureSize, right = -1, bottom = -1;
@@ -166,14 +196,14 @@ namespace SexSlaveCraft
             // 只增加采样密度，不改变取景、尺寸上限、中心偏移或小体型的显示倍率。
             const float toCanvas = CanvasSize / CaptureSize;
             float width = (right - left + 1) * toCanvas, height = (bottom - top + 1) * toCanvas;
-            float scale = Math.Min(DisplayZoom / CaptureZoom, Math.Min(MaxWidth / width, MaxHeight / height));
-            // 正面、零旋转取图时人物原点位于相机中心。GetDrawParms 还会加上成长阶段的
-            // bodyDrawOffset；正交相机半宽为 1 / CaptureZoom，换算到画布后抵消其水平偏移。
+            float scale = Math.Min(DisplayZoom / zoom, Math.Min(MaxWidth / width, MaxHeight / height));
+            // GetDrawParms 会叠加成长阶段的 bodyDrawOffset。按本次相机原点抵消水平偏移。
+            // 若连这个偏移都不可用，就直接居中可见轮廓，避免把 NaN 写进绘制矩阵。
             // 尾巴、发饰等单侧轮廓不应把脸拖向另一侧。只有附属物会越过玻璃时才最小幅度让位。
-            float alignBody = -bodyOffsetX * CaptureZoom * CanvasSize * .5f * scale;
+            float alignBody = (cameraX - bodyOffsetX) * zoom * CanvasSize * .5f * scale;
             float alignBounds = (CanvasSize * .5f - (left * toCanvas + width * .5f)) * scale;
             float room = Math.Max(0f, (MaxWidth - width * scale) * .5f);
-            float dx = Math.Clamp(alignBody, alignBounds - room, alignBounds + room);
+            float dx = float.IsFinite(alignBody) ? Math.Clamp(alignBody, alignBounds - room, alignBounds + room) : alignBounds;
             // 纵向仍按可见高度居中。贴图向下为正，地图 z 向上为正。
             float dz = (top * toCanvas + height * .5f - CanvasSize * .5f) * scale - CenterBelowCanvas;
             // 乘在 ChamberMatrix 右侧，沿用舱体的斜率和四向偏移。整个人物位于舱底和前玻璃之间。

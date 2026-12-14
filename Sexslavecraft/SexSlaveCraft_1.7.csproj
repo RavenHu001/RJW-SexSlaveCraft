@@ -257,6 +257,7 @@
     <Compile Include="Buildings/Building_SSCConversionPod.cs" />
     <Compile Include="Buildings/Building_SSCConversionPod.Drawing.cs" />
     <Compile Include="Buildings/Building_SSCConversionPod.Occupant.cs" />
+    <Compile Include="Buildings/Building_SSCConversionPod.Framing.cs" />
     <Compile Include="Buildings/SSCConversionPodSleepFace.cs" />
     <Compile Include="Buildings/SSCConversionPodSleepUtility.cs" />
     <Compile Include="Buildings/SSCConversionPodSizedApparel.cs" />
