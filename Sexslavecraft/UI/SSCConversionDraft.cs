@@ -32,8 +32,10 @@ namespace SexSlaveCraft
         }
 
         // 同一个 Pawn 仍在原舱也可能已经换过人格或需求对象；反过来，原角色也可能已经出舱。
-        // 两组凭据都必须成立。缺电、缺料只影响启动，不阻止查看或试选。
-        internal bool IsCurrent => pod.Map == OriginalMap && pod.IsResting(occupant) && original.IsCurrent(occupant);
+        // 后遗症可在健康跟踪器未替换的情况下挂入。窗口绘制、改选和扣料前都核对当前状态，
+        // 使旧草稿立即失效。缺电、缺料只影响启动，不阻止查看或试选。
+        internal bool IsCurrent => pod.Map == OriginalMap && pod.CanConfigureConversion(occupant) &&
+            original.IsCurrent(occupant);
 
         // 0 是固定价项目，只有 null 才表示未选。
         internal int? Tier(SSCConversionProjectDef project) =>

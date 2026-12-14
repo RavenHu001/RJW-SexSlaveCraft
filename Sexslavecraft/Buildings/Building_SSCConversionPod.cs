@@ -24,6 +24,11 @@ namespace SexSlaveCraft
         internal bool IsResting(Pawn pawn) => Spawned && Faction == Faction.OfPlayer && !Working && plan == null && !releasing &&
             pawn != null && ReferenceEquals(Occupant, pawn) && !pawn.Dead && !pawn.Destroyed;
 
+        // 休眠是容器状态，配置疗程还要求上一次后遗症已经消失。把这项限制放在开窗和草稿检查，
+        // 保证恢复中的人员仍能由原版任务送进来，也能在没有电力或 PNA 的情况下直接弹出。
+        internal bool CanConfigureConversion(Pawn pawn) =>
+            IsResting(pawn) && HediffComp_SSCConversionRecovery.Find(pawn) == null;
+
         internal float AvailablePna => this.GetComp<CompRefuelable>().Fuel;
 
         public override Vector3 PawnDrawOffset => Vector3.zero;
@@ -164,7 +169,7 @@ namespace SexSlaveCraft
                 }
                 if (IsResting(occupant))
                 {
-                    yield return new Command_Action
+                    var start = new Command_Action
                     {
                         defaultLabel = "SSC_Pod_Start".Translate(),
                         defaultDesc = "SSC_Pod_OpenDesc".Translate(occupant.LabelShortCap),
@@ -173,10 +178,14 @@ namespace SexSlaveCraft
                         groupable = false,
                         action = () =>
                         {
-                            if (IsResting(occupant) && Map == Find.CurrentMap)
+                            if (Map == Find.CurrentMap && CanConfigureConversion(occupant))
                                 Find.WindowStack.Add(new Dialog_SSCConversionPod(this, occupant));
                         }
                     };
+                    // 休眠不会消耗剩余恢复时间。只禁用转化，保留选人和弹出命令。
+                    if (HediffComp_SSCConversionRecovery.Find(occupant) is { } recovery)
+                        start.Disable("SSC_Pod_Recovering".Translate(RecoveryTime(recovery.ticksToDisappear)));
+                    yield return start;
                 }
                 yield return new Command_Action
                 {

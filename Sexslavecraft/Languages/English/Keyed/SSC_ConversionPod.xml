@@ -25,7 +25,9 @@
   <SSC_Pod_Paid>Spent {0} PNA</SSC_Pod_Paid>
   <SSC_Pod_Abort>Abort and eject</SSC_Pod_Abort>
   <SSC_Pod_AbortDesc>Abort the conversion and release {0}.</SSC_Pod_AbortDesc>
-  <SSC_Pod_AbortConfirm>Abort the conversion and release {0}?\n\nAll procedures will be cancelled. The {1} units of standard PNA already spent will not be refunded. Hypnosis will still reach 100% on release.</SSC_Pod_AbortConfirm>
+  <SSC_Pod_AbortConfirm>Abort the conversion and release {0}?\n\nAll procedures will be cancelled. The {1} units of standard PNA already spent will not be refunded. Hypnosis will still reach 100% on release.\n\nExpected aftereffects   {2}</SSC_Pod_AbortConfirm>
+  <SSC_Pod_None>None</SSC_Pod_None>
+  <SSC_Pod_Recovering>Conversion aftereffects need another {0} to wear off. Recovery pauses in suspended animation.</SSC_Pod_Recovering>
   <SSC_Pod_Pending>Awaiting release — {0}</SSC_Pod_Pending>
   <SSC_Pod_Retry>Retry ejection</SSC_Pod_Retry>
   <SSC_Pod_RetryDesc>Clear space near the pod and try to release {0} again.</SSC_Pod_RetryDesc>

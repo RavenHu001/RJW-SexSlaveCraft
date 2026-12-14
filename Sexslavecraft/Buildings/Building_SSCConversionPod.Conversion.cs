@@ -204,17 +204,32 @@ namespace SexSlaveCraft
 
         internal void ConfirmAbort(SSCConversionPlan expected)
         {
-            // 同一人可能已再次入舱。确认框捕获的是本次计划对象，回调还要核对地图和原舱。
-            if (!HoldsPlan(expected, expected.Subject) || !expected.Running) return;
+            // 读档后的首次操作可能早于建筑 Tick，先 Bind 恢复原报价，再按已用工时预估后效。
+            // 原版确认框暂停游戏，取消不改变进度。确认时仍核对原计划，防止同一人出舱再入舱。
+            if (!HoldsPlan(expected, expected.Subject) || !expected.Running || !expected.Bind(expected.Subject)) return;
             Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                "SSC_Pod_AbortConfirm".Translate(expected.Subject.LabelShortCap, expected.Quote.PnaCost), () =>
+                "SSC_Pod_AbortConfirm".Translate(expected.Subject.LabelShortCap, expected.Quote.PnaCost,
+                    RecoveryText(expected.RecoveryTicks)), () =>
                 {
-                    if (!HoldsPlan(expected, expected.Subject) || !expected.Running || Map != Find.CurrentMap) return;
+                    if (!HoldsPlan(expected, expected.Subject) || !expected.Running || Map != Find.CurrentMap ||
+                        !expected.Bind(expected.Subject)) return;
                     expected.Abort();
                     UpdateLoad();
                     ReleasePlan(expected);
                 }));
         }
+
+        // 预估按小时显示，保留到百分之一小时并向上取整，避免在边界显示“重度 · 24 小时”。
+        // 短于一小时的恢复沿用原版时间单位，非零的极短时长至少显示一秒。
+        private static string RecoveryTime(int ticks)
+        {
+            if (ticks < GenDate.TicksPerHour) return System.Math.Max(ticks, 60).ToStringTicksToPeriod();
+            double hours = System.Math.Ceiling(ticks * 100d / GenDate.TicksPerHour) / 100d;
+            return "SSC_Pod_Hours".Translate(hours.ToString("0.##"));
+        }
+
+        internal static string RecoveryText(int ticks) => ticks <= 0 ? "SSC_Pod_None".Translate().ToString()
+            : ("SSC_Pod_" + SSCConversionUtility.GetAftereffect(ticks)).Translate() + " · " + RecoveryTime(ticks);
 
         private static bool DebugCommandsEnabled =>
             Prefs.DevMode && SSCMod.settings?.enableDebugGizmos == true && Scribe.mode == LoadSaveMode.Inactive;

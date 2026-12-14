@@ -13,6 +13,7 @@ internal static partial class Program
         var scope = new Harmony("ssc.tests.crystal.conversion");
         var game = Current.Game;
         var previousResearch = game.researchManager;
+        var previousQuests = game.questManager;
         var previousWorld = game.World;
         var maps = AccessTools.Field(typeof(Game), "maps");
         var previousMaps = maps.GetValue(game);
@@ -30,6 +31,8 @@ internal static partial class Program
             game.World.worldPawns = new WorldPawns();
             maps.SetValue(game, new List<Map> { Bare<Map>() });
             game.researchManager = new ResearchManager();
+            // 原版入舱资格通过 IsQuestLodger 查任务派系。测试地图没有访客任务。
+            game.questManager = new QuestManager();
             difficulty.unwaveringPrisoners = true;
             var research = new ResearchProjectDef { defName = "SSC_RES_CorruptionCrystalPrecisionControl", baseCost = 2500 };
             DefDatabase<ResearchProjectDef>.Add(research);
@@ -37,6 +40,13 @@ internal static partial class Program
             xml.Load(Path.Combine(repo, "1.7/Defs/SSCConversionProjects.xml"));
             foreach (XmlNode node in xml.DocumentElement.SelectNodes("SexSlaveCraft.SSCConversionProjectDef"))
                 DefDatabase<SSCConversionProjectDef>.Add(DirectXmlToObject.ObjectFromXml<SSCConversionProjectDef>(node, false));
+            foreach (string capacity in new[] { "Moving", "Manipulation" })
+                if (DefDatabase<PawnCapacityDef>.GetNamedSilentFail(capacity) == null)
+                    DefDatabase<PawnCapacityDef>.Add(new PawnCapacityDef { defName = capacity });
+            GelIngestionStat("GlobalLearningFactor", 1f);
+            GelIngestionStat("MentalBreakThreshold", .35f);
+            xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_ConversionAftereffect.xml"));
+            var recoveryDef = AddGelDef(DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false));
             DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
             foreach (var def in DefDatabase<SSCConversionProjectDef>.AllDefsListForReading)
             {
@@ -333,6 +343,7 @@ internal static partial class Program
                 finally { blockedConversionPawn = null; }
                 Require(loaded.Phase == SSCConversionPhase.Completed && trader.PowerOutput == 0f &&
                     p.Suspended && p.guest.will == 8f && SSCCorruptionGelEffectUtility.Find(p) == null);
+                Require(HediffComp_SSCConversionRecovery.Find(p) == null);
                 loaded = ReloadConversion(loaded, p);
                 field.SetValue(pod, loaded);
                 on.SetValue(trader, false);
@@ -345,10 +356,15 @@ internal static partial class Program
                 Require(p.guest.will == 0 && trader.PowerOutput == 0f && fuel.Fuel == 0);
                 var effect = SSCCorruptionGelEffectUtility.Find(p);
                 Near(1f, effect.Severity);
+                // 死忠清除已失效，仍按原付费两项恢复。重复结算不得重置剩余时间。
+                var recovery = HediffComp_SSCConversionRecovery.Find(p);
+                Require(recovery.ticksToDisappear == 18 * GenDate.TicksPerHour && recovery.parent.CurStageIndex == 1);
+                recovery.parent.PostTick();
                 effect.Severity = .5f;
                 retry(loaded);
                 loaded.Settle(p);
                 Near(.5f, effect.Severity);
+                Require(recovery.ticksToDisappear == 44999 && p.health.hediffSet.hediffs.Count(h => h.def == recoveryDef) == 1);
             });
 
             Check("conversion debug finish only completes the original paid plan and uses normal release while unpowered", () =>
@@ -384,6 +400,10 @@ internal static partial class Program
                     Require(plan.Phase == SSCConversionPhase.Completed && plan.RemainingTicks == 0 && p.Spawned);
                     Require(p.guest.will == 0 && !pod.HoldsPlan(plan, p));
                     Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+                    Require(HediffComp_SSCConversionRecovery.Find(p).ticksToDisappear == 12 * GenDate.TicksPerHour);
+                    // 出舱后的后遗症只封锁新疗程，不能阻止同一人再次被指派休眠。
+                    pod.SelectedPawn = p;
+                    Require(pod.CanAcceptPawn(p).Accepted);
                 }
                 finally
                 {
@@ -405,6 +425,7 @@ internal static partial class Program
                 plan.Settle(p);
                 Require(p.guest.will == 4f);
                 Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+                Require(HediffComp_SSCConversionRecovery.Find(p) == null);
 
                 var other = Member(GuestStatus.Prisoner);
                 other.guest.will = 6f;
@@ -417,6 +438,87 @@ internal static partial class Program
                 Release(other);
                 invalid.Settle(other);
                 Require(other.guest.will == 6f && SSCCorruptionGelEffectUtility.Find(other) == null);
+                Require(HediffComp_SSCConversionRecovery.Find(other) == null);
+            });
+
+            Check("conversion abort uses powered time, preserves fractional boundaries and recovers across a save", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                GelUseNeed(p);
+                p.guest.Recruitable = false;
+                p.guest.will = 4f;
+                p.guest.resistance = 8f;
+                var all = new[] { Select("Corruption", 4), will, resistance, loyalty };
+                Require(SSCConversionUtility.TryQuote(p, all, out var quote, out _));
+                var plan = new SSCConversionPlan(p, quote);
+                // 4 项共 45000 tick，完整后效 75000 tick，乘积超过 Int32。
+                for (int i = 0; i < 18000; i++) plan.Advance(true);
+                plan.Advance(false);
+                Require(plan.RecoveryTicks == 30000);
+                for (int i = 0; i < 18000; i++) plan.Advance(true);
+                Require(plan.RecoveryTicks == 60000);
+                plan.Advance(true);
+                Require(plan.RecoveryTicks == 60002);
+                plan.Abort();
+                Release(p);
+                plan.Settle(p);
+                Require(!p.guest.Recruitable && p.guest.will == 4 && p.guest.resistance == 8);
+                Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+                var timer = HediffComp_SSCConversionRecovery.Find(p);
+                Require(timer.ticksToDisappear == 60002 && timer.parent.CurStageIndex == 2);
+                Near(2f, p.health.hediffSet.RestFallFactor);
+                timer.parent.PostTick();
+                var current = (HediffWithComps)timer.parent;
+                // 在重度结束前一 tick 存档。既检查计时器是否重置，也检查换档是否
+                // 影响角色当前的健康记录，避免只在一个已脱离角色的对象上验证阶段。
+                string path = Path.Combine(saveDirectory, "conversion-recovery-" + ++nextId + ".xml");
+                Scribe.saver.InitSaving(path, "Recovery");
+                Scribe_Deep.Look(ref current, "effect");
+                Scribe.saver.FinalizeSaving();
+                HediffWithComps loaded = null;
+                Scribe.loader.InitLoading(path);
+                Scribe_Deep.Look(ref loaded, "effect");
+                loaded.pawn = p;
+                Scribe.loader.FinalizeLoading();
+                p.health.RemoveHediff(current);
+                p.health.AddHediff(loaded);
+                timer = HediffComp_SSCConversionRecovery.Find(p);
+                Require(timer.parent == loaded);
+                Require(timer.ticksToDisappear == 60001 && timer.disappearsAfterTicks == 60002 && loaded.CurStageIndex == 2);
+                loaded.PostTick();
+                Require(loaded.CurStageIndex == 1);
+                Near(1.5f, p.health.hediffSet.RestFallFactor);
+                Near(.70f, loaded.CapMods.Single(m => m.capacity.defName == "Moving").postFactor);
+                for (int i = 0; i < 30000; i++) loaded.PostTick();
+                Require(timer.ticksToDisappear == 30000 && loaded.CurStageIndex == 0);
+                Near(1.25f, p.health.hediffSet.RestFallFactor);
+                for (int i = 0; i < 29999; i++) loaded.PostTick();
+                Require(!loaded.ShouldRemove);
+                loaded.PostTick();
+                Require(loaded.ShouldRemove);
+            });
+
+            Check("conversion recovery allows suspension but blocks a stale order until the effect expires", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                p.guest.will = 4f;
+                var pod = TestPod();
+                Require(pod.innerContainer.TryAdd(p));
+                var draft = new SSCConversionDraft(pod, p);
+                draft.Change(will.Project, 0);
+                Require(draft.Matches(pod, p));
+                // 模拟开窗后恢复状态发生变化，验证提交端在读取电网或扣料前拒绝原报价。
+                HediffComp_SSCConversionRecovery.Apply(p, draft.Quote.Subject, 1);
+                var recovery = HediffComp_SSCConversionRecovery.Find(p);
+                Require(recovery != null && p.Suspended && pod.IsResting(p));
+                Require(!draft.Matches(pod, p) && pod.TryStartConversion(p, draft) != null && !pod.Working);
+                Require(!SSCConversionUtility.TryQuote(p, new[] { will }, out _, out _));
+                Require(!draft.IsCurrent, "A preview opened before recovery must no longer be actionable.");
+                Require(pod.innerContainer.Remove(p));
+                recovery.parent.PostTick();
+                Require(recovery.parent.ShouldRemove);
+                p.health.RemoveHediff(recovery.parent);
+                Require(SSCConversionUtility.TryQuote(p, new[] { will }, out _, out _));
             });
         }
         finally
@@ -424,6 +526,7 @@ internal static partial class Program
             scope.UnpatchAll(scope.Id);
             difficulty.unwaveringPrisoners = previousLoyalty;
             game.researchManager = previousResearch;
+            game.questManager = previousQuests;
             maps.SetValue(game, previousMaps);
             game.World = previousWorld;
         }

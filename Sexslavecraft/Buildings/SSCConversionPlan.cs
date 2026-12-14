@@ -5,8 +5,8 @@ using Verse;
 
 namespace SexSlaveCraft
 {
-    // 后三种都是停止计时、等待释放的决定。正常完成写入有效项，主动中止只催眠，
-    // 归属撤销则连催眠也不能施加。放置失败不改变决定，重试也不重新付费。
+    // 后三种都是停止计时、等待释放的决定。正常完成写入有效项，中止只结算催眠和折算后效，
+    // 归属撤销则不结算。放置失败不改变决定，重试也不重新付费。
     internal enum SSCConversionPhase { Running, Completed, Aborted, Revoked }
 
     /// <summary>
@@ -78,6 +78,24 @@ namespace SexSlaveCraft
         internal bool WaitingForSpace => waitingForSpace;
         internal int RemainingTicks => workTicks - elapsedTicks;
         internal float Progress => workTicks > 0 ? (float)elapsedTicks / workTicks : 0f;
+
+        /// <summary>
+        /// 运行时供中止确认预估，出舱时供实际结算。调用前须先 Bind，以恢复存档中的原项目行。
+        /// 完工后即便跳过失效项目也按原方案恢复。停电和等待弹出都不会增加有效工时。
+        /// </summary>
+        internal int RecoveryTicks
+        {
+            get
+            {
+                if (phase == SSCConversionPhase.Completed) return Quote.RecoveryTicks;
+                if (phase == SSCConversionPhase.Revoked || elapsedTicks <= 0) return 0;
+
+                // 四项疗程的 75000 × 45000 已超出 Int32。先转 long 再相乘，避免用界面进度反推。
+                // 正数除法向上取整到 tick。12／24 小时恰好是整数 tick，余数跨界时仍落在较重一档。
+                long scaledTicks = (long)Quote.RecoveryTicks * elapsedTicks;
+                return (int)((scaledTicks + workTicks - 1) / workTicks);
+            }
+        }
 
         public SSCConversionPlan() { }
 
@@ -162,7 +180,9 @@ namespace SexSlaveCraft
                 SSCConversionUtility.ApplyProjects(released, Quote);
             if (Quote.Subject.IsOwner(released))
                 SSCHypnosisUtility.TryApply(released, 1f);
-            // 第 5 步在此按原报价和有效进度处理后遗症，第 6 步仅为完成的疗程发送详情信。
+            // 满催眠与后遗症分开结算。立即中止也会催眠，但 RecoveryTicks 为零，不创建状态。
+            // 沿用已付款的受术者凭据，避免催眠回调更换人格后把后遗症交给新的人格。
+            HediffComp_SSCConversionRecovery.Apply(released, Quote.Subject, RecoveryTicks);
         }
     }
 }

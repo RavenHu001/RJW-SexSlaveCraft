@@ -79,6 +79,7 @@
     <Compile Include="common/MentalState_SSCSlaveBreakdown.Training.cs" />
     <Compile Include="JobGiver/JobGiver_SSCSlaveBreakdown.cs" />
     <Compile Include="Hediff/Hediff_SSCSlaveBreakdown.cs" />
+    <Compile Include="Hediff/HediffComp_SSCConversionRecovery.cs" />
     <Compile Include="Hediff/Hediff_SSCOwnerlessSlave.cs" />
     <Compile Include="common/StatPart_SSCSexSlaveMarketValue.cs" />
     <Compile Include="common/StatPart_SSCHediffStatOffset.cs" />

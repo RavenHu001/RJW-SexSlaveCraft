@@ -10,7 +10,8 @@ namespace SexSlaveCraft
 
     // 同一指标只能改写一次。枚举顺序同时规定写入次序，可能触发其他系统的恶堕增量放在末尾。
     internal enum SSCConversionMeasure { Unwavering, Will, Resistance, Corruption }
-    internal enum SSCConversionAftereffect { None, Mild, Moderate, Severe }
+    // 正数同时对应后遗症 XML 的三个阶段，0 表示不创建 Hediff。
+    internal enum SSCConversionAftereffect { None = 0, Mild = 1, Moderate = 2, Severe = 3 }
 
     // 死忠用 1 / 0 表示有无，恶堕率使用需求原值，意志和抵抗沿用原版单位。
     internal readonly record struct SSCConversionPreview(SSCConversionSelection Selection,
@@ -77,17 +78,22 @@ namespace SexSlaveCraft
 
     internal static class SSCConversionUtility
     {
-        // 休眠角色未在地图上生成，但需要能预览。供电、库存和是否仍在原舱由舱体在启动时检查。
+        // 项目查询、整单报价和逐项生效共用资格。休眠角色未在地图上生成，因此这里不要求 Spawned。
+        // 后遗症在全部项目写入后才挂载，否则同一疗程的后续项目也会被当作再次改造而跳过。
         internal static bool CanReceiveConversion(Pawn pawn) =>
             Scribe.mode == LoadSaveMode.Inactive && SSCCorruptionGelEffectUtility.CanReceive(pawn) &&
-            (pawn.IsColonist || pawn.IsPrisonerOfColony || pawn.IsSlaveOfColony);
+            (pawn.IsColonist || pawn.IsPrisonerOfColony || pawn.IsSlaveOfColony) &&
+            HediffComp_SSCConversionRecovery.Find(pawn) == null;
 
-        // 先按未取整的折算时长判级，恰好 12、24 小时分别仍属轻度、中度。
-        // 立即中止时为零，不产生后遗症。未来缩短恢复时间的研究不改变初始等级。
-        internal static SSCConversionAftereffect GetAftereffect(double recoveryTicks) =>
+        // 出舱、中止预估和恢复都按剩余 tick 判级。边界属于较轻的一档，
+        // 例如剩余 60001 tick 为重度，原版倒计时扣至 60000 的同一 tick 降为中度。
+        internal const int MildLimit = 12 * GenDate.TicksPerHour;
+        internal const int ModerateLimit = 24 * GenDate.TicksPerHour;
+
+        internal static SSCConversionAftereffect GetAftereffect(int recoveryTicks) =>
             recoveryTicks <= 0 ? SSCConversionAftereffect.None :
-            recoveryTicks <= 12 * GenDate.TicksPerHour ? SSCConversionAftereffect.Mild :
-            recoveryTicks <= 24 * GenDate.TicksPerHour ? SSCConversionAftereffect.Moderate :
+            recoveryTicks <= MildLimit ? SSCConversionAftereffect.Mild :
+            recoveryTicks <= ModerateLimit ? SSCConversionAftereffect.Moderate :
             SSCConversionAftereffect.Severe;
 
         /// <summary>

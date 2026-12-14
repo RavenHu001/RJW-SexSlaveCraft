@@ -237,7 +237,7 @@ namespace SexSlaveCraft
             Label(new Rect(r.x + r.width * .7f, y, r.width * .3f, row), quote?.Hypnosis.ToStringPercent() ?? "—",
                 quote == null ? MutedInk : Accent, TextAnchor.MiddleRight);
             Label(new Rect(r.x, y + row, r.width * .45f, row), "SSC_Pod_Effects".Translate(), BodyInk);
-            string effects = quote == null ? "—" : ("SSC_Pod_" + quote.Aftereffect).Translate() + " · " + Hours(quote.RecoveryTicks);
+            string effects = quote == null ? "—" : Building_SSCConversionPod.RecoveryText(quote.RecoveryTicks);
             Label(new Rect(r.x + r.width * .45f, y + row, r.width * .55f, row), effects,
                 quote == null ? MutedInk : Gold, TextAnchor.MiddleRight);
         }

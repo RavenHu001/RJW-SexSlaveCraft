@@ -25,7 +25,9 @@
   <SSC_Pod_Paid>已耗 {0} PNA</SSC_Pod_Paid>
   <SSC_Pod_Abort>中止並彈出</SSC_Pod_Abort>
   <SSC_Pod_AbortDesc>中止轉化並將{0}彈出艙外。</SSC_Pod_AbortDesc>
-  <SSC_Pod_AbortConfirm>確定要中止轉化並彈出{0}嗎？\n\n所有轉化項目都將作廢，已消耗的 {1} 份普通 PNA 不會退還。出艙時催眠嚴重度仍將達到 100%。</SSC_Pod_AbortConfirm>
+  <SSC_Pod_AbortConfirm>確定要中止轉化並彈出{0}嗎？\n\n所有轉化項目都將作廢，已消耗的 {1} 份普通 PNA 不會退還。出艙時催眠嚴重度仍將達到 100%。\n\n預計後遺症　{2}</SSC_Pod_AbortConfirm>
+  <SSC_Pod_None>無</SSC_Pod_None>
+  <SSC_Pod_Recovering>轉化後遺症尚未消退，還需恢復 {0}。休眠期間恢復暫停。</SSC_Pod_Recovering>
   <SSC_Pod_Pending>等待彈出　{0}</SSC_Pod_Pending>
   <SSC_Pod_Retry>重試彈出</SSC_Pod_Retry>
   <SSC_Pod_RetryDesc>騰出艙門附近的空間後，再次嘗試彈出{0}。</SSC_Pod_RetryDesc>
