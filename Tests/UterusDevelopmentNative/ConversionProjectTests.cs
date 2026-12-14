@@ -799,6 +799,17 @@ internal static partial class Program
                 Near(displayed, fit.m00 * zoom);
                 Near(fit.m00, fit.m22);
 
+                // 扩大舱体后，人物在地图上的尺寸不变，头身中点仍在同一画布坐标。
+                // 取景有偏移的角色也必须绕舱室中心缩放，裁切框则随建筑等比扩大。
+                const float wider = 2.048f;
+                fit = Building_SSCConversionPod.FitToChamber(fit, wider);
+                Near(displayed * 1.94f, fit.m00 * zoom * wider);
+                Near(fit.m00, fit.m22);
+                anchor = fit.MultiplyPoint3x4(new Vector3(.12f - camera.x, 0f, .07f - camera.z) * (zoom * .5f));
+                Near(128f, 128f + anchor.x * 256);
+                Near(132f, 128f - anchor.z * 256);
+                Near(.0005f, anchor.y);
+
                 // 改变取景和体型后，舱壁仍固定在画布上。各角的 UV 必须继续采样
                 // 原平面的同一位置，避免把人物整张压缩进矩形。
                 Require(Building_SSCConversionPod.TryBuildOccupantQuad(clipped, fit));

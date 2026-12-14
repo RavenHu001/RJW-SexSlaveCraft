@@ -24,6 +24,22 @@ namespace SexSlaveCraft
         private const float ClipWidth = 82f;
         private const float ClipHeight = 156f;
 
+        // 头身定位与像素回退的显示比例均按原先 1.94 格的正方形画布校准。
+        // 舱体等比放大时只扩充舱内空间，人物仍保持原来的地图尺寸。
+        internal static Matrix4x4 FitToChamber(Matrix4x4 fit, float canvasWidth)
+        {
+            const float referenceWidth = 1.94f;
+            const float centerZ = -CenterBelowCanvas / CanvasSize;
+            float ratio = referenceWidth / canvasWidth;
+            // 以舱室中心为缩放原点。连同人物原点偏移一起缩放，保留头身中点，
+            // 不改变绘制高度。裁切窗口仍使用整座建筑的新尺寸。
+            fit.m00 *= ratio;
+            fit.m22 *= ratio;
+            fit.m03 *= ratio;
+            fit.m23 = centerZ + (fit.m23 - centerZ) * ratio;
+            return fit;
+        }
+
         /// <summary>
         /// 将舱体的固定矩形反算到人物平面，与原图相交。两个定位分支都只使用正向缩放
         /// 和平移，因此可逐轴求逆。舱体的斜率、朝向与世界高度仍由外层矩阵统一处理。

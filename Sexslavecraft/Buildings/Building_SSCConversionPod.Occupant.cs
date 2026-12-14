@@ -41,7 +41,7 @@ namespace SexSlaveCraft
             {
                 // 必须先撤掉旧图。新人物取图失败或相机忙时，保留充液舱体即可。
                 ClearOccupantImage();
-                CaptureOccupant(pawn, tree);
+                CaptureOccupant(pawn, tree, chamber.m00);
             }
 
             // 先用取图时的变换把裁好的顶点放回舱内，再随舱体一起绘制。
@@ -66,7 +66,7 @@ namespace SexSlaveCraft
         /// 只在地图绘制时调用。相机忙时不记录本次请求，下帧可重试。
         /// 每次生成缓存时确定人物变换，之后只需提交带有本舱材质的平面。
         /// </summary>
-        private void CaptureOccupant(Pawn pawn, PawnRenderTree tree)
+        private void CaptureOccupant(Pawn pawn, PawnRenderTree tree, float canvasWidth)
         {
             // 舱内处于休眠状态，只在生成图像时查询成年资格。其他角色沿用充液舱体，
             // 不改变入舱资格和疗程判定，也无须在每一帧查询 RJW 的种族配置。
@@ -139,6 +139,7 @@ namespace SexSlaveCraft
                 // 充液舱体，不能改画完整矩形。先记录网格引用，异常时由 finally 统一释放。
                 if (positioned)
                 {
+                    occupantTransform = FitToChamber(occupantTransform, canvasWidth);
                     occupantMesh = new Mesh { name = "SSC conversion pod occupant" };
                     positioned = TryBuildOccupantQuad(occupantMesh, occupantTransform);
                 }

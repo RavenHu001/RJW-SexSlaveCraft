@@ -30,9 +30,9 @@
       <graphicClass>SexSlaveCraft.Graphic_SSCConversionPod</graphicClass>
       <drawRotated>false</drawRotated>
       <allowFlip>false</allowFlip>
-      <drawSize>(1.94,1.94)</drawSize>
-      <!-- 上移图面，使底座落在占地格内。 -->
-      <drawOffset>(0,0,0.425)</drawOffset>
+      <!-- 256 像素画布中底座含黑边宽 125 像素。按一格等比放大，保持底边原有落点。 -->
+      <drawSize>(2.048,2.048)</drawSize>
+      <drawOffset>(0,0,0.4752)</drawOffset>
     </graphicData>
     <building><ai_chillDestination>false</ai_chillDestination></building>
     <statBases>

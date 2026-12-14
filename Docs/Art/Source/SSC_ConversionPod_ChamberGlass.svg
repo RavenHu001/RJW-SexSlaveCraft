@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>淫堕转化舱 · 封闭前玻璃</title>
+  <defs>
+    <!-- 与 Shell 和 ChamberFilled 共用画布。上下边缘略微伸入机壳。 -->
+    <clipPath id="pane">
+      <path d="M87.8 58 Q101 65 128.3 65 Q155.5 65 168.7 58
+               C181 94 181.6 151.5 171.8 190.5
+               C168.95 201.5 147.45 205 128.42 205
+               C109.5 205 88.25 201.5 85.35 190.5
+               C74.97 151.5 75.45 94 87.8 58Z"/>
+    </clipPath>
+    <!-- 水平方向的曲面反射，中央留给人物。 -->
+    <radialGradient id="glass" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+                    gradientTransform="translate(128.35 129) scale(50.5 129)">
+      <stop offset="0" stop-color="#9e72a7" stop-opacity=".30"/>
+      <stop offset=".57" stop-color="#9e72a7" stop-opacity=".30"/>
+      <stop offset=".74" stop-color="#c390bc" stop-opacity=".40"/>
+      <stop offset=".9" stop-color="#e4badc" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#d6b1d4" stop-opacity=".48"/>
+    </radialGradient>
+    <linearGradient id="reflection" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff1fb" stop-opacity=".12"/>
+      <stop offset=".26" stop-color="#fff1fb" stop-opacity=".53"/>
+      <stop offset=".78" stop-color="#ffe9fa" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#ffe9fa" stop-opacity=".05"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#pane)">
+    <rect x="75" y="54" width="107" height="154" fill="url(#glass)"/>
+    <path fill="url(#reflection)" d="M94 59 C85 77 80.8 114 84.6 149
+                                    C84.8 110 89 81 98.5 59Z"/>
+    <path fill="url(#reflection)" opacity=".79"
+          d="M166.2 66 C172 78 175.5 104 173.4 124 Q171 89 166.2 66Z"/>
+    <path fill="#ffeafa" opacity=".19"
+          d="M173.5 143 Q172.5 177 165.3 193 L162.2 195 Q170 175 173.5 143Z"/>
+  </g>
+</svg>
