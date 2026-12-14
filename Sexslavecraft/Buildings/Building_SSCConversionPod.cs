@@ -84,6 +84,50 @@ namespace SexSlaveCraft
             return Admission(pawn);
         }
 
+        // 右键菜单在指派前打开，不能用要求已有指派的 CanAcceptPawn 筛选。
+        // 囚犯及倒地者继续由「装入人员」安排搬运，右键只给本人下达步行入舱命令。
+        private AcceptanceReport DirectEntry(Pawn pawn)
+        {
+            if (!Spawned || Faction != Faction.OfPlayer || pawn == null || !pawn.IsColonistPlayerControlled ||
+                pawn.Downed || pawn.IsPrisonerOfColony || pawn.Map != Map)
+                return false;
+            if (innerContainer.Count != 0 || plan != null || releasing)
+                return "Occupied".Translate();
+            if (selectedPawn != null && selectedPawn != pawn)
+                return "WaitingForPawn".Translate(selectedPawn.Named("PAWN"));
+
+            AcceptanceReport report = Admission(pawn);
+            if (!report.Accepted) return report;
+            if (!pawn.CanReach(this, PathEndMode.InteractionCell, Danger.Deadly))
+                return "NoPath".Translate();
+            return true;
+        }
+
+        public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
+        {
+            foreach (FloatMenuOption option in base.GetFloatMenuOptions(selPawn))
+                yield return option;
+
+            AcceptanceReport report = DirectEntry(selPawn);
+            if (!report.Accepted)
+            {
+                if (!report.Reason.NullOrEmpty())
+                    yield return new FloatMenuOption(
+                        "CannotEnterBuilding".Translate(this) + ": " + report.Reason.CapitalizeFirst(), null);
+                yield break;
+            }
+
+            // 沿用培育舱的预留提示与点击目标复核。菜单停留期间若取消或换人，
+            // 旧选项不能恢复指派；身份、行动能力和交互格可达性也按点击时的情况复查。
+            Pawn pending = selectedPawn;
+            yield return FloatMenuUtility.DecoratePrioritizedTask(
+                new FloatMenuOption("EnterBuilding".Translate(this), () =>
+                {
+                    if (selectedPawn != pending || !DirectEntry(selPawn)) return;
+                    SelectPawn(selPawn);
+                }), selPawn, this);
+        }
+
         public override void TryAcceptPawn(Pawn pawn)
         {
             // 到达后还有原版等待动作。最终交接时再核对指派、身份和容量，检查通过前保留原持有者。
@@ -120,11 +164,13 @@ namespace SexSlaveCraft
         protected override void SelectPawn(Pawn pawn)
         {
             // 菜单打开后舱位、角色位置或身份都可能变化。新指派只接受仍在地图上的候选人。
-            if (selectedPawn != null || pawn == null || !pawn.Spawned || !Admission(pawn)) return;
+            if (pawn == null || !pawn.Spawned || !Admission(pawn)) return;
+            // 原版自行入舱任务可能被征召等操作打断。允许本人重发命令，不能顶替其他人。
+            if (selectedPawn != null && selectedPawn != pawn) return;
             // 仅在下令时检查同图同类舱体，防止两座舱同时等待同一人。
             foreach (Thing other in Map.listerThings.ThingsOfDef(def))
             {
-                if (other is Building_SSCConversionPod pod && pod.SelectedPawn == pawn)
+                if (other != this && other is Building_SSCConversionPod pod && pod.SelectedPawn == pawn)
                 {
                     Messages.Message("SSC_Pod_AlreadyAssigned".Translate(pawn.LabelShortCap), pod,
                         MessageTypeDefOf.RejectInput, historical: false);

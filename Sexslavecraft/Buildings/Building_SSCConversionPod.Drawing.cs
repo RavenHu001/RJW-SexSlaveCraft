@@ -1,68 +1,77 @@
-using System;
 using UnityEngine;
 using Verse;
 
 namespace SexSlaveCraft
 {
-    public sealed partial class Building_SSCConversionPod
+    /// <summary>
+    /// 保留完整空舱作为定义图，供建造菜单、放置预览、蓝图及未生成的建筑使用。
+    /// 只有实际建筑印入地图时改用上下机壳，舱室中间不留下敞开状态的玻璃边缘。
+    /// </summary>
+    public sealed class Graphic_SSCConversionPod : Graphic_Single
     {
-        // 空舱底图使用 Cutout（2900），预留 2901 给舱内人物。覆盖图在两者之后、
-        // 地图光照（3100）之前混合，休眠时仍随环境明暗变化。
-        private const int FluidOverlayQueue = 2902;
+        private const string Folder = "Things/Building/SSC_ConversionPod/";
+        private Graphic shell;
+        private Material openChamber;
+        private Material filledChamber;
 
-        // ContentFinder 和 MaterialPool 需要在主线程访问。首次绘制有人舱时才读取
-        // 液色、液面和玻璃反光合成的这一张图，不在建筑构造、读档或并行预绘制时加载。
-        // Lazy 也会保留缺图时的 null，避免每帧重新查找。补入贴图后需重启游戏。
-        private static readonly Lazy<Material> FluidOverlay = new(() =>
+        public override void Init(GraphicRequest req)
         {
-            Texture2D texture = ContentFinder<Texture2D>.Get(
-                "Things/Building/SSC_ConversionPod/FluidOverlay", reportFailure: false);
-            if (texture == null) return null;
+            base.Init(req);
 
-            // 保留原图的颜色和逐像素透明度。池中材质由所有舱体共享，单舱调色时
-            // 应使用绘制属性块，不能直接修改材质或在移除某座舱时销毁它。
-            return MaterialPool.MatFrom(texture, ShaderDatabase.Transparent, Color.white, FluidOverlayQueue);
-        });
+            // 跟随 GraphicDatabase 在主线程初始化，所有转化舱共享材质。
+            // 三张图必须配套。缺图时仍按完整空舱显示，避免地图上只剩上下机壳。
+            Texture2D open = ContentFinder<Texture2D>.Get(Folder + "ChamberOpen");
+            Texture2D filled = ContentFinder<Texture2D>.Get(Folder + "ChamberFilled");
+            if (open == null || filled == null || ContentFinder<Texture2D>.Get(Folder + "Shell") == null)
+                return;
 
-        /// <summary>
-        /// 在地图静态底图上补画液体与玻璃。每次绘制直接读取容器，入舱、出舱和
-        /// 读档都不需要另存充液标记，也无需为人员变动重建地图网格。
-        /// </summary>
-        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
-        {
-            // MapMeshAndRealTime 已把空舱印入地图。保留基类对轮廓和建筑组件的绘制。
-            base.DrawAt(drawLoc, flip);
-
-            // selectedPawn 只代表指派，搬运途中也可能有值。只有实际入舱才充液。
-            // 休眠时 Working 为假，断电时 RunningPowered 为假，两种情况均保留液位。
-            if (Occupant == null) return;
-
-            Material overlay = FluidOverlay.Value;
-            if (overlay == null) return;
-
-            // 与 Graphic.Print 对齐。XML 已禁用旋转和镜像，东西向仍按原版规则
-            // 交换画布宽高。drawLoc 尚未计入贴图偏移，底座的定位偏移只加一次。
-            Graphic shell = Graphic;
-            Rot4 rotation = Rotation;
-            Vector3 center = drawLoc + shell.DrawOffset(rotation);
-            Vector2 size = rotation.IsHorizontal ? shell.drawSize.Rotated() : shell.drawSize;
-            Graphics.DrawMesh(MeshPool.plane10, FluidOverlayMatrix(center, size), overlay, 0);
+            shell = GraphicDatabase.Get<Graphic_Single>(
+                Folder + "Shell", req.shader, drawSize, color, colorTwo, data);
+            openChamber = MaterialPool.MatFrom(open, req.shader, color, req.renderQueue);
+            filledChamber = MaterialPool.MatFrom(filled, req.shader, color, req.renderQueue);
         }
 
-        /// <summary>
-        /// 只变换本次提交的单位平面，不改写 MeshPool 中共享的顶点和 UV。
-        /// </summary>
-        private static Matrix4x4 FluidOverlayMatrix(Vector3 center, Vector2 size)
+        public override void Print(SectionLayer layer, Thing thing, float extraRotation)
         {
-            // Printer_Plane.PrintPlane 将上沿抬高 0.01 格。透明材质仍参与深度测试，
-            // 仅调整绘制队列无法防止水平覆盖图的上半部被倾斜底图截断。
-            const float topLift = 0.01f;
-            const float clearance = 0.001f;
+            // 蓝图和框架也可能引用建筑的图形，不能把它们印成中间镂空的机壳。
+            if (thing is Building_SSCConversionPod && shell != null)
+                shell.Print(layer, thing, extraRotation);
+            else
+                base.Print(layer, thing, extraRotation);
+        }
 
-            // plane10 的局部 z 为 [-0.5, 0.5]。m12 将局部 z 映射到世界高度 y，
-            // 加上中心的半个高差后，下沿和上沿都恰好高出底图 clearance。
-            // 宽高只缩放 x、z，避免改 drawSize 时连同原版固定的高差一起缩放。
-            center.y += topLift * 0.5f + clearance;
+        internal Material ChamberFor(bool occupied) => occupied ? filledChamber : openChamber;
+    }
+
+    public sealed partial class Building_SSCConversionPod
+    {
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+            // 基类负责轮廓和组件；未生成时基类会直接绘制完整的定义图。
+            base.DrawAt(drawLoc, flip);
+            if (!Spawned || Graphic is not Graphic_SSCConversionPod pod) return;
+
+            // 指派、搬运不关闭舱体。实际入舱才换图，断电或弹出受阻时继续充液。
+            // 每次只提交其中一种舱体，不保存状态，也不因换人重建地图网格。
+            Material chamber = pod.ChamberFor(Occupant != null);
+            if (chamber == null) return;
+
+            Rot4 rotation = Rotation;
+            Vector3 center = drawLoc + pod.DrawOffset(rotation);
+            Vector2 size = rotation.IsHorizontal ? pod.drawSize.Rotated() : pod.drawSize;
+            Graphics.DrawMesh(MeshPool.plane10, ChamberMatrix(center, size), chamber, 0);
+        }
+
+        private static Matrix4x4 ChamberMatrix(Vector3 center, Vector2 size)
+        {
+            // 与 Printer_Plane 的斜面平行，整张舱体比机壳低 0.001 格。
+            // 接缝有少量重叠，靠机壳的 Cutout 深度遮挡收口，缩放时不露出地面。
+            const float topLift = 0.01f;
+            const float inset = 0.001f;
+
+            // plane10 的局部 z 为 [-0.5, 0.5]。只修改本次矩阵，不改共享网格；
+            // m12 将局部 z 映射到高度，抬升量不随 drawSize 变化。
+            center.y += topLift * 0.5f - inset;
             Matrix4x4 matrix = Matrix4x4.Translate(center);
             matrix.m00 = size.x;
             matrix.m22 = size.y;

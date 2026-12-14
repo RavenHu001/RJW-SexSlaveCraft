@@ -22,12 +22,12 @@
     <placeWorkers><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
     <containedPawnsSelectable>true</containedPawnsSelectable>
     <tickerType>Normal</tickerType>
-    <!-- 底图印入地图网格，DrawAt 只补画有人时的覆盖图。 -->
+    <!-- 实际建筑将机壳印入地图，DrawAt 按舱内人员选择敞开或充液舱体。 -->
     <drawerType>MapMeshAndRealTime</drawerType>
-    <!-- 旋转只改变交互格方向。禁用西向镜像，让底图的玻璃高光始终对齐覆盖图。 -->
+    <!-- 完整空舱用于菜单和放置预览。旋转只改变交互格方向，两层共用画布且不镜像。 -->
     <graphicData>
       <texPath>Things/Building/SSC_ConversionPod/Empty</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
+      <graphicClass>SexSlaveCraft.Graphic_SSCConversionPod</graphicClass>
       <drawRotated>false</drawRotated>
       <allowFlip>false</allowFlip>
       <drawSize>(1.94,1.94)</drawSize>
