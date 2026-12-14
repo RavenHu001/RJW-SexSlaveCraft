@@ -27,7 +27,7 @@
   <SSC_Pod_AbortDesc>中止转化并将{0}弹出舱外。</SSC_Pod_AbortDesc>
   <SSC_Pod_AbortConfirm>确定要中止转化并弹出{0}吗？\n\n所有转化项目都将作废，已消耗的 {1} 份普通 PNA 不会退还。出舱时催眠严重度仍将达到 100%。\n\n预计后遗症　{2}</SSC_Pod_AbortConfirm>
   <SSC_Pod_None>无</SSC_Pod_None>
-  <SSC_Pod_Recovering>转化后遗症尚未消退，还需恢复 {0}。休眠期间恢复暂停。</SSC_Pod_Recovering>
+  <SSC_Pod_Recovering>过度刺激尚未消退，还需恢复 {0}。休眠期间恢复暂停。</SSC_Pod_Recovering>
   <SSC_Pod_Pending>等待弹出　{0}</SSC_Pod_Pending>
   <SSC_Pod_Retry>重试弹出</SSC_Pod_Retry>
   <SSC_Pod_RetryDesc>腾出舱门附近的空间后，再次尝试弹出{0}。</SSC_Pod_RetryDesc>
