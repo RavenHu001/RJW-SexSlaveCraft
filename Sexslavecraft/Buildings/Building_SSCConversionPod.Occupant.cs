@@ -98,7 +98,7 @@ namespace SexSlaveCraft
             }
         }
 
-        private void DrawOccupant(Pawn pawn, Matrix4x4 chamber)
+        private void DrawOccupant(Pawn pawn, Matrix4x4 chamber, Graphic_SSCConversionPod pod, float brightness)
         {
             if (pawn == null)
             {
@@ -131,7 +131,7 @@ namespace SexSlaveCraft
             }
             var matrix = chamber * occupantTransform;
             Graphics.DrawMesh(occupantMesh, matrix, occupantMaterial, 0, null, 0, properties);
-            DrawDeviceGuides(matrix, sampleOffset);
+            DrawDevices(matrix, sampleOffset, pod, brightness);
         }
 
         private bool NeedsOccupantImage(Pawn pawn, PawnRenderTree tree)

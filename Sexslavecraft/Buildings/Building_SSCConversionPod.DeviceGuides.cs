@@ -10,10 +10,14 @@ namespace SexSlaveCraft
 {
     public sealed partial class Building_SSCConversionPod
     {
-        // 临时定位验证。两处都保存在本次取图的 UV 空间，随人物图失效。
+        // 对应 SSC_ConversionPod_Devices.svg 中眼罩 79×28、遮片 55×27 的设计范围。
+        // 四张 PNG 都是 256×128，导出时按轴分别缩放到中央 7/8，绘制时在这里还原比例。
+        private const float VisorHeightRatio = 28f / 79f;
+        private const float CoverHeightRatio = 27f / 55f;
+
+        // 两处锚点都保存在本次取图的 UV 空间，随人物图失效。
         private DeviceGuide visorGuide, coverGuide;
-        private static Material guideMaterial;
-        private static MaterialPropertyBlock guideProperties;
+        private static MaterialPropertyBlock deviceProperties;
         private SSCConversionPodDeviceSettings deviceSettings;
         private PodDeviceOwner deviceOwner;
         private int deviceRevision;
@@ -22,7 +26,7 @@ namespace SexSlaveCraft
 
         /// <summary>
         /// 从人物取图相机投影到完整人物纹理。这里不乘舱体尺寸或体型补偿，
-        /// DrawDeviceGuides 与人物使用同一份最终矩阵和舱壁网格，每一步缩放只应用一次。
+        /// DrawDevices 与人物使用同一份最终矩阵和舱壁网格，每一步缩放只应用一次。
         /// </summary>
         internal readonly struct DeviceGuide
         {
@@ -52,10 +56,10 @@ namespace SexSlaveCraft
                 new(new Vector2(.5f - fit.m03 / fit.m00, .5f + (.5f - y / CanvasSize - fit.m23) / fit.m22),
                     new Vector2(width / (CanvasSize * fit.m00), height / (CanvasSize * fit.m22)));
 
-            // 与人物一起移动采样点，再将目标区域映射到框线。透明外沿配合 Clamp，
-            // 让区域外的片元完全透明。实际标记使用原纹理中间的 7/8。
-            // offset 是人物纹理的 V 采样增量，须在缩放为局部框线 UV 之前加上。
-            // 若直接平移定位框的网格，玻璃两侧的裁切和十像素渐隐也会一起移动。
+            // 与人物一起移动采样点，再将目标区域映射到装置贴图。透明外沿配合 Clamp，
+            // 让区域外的片元完全透明。外壳和灯效共用纹理中央的 7/8。
+            // offset 是人物纹理的 V 采样增量，须在缩放为装置局部 UV 之前加上。
+            // 若直接平移装置的网格，玻璃两侧的裁切和十像素渐隐也会一起移动。
             internal Vector4 TextureST(float offset)
             {
                 float x = .875f / Size.x, y = .875f / Size.y;
@@ -63,6 +67,11 @@ namespace SexSlaveCraft
             }
         }
 
+        /// <summary>
+        /// 本次取图结束后，先用 FA、SA 或原版锚点确定位置，再用独立头身图修正宽度。
+        /// 不从合成人物图量宽，避免把头发、耳朵和翅膀计入装置。任一定位点缺失时，
+        /// BindDevices 等最终画布变换确定后单独补上该件的默认位置。
+        /// </summary>
         private void MeasureDeviceGuides(PawnRenderTree tree, Vector3 camera, float zoom)
         {
             try
@@ -97,7 +106,9 @@ namespace SexSlaveCraft
                     eye.z += (eyes.z - .18f) * scale;
                     width = Math.Clamp(spacing * 1.8f, .25f, .43f) * scale;
                 }
-                visorGuide = new DeviceGuide(eye, new Vector2(width, width * .36f), camera, zoom);
+                // 即使没有原版 Head 请求，FA 仍可能提交了自己的脸底。
+                FitDeviceToContour(requests, head, true, ref eye, ref width);
+                visorGuide = new DeviceGuide(eye, new Vector2(width, width * VisorHeightRatio), camera, zoom);
 
                 float coverWidth = bodySize * .125f;
                 if (TryPartBounds(requests, false, out var lower, out var partSize))
@@ -110,7 +121,8 @@ namespace SexSlaveCraft
                     lower = torso + legs * bodySize;
                 }
                 else return;
-                coverGuide = new DeviceGuide(lower, new Vector2(coverWidth, coverWidth * .82f), camera, zoom);
+                FitDeviceToContour(requests, body, false, ref lower, ref coverWidth);
+                coverGuide = new DeviceGuide(lower, new Vector2(coverWidth, coverWidth * CoverHeightRatio), camera, zoom);
             }
             catch (Exception ex)
             {
@@ -206,15 +218,15 @@ namespace SexSlaveCraft
         // FromCanvas 的 Y 从画布顶部向下计，手调 Lift 则以向上为正。
         private void BindDevices(Pawn pawn)
         {
-            if (visorGuide.Size.x <= 0f) visorGuide = DeviceGuide.FromCanvas(occupantTransform, 113f, 33f, 12f);
-            if (coverGuide.Size.x <= 0f) coverGuide = DeviceGuide.FromCanvas(occupantTransform, 176f, 18f, 15f);
+            if (visorGuide.Size.x <= 0f) visorGuide = DeviceGuide.FromCanvas(occupantTransform, 113f, 33f, 33f * VisorHeightRatio);
+            if (coverGuide.Size.x <= 0f) coverGuide = DeviceGuide.FromCanvas(occupantTransform, 176f, 18f, 18f * CoverHeightRatio);
             deviceOwner = PodDeviceOwner.Capture(pawn);
             deviceSettings = Current.Game?.GetComponent<SSCConversionPodDeviceSettings>();
             deviceRevision = -1;
             savedDevices = PodDeviceLayout.Auto;
         }
 
-        // 两个框都隐藏时仍允许重新进入页签。疗程、供电和恢复状态不限制纯外观调整。
+        // 两件装置都隐藏时仍允许重新进入页签。疗程、供电和恢复状态不限制纯外观调整。
         internal bool DevicesAvailable => Occupant is Pawn pawn && CanEditDevices(pawn);
 
         private bool CanEditDevices(Pawn pawn) =>
@@ -264,7 +276,7 @@ namespace SexSlaveCraft
         // 只由已核对 DevicesAvailable 的当前页签调用。地图绘制与页签使用同一份临时值。
         internal DeviceEdit BeginDeviceEdit() => deviceEdit = new DeviceEdit(this);
 
-        private void DrawDeviceGuides(Matrix4x4 matrix, float offset)
+        private void DrawDevices(Matrix4x4 matrix, float offset, Graphic_SSCConversionPod pod, float brightness)
         {
             // 只在换人或提交设置后解析存档。修改同类默认值时，其他可见舱下一帧便能跟随。
             if (deviceSettings != null && deviceRevision != deviceSettings.Revision)
@@ -277,45 +289,27 @@ namespace SexSlaveCraft
             if (deviceEdit != null && !deviceEdit.Current) deviceEdit.End();
             var layout = deviceEdit?.Draft ?? savedDevices;
             if (layout.Visor.Hidden && layout.Cover.Hidden) return;
-            if (guideMaterial == null) guideMaterial = CreateGuideMaterial();
-            guideProperties ??= new MaterialPropertyBlock();
-            Draw(visorGuide, layout.Visor, new Color(.15f, 1f, 1f));
-            Draw(coverGuide, layout.Cover, new Color(1f, .84f, .15f));
+            deviceProperties ??= new MaterialPropertyBlock();
+            Draw(visorGuide, layout.Visor, pod.Visor, pod.VisorGlow);
+            Draw(coverGuide, layout.Cover, pod.Cover, pod.CoverGlow);
 
-            void Draw(DeviceGuide guide, PodDeviceAdjustment adjustment, Color tint)
+            void Draw(DeviceGuide guide, PodDeviceAdjustment adjustment, Material shell, Material light)
             {
-                if (adjustment.Hidden || guide.Size.x <= 0f) return;
+                if (adjustment.Hidden || shell == null || guide.Size.x <= 0f) return;
                 guide = guide.Adjusted(adjustment, occupantTransform.m22 * CanvasSize);
-                guideProperties.SetVector("_MainTex_ST", guide.TextureST(offset));
-                guideProperties.SetColor(ShaderPropertyIDs.Color, tint);
-                Graphics.DrawMesh(occupantMesh, matrix, guideMaterial, 0, null, 0, guideProperties);
-            }
-        }
+                // 外壳和灯共用人物的裁切网格、边缘渐隐和浮动相位。DrawMesh 会复制属性块，
+                // 每件装置先恢复白色，防止上一盏灯的半透明状态影响另一件装置或下一座舱。
+                deviceProperties.SetVector("_MainTex_ST", guide.TextureST(offset));
+                deviceProperties.SetColor(ShaderPropertyIDs.Color, Color.white);
+                Graphics.DrawMesh(occupantMesh, matrix, shell, 0, null, 0, deviceProperties);
 
-        // 两种框共用同一张空心十字标记。线条带暗边，在亮肤色和运行泛光下也能读出边界。
-        private static Material CreateGuideMaterial()
-        {
-            const int w = 128, h = 64;
-            var texture = new Texture2D(w, h, TextureFormat.RGBA32, false, true)
-            {
-                name = "SSC pod device guide", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
-            };
-            var pixels = new Color32[w * h];
-            for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                float dx = Math.Abs(x + .5f - w / 2), dy = Math.Abs(y + .5f - h / 2);
-                float rim = Math.Max(dx - 56, dy - 28);
-                float cross = Math.Min(Math.Max(dx - 2, dy - 12), Math.Max(dx - 12, dy - 2));
-                float distance = Math.Min(Math.Abs(rim) - 2, cross);
-                // 最外圈必须全透明，否则 Clamp 会把上下边缘延伸到整个舱壁。
-                if (distance < 2 && y > 0 && y < h - 1) pixels[y * w + x] = distance < 0
-                    ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 195);
+                // 灯图使用普通透明混合，brightness 是本帧过渡进度。眼罩底图的镜片约 90% 不透明，
+                // 全亮时灯图完全覆盖镜片并显示爱心。遮片灯图只覆盖圆灯和周边光晕。
+                // 让贴图本身决定各处透明度，不能再把 90% 乘到整件装置或灯光上。
+                if (brightness <= 0f || light == null) return;
+                deviceProperties.SetColor(ShaderPropertyIDs.Color, new Color(1f, 1f, 1f, brightness));
+                Graphics.DrawMesh(occupantMesh, matrix, light, 0, null, 0, deviceProperties);
             }
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            return MaterialPool.MatFrom(texture, ShaderDatabase.Transparent, Color.white,
-                Graphic_SSCConversionPod.OccupantQueue + 1);
         }
     }
 }

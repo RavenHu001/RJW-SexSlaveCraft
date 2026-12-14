@@ -23,10 +23,14 @@ namespace SexSlaveCraft
             .GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic)
             .CreateDelegate<Func<object, object>>();
 
-        // 闭眼时 Basic 保留睫毛轮廓。Cover 是皮肤遮罩，不能作为眼罩定位参考。
-        internal static bool IsLidSource(PawnRenderNode node) =>
-            Part?.IsInstanceOfType(node) == true && Controller?.GetValue(node)?.GetType().Name == "LidControllerComp"
+        // FA 可以把脸底和睫毛分别交给子节点。睫毛定位眼线，脸底量宽，不能把皮肤遮罩、
+        // 眉毛或头发合进轮廓。未加载 FA 时也不要求原版节点提供这些字段。
+        private static bool IsBasicPart(PawnRenderNode node, string controller) =>
+            Part?.IsInstanceOfType(node) == true && Controller?.GetValue(node)?.GetType().Name == controller
             && Layer?.GetValue(node)?.ToString() == "Basic";
+
+        internal static bool IsLidSource(PawnRenderNode node) => IsBasicPart(node, "LidControllerComp");
+        internal static bool IsFaceSource(PawnRenderNode node) => IsBasicPart(node, "HeadControllerComp");
 
         // FA 是可选依赖。Harmony 会把空的目标集合当作缺失目标，必须在解析补丁前主动跳过。
         private static bool Prepare() => TargetMethod() != null;

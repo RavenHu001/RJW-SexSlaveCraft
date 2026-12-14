@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="736" viewBox="0 0 1040 736">
+<defs>
+  <path id="bandShell" d="M-38-5Q-37-10-31-10Q0-5 31-10Q37-10 38-5L36 4Q35 7 27 8L-27 8Q-35 7-36 4Z"/>
+  <path id="lens" d="M-31-8Q-30-10-25-10Q0-7 25-10Q30-10 31-8L29 4Q28 12 16 12C7 12 5 8 0 8C-5 8-7 12-16 12Q-28 12-29 4Z"/>
+  <path id="shade" d="M-30-8Q-22-9-18-8L-22 10Q-29 7-30-8M30-8Q22-9 18-8L22 10Q29 7 30-8" fill="#401329" opacity=".23"/>
+  <!-- 镜片下方的壳体与接触阴影一并挖空，黑边单独保留在底图。 -->
+  <mask id="lensOpening" maskUnits="userSpaceOnUse" x="-44" y="-20" width="88" height="40">
+    <rect x="-44" y="-20" width="88" height="40" fill="white"/>
+    <use href="#lens" fill="black"/>
+  </mask>
+  <g id="band" stroke-linejoin="round">
+    <g mask="url(#lensOpening)">
+      <path d="M-36-5Q0-13 36-5L33 8Q20 19 4 12Q0 10-4 12Q-20 19-33 8Z" fill="#271120" opacity=".26"/>
+      <use href="#bandShell" fill="#64475e" stroke="#120e13" stroke-width="2.5"/>
+      <path d="M-36.5-5Q-36-8.5-29-8.5L-29-6L-36.5-3M36.5-5Q36-8.5 29-8.5L29-6L36.5-3" fill="#9c788c"/>
+    </g>
+    <g opacity=".9">
+      <use href="#lens" fill="#863458"/>
+      <use href="#shade"/>
+    </g>
+    <use href="#lens" fill="none" stroke="#120e13" stroke-width="2.7"/>
+  </g>
+  <!-- 休眠镜片保留 90% 不透明度。灯图随舱体亮度渐变，全亮时完全遮住镜片下的眼睛。 -->
+  <mask id="lensInterior" maskUnits="userSpaceOnUse" x="-44" y="-20" width="88" height="40">
+    <use href="#lens" fill="white" stroke="black" stroke-width="2.7" stroke-linejoin="round"/>
+  </mask>
+  <g id="bandGlow" stroke-linejoin="round">
+    <!-- 单独导出此组可得到与正式镜片对齐的无爱心灯图。 -->
+    <g id="bandGlowNoHeart" mask="url(#lensInterior)">
+      <use href="#lens" fill="#e265a1"/>
+      <use href="#shade"/>
+    </g>
+    <path id="heart" transform="translate(0 -.25)" fill="#ffbcd7"
+          d="M0-3.1 C-2.6-6.9-7.2-6.1-7.2-2.3 C-7.2.7-3.4 3 0 5.8 C3.4 3 7.2.7 7.2-2.3 C7.2-6.1 2.6-6.9 0-3.1Z"/>
+  </g>
+  <path id="coverShell" d="M-26-7Q-27-11-21-10Q0-6 21-10Q27-11 26-7Q24-3 16 0C8 3 9 11 0 11C-9 11-8 3-16 0Q-24-3-26-7Z"/>
+  <g id="cover" stroke-linejoin="round">
+    <path d="M-26-6Q0-2 26-6Q22-1 16 3Q7 14 0 14Q-7 14-16 3Q-22-1-26-6" fill="#271120" opacity=".26"/>
+    <use href="#coverShell" fill="#64475e" stroke="#120e13" stroke-width="2.6"/>
+    <path d="M-24-8L-10-7L-6-3Q-19-5-24-8M24-8L10-7L6-3Q19-5 24-8" fill="#9c788c"/>
+    <circle r="5" fill="#863458" stroke="#1c101c" stroke-width="1.8"/>
+  </g>
+  <g id="coverGlow">
+    <circle r="6.8" fill="#fc5dbe" opacity=".13"/>
+    <circle r="4.1" fill="#e265a1"/>
+  </g>
+</defs>
+<rect width="1040" height="736" fill="#39383c"/>
+<g font-family="Microsoft YaHei, sans-serif">
+  <g fill="#f7f4f6" font-size="22" font-weight="bold"><text x="46" y="49">舱内装置</text></g>
+  <text x="992" y="47" text-anchor="end" fill="#c8c6c9" font-size="15" letter-spacing="2">SSC　 /　 10</text>
+  <path d="M46 74H994M46 546H994M520 102V517M520 572V702" stroke="#555458"/>
+  <g fill="#dcd8df" text-anchor="middle" font-size="18">
+    <text x="270" y="119">休眠</text>
+    <text x="770" y="119" fill="#f795c9">运行</text>
+  </g>
+  <g transform="translate(270 234) scale(4.6)"><use href="#band"/></g>
+  <g transform="translate(770 234) scale(4.6)"><use href="#band"/><use href="#bandGlow"/></g>
+  <g transform="translate(270 420) scale(4.6)"><use href="#cover"/></g>
+  <g transform="translate(770 420) scale(4.6)"><use href="#cover"/><use href="#coverGlow"/></g>
+  <g fill="#c8c6c9" text-anchor="middle" font-size="14">
+    <text x="165" y="589">2×</text><text x="369" y="589">1×</text>
+    <text x="665" y="589">2×</text><text x="869" y="589">1×</text>
+  </g>
+  <g transform="translate(165 627) scale(.84)"><use href="#band"/></g>
+  <g transform="translate(165 676) scale(.84)"><use href="#cover"/></g>
+  <g transform="translate(369 627) scale(.42)"><use href="#band"/></g>
+  <g transform="translate(369 676) scale(.42)"><use href="#cover"/></g>
+  <g transform="translate(665 627) scale(.84)"><use href="#band"/><use href="#bandGlow"/></g>
+  <g transform="translate(665 676) scale(.84)"><use href="#cover"/><use href="#coverGlow"/></g>
+  <g transform="translate(869 627) scale(.42)"><use href="#band"/><use href="#bandGlow"/></g>
+  <g transform="translate(869 676) scale(.42)"><use href="#cover"/><use href="#coverGlow"/></g>
+</g>
+</svg>

@@ -262,6 +262,7 @@
     <Compile Include="Buildings/SSCConversionPodDeviceSettings.cs" />
     <Compile Include="ITab/ITab_SSCConversionPodDevices.cs" />
     <Compile Include="Buildings/Building_SSCConversionPod.Framing.cs" />
+    <Compile Include="Buildings/Building_SSCConversionPod.DeviceContour.cs" />
     <Compile Include="Buildings/SSCConversionPodSleepFace.cs" />
     <Compile Include="Buildings/SSCConversionPodSleepUtility.cs" />
     <Compile Include="Buildings/SSCConversionPodSizedApparel.cs" />

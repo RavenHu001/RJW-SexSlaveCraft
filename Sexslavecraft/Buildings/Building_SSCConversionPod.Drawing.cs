@@ -11,12 +11,16 @@ namespace SexSlaveCraft
     {
         private const string Folder = "Things/Building/SSC_ConversionPod/";
         // 1.7.5028 的 Cutout 和 Transparent 默认队列都是 2900。机壳和舱底先写深度，
-        // 人物、定位框、气泡、前玻璃分别排序，均接受深度测试且不写深度。
+        // 人物、两件装置及各自的灯、气泡、前玻璃依次绘制，均接受深度测试且不写深度。
         // 队列只决定提交顺序，机壳能遮住上下接缝仍靠下方 ChamberLayerStep 的高度差。
         internal const int OccupantQueue = 2901;
         private Graphic shell;
         private Material openChamber;
         private Material filledChamber;
+        internal Material Visor { get; private set; }
+        internal Material VisorGlow { get; private set; }
+        internal Material Cover { get; private set; }
+        internal Material CoverGlow { get; private set; }
         internal Material Bubble { get; private set; }
         internal Material FrontGlass { get; private set; }
         internal Material RunningGlow { get; private set; }
@@ -37,17 +41,46 @@ namespace SexSlaveCraft
                 Folder + "Shell", req.shader, drawSize, color, colorTwo, data);
             openChamber = MaterialPool.MatFrom(open, req.shader, color, req.renderQueue);
             filledChamber = MaterialPool.MatFrom(filled, req.shader, color, req.renderQueue);
-            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white, OccupantQueue + 3);
+            // 手调后两件装置可能重叠。单件先画外壳再画灯，避免下层灯光穿透上层外壳。
+            Visor = DeviceMaterial("Visor", OccupantQueue + 1);
+            VisorGlow = DeviceMaterial("VisorGlow", OccupantQueue + 2);
+            Cover = DeviceMaterial("Cover", OccupantQueue + 3);
+            CoverGlow = DeviceMaterial("CoverGlow", OccupantQueue + 4);
+            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white, OccupantQueue + 6);
 
             // 转化舱与培育舱同属 Biotech。只取气泡纹理，位置和晃动由本舱计算，
             // 避免原版 Fleck 的地图高度和抖动着色器让气泡越过玻璃。
             Texture2D bubble = ContentFinder<Texture2D>.Get("Things/Mote/VatBubble");
-            Bubble = bubble == null ? null : MaterialPool.MatFrom(bubble, ShaderDatabase.Transparent, Color.white, OccupantQueue + 2);
+            Bubble = bubble == null ? null : MaterialPool.MatFrom(bubble, ShaderDatabase.Transparent, Color.white, OccupantQueue + 5);
 
             // Glow 与机壳共用 256×256 画布。RGB 区分灯芯、光晕和舱液，alpha 控制各处强度。
             // 用白色共享材质保留原色。泛光缺失时仍可照常显示分层舱体和人物。
             Texture2D glow = ContentFinder<Texture2D>.Get(Folder + "Glow");
             RunningGlow = glow == null ? null : MaterialPool.MatFrom(glow, ShaderDatabase.MoteGlow, Color.white);
+        }
+
+        private static Material DeviceMaterial(string name, int queue)
+        {
+            Texture2D texture = ContentFinder<Texture2D>.Get(Folder + name);
+            if (texture == null) return null;
+
+            // 装置覆盖人物网格的一小部分。UV 越界时必须始终采到透明边缘。
+            // 远景的低级 mip 会把灯色混进边缘，Clamp 会再把颜色铺满整座舱。
+            // 只复制原尺寸这一层。源图可能已压缩或没有 CPU 副本，直接在显存中同格式复制。
+            if (texture.mipmapCount > 1)
+            {
+                var source = texture;
+                texture = new Texture2D(source.width, source.height, source.format, false, !source.isDataSRGB)
+                {
+                    name = "SSC pod " + name
+                };
+                // 必须先释放空的 CPU 副本。复制后再 Apply 会把显存里的装置图覆盖掉。
+                texture.Apply(false, true);
+                Graphics.CopyTexture(source, 0, 0, texture, 0, 0);
+            }
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+            return MaterialPool.MatFrom(texture, ShaderDatabase.Transparent, Color.white, queue);
         }
 
         public override void Print(SectionLayer layer, Thing thing, float extraRotation)
@@ -64,7 +97,7 @@ namespace SexSlaveCraft
 
     public sealed partial class Building_SSCConversionPod
     {
-        // 从后向前依次为舱底、人物、气泡、前玻璃、机壳、运行泛光。各层共用同一斜率。
+        // 从后向前依次为舱底、人物与装置、气泡、前玻璃、机壳、运行泛光。各层共用同一斜率。
         private const float ChamberLayerStep = .0005f;
 
         private const int GlowFadeInTicks = 20;
@@ -129,11 +162,13 @@ namespace SexSlaveCraft
             Matrix4x4 matrix = ChamberMatrix(center, size);
             Graphics.DrawMesh(MeshPool.plane10, matrix, chamber, 0);
             // 空舱也通知人物层清理残留的缓存。前玻璃只取决于容器，取图失败时仍完整显示玻璃。
-            DrawOccupant(occupant, matrix);
+            int now = Find.TickManager.TicksGame;
+            float brightness = occupant == null ? 0f : RunningGlowBrightnessAt(now);
+            // 装置灯、气泡、舱体泛光共用同一帧的亮度。人物取图失败只跳过人物和装置，
+            // 单件隐藏或缺少灯图也不影响另一件装置及舱体特效。
+            DrawOccupant(occupant, matrix, pod, brightness);
             if (occupant == null) return;
 
-            int now = Find.TickManager.TicksGame;
-            float brightness = RunningGlowBrightnessAt(now);
             // 气泡复用亮度变化，但不依赖泛光贴图。任一特效缺图都保留另一层及前玻璃。
             if (brightness > 0f && pod.Bubble != null)
                 DrawBubbles(pod.Bubble, matrix, now, brightness);

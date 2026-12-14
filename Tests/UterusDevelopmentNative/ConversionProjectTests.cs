@@ -295,6 +295,37 @@ internal static partial class Program
                 loaded.Save(b, auto, true);
                 Require(loaded.Resolve(a) == auto && loaded.Resolve(b) == auto);
             });
+            Check("conversion devices follow local widths and only lift a cover at the lower edge", () =>
+            {
+                // 同一张轮廓在不同网格上使用。眼线处收窄，单行离群像素不应放大装置。
+                var pixels = new UnityEngine.Color32[100 * 100];
+                for (int y = 20; y < 80; y++)
+                {
+                    int half = y < 40 ? 17 : 12;
+                    for (int x = 50 - half; x < 50 + half; x++) pixels[y * 100 + x].a = 255;
+                }
+                pixels[50 * 100 + 86].a = 255;
+                pixels[50].a = 255;
+                var contour = new Building_SSCConversionPod.DeviceContour(pixels, 100, 100);
+                float z = 0f, width = .3f;
+                Require(contour.TryFit(true, 1, 1, -.5f, ref z, ref width));
+                float normal = width;
+                Require(normal >= .24f && normal < .27f);
+                Require(contour.TryFit(true, .8f, 1, -.5f, ref z, ref width));
+                Near(.8f * normal, width);
+                Near(0, z);
+                z = -.29f;
+                Require(contour.TryFit(false, 1, 1, -.5f, ref z, ref width));
+                Require(width > .17f && width < .20f && z > -.29f && z - width * .246f > -.30f);
+                z = -.12f;
+                Require(contour.TryFit(false, 1, 1, -.5f, ref z, ref width));
+                Near(-.12f, z);
+                float saved = width;
+                Require(!new Building_SSCConversionPod.DeviceContour(default, 0, 0)
+                    .TryFit(false, 1, 1, -.5f, ref z, ref width));
+                Near(saved, width);
+                Near(-.12f, z);
+            });
             Check("conversion occupant floats within the glass on an unscaled, pause-aware clock", () =>
             {
                 var clock = new Building_SSCConversionPod.OccupantClock();
@@ -316,7 +347,7 @@ internal static partial class Program
                 // 相隔四分之一周期的正弦、余弦分量能还原实际振幅，无需假定随机初相。
                 float quarter = a.TextureST(first + a.Period * .25).w;
                 Near(3f, MathF.Sqrt(initial.w * initial.w + quarter * quarter) * 256f);
-                // 相机偏移后，框中心与上下边沿仍跟随人物同一采样点。框线占纹理中央 7/8。
+                // 相机偏移后，装置中心与上下边沿仍跟随人物同一采样点。装置占纹理中央 7/8。
                 var guide = new Building_SSCConversionPod.DeviceGuide(new Vector3(.1f, 0, -.35f),
                     new UnityEngine.Vector2(.25f, .16f), new Vector3(-.16f, 0, 0), .75f);
                 var marker = guide.TextureST(initial.w);
