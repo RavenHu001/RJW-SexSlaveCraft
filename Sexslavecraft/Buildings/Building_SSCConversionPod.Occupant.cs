@@ -18,9 +18,15 @@ namespace SexSlaveCraft
         // 头身定位、轮廓回退和舱体尺寸补偿共用同一锚点，避免缩放后改变上下留白。
         private const float OccupantAnchorY = 127f;
         private const float OccupantAnchorZ = .5f - OccupantAnchorY / CanvasSize;
+        private const float FloatPixels = 3f; // 256 画布上相对锚点的单向振幅，完整行程为两倍。
         // 仅在无法定位身体时使用旧版轮廓范围。正常路径允许头发、翅膀等超出这个矩形。
         private const float MaxWidth = 78f;
         private const float MaxHeight = 124f;
+
+        // 全部舱共享显示时钟和人物专用属性块，不持有地图或人物引用，也不写入存档。
+        // 与气泡、泛光分开，防止 _Color 与 _MainTex_ST 在复用属性块时影响其他图层。
+        private static OccupantClock occupantClock;
+        private static MaterialPropertyBlock occupantProperties;
 
         // 缓存只随地图中的建筑存活，不写入存档。纹理、材质和裁切网格由本舱独占。
         // 各舱玻璃轮廓相同，但不同取景与体型对应不同交点和 UV，网格须与取图一起失效。
@@ -30,6 +36,67 @@ namespace SexSlaveCraft
         private Material occupantMaterial;
         private Mesh occupantMesh;
         private Matrix4x4 occupantTransform;
+        private OccupantMotion occupantMotion;
+
+        /// <summary>
+        /// 原版 UnpausedRealTime 会乘游戏倍速。浮动改用未缩放的帧时长，只在绘制时推进。
+        /// 同帧多舱共用一次增量。没有可浮动的人物进入绘制时停表，恢复绘制时不补算间隔。
+        /// </summary>
+        internal struct OccupantClock
+        {
+            private int lastFrame;
+            private double seconds;
+
+            internal double Advance(int frame, float delta, bool paused)
+            {
+                if (frame != lastFrame)
+                {
+                    lastFrame = frame;
+                    if (!paused && delta > 0f && float.IsFinite(delta)) seconds += delta;
+                }
+                return seconds;
+            }
+        }
+
+        /// <summary>
+        /// 每次成功取图后，根据最终显示尺寸换算安全振幅。周期和初相只由舱编号决定，
+        /// 外观刷新时即使重新取图，也能按同一时钟延续原来的节奏。
+        /// </summary>
+        internal readonly struct OccupantMotion
+        {
+            internal readonly float AmplitudeUV;
+            internal readonly float Period;
+            private readonly float phase;
+
+            /// <param name="podId">已生成建筑的 thingIDNumber，与人员和疗程无关。</param>
+            /// <param name="fit">经 FitToChamber 补偿、通过网格构建检查的局部变换，尚未乘舱体矩阵。</param>
+            internal OccupantMotion(int podId, Matrix4x4 fit)
+            {
+                uint seed = unchecked((uint)podId);
+                Period = 4f + 2f * VisualRandom(seed, 18);
+                phase = MathF.Tau * VisualRandom(seed, 19);
+
+                // m22 已包含取景倍率、体型和舱体放大补偿。将画布像素换算到人物纹理的 V 轴，
+                // 直接除以 512 会使不同取景下的实际位移不一致。
+                float height = fit.m22 * CanvasSize;
+                float center = (.5f - fit.m23) * CanvasSize;
+                // 玻璃两端距取图中心不一定相等。按较远的一端算余量，两个方向共用同一上限，
+                // 避免单独截断某一侧的波峰，造成停顿或改变已校准的浮动中心。
+                float margin = height * .5f - Math.Max(center - GlassRows[0].Y, GlassRows[^1].Y - center);
+                // 某些特殊体型的取图平面比玻璃短。上下各保留半个纹素供双线性采样，
+                // 余量不足时对称缩小振幅，直至静止，避免 Clamp 把边缘像素拖成长条。
+                AmplitudeUV = Math.Clamp(margin / height - .5f / CaptureSize, 0f, FloatPixels / height);
+            }
+
+            internal Vector4 TextureST(double seconds)
+            {
+                // 网格、顶点透明度和玻璃固定不动。向上浮时采样下方的像素，故 V 偏移取负。
+                // 1.7.5028 的 MaterialPropertyBlock.CopyTo 会由 TextureST.Reorder 交换前后两组分量。
+                // 这里传 Unity 的 (缩放 U, 缩放 V, 偏移 U, 偏移 V)，避免按 GLSL 顺序重复交换。
+                float offset = -AmplitudeUV * (float)Math.Sin(seconds * Math.Tau / Period + phase);
+                return new Vector4(1f, 1f, 0f, offset);
+            }
+        }
 
         private void DrawOccupant(Pawn pawn, Matrix4x4 chamber)
         {
@@ -49,8 +116,17 @@ namespace SexSlaveCraft
 
             // 先用取图时的变换把裁好的顶点放回舱内，再随舱体一起绘制。
             // 不能按新网格的 bounds 重新居中，否则单侧被截掉的尾巴仍会推偏身体。
-            if (occupantMaterial != null && occupantMesh != null)
-                Graphics.DrawMesh(occupantMesh, chamber * occupantTransform, occupantMaterial, 0);
+            if (occupantMaterial == null || occupantMesh == null) return;
+            // 振幅为零时传空属性块，沿用原来的静止取样，不继承上一座舱的偏移。
+            MaterialPropertyBlock properties = null;
+            if (occupantMotion.AmplitudeUV > 0f)
+            {
+                // 休眠、运行与断电共用同一段运动。只更改本次人物绘制，不触碰肖像和角色状态。
+                double seconds = occupantClock.Advance(Time.frameCount, Time.unscaledDeltaTime, Find.TickManager.Paused);
+                properties = occupantProperties ??= new MaterialPropertyBlock();
+                properties.SetVector("_MainTex_ST", occupantMotion.TextureST(seconds));
+            }
+            Graphics.DrawMesh(occupantMesh, chamber * occupantTransform, occupantMaterial, 0, null, 0, properties);
         }
 
         private bool NeedsOccupantImage(Pawn pawn, PawnRenderTree tree)
@@ -159,6 +235,7 @@ namespace SexSlaveCraft
                 occupantMaterial.renderQueue = Graphic_SSCConversionPod.OccupantQueue;
                 occupantMaterial.mainTexture = occupantTexture;
                 occupantMaterial.color = Color.white;
+                occupantMotion = new OccupantMotion(thingIDNumber, occupantTransform);
                 ready = true;
             }
             catch (Exception ex)

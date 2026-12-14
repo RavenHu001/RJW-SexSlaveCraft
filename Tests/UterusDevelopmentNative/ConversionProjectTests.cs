@@ -261,6 +261,41 @@ internal static partial class Program
             });
 
             Check("conversion framing anchors the body across attachments, camera zoom and race scale", ConversionBodyFraming);
+            Check("conversion occupant floats within the glass on an unscaled, pause-aware clock", () =>
+            {
+                var clock = new Building_SSCConversionPod.OccupantClock();
+                double first = clock.Advance(1, .25f, false);
+                Require(first == .25 && clock.Advance(1, .25f, false) == first);
+                Require(clock.Advance(2, 3f, true) == first);
+                Require(clock.Advance(3, .25f, false) == .5);
+                // 移回镜头只推进当前帧，不能按跳过的帧数追赶。
+                Require(clock.Advance(603, .25f, false) == .75);
+
+                var fit = Matrix4x4.identity;
+                var a = new Building_SSCConversionPod.OccupantMotion(1, fit);
+                var b = new Building_SSCConversionPod.OccupantMotion(2, fit);
+                Require(a.Period is >= 4f and <= 6f && b.Period is >= 4f and <= 6f && a.Period != b.Period);
+                var initial = a.TextureST(first);
+                Require(initial.x == 1f && initial.y == 1f && initial.z == 0f);
+                Near(initial.w, a.TextureST(first + a.Period).w);
+                Near(-initial.w, a.TextureST(first + a.Period * .5).w);
+                // 相隔四分之一周期的正弦、余弦分量能还原实际振幅，无需假定随机初相。
+                float quarter = a.TextureST(first + a.Period * .25).w;
+                Near(3f, MathF.Sqrt(initial.w * initial.w + quarter * quarter) * 256f);
+                fit.m22 = 1.5f;
+                var zoomed = new Building_SSCConversionPod.OccupantMotion(1, fit);
+                Near(initial.w, zoomed.TextureST(first).w * fit.m22);
+
+                // 玻璃下沿距画布中心 82 像素。取图仅多出 1 像素时缩小振幅，再上移 2 像素则停用。
+                fit.m22 = 166f / 256f;
+                var tight = new Building_SSCConversionPod.OccupantMotion(1, fit);
+                Require(tight.AmplitudeUV > 0f && tight.AmplitudeUV * 166f < 1f);
+                fit.m23 = 2f / 256f;
+                Near(0f, new Building_SSCConversionPod.OccupantMotion(1, fit).AmplitudeUV);
+                // 取图中心下移到 Y=136，相同的安全余量改由玻璃上沿限制。
+                fit.m23 = -8f / 256f;
+                Near(tight.AmplitudeUV, new Building_SSCConversionPod.OccupantMotion(1, fit).AmplitudeUV);
+            });
             Check("conversion occupant fits the visible bounds only as a fallback", () =>
             {
                 // 512 取图与旧版 256 画布覆盖相同视野。用半开区间指定边界，两个孤立点代表附属物。

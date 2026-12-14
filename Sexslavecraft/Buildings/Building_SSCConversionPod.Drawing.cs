@@ -163,6 +163,18 @@ namespace SexSlaveCraft
             Graphics.DrawMesh(MeshPool.plane10, matrix, material, 0, null, 0, effectProperties);
         }
 
+        // 气泡与人物浮动按种子、参数编号独立取值。取高 24 位保证转换后仍小于 1，不推进游戏随机序列。
+        private static float VisualRandom(uint seed, uint channel)
+        {
+            unchecked
+            {
+                uint v = seed ^ channel * 0x632be59bu;
+                v = (v ^ (v >> 16)) * 0x7feb352du;
+                v = (v ^ (v >> 15)) * 0x846ca68bu;
+                return ((v ^ (v >> 16)) >> 8) * (1f / 16777216f);
+            }
+        }
+
         private static Matrix4x4 ChamberMatrix(Vector3 center, Vector2 size)
         {
             // 与 Printer_Plane 的斜面平行，在机壳下留出人物和前玻璃的深度。

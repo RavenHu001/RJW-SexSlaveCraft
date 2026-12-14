@@ -81,7 +81,7 @@ namespace SexSlaveCraft
         {
             uint pod = unchecked((uint)thingIDNumber * 0x85ebca6bu);
             // 每座舱的首颗气泡错开出现。给最早的负偏移预留 BubbleJitter，避免出生早于开工。
-            int clock = now - startTick - (int)(BubbleRandom(pod, 17) * (BubbleInterval - 2 * BubbleJitter)) - BubbleJitter;
+            int clock = now - startTick - (int)(VisualRandom(pod, 17) * (BubbleInterval - 2 * BubbleJitter)) - BubbleJitter;
             int latest = (clock + BubbleJitter) / BubbleInterval;
             int count = 0;
             // latest 按最早可能的出生时刻计算。窗口之外更早的气泡即便最晚出生也已消散。
@@ -90,19 +90,19 @@ namespace SexSlaveCraft
             for (int n = first; n <= latest && count < frames.Length; n++)
             {
                 uint seed = pod ^ unchecked((uint)n * 0x9e3779b1u);
-                int jitter = (int)(BubbleRandom(seed, 0) * (2 * BubbleJitter + 1)) - BubbleJitter;
+                int jitter = (int)(VisualRandom(seed, 0) * (2 * BubbleJitter + 1)) - BubbleJitter;
                 int age = clock - n * BubbleInterval - jitter;
                 if (age <= 0 || age >= BubbleMaxLife) continue;
 
                 if (!HadPowerAtBirth(now - age)) continue;
 
-                int life = BubbleMinLife + (int)(BubbleRandom(seed, 1) * (BubbleMaxLife - BubbleMinLife + 1));
+                int life = BubbleMinLife + (int)(VisualRandom(seed, 1) * (BubbleMaxLife - BubbleMinLife + 1));
                 if (age >= life) continue;
 
                 // 每三颗在左、中、右各安排一次。随机选起点和方向，避免固定顺序扫过舱体。
                 // 六种排列由三个起点和两个方向组成。仅按出生序号分组，停电跳过某颗也不重排。
                 uint group = pod ^ unchecked((uint)(n / 3) * 0x9e3779b1u);
-                int order = (int)(BubbleRandom(group, 11) * 6);
+                int order = (int)(VisualRandom(group, 11) * 6);
                 int lane = (order + n) % 3;
                 if (order >= 3) lane = 2 - lane;
                 frames[count++] = BubbleAt(seed, (BubbleLane)lane, age, life);
@@ -123,17 +123,17 @@ namespace SexSlaveCraft
         {
             // 先慢后快地上浮，离开底座后逐渐膨胀。
             float t = (float)age / life;
-            float bottom = 186f + 4f * BubbleRandom(seed, 2);
-            float top = 80f + 4f * BubbleRandom(seed, 3);
-            float acceleration = .04f + .16f * BubbleRandom(seed, 4);
+            float bottom = 186f + 4f * VisualRandom(seed, 2);
+            float top = 80f + 4f * VisualRandom(seed, 3);
+            float acceleration = .04f + .16f * VisualRandom(seed, 4);
             float y = bottom - (bottom - top) * t * (1f - acceleration * (1f - t));
             var (wallLeft, wallRight) = GlassEdgesAt(y);
-            float sway = .65f + 1.35f * BubbleRandom(seed, 6);
-            float turns = .48f + .8f * BubbleRandom(seed, 7);
+            float sway = .65f + 1.35f * VisualRandom(seed, 6);
+            float turns = .48f + .8f * VisualRandom(seed, 7);
             // 两侧仍沿内壁留出 12～18 像素。中段在玻璃中央三分之一内取起点，
             // 保持各自的横向偏移并轻微摆动，避免单列气泡遮住人物正中。
-            float offset = BubbleRandom(seed, 5);
-            float drift = sway * MathF.Sin(MathF.Tau * (BubbleRandom(seed, 8) + t * turns));
+            float offset = VisualRandom(seed, 5);
+            float drift = sway * MathF.Sin(MathF.Tau * (VisualRandom(seed, 8) + t * turns));
             float x = lane switch
             {
                 BubbleLane.Left => wallLeft + 14f + 2f * offset + drift,
@@ -141,21 +141,9 @@ namespace SexSlaveCraft
                 _ => (wallLeft + wallRight) * .5f + (offset - .5f) * (wallRight - wallLeft) / 3f + drift
             };
             // 按 256 像素舱体画布计算。初始直径 14～16 像素，上浮过程中再增大 2 像素。
-            float diameter = 14f + 2f * BubbleRandom(seed, 9) + 2f * t;
+            float diameter = 14f + 2f * VisualRandom(seed, 9) + 2f * t;
             float alpha = .76f * Mathf.SmoothStep(0f, 1f, age / 10f) * Mathf.SmoothStep(0f, 1f, (life - age) / 18f);
             return new BubbleFrame(x, y, diameter, alpha);
-        }
-
-        // 每颗气泡按参数编号独立取值。取高 24 位保证转换后仍小于 1，不推进游戏随机序列。
-        private static float BubbleRandom(uint seed, uint channel)
-        {
-            unchecked
-            {
-                uint v = seed ^ channel * 0x632be59bu;
-                v = (v ^ (v >> 16)) * 0x7feb352du;
-                v = (v ^ (v >> 15)) * 0x846ca68bu;
-                return ((v ^ (v >> 16)) >> 8) * (1f / 16777216f);
-            }
         }
     }
 }
