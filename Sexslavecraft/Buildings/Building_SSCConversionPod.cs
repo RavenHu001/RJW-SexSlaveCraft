@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -8,24 +7,6 @@ using Verse.AI;
 
 namespace SexSlaveCraft
 {
-    /// <summary>
-    /// 原版容器暂停角色自身时间，但 Awake 只查清醒能力和当前任务。舱内没有睡眠任务，
-    /// 因此仅在原版认为清醒时检查直接持有者。无需挂状态、保存入舱前的值或每 tick 检查。
-    /// </summary>
-    [HarmonyPatch(typeof(RestUtility), nameof(RestUtility.Awake), new[] { typeof(Pawn) })]
-    internal static class SSCConversionPodAwakePatch
-    {
-        [HarmonyPostfix]
-        private static void Postfix(Pawn __0, ref bool __result)
-        {
-            // 等待和搬运中的人还不属于舱。断电、改造、弹出受阻时继续休眠，实际移出才解除。
-            // 不用 IsResting（只表示允许打开方案窗口），也不把其他暂停时间的容器一并判为睡眠。
-            if (__result && __0.ParentHolder is Building_SSCConversionPod pod &&
-                ReferenceEquals(__0.holdingOwner, pod.innerContainer))
-                __result = false;
-        }
-    }
-
     /// <summary>
     /// 单人转化舱。Building_Enterable 负责保存待入舱者和容器，并通过
     /// IsContentsSuspended 暂停容器内的人员。读档直接沿用这两份数据，无需重新派工。
@@ -39,7 +20,7 @@ namespace SexSlaveCraft
     {
         private Pawn Occupant => innerContainer.Count == 0 ? null : innerContainer[0] as Pawn;
 
-        // 窗口绑定已入舱的人员。等待名单、当前地图选中的小人都不能代替容器里的本人。
+        // 仅用于待机操作资格。运行中和等待弹出的人同样处于休眠，统一由 IsSleeping 查询。
         internal bool IsResting(Pawn pawn) => Spawned && Faction == Faction.OfPlayer && !Working && plan == null && !releasing &&
             pawn != null && ReferenceEquals(Occupant, pawn) && !pawn.Dead && !pawn.Destroyed;
 

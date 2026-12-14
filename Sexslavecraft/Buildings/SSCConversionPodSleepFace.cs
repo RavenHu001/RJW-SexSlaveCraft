@@ -4,70 +4,75 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
-using RimWorld;
 using Verse;
 
 namespace SexSlaveCraft
 {
     /// <summary>
-    /// 只在转化舱调用 RenderPawn 的同步区间内显示 Nals Facial Animation 的睡眠表情。
-    /// FA 的 PlayTemporaryAnimation 会取消已有临时动画，且主节点在取材质后才更新动画，
-    /// 因此在取图前为当前角色的五官节点准备副本，保留原控制器、任务和动画队列。
+    /// 在 FA 为角色创建整组节点后、原版把它们装入渲染树前设置休眠表现。
+    /// 舱内取图和普通肖像共用此树。树失效后副本随之释放，不改角色持有的控制器或动画队列。
     /// </summary>
-    internal sealed class SSCConversionPodSleepFace : IDisposable
+    [HarmonyPatch]
+    internal static class SSCConversionPodSleepFace
     {
         private static readonly Type Part = AccessTools.TypeByName("FacialAnimation.NLFacialAnimationPartNode");
+        private static readonly Type Master = Part?.Assembly.GetType("FacialAnimation.NLFacialAnimationMasterNode");
         private static readonly FieldInfo Controller = Part?.GetField("controller");
-        private static readonly FieldInfo Primary = AccessTools.Field(typeof(PawnRenderNode), "primaryGraphic");
         private static readonly Func<object, object> Copy = typeof(object)
             .GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic)
             .CreateDelegate<Func<object, object>>();
 
-        private readonly List<(PawnRenderNode node, object original, Graphic graphic)> originals = new();
+        // FA 是可选依赖。Harmony 会把空的目标集合当作缺失目标，必须在解析补丁前主动跳过。
+        private static bool Prepare() => TargetMethod() != null;
 
-        internal static SSCConversionPodSleepFace TryBegin(Pawn pawn)
+        private static MethodBase TargetMethod()
         {
-            if (Part == null) return null;
-            SSCConversionPodSleepFace scope = null;
+            if (Controller == null || Master == null) return null;
+            // 限定为 FA 自己声明的实现。若更新后移除了重写，绝不能退到 ThingComp
+            // 基类，把其他所有组件的节点列表也交给这个补丁。
+            Type comp = Part.Assembly.GetType("FacialAnimation.DrawFaceGraphicsComp");
+            MethodInfo method = comp?.GetMethod("CompRenderNodes", BindingFlags.Instance | BindingFlags.Public
+                | BindingFlags.DeclaredOnly, null, Type.EmptyTypes, null);
+            return method?.ReturnType == typeof(List<PawnRenderNode>) ? method : null;
+        }
+
+        [HarmonyPostfix]
+        private static void Postfix(ThingComp __instance, List<PawnRenderNode> __result)
+        {
+            // FA 每次建树都新建列表，并先初始化各个部件。此时还没有缓存五官图形，
+            // 可以一次性替换节点引用。谁先发起绘制（头像栏、窗口、舱体）都得到相同的表情。
+            // 不改 portrait、衣帽等绘制参数，SA 的可见性处理仍只包围舱内的单次离屏绘制。
+            if (__result == null || __instance.parent is not Pawn pawn ||
+                !SSCConversionPodSleepUtility.IsSleeping(pawn)) return;
             try
             {
-                // 读档后首次取图时渲染树可能还未生成。走原版初始化，让 FA 自己决定该种族
-                // 有没有五官节点、使用哪一套贴图，未启用 FA 的角色直接保留原外观。
-                PawnRenderer renderer = pawn.Drawer.renderer;
-                renderer.EnsureGraphicsInitialized();
-                if (!renderer.renderTree.TryGetNodeByTag(PawnRenderNodeTagDefOf.Head, out var head)
-                    || head.children == null || !Array.Exists(head.children, Part.IsInstanceOfType)) return null;
-
-                scope = new SSCConversionPodSleepFace();
-                if (scope.Apply(head.children)) return scope;
+                Apply(__result);
             }
             catch (Exception ex)
             {
                 Log.WarningOnce($"[SSC] Pod sleep face unavailable, keeping normal appearance: {ex}", 0x53435046);
             }
-            // 其他版本或兼容补丁缺少睡眠帧时，不能只隐藏眼球而没有合眼贴图。
-            scope?.Dispose();
-            return null;
         }
 
-        private bool Apply(PawnRenderNode[] children)
+        private static void Apply(List<PawnRenderNode> nodes)
         {
-            if (Controller == null || Primary == null) return false;
             Type defType = Part.Assembly.GetType("FacialAnimation.FaceAnimationDef");
-            if (defType == null) return false;
+            if (defType == null) return;
             // 读取实际加载的 LayDown 基础帧。眨眼和偶发张嘴属于独立动画，不适合固定在缓存里。
             Def animation = GenDefDatabase.GetDef(defType, "laydown", errorOnFail: false);
             if (animation == null || defType.GetMethod("GetSequentialAnimationFrames")?.Invoke(animation, null)
-                is not IList { Count: > 0 } frames) return false;
+                is not IList { Count: > 0 } frames) return;
             object frame = frames[0];
             Def Shape(string name) => frame.GetType().GetField(name)?.GetValue(frame) as Def;
             Def lid = Shape("lidShapeDef");
-            if (lid == null || lid.GetType().GetField("disableEyeball")?.GetValue(lid) is not true) return false;
+            if (lid == null || lid.GetType().GetField("disableEyeball")?.GetValue(lid) is not true) return;
 
-            // 多层眼睑、左右瞳孔和高光共用控制器。每个控制器只复制一次，继续复用种族贴图和偏移。
+            // 同一部件的多层节点共用控制器。例如左右瞳孔和高光层持有同一个眼球控制器。
+            // 每个原件只复制一次，沿用它已初始化的种族资源。只改副本的形状和独立的
+            // 眼球可见性表，避免离舱后角色身上的 Comp 仍保留休眠表情。
             var replacements = new Dictionary<object, object>();
             bool hasLid = false;
-            foreach (PawnRenderNode node in children)
+            foreach (PawnRenderNode node in nodes)
             {
                 if (!Part.IsInstanceOfType(node)) continue;
                 object original = Controller.GetValue(node);
@@ -80,7 +85,7 @@ namespace SexSlaveCraft
                         // 浅拷贝后不能直接调 SetVisible，否则会写到角色原有的字典里。
                         // 给副本单独分配全关闭的可见性表，涵盖左右眼、遮盖及所有高光层。
                         FieldInfo visibility = AccessTools.Field(type, "visibleDict");
-                        if (visibility?.GetValue(original) is not IDictionary live) return false;
+                        if (visibility?.GetValue(original) is not IDictionary live) return;
                         var hidden = (IDictionary)Activator.CreateInstance(visibility.FieldType);
                         foreach (object layer in live.Keys) hidden.Add(layer, false);
                         replacement = Copy(original);
@@ -97,30 +102,31 @@ namespace SexSlaveCraft
                         };
                         if (shape == null) continue;
                         MethodInfo setShape = type.GetMethod("SetShape", new[] { shape.GetType() });
-                        if (setShape == null) return false;
+                        if (setShape == null) return;
                         replacement = Copy(original);
                         setShape.Invoke(replacement, new object[] { shape });
-                        if (ReferenceEquals(shape, lid)) hasLid = true;
+                        // SetShape 对当前种族不支持的形状会直接忽略。只有真正闭眼后才隐藏眼球。
+                        if (ReferenceEquals(shape, lid))
+                        {
+                            if (!ReferenceEquals(AccessTools.Field(type, "Shape")?.GetValue(replacement), lid)) return;
+                            hasLid = true;
+                        }
                     }
                     replacements.Add(original, replacement);
                 }
-                originals.Add((node, original, node.PrimaryGraphic));
-                Controller.SetValue(node, replacement);
             }
-            return hasLid;
-        }
 
-        public void Dispose()
-        {
-            // FA 的 GraphicFor 会把当前表情写回节点。同步恢复引用，并让下次正常绘制
-            // 重新请求这些节点的材质。保留整棵树的根节点，避免转化舱重复生成同一张人物图。
-            foreach (var (node, original, graphic) in originals)
+            // 先备齐所有副本再接管节点。缺少眼睑时连主节点也原样保留。
+            if (!hasLid) return;
+            foreach (PawnRenderNode node in nodes)
             {
-                Controller.SetValue(node, original);
-                Primary.SetValue(node, graphic);
-                node.requestRecache = true;
+                if (Part.IsInstanceOfType(node) && Controller.GetValue(node) is object original
+                    && replacements.TryGetValue(original, out object replacement))
+                    Controller.SetValue(node, replacement);
             }
-            originals.Clear();
+            // 主节点在 PreDraw 推进普通动画。只对这棵休眠树略去它，离舱重新建树时 FA
+            // 会自然生成新的主节点和正常五官，无需还原旧任务或等待下一次 CompTick。
+            nodes.RemoveAll(Master.IsInstanceOfType);
         }
     }
 }

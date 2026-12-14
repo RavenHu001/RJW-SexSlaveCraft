@@ -1,3 +1,4 @@
+using System.Reflection.Emit;
 using System.Xml;
 using HarmonyLib;
 using RimWorld;
@@ -203,7 +204,7 @@ internal static partial class Program
                 return pod;
             }
 
-            Check("conversion sleep follows containment through power loss and blocked release", () =>
+            Check("conversion sleep follows actual containment through blocked release", () =>
             {
                 var p = Member(GuestStatus.Prisoner);
                 var pod = TestPod();
@@ -213,20 +214,48 @@ internal static partial class Program
                     // 夹具没有完整脑部容量。先给原版 Awake 一个确定的清醒基线，验证真实查询入口。
                     p.RaceProps.alwaysAwake = true;
                     scope.CreateClassProcessor(typeof(SSCConversionPodAwakePatch)).Patch();
+                    // 记录刷新发生时的真实归属，防止在指派、尝试弹出或交接完成之前刷新旧表情。
+                    var refreshes = new List<bool>();
+                    scope.Patch(AccessTools.Method(typeof(PortraitsCache), "SetDirty", new[] { typeof(Pawn) }),
+                        prefix: new HarmonyMethod(typeof(Program), nameof(ObserveConversionPortrait)));
+                    conversionPortraitObserver = pawn =>
+                    {
+                        if (pawn == p) refreshes.Add(SSCConversionPodSleepUtility.IsSleeping(pawn));
+                    };
                     pod.SelectedPawn = p;
-                    Require(p.Awake());
+                    Require(p.Awake() && !SSCConversionPodSleepUtility.IsSleeping(p) && refreshes.Count == 0);
                     pod.SelectedPawn = null;
                     Require(pod.innerContainer.TryAdd(p) && p.Suspended && !p.Awake());
+                    Require(refreshes is [true]);
                     blockedConversionPawn = p;
                     Require(!pod.innerContainer.TryDrop(p, default, pod.Map, ThingPlaceMode.Near, out _));
-                    Require(!p.Awake());
-                    Require(pod.innerContainer.Remove(p) && p.Awake());
+                    Require(!p.Awake() && refreshes is [true]);
+                    Require(pod.innerContainer.Remove(p) && p.Awake() && !SSCConversionPodSleepUtility.IsSleeping(p));
+                    Require(refreshes is [true, false]);
                 }
                 finally
                 {
+                    conversionPortraitObserver = null;
                     blockedConversionPawn = null;
                     p.RaceProps.alwaysAwake = previous;
                 }
+            });
+
+            Check("conversion sleep patches install without FA and reach the vanilla icon without a job", () =>
+            {
+                // 常规宿主不加载 FA。可选补丁必须能主动跳过，图标仍由原版 DrawIcons 处理。
+                scope.CreateClassProcessor(typeof(SSCConversionPodSleepFace)).Patch();
+                scope.CreateClassProcessor(typeof(SSCConversionPodSleepIconPatch)).Patch();
+                var draw = AccessTools.Method(typeof(ColonistBarColonistDrawer), "DrawIcons");
+                var code = PatchProcessor.GetCurrentInstructions(draw);
+                var sleep = AccessTools.Method(typeof(SSCConversionPodSleepUtility), nameof(SSCConversionPodSleepUtility.IsSleeping));
+                int call = code.FindIndex(i => i.Calls(sleep));
+                Require(call > 1 && code[call - 1].opcode == OpCodes.Ldarg_2);
+                Require(code.Take(call - 1).Any(i => i.operand is Label jump && code[call - 1].labels.Contains(jump)),
+                    "The no-job path must enter the pod check.");
+                Require(code[call + 1].opcode == OpCodes.Brtrue && Equals(code[call - 2].operand, code[call + 1].operand));
+                int target = code.FindIndex(i => i.labels.Contains((Label)code[call + 1].operand));
+                Require(target > call && code[target + 1].LoadsField(AccessTools.Field(typeof(ColonistBarColonistDrawer), "Icon_Sleeping")));
             });
 
             Check("conversion occupant fits asymmetric attachments inside the glass without stretching smaller bodies", () =>
@@ -424,6 +453,7 @@ internal static partial class Program
                 p.guest.will = 8f;
                 Require(pod.TryStartConversion(p, draft) == null);
                 Require(pod.Working && fuel.Fuel == 0 && trader.PowerOutput == -1500);
+                Require(SSCConversionPodSleepUtility.IsSleeping(p) && !pod.IsResting(p));
                 Require(pod.TryStartConversion(p, draft) != null);
                 var field = AccessTools.Field(typeof(Building_SSCConversionPod), "plan");
                 var plan = (SSCConversionPlan)field.GetValue(pod);
@@ -431,7 +461,7 @@ internal static partial class Program
                 tick();
                 on.SetValue(trader, false);
                 tick();
-                Require(plan.RemainingTicks == 24999);
+                Require(plan.RemainingTicks == 24999 && SSCConversionPodSleepUtility.IsSleeping(p));
                 var loaded = ReloadConversion(plan, p);
                 Require(loaded.Subject == p && loaded.RemainingTicks == 24999);
                 field.SetValue(pod, loaded);
@@ -722,6 +752,8 @@ internal static partial class Program
         }
     }
     private static Pawn blockedConversionPawn;
+    private static Action<Pawn> conversionPortraitObserver;
+    private static void ObserveConversionPortrait(Pawn __0) => conversionPortraitObserver?.Invoke(__0);
 
     private static readonly List<(LetterDef def, Thing target, string title, string body)> conversionLetters = new();
 

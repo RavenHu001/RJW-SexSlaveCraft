@@ -27,7 +27,6 @@ namespace SexSlaveCraft
         private static readonly FieldInfo Group = Part?.FieldType.GetField("bodyPartOf");
         private static readonly FieldInfo Visible = Part?.FieldType.GetField("cachedCanDraw");
         private static readonly FieldInfo Size = Part?.FieldType.GetField("currentSeverityInt");
-        private static readonly FieldInfo Cap = Part?.FieldType.GetField("cappedSeverityInt");
         private static readonly MethodInfo UpdateGraphic = Part?.FieldType.GetMethod("UpdateGraphic",
             new[] { typeof(int), typeof(int) });
         private static readonly Type Utility = NodeType?.Assembly.GetType("SizedApparel.SizedApparelUtility");
@@ -52,10 +51,10 @@ namespace SexSlaveCraft
             {
                 // 替换前确认能完整还原节点。未安装或不匹配的 SA 不影响原版取图。
                 if (Primary == null || Part == null || Comp == null || DrawAge == null || Group == null || Visible == null
-                    || Size == null || Cap == null || UpdateGraphic == null || Utility == null
+                    || Size == null || UpdateGraphic == null || Utility == null
                     || DrawBodyParts?.GetValue(null) is not true) return null;
 
-                // 未装 FA 或读档后首次取图时，身体节点可能还没有生成。
+                // 首次取图可能早于普通头像。让原版先建好整棵树，再替换其中的 SA 身体节点。
                 PawnRenderer renderer = pawn.Drawer.renderer;
                 if (renderer.renderTree.rootNode == null) renderer.EnsureGraphicsInitialized();
                 if (!renderer.renderTree.TryGetNodeByTag(PawnRenderNodeTagDefOf.Body, out var body)
@@ -118,10 +117,11 @@ namespace SexSlaveCraft
                 }
                 else continue;
 
-                // 能看到的图层也可能已被服装压小，两个条件要独立判断。
-                // 只需解除遮挡时可以沿用原图，避免重新查找资源。
-                bool resize = breast && visible && size > (int)Cap.GetValue(part);
-                if (!resize && visible == (bool)Visible.GetValue(part)) continue;
+                // 入舱刷新渲染树时，SA 的 GraphicSetClearFix 会把部位上限重置为 1000，
+                // 此时缓存的贴图仍可能来自穿衣时的尺寸。离屏取图又不经过地图的 DrawDebug，
+                // 所以生成舱内缓存时，可见的胸部及附属层一律按自身尺寸选图。
+                bool refreshGraphic = breast && visible;
+                if (!refreshGraphic && visible == (bool)Visible.GetValue(part)) continue;
 
                 // 浅拷贝保留种族、姿态、变体和骨骼引用。UpdateGraphic 只在副本上换图，
                 // 不改共享的骨骼、绘制偏移或组件的 breastSeverityCapped。
@@ -129,11 +129,11 @@ namespace SexSlaveCraft
                 Visible.SetValue(replacement, visible);
                 // SA 用 min(currentSeverityInt, cappedSeverityInt) 选择资源。传入自身尺寸作为
                 // 两个参数，让 SA 重新解析常态和兴奋两套图，缺少精确尺寸时仍走它的资源回退。
-                if (resize)
+                if (refreshGraphic)
                     UpdateGraphic.Invoke(replacement, new object[] { size, size });
 
                 // 先登记再替换。后续图层抛错时，TryBegin 也能回滚此前处理过的节点。
-                var graphics = resize ? (node.Graphics as List<Graphic>)?.ToArray() : null;
+                var graphics = refreshGraphic ? (node.Graphics as List<Graphic>)?.ToArray() : null;
                 originals.Add((node, part, node.PrimaryGraphic, graphics));
                 Part.SetValue(node, replacement);
                 node.requestRecache = true;

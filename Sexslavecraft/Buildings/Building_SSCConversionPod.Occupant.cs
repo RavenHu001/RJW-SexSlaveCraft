@@ -93,9 +93,8 @@ namespace SexSlaveCraft
                 occupantTexture.filterMode = FilterMode.Bilinear;
                 // 与地图人物缓存采用相同的外观参数。衣帽开关只作用于这次取图，
                 // 不改装备、RJW 状态或操作窗口的肖像。四向舱体均显示正面。
-                // FA 与 SA 都会临时替换同一棵渲染树上的节点数据。只包住同步 RenderPawn，
-                // 让两者在像素读回、边界测量及其失败路径之前就按相反顺序还原。
-                using (SSCConversionPodSleepFace.TryBegin(pawn))
+                // 睡眠表情已由角色的渲染树提供。SA 遮挡和尺寸调整只包住同步取图，
+                // 在像素读回之前恢复，确保普通肖像照常显示穿戴。
                 using (SSCConversionPodSizedApparel.TryBegin(pawn))
                 {
                     Find.PawnCacheRenderer.RenderPawn(pawn, occupantTexture, Vector3.zero, CaptureZoom, 0f,
@@ -184,11 +183,16 @@ namespace SexSlaveCraft
         }
 
         // Building_Enterable 使用 ThingOwner<Thing>。实际移出才释放，TryDrop 找不到落点时仍显示原图。
-        // 入舱时不创建任何图形资源，读档恢复及首次进入视野都由 DrawAt 按需处理。
-        void IThingHolderEvents<Thing>.Notify_ItemAdded(Thing item) { }
+        // 原版在更新 holdingOwner 后发出通知。指派、搬运、开工和断电都无需主动切换。
+        void IThingHolderEvents<Thing>.Notify_ItemAdded(Thing item)
+        {
+            if (item is Pawn pawn) SSCConversionPodSleepUtility.NotifyContainmentChanged(pawn);
+        }
+
         void IThingHolderEvents<Thing>.Notify_ItemRemoved(Thing item)
         {
             if (ReferenceEquals(item, imagePawn)) ClearOccupantImage();
+            if (item is Pawn pawn) SSCConversionPodSleepUtility.NotifyContainmentChanged(pawn);
         }
 
         public override void Notify_MyMapRemoved()
