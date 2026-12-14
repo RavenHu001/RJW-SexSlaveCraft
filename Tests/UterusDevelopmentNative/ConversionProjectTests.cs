@@ -800,7 +800,7 @@ internal static partial class Program
                 Near(fit.m00, fit.m22);
 
                 // 扩大舱体后，人物在地图上的尺寸不变，头身中点仍在同一画布坐标。
-                // 取景有偏移的角色也必须绕舱室中心缩放，裁切框则随建筑等比扩大。
+                // 取景有偏移的角色也必须绕舱室中心缩放，玻璃轮廓则随建筑等比扩大。
                 const float wider = 2.048f;
                 fit = Building_SSCConversionPod.FitToChamber(fit, wider);
                 Near(displayed * 1.94f, fit.m00 * zoom * wider);
@@ -810,25 +810,57 @@ internal static partial class Program
                 Near(132f, 128f - anchor.z * 256);
                 Near(.0005f, anchor.y);
 
-                // 改变取景和体型后，舱壁仍固定在画布上。各角的 UV 必须继续采样
-                // 原平面的同一位置，避免把人物整张压缩进矩形。
-                Require(Building_SSCConversionPod.TryBuildOccupantQuad(clipped, fit));
+                // 改变取景和体型后，舱壁仍固定在画布上。各顶点的 UV 必须继续采样
+                // 原平面的同一位置，不能把人物沿着弧线拉伸。
+                Require(Building_SSCConversionPod.TryBuildOccupantMesh(clipped, fit));
                 var vertices = clipped.vertices;
                 var uv = clipped.uv;
-                Require(vertices.Length == 4 && uv.Length == 4);
-                // 大头身网格触发缩小时，原图上下边可能先于机壳结束。按画布上的
-                // 原图边界与裁切矩形求交，不能要求这类图仍然铺满整个舱室。
+                var triangles = clipped.triangles;
+                Require(vertices.Length >= 3 && uv.Length == vertices.Length && triangles.Length >= 3);
+                // 大头身网格触发缩小时，原图上下边可能先于机壳结束。
                 float imageY = 128f - fit.m23 * 256;
                 float halfHeight = fit.m22 * 128f;
                 float top = Math.Max(54f, imageY - halfHeight);
                 float bottom = Math.Min(210f, imageY + halfHeight);
+                var points = vertices.Select(v => fit.MultiplyPoint3x4(v)).ToArray();
+                Near(top, 128f - points.Max(v => v.z) * 256f);
+                Near(bottom, 128f - points.Min(v => v.z) * 256f);
+                Near(78.75f, 128f + points.Min(v => v.x) * 256f);
+                Near(178f, 128f + points.Max(v => v.x) * 256f);
+                // 左右侧的 10 像素过渡以舱壁为起点。取景或体型变化不能使边缘偏移，
+                // 上下接缝和中央不再额外淡化。
+                var colors = clipped.colors;
+                Require(colors.Length == vertices.Length);
+                for (int side = 0; side < 2; side++)
+                {
+                    float wall = side == 0 ? 78.75f : 178f;
+                    int direction = side == 0 ? 1 : -1;
+                    float OpacityAt(float inset)
+                    {
+                        int index = Array.FindIndex(points, p =>
+                            Math.Abs(128f - p.z * 256f - 130f) < .001f &&
+                            Math.Abs(128f + p.x * 256f - (wall + direction * inset)) < .001f);
+                        Require(index >= 0);
+                        return colors[index].a;
+                    }
+                    Near(0f, OpacityAt(0f));
+                    // 1.7 的网格颜色按 8 位通道存储，半透明读回为 128/255。
+                    Require(Math.Abs(OpacityAt(5f) - .5f) <= 1f / 255f);
+                    Near(1f, OpacityAt(10f));
+                }
                 for (int i = 0; i < vertices.Length; i++)
                 {
-                    var corner = fit.MultiplyPoint3x4(vertices[i]);
-                    Near(i < 2 ? 87f : 169f, 128f + corner.x * 256);
-                    Near(i == 0 || i == 3 ? bottom : top, 128f - corner.z * 256);
+                    Require(uv[i].x is >= 0f and <= 1f && uv[i].y is >= 0f and <= 1f);
                     Near(vertices[i].x + .5f, uv[i].x);
                     Near(vertices[i].z + .5f, uv[i].y);
+                }
+                // 任一三角形翻面都会在舱内产生被剔除的缺口。
+                for (int i = 0; i < triangles.Length; i += 3)
+                {
+                    var a = vertices[triangles[i]];
+                    var b = vertices[triangles[i + 1]];
+                    var c = vertices[triangles[i + 2]];
+                    Require((b.z - a.z) * (c.x - a.x) > (b.x - a.x) * (c.z - a.z));
                 }
             }
 
@@ -860,19 +892,42 @@ internal static partial class Program
             // 像素回退给出很小的显示平面时，不能扩到舱壁或越界重复采样。
             var small = Matrix4x4.identity;
             small.m00 = small.m22 = .2f;
-            Require(Building_SSCConversionPod.TryBuildOccupantQuad(clipped, small));
-            Near(0f, clipped.uv[0].x);
-            Near(1f, clipped.uv[2].y);
+            Require(Building_SSCConversionPod.TryBuildOccupantMesh(clipped, small));
+            Require(clipped.colors.All(c => c.a == 1f));
+            Near(0f, clipped.uv.Min(v => v.x));
+            Near(1f, clipped.uv.Max(v => v.y));
 
             // 只有右侧越界时，左边保留原图起点，右边截在舱壁。原图中心依旧在
             // x=160，不能把剩余画面平移回裁切框中心或重新铺满整个纹理。
             small.m03 = .125f;
-            Require(Building_SSCConversionPod.TryBuildOccupantQuad(clipped, small));
-            Near(0f, clipped.uv[0].x);
-            Near(.5f + (169f - 160f) / (256f * small.m00), clipped.uv[2].x);
-            Near(169f, 128f + small.MultiplyPoint3x4(clipped.vertices[2]).x * 256f);
+            Require(Building_SSCConversionPod.TryBuildOccupantMesh(clipped, small));
+            Near(0f, clipped.uv.Min(v => v.x));
+            Near(.5f + (178f - 160f) / (256f * small.m00), clipped.uv.Max(v => v.x));
+            Near(178f, 128f + clipped.vertices.Max(v => small.MultiplyPoint3x4(v).x) * 256f);
+
+            // 贴图左缘 x=91.7 穿过左侧第一条渐隐分界线。相邻两格反向遍历共边，
+            // 交点应共用一个顶点，避免浮点舍入使两边各自生成一个几乎重合的顶点。
+            small.m00 = small.m22 = 72.6f / 256f;
+            small.m03 = 0f;
+            small.m23 = (128f - 88f) / 256f;
+            Require(Building_SSCConversionPod.TryBuildOccupantMesh(clipped, small));
+            Require(clipped.vertices.Count(v => Math.Abs(v.x + .5f) < .0001f &&
+                Math.Abs(88f - v.z * 72.6f - 55.04f) < .001f) == 1);
+
+            // 只有一个像素高的贴图落在两行采样之间。右壁在 y=122.5 处的交点要保留，
+            // 即使没有一个采样点落在贴图内部。
+            small.m00 = small.m22 = 1f / 256f;
+            small.m03 = (178f - 128f) / 256f;
+            small.m23 = (128f - 122f) / 256f;
+            Require(Building_SSCConversionPod.TryBuildOccupantMesh(clipped, small));
+            Near(0f, clipped.uv.Min(v => v.x));
+            Near(177.75f + (122.5f - 114f) * .25f / 16f - 177.5f, clipped.uv.Max(v => v.x));
+            Require(clipped.colors.Max(c => c.a) is > 0f and < .05f);
+            small.m03 = (178.5f - 128f) / 256f;
+            small.m23 = (128f - 130f) / 256f;
+            Require(!Building_SSCConversionPod.TryBuildOccupantMesh(clipped, small));
             small.m03 = .5f;
-            Require(!Building_SSCConversionPod.TryBuildOccupantQuad(clipped, small));
+            Require(!Building_SSCConversionPod.TryBuildOccupantMesh(clipped, small));
         }
         finally
         {

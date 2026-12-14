@@ -17,12 +17,29 @@ namespace SexSlaveCraft
         private const float MaxRelativeSize = 1.1f;
         private const float HeadWeight = .5f;
 
-        // 在 256×256 舱体画布上以 (128, 132) 为中心，边界为 x=87..169、y=54..210。
-        // 这些值按像素边界计，和人物离屏纹理分辨率无关。左右取玻璃窄处的内缘，
-        // 所以宽发型在舱体中部会提前截断。上下伸入机壳，由高出人物 0.001 格的
-        // 不透明部分遮住接缝。更换舱体时调这里的宽高，不要改取景倍率或体型上限。
-        private const float ClipWidth = 82f;
-        private const float ClipHeight = 156f;
+        // 以舱体贴图像素为单位，从两侧内壁水平向舱内渐显。沿每侧采样四段，
+        // 中间两列之间的顶点 alpha 恒为 1。调过渡宽度只改 EdgeFadePixels。
+        private const float EdgeFadePixels = 10f;
+        private const int FadeSteps = 4;
+        private const int Columns = (FadeSteps + 1) * 2;
+
+        // 按 ChamberGlass 的 256×256 画布从上往下采样，坐标指像素边界，Y 严格递增。
+        // 左右分别贴近黑边内缘，保留原图的轻微不对称，不能沿人物中轴镜像另一侧。
+        // 两端延伸到机壳下方，沿用机壳深度遮挡。每行宽度须容纳左右两条渐隐带。
+        private static readonly (float Y, float Left, float Right)[] GlassRows =
+        {
+            (54,  89.5f,  167f),
+            (67,  85.75f, 170.75f),
+            (82,  82.25f, 174.25f),
+            (98,  80f,    176.5f),
+            (114, 79f,    177.75f),
+            (130, 78.75f, 178f),
+            (146, 79.5f,  177.25f),
+            (162, 80.75f, 176f),
+            (178, 83.25f, 173.5f),
+            (194, 86.5f,  170f),
+            (210, 90f,    166.5f)
+        };
 
         // 头身定位与像素回退的显示比例均按原先 1.94 格的正方形画布校准。
         // 舱体等比放大时只扩充舱内空间，人物仍保持原来的地图尺寸。
@@ -41,46 +58,154 @@ namespace SexSlaveCraft
         }
 
         /// <summary>
-        /// 将舱体的固定矩形反算到人物平面，与原图相交。两个定位分支都只使用正向缩放
-        /// 和平移，因此可逐轴求逆。舱体的斜率、朝向与世界高度仍由外层矩阵统一处理。
+        /// 在舱体画布上求玻璃内缘与人物贴图的交集，再把交点还原到人物平面。
+        /// 保持取图时的缩放与偏移，舱体朝向、斜率和绘制高度仍由原绘制矩阵负责。
         /// </summary>
-        /// <param name="mesh">本舱独占的网格。仅在返回成功后才能和本次人物纹理一起绘制。</param>
-        /// <param name="fit">从人物单位平面到舱体局部空间的变换，不含 ChamberMatrix。</param>
-        internal static bool TryBuildOccupantQuad(Mesh mesh, Matrix4x4 fit)
+        /// <param name="mesh">当前舱独占的缓存网格，仅在返回 true 时可用。</param>
+        /// <param name="fit">补偿舱体尺寸后的人物局部变换，只含正向缩放和平移，不含 ChamberMatrix。</param>
+        /// <returns>取景有效且贴图与舱室有面积重叠时返回 true。相切和空交集都不绘制。</returns>
+        internal static bool TryBuildOccupantMesh(Mesh mesh, Matrix4x4 fit)
         {
-            // 画布 y 向下、局部 z 向上。只在这里换算一次中心偏移，不能把相机或
-            // 人物的偏移再加到裁切框上，否则换人后舱壁也会跟着移动。
-            const float halfWidth = ClipWidth / (2f * CanvasSize);
-            const float halfHeight = ClipHeight / (2f * CanvasSize);
-            const float centerZ = -CenterBelowCanvas / CanvasSize;
-            if (!(fit.m00 > 0f && fit.m22 > 0f)) return false;
+            // 先将人物原图投影至固定的玻璃画布。相机和身体的偏移已包含在 fit 内，
+            // 不再移动 GlassRows，否则更换不同取景的角色时舱壁也会跟着移动。
+            float width = fit.m00 * CanvasSize;
+            float height = fit.m22 * CanvasSize;
+            float imageX = (.5f + fit.m03) * CanvasSize;
+            float imageY = (.5f - fit.m23) * CanvasSize;
+            if (!(width > 0f && height > 0f) || !float.IsFinite(width) || !float.IsFinite(height) ||
+                !float.IsFinite(imageX) || !float.IsFinite(imageY)) return false;
 
-            // 由 x舱 = m00 × x人物 + m03 反推人物局部坐标，z 轴同理。
-            // 原 plane10 在 x、z 两轴上都覆盖 [-0.5, 0.5]。小图只保留实际覆盖的部分，
-            // 避免采样到纹理外的重复图案，或把一条边缘像素拉伸到整个空白区域。
-            float left = Math.Max(-.5f, (-halfWidth - fit.m03) / fit.m00);
-            float right = Math.Min(.5f, (halfWidth - fit.m03) / fit.m00);
-            float bottom = Math.Max(-.5f, (centerZ - halfHeight - fit.m23) / fit.m22);
-            float top = Math.Min(.5f, (centerZ + halfHeight - fit.m23) / fit.m22);
-            // 相切、完全在框外或坐标为 NaN 时都没有可绘制面积，避免提交退化三角形。
-            if (!(left < right && bottom < top)) return false;
+            float imageLeft = imageX - width * .5f;
+            float imageRight = imageX + width * .5f;
+            float imageTop = imageY - height * .5f;
+            float imageBottom = imageY + height * .5f;
 
-            // 沿用原版平面的顶点顺序和 UV 对应关系。裁短顶点时同步裁短 UV，
-            // 使保留区域内的每个像素仍落在裁切前的位置，不影响头身比例和居中。
-            mesh.vertices = new[]
+            // 每条网格带单独与人物图求交，保留落在两条采样线之间的窄片。
+            // 若只用外轮廓做三角扇，边缘顶点的零 alpha 会被插值到人物中央。
+            int capacity = GlassRows.Length * Columns;
+            var indices = new Dictionary<Vector2, int>(capacity);
+            var triangles = new List<int>((GlassRows.Length - 1) * (Columns - 1) * 6);
+            // 四边形依次裁四条直线，每次最多多一个顶点。
+            Span<Vector2> cell = stackalloc Vector2[8];
+            Span<Vector2> scratch = stackalloc Vector2[8];
+            for (int row = 1; row < GlassRows.Length; row++)
             {
-                new Vector3(left, 0f, bottom), new Vector3(left, 0f, top),
-                new Vector3(right, 0f, top), new Vector3(right, 0f, bottom)
-            };
-            mesh.uv = new[]
+                var top = GlassRows[row - 1];
+                var bottom = GlassRows[row];
+                if (bottom.Y <= imageTop || top.Y >= imageBottom) continue;
+
+                for (int column = 1; column < Columns; column++)
+                {
+                    cell[0] = GlassPoint(top, column - 1);
+                    cell[1] = GlassPoint(top, column);
+                    cell[2] = GlassPoint(bottom, column);
+                    cell[3] = GlassPoint(bottom, column - 1);
+                    // 左、右、上、下依次裁剪，交替使用两个缓冲区，避免覆盖尚未遍历的边。
+                    int count = ClipEdge(cell[..4], scratch, horizontalAxis: true, edge: imageLeft, keepGreater: true);
+                    count = ClipEdge(scratch[..count], cell, horizontalAxis: true, edge: imageRight, keepGreater: false);
+                    count = ClipEdge(cell[..count], scratch, horizontalAxis: false, edge: imageTop, keepGreater: true);
+                    count = ClipEdge(scratch[..count], cell, horizontalAxis: false, edge: imageBottom, keepGreater: false);
+
+                    // 每格裁完仍为凸多边形。画布顺时针对应朝上，跳过相切或共线的退化面。
+                    for (int i = 1; i < count - 1; i++)
+                    {
+                        Vector2 a = cell[i] - cell[0];
+                        Vector2 b = cell[i + 1] - cell[0];
+                        if (a.x * b.y <= a.y * b.x) continue;
+                        triangles.Add(IndexOf(cell[0]));
+                        triangles.Add(IndexOf(cell[i]));
+                        triangles.Add(IndexOf(cell[i + 1]));
+                    }
+                }
+            }
+            if (triangles.Count == 0) return false;
+
+            var vertices = new Vector3[indices.Count];
+            var uv = new Vector2[indices.Count];
+            var colors = new Color[indices.Count];
+            foreach (var entry in indices)
             {
-                new Vector2(left + .5f, bottom + .5f), new Vector2(left + .5f, top + .5f),
-                new Vector2(right + .5f, top + .5f), new Vector2(right + .5f, bottom + .5f)
-            };
-            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+                int i = entry.Value;
+                Vector2 point = entry.Key;
+                // 画布 y 向下，人物局部 z 和纹理 v 向上。UV 沿用整张原图的坐标，
+                // 只消除边界浮点误差，不按裁切后的包围盒重新拉伸或居中。
+                float x = Math.Clamp((point.x - imageX) / width, -.5f, .5f);
+                float z = Math.Clamp((imageY - point.y) / height, -.5f, .5f);
+                vertices[i] = new Vector3(x, 0f, z);
+                uv[i] = new Vector2(x + .5f, z + .5f);
+                colors[i] = new Color(1f, 1f, 1f, GlassOpacity(point));
+            }
+            mesh.vertices = vertices;
+            mesh.uv = uv;
+            mesh.colors = colors;
+            mesh.SetTriangles(triangles.ToArray(), 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return true;
+
+            // 相邻格共享顶点。只在取图时建索引，绘制时仍然每舱提交一个人物网格。
+            int IndexOf(Vector2 point)
+            {
+                if (!indices.TryGetValue(point, out int index))
+                {
+                    index = indices.Count;
+                    indices.Add(point, index);
+                }
+                return index;
+            }
+        }
+
+        private static Vector2 GlassPoint((float Y, float Left, float Right) row, int column)
+        {
+            bool left = column <= FadeSteps;
+            float inset = (left ? column : Columns - 1 - column) * (EdgeFadePixels / FadeSteps);
+            return new Vector2(left ? row.Left + inset : row.Right - inset, row.Y);
+        }
+
+        // 裁切产生的交点也要按它到实际舱壁的水平距离取透明度。宽度以 256 画布
+        // 为准，独立于 512 取图分辨率、人物体型和相机缩放。上下仍由机壳遮挡。
+        private static float GlassOpacity(Vector2 point)
+        {
+            int row = 1;
+            while (row < GlassRows.Length - 1 && point.y > GlassRows[row].Y) row++;
+            var top = GlassRows[row - 1];
+            var bottom = GlassRows[row];
+            float t = (point.y - top.Y) / (bottom.Y - top.Y);
+            float left = top.Left + (bottom.Left - top.Left) * t;
+            float right = top.Right + (bottom.Right - top.Right) * t;
+            float u = Math.Clamp(Math.Min(point.x - left, right - point.x) / EdgeFadePixels, 0f, 1f);
+            // smoothstep 仅在生成顶点时采样。着色器在线段之间插值，不修改缓存纹理。
+            return u * u * (3f - 2f * u);
+        }
+
+        // 保留边界内的顶点。仅在两端严格分居边界两侧时插入交点，
+        // 原本落在边界上的顶点由常规路径保留一次。
+        private static int ClipEdge(ReadOnlySpan<Vector2> input, Span<Vector2> output,
+            bool horizontalAxis, float edge, bool keepGreater)
+        {
+            if (input.IsEmpty) return 0;
+            int count = 0;
+            Vector2 previous = input[^1];
+            float from = (horizontalAxis ? previous.x : previous.y) - edge;
+            foreach (Vector2 current in input)
+            {
+                float to = (horizontalAxis ? current.x : current.y) - edge;
+                if ((from < 0f && to > 0f) || (from > 0f && to < 0f))
+                {
+                    // 两个相邻网格以相反方向遍历共边。始终从坐标小的一端插值，
+                    // 避免反算时的舍入差让同一交点在顶点索引中出现两次。
+                    Vector2 low = from < 0f ? previous : current;
+                    Vector2 high = from < 0f ? current : previous;
+                    float t = from < 0f ? from / (from - to) : to / (to - from);
+                    output[count++] = horizontalAxis
+                        ? new Vector2(edge, low.y + t * (high.y - low.y))
+                        : new Vector2(low.x + t * (high.x - low.x), edge);
+                }
+                if (keepGreater ? to >= 0f : to <= 0f) output[count++] = current;
+                previous = current;
+                from = to;
+            }
+            return count;
         }
 
         // ParallelPreDraw 将网格与最终矩阵写入同一批请求，Draw 完成后列表还在。

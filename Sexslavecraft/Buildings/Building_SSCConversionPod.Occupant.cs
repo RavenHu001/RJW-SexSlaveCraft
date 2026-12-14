@@ -20,7 +20,7 @@ namespace SexSlaveCraft
         private const float CenterBelowCanvas = 4f;
 
         // 缓存只随地图中的建筑存活，不写入存档。纹理、材质和裁切网格由本舱独占。
-        // 各舱裁切框相同，但不同取景与体型对应不同 UV，网格必须与这次取图一起失效。
+        // 各舱玻璃轮廓相同，但不同取景与体型对应不同交点和 UV，网格须与取图一起失效。
         private Pawn imagePawn;
         private PawnRenderNode imageRoot;
         private RenderTexture occupantTexture;
@@ -141,7 +141,7 @@ namespace SexSlaveCraft
                 {
                     occupantTransform = FitToChamber(occupantTransform, canvasWidth);
                     occupantMesh = new Mesh { name = "SSC conversion pod occupant" };
-                    positioned = TryBuildOccupantQuad(occupantMesh, occupantTransform);
+                    positioned = TryBuildOccupantMesh(occupantMesh, occupantTransform);
                 }
                 if (!positioned)
                 {
@@ -149,9 +149,11 @@ namespace SexSlaveCraft
                     return;
                 }
 
-                // 使用与原版地图人物缓存相同的 Cutout。先保存资源引用，再设置属性，
-                // 确保着色器或材质初始化中途抛错时 finally 仍能回收已分配的对象。
-                occupantMaterial = new Material(ShaderDatabase.Cutout);
+                // Transparent 将原图 alpha 与网格插值后的 alpha 相乘，原图透明处仍透明。
+                // Cutout 会丢弃 alpha 低于 0.5 的像素，使渐隐区重新出现硬边。
+                // RenderTexture 属于当前舱，不能把它绑定到共享材质。先保存引用以便异常清理。
+                occupantMaterial = new Material(ShaderDatabase.Transparent);
+                occupantMaterial.renderQueue = Graphic_SSCConversionPod.OccupantQueue;
                 occupantMaterial.mainTexture = occupantTexture;
                 occupantMaterial.color = Color.white;
                 ready = true;

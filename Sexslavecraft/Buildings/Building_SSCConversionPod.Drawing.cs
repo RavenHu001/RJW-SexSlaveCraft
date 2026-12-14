@@ -10,6 +10,10 @@ namespace SexSlaveCraft
     public sealed class Graphic_SSCConversionPod : Graphic_Single
     {
         private const string Folder = "Things/Building/SSC_ConversionPod/";
+        // 1.7.5028 的 Cutout 和 Transparent 默认队列都是 2900。机壳和舱底先写深度，
+        // 人物和前玻璃仍接受深度测试，但不写深度。两层分开排序，确保玻璃最后混合。
+        // 队列只决定提交顺序，机壳能遮住上下接缝仍靠下方 ChamberLayerStep 的高度差。
+        internal const int OccupantQueue = 2901;
         private Graphic shell;
         private Material openChamber;
         private Material filledChamber;
@@ -31,8 +35,7 @@ namespace SexSlaveCraft
                 Folder + "Shell", req.shader, drawSize, color, colorTwo, data);
             openChamber = MaterialPool.MatFrom(open, req.shader, color, req.renderQueue);
             filledChamber = MaterialPool.MatFrom(filled, req.shader, color, req.renderQueue);
-            // 和培育舱的 TopGraphic 一样使用 Transparent 的默认队列。Cutout 会丢掉半透明液色。
-            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white);
+            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white, OccupantQueue + 1);
         }
 
         public override void Print(SectionLayer layer, Thing thing, float extraRotation)
@@ -69,7 +72,7 @@ namespace SexSlaveCraft
             Vector2 size = rotation.IsHorizontal ? pod.drawSize.Rotated() : pod.drawSize;
             Matrix4x4 matrix = ChamberMatrix(center, size);
             Graphics.DrawMesh(MeshPool.plane10, matrix, chamber, 0);
-            // 空舱也通知人物层清理残留的缓存。前玻璃只取决于容器，取图失败时仍完整显示液面。
+            // 空舱也通知人物层清理残留的缓存。前玻璃只取决于容器，取图失败时仍完整显示玻璃。
             DrawOccupant(occupant, matrix);
             if (occupant == null) return;
 

@@ -22,7 +22,7 @@
 
 | 文档或资源 | 用途与状态 |
 | --- | --- |
-| [淫堕转化舱贴图方案](淫堕转化舱贴图方案.md) | [空舱实机定稿](../Design/淫堕转化舱设计.md#ssc-pod-empty-art)，保留 [965×1630 去噪原图](Source/SSC_ConversionPod_Empty_Source.png)及 [256×256 预览图](../../1.7/Textures/Things/Building/SSC_ConversionPod/Empty.png)。地图共用上下机壳，敞开与充液舱体切换及接缝修正已实机确认。[舱内人物与 SA 兼容](淫堕转化舱贴图方案.md#ssc-pod-art-occupant-cache)、统一休眠和头像栏显示已实测通过。人物缩放、居中与矩形舱壁裁切已实测通过。底座含黑边宽一格，[无液面前玻璃](Source/SSC_ConversionPod_ChamberGlass.svg)与舱体放大已实测通过。运行泛光待开发。 |
+| [淫堕转化舱贴图方案](淫堕转化舱贴图方案.md) | [空舱实机定稿](../Design/淫堕转化舱设计.md#ssc-pod-empty-art)，保留 [965×1630 去噪原图](Source/SSC_ConversionPod_Empty_Source.png)及 [256×256 预览图](../../1.7/Textures/Things/Building/SSC_ConversionPod/Empty.png)。地图共用上下机壳，敞开与充液舱体切换及接缝修正已实机确认。[舱内人物与 SA 兼容](淫堕转化舱贴图方案.md#ssc-pod-art-occupant-cache)、统一休眠和头像栏显示已实测通过。人物缩放、居中及[曲面裁切与 10 像素柔化](淫堕转化舱贴图方案.md#ssc-pod-art-clipping)已实测通过。底座含黑边宽一格，[无液面前玻璃](Source/SSC_ConversionPod_ChamberGlass.svg)与舱体放大已实测通过。运行泛光待开发。 |
 | [结晶冥想装饰定稿原图](Source/SSC_CorruptionCrystalMeditationDecoration_Dark_Source.png) | 三颗宝石整体压暗版，1254×1254 透明原图。256×256 运行图与建材染色遮罩见[实机记录](../Development/Completed/结晶冥想装饰实施与实机验收.md#专用贴图实机验收)。[加粗黑边阶段原图](Source/SSC_CorruptionCrystalMeditationDecoration_Source.png)保留供追溯。 |
 | [催眠书定稿原图](SSC_HypnosisBook/Final/) | 合书、四向展开和四向书柜竖放共九张透明原图。64×64 纯黑描边版已通过实机验收并合入 1.7 主线。 [尺寸对照](SSC_HypnosisBook/Final/comparison-32-64.png) · [原始提示词](Source/SSC_HypnosisBook.v9.prompt.txt) · [运行贴图](../../1.7/Textures/Things/Item/Book/SSC_HypnosisBook/) · [验收记录](../Development/Completed/书籍催眠/书籍催眠实施与实机验收.md#专用贴图实机验收) |
 | [堕落凝胶专用物品图](../../1.7/Textures/Things/Item/SSC_CorruptionGel.png) | 重黑边 256×256 透明图。选定稿和显示验收见[完成记录](../Development/Completed/堕落凝胶/堕落凝胶四步开发完成核对.md#贴图与文案实机验收2026-11-02)。 |
