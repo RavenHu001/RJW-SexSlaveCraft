@@ -429,6 +429,78 @@ internal static partial class Program
                 Require(p.guest.will == 0f);
             });
 
+            Check("conversion bubbles vary from four to seven, stay inside glass and skip births during outages", () =>
+            {
+                var pod = TestPod();
+                pod.thingIDNumber = 1;
+                int start = Find.TickManager.TicksGame;
+                AccessTools.Field(typeof(Building_SSCConversionPod), "startTick").SetValue(pod, start);
+                var power = AccessTools.Method(typeof(Building_SSCConversionPod), "UpdateRunningGlow")
+                    .CreateDelegate<Action<bool, bool>>(pod);
+                var frames = new Building_SSCConversionPod.BubbleFrame[Building_SSCConversionPod.BubbleCapacity];
+                var replay = new Building_SSCConversionPod.BubbleFrame[frames.Length];
+                try
+                {
+                    power(true, true);
+                    Require(pod.SampleBubbles(start, frames) == 0);
+                    // 固定舱编号，使轨迹可复现。跳过启动期，验证数量能到达区间两端。
+                    int cut = start + 1024;
+                    int min = int.MaxValue, max = 0;
+                    bool left = false, middle = false, right = false;
+                    for (int time = start + 128; time < cut; time++)
+                    {
+                        int visible = pod.SampleBubbles(time, frames);
+                        min = Math.Min(min, visible);
+                        max = Math.Max(max, visible);
+                        foreach (var bubble in frames.AsSpan(0, visible))
+                        {
+                            Require(bubble.Y is > 79f and < 191f);
+                            Require(bubble.Alpha is > 0f and <= 1f && bubble.Diameter is >= 14f and <= 18f);
+                            // 弧壁上窄下窄，按气泡平面的上下边分别核对，中心在舱内仍可能露出一角。
+                            float radius = bubble.Diameter * .5f;
+                            var top = Building_SSCConversionPod.GlassEdgesAt(bubble.Y - radius);
+                            var bottom = Building_SSCConversionPod.GlassEdgesAt(bubble.Y + radius);
+                            Require(bubble.X - radius > Math.Max(top.Left, bottom.Left) &&
+                                bubble.X + radius < Math.Min(top.Right, bottom.Right));
+                            // 在舱底就能从中段出泡，不能仅靠沿壁上浮时的摆动掠过中间。
+                            if (bubble.Y < 180f) continue;
+                            left |= bubble.X < 104f;
+                            middle |= Math.Abs(bubble.X - 128f) < 8f;
+                            right |= bubble.X > 152f;
+                        }
+                    }
+                    Require(min == 4 && max == 7);
+                    Require(left && middle && right);
+                    int count = pod.SampleBubbles(cut, frames);
+                    // 暂停或移回镜头，同一时刻的轨迹完全一致，不依赖中间画了多少帧。
+                    pod.SampleBubbles(cut + 1, replay);
+                    Require(pod.SampleBubbles(cut, replay) == count &&
+                        frames.AsSpan(0, count).SequenceEqual(replay.AsSpan(0, count)));
+
+                    // 短暂反复断电，复电瞬间仍只有原来在上浮的气泡，不补发断电期间的气泡。
+                    foreach (int time in new[] { cut, cut + 26 })
+                    {
+                        SetPartnerTick(time);
+                        power(false, false);
+                        SetPartnerTick(time + 24);
+                        count = pod.SampleBubbles(time + 24, frames);
+                        Require(count > 0);
+                        // 断电前的气泡此时已离开舱底。只比较复电前后两帧会漏掉停电期间持续出泡。
+                        foreach (var bubble in frames.AsSpan(0, count)) Require(bubble.Y < 180f);
+                        power(true, false);
+                        Require(pod.SampleBubbles(time + 24, replay) == count &&
+                            frames.AsSpan(0, count).SequenceEqual(replay.AsSpan(0, count)));
+                    }
+                    SetPartnerTick(cut + 52);
+                    power(false, false);
+                    SetPartnerTick(cut + 82);
+                    power(true, false);
+                    Require(pod.SampleBubbles(cut + 82, frames) == 0);
+                    Require(pod.SampleBubbles(cut + 128, frames) > 0);
+                }
+                finally { SetPartnerTick(start); }
+            });
+
             Check("conversion pays once, pauses on an empty tank without power, reloads and releases only valid projects", () =>
             {
                 conversionLetters.Clear();

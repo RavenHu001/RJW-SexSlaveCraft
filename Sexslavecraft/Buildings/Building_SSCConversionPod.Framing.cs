@@ -161,17 +161,22 @@ namespace SexSlaveCraft
             return new Vector2(left ? row.Left + inset : row.Right - inset, row.Y);
         }
 
+        // 人物裁切与气泡轨迹共用玻璃的左右内缘。坐标来自 256 画布，Y 向下。
+        internal static (float Left, float Right) GlassEdgesAt(float y)
+        {
+            int row = 1;
+            while (row < GlassRows.Length - 1 && y > GlassRows[row].Y) row++;
+            var top = GlassRows[row - 1];
+            var bottom = GlassRows[row];
+            float t = (y - top.Y) / (bottom.Y - top.Y);
+            return (top.Left + (bottom.Left - top.Left) * t, top.Right + (bottom.Right - top.Right) * t);
+        }
+
         // 裁切产生的交点也要按它到实际舱壁的水平距离取透明度。宽度以 256 画布
         // 为准，独立于 512 取图分辨率、人物体型和相机缩放。上下仍由机壳遮挡。
         private static float GlassOpacity(Vector2 point)
         {
-            int row = 1;
-            while (row < GlassRows.Length - 1 && point.y > GlassRows[row].Y) row++;
-            var top = GlassRows[row - 1];
-            var bottom = GlassRows[row];
-            float t = (point.y - top.Y) / (bottom.Y - top.Y);
-            float left = top.Left + (bottom.Left - top.Left) * t;
-            float right = top.Right + (bottom.Right - top.Right) * t;
+            var (left, right) = GlassEdgesAt(point.y);
             float u = Math.Clamp(Math.Min(point.x - left, right - point.x) / EdgeFadePixels, 0f, 1f);
             // smoothstep 仅在生成顶点时采样。着色器在线段之间插值，不修改缓存纹理。
             return u * u * (3f - 2f * u);

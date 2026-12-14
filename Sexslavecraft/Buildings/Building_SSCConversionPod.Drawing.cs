@@ -11,12 +11,13 @@ namespace SexSlaveCraft
     {
         private const string Folder = "Things/Building/SSC_ConversionPod/";
         // 1.7.5028 的 Cutout 和 Transparent 默认队列都是 2900。机壳和舱底先写深度，
-        // 人物和前玻璃仍接受深度测试，但不写深度。两层分开排序，确保玻璃最后混合。
+        // 人物、气泡、前玻璃仍接受深度测试，但不写深度。三层分开排序，确保玻璃最后混合。
         // 队列只决定提交顺序，机壳能遮住上下接缝仍靠下方 ChamberLayerStep 的高度差。
         internal const int OccupantQueue = 2901;
         private Graphic shell;
         private Material openChamber;
         private Material filledChamber;
+        internal Material Bubble { get; private set; }
         internal Material FrontGlass { get; private set; }
         internal Material RunningGlow { get; private set; }
 
@@ -36,7 +37,12 @@ namespace SexSlaveCraft
                 Folder + "Shell", req.shader, drawSize, color, colorTwo, data);
             openChamber = MaterialPool.MatFrom(open, req.shader, color, req.renderQueue);
             filledChamber = MaterialPool.MatFrom(filled, req.shader, color, req.renderQueue);
-            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white, OccupantQueue + 1);
+            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white, OccupantQueue + 2);
+
+            // 转化舱与培育舱同属 Biotech。只取气泡纹理，位置和晃动由本舱计算，
+            // 避免原版 Fleck 的地图高度和抖动着色器让气泡越过玻璃。
+            Texture2D bubble = ContentFinder<Texture2D>.Get("Things/Mote/VatBubble");
+            Bubble = bubble == null ? null : MaterialPool.MatFrom(bubble, ShaderDatabase.Transparent, Color.white, OccupantQueue + 1);
 
             // Glow 与机壳共用 256×256 画布。RGB 区分灯芯、光晕和舱液，alpha 控制各处强度。
             // 用白色共享材质保留原色。泛光缺失时仍可照常显示分层舱体和人物。
@@ -58,12 +64,12 @@ namespace SexSlaveCraft
 
     public sealed partial class Building_SSCConversionPod
     {
-        // 从后向前依次为舱底、人物、前玻璃、机壳、运行泛光。各层共用同一斜率。
+        // 从后向前依次为舱底、人物、气泡、前玻璃、机壳、运行泛光。各层共用同一斜率。
         private const float ChamberLayerStep = .0005f;
 
         private const int GlowFadeInTicks = 20;
         private const int GlowFadeOutTicks = 30;
-        private static MaterialPropertyBlock glowProperties;
+        private static MaterialPropertyBlock effectProperties;
 
         // 每座舱只记最近一次切换的起点和目标。过渡不写存档，读档时等电网恢复后
         // 直接采用首次计时的供电状态，避免把已运行的疗程当作新启动。
@@ -75,8 +81,10 @@ namespace SexSlaveCraft
         {
             if (!starting && glowTarget == powered) return;
 
-            // 即便镜头移出地图区域也照常记录切换。反向时先沿旧曲线取值，再更新目标。
+            // 即便镜头移出地图区域也照常记录切换。气泡需要上一段的供电状态与时长，
+            // 泛光反向时需要旧曲线的当前亮度，两者都必须在覆盖 glowChangeTick 和 glowTarget 前读取。
             int now = Find.TickManager.TicksGame;
+            RecordBubblePowerChange(now, powered, starting);
             if (starting) glowFrom = 0f;
             else if (glowTarget.HasValue) glowFrom = GlowAt(now, glowTarget.Value);
             else glowFrom = powered ? 1f : 0f;
@@ -124,15 +132,19 @@ namespace SexSlaveCraft
             DrawOccupant(occupant, matrix);
             if (occupant == null) return;
 
+            int now = Find.TickManager.TicksGame;
+            float brightness = RunningGlowBrightnessAt(now);
+            // 气泡复用亮度变化，但不依赖泛光贴图。任一特效缺图都保留另一层及前玻璃。
+            if (brightness > 0f && pod.Bubble != null)
+                DrawBubbles(pod.Bubble, matrix, now, brightness);
+
             // 共用舱底的画布和斜率，只调整世界高度。前玻璃压住人物，机壳仍能遮住接缝。
             matrix.m13 += ChamberLayerStep * 2f;
             Graphics.DrawMesh(MeshPool.plane10, matrix, pod.FrontGlass, 0);
 
             // 前玻璃低于机壳一层。再抬两层使泛光略高于机壳，灯带不会被机壳深度截去。
             // MoteGlow 保留深度测试，只补画一次，不改地图照明或人物取图缓存。
-            if (pod.RunningGlow == null) return;
-            float brightness = RunningGlowBrightnessAt(Find.TickManager.TicksGame);
-            if (brightness <= 0f) return;
+            if (brightness <= 0f || pod.RunningGlow == null) return;
             matrix.m13 += ChamberLayerStep * 2f;
             if (brightness >= 1f)
             {
@@ -140,11 +152,15 @@ namespace SexSlaveCraft
                 return;
             }
 
-            // 白色材质的 alpha 统一控制灯带和舱液。DrawMesh 提交时复制属性块，
-            // 多座舱可以共用临时块，互不改变对方的亮度或共享材质。
-            glowProperties ??= new MaterialPropertyBlock();
-            glowProperties.SetColor(ShaderPropertyIDs.Color, new Color(1f, 1f, 1f, brightness));
-            Graphics.DrawMesh(MeshPool.plane10, matrix, pod.RunningGlow, 0, null, 0, glowProperties);
+            DrawTintedPlane(matrix, pod.RunningGlow, new Color(1f, 1f, 1f, brightness));
+        }
+
+        // DrawMesh 提交时复制属性块。每次完整覆盖颜色，气泡和渐变泛光均不修改共享材质。
+        private static void DrawTintedPlane(Matrix4x4 matrix, Material material, Color tint)
+        {
+            effectProperties ??= new MaterialPropertyBlock();
+            effectProperties.SetColor(ShaderPropertyIDs.Color, tint);
+            Graphics.DrawMesh(MeshPool.plane10, matrix, material, 0, null, 0, effectProperties);
         }
 
         private static Matrix4x4 ChamberMatrix(Vector3 center, Vector2 size)

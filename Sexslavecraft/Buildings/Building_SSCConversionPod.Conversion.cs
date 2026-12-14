@@ -117,7 +117,7 @@ namespace SexSlaveCraft
         {
             if (plan.Running)
             {
-                // 断电当刻停止工时，只有泛光会继续渐灭。两者共用同一次实际供电判定。
+                // 断电当刻停止工时和出泡。泛光与已有气泡一起渐灭，均复用这次供电判定。
                 bool powered = RunningPowered;
                 UpdateRunningGlow(powered);
                 if (!plan.Advance(powered, finishNow)) return;
