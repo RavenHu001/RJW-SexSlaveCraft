@@ -209,8 +209,9 @@ namespace SexSlaveCraft
             Widgets.DrawBoxSolid(new Rect(r.x, y, r.width, 1), DividerColor);
             // 未选项目沿用当前值。已选项目同时使用报价里的前、后值，避免重复实现封顶和资格规则。
             // 未初始化的意志、抵抗和缺失的需求显示空值，不能把不可用选项的默认 Preview 当作 0。
-            void Metric(SSCConversionMeasure measure, string key, float? value)
+            void Metric(SSCConversionMeasure measure)
             {
+                float? value = SSCConversionUtility.ReadValue(pawn, measure);
                 float? result = value;
                 if (Quote != null)
                     foreach (var item in Quote.Items)
@@ -220,14 +221,13 @@ namespace SexSlaveCraft
                             result = item.After;
                             break;
                         }
-                Compare(key.Translate(), Format(measure, value), Format(measure, result));
+                Compare(SSCConversionUtility.MeasureLabel(measure), SSCConversionUtility.FormatValue(measure, value),
+                    SSCConversionUtility.FormatValue(measure, result));
             }
-            Metric(SSCConversionMeasure.Corruption, "SSC_Pod_Corruption", pawn.needs?.TryGetNeed<Need_Corruption>()?.CurLevel);
-            Metric(SSCConversionMeasure.Unwavering, "SSC_Pod_Loyalty",
-                pawn.guest == null || !(pawn.IsSlaveOfColony || pawn.IsPrisonerOfColony) || pawn.IsSubhuman
-                    ? null : pawn.guest.Recruitable ? 0f : 1f);
-            Metric(SSCConversionMeasure.Will, "SSC_Pod_Will", pawn.guest?.will);
-            Metric(SSCConversionMeasure.Resistance, "SSC_Pod_Resistance", pawn.guest?.resistance);
+            Metric(SSCConversionMeasure.Corruption);
+            Metric(SSCConversionMeasure.Unwavering);
+            Metric(SSCConversionMeasure.Will);
+            Metric(SSCConversionMeasure.Resistance);
 
             y += row * .2f;
             Widgets.DrawBoxSolid(new Rect(r.x, y, r.width, 1), DividerColor);
@@ -240,17 +240,6 @@ namespace SexSlaveCraft
             string effects = quote == null ? "—" : Building_SSCConversionPod.RecoveryText(quote.RecoveryTicks);
             Label(new Rect(r.x + r.width * .45f, y + row, r.width * .55f, row), effects,
                 quote == null ? MutedInk : Gold, TextAnchor.MiddleRight);
-        }
-
-        private static string Format(SSCConversionMeasure measure, float? value)
-        {
-            if (value is not float v || !float.IsFinite(v) || v < 0) return "—";
-            return measure switch
-            {
-                SSCConversionMeasure.Unwavering => (v > 0 ? "Yes" : "No").Translate(),
-                SSCConversionMeasure.Corruption => v.ToStringPercent(),
-                _ => v.ToString("0.0")
-            };
         }
 
         private static string Hours(int ticks) => "SSC_Pod_Hours".Translate(ticks / GenDate.TicksPerHour);

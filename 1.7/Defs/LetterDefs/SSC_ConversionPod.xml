@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 仅替换完成信的常态色和闪烁色。沿用原版正面事件的信封、到达音效与归档行为。 -->
+  <LetterDef ParentName="PositiveEvent" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_ConversionComplete</defName>
+    <color>(217, 135, 181)</color>
+    <flashColor>(235, 169, 212)</flashColor>
+  </LetterDef>
+</Defs>

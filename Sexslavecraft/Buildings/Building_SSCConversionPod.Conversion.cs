@@ -180,6 +180,10 @@ namespace SexSlaveCraft
             // Building_Enterable.DeSpawn 会自行 TryDropAll。先保留原对象，再检查实际落地结果，
             // 不依赖此时已失效的 Map，也不对同一人再走一遍正常弹出。
             var exiting = plan;
+            // 只有移除建筑本身打断运行时才报告事故。已完工或已确认中止的疗程可能仍在等落点，
+            // 此时拆舱只是放人，不能把之前的决定改成事故。断电暂停仍属于运行中。
+            // Abort 会把运行态改成 Aborted，必须在调用它之前取原因。null 表示本次移除没有打断疗程。
+            DestroyMode? interruptedBy = exiting?.Running == true ? mode : null;
             Pawn pawn = Occupant;
             Map map = Map;
             IntVec3 cell = Position;
@@ -197,7 +201,7 @@ namespace SexSlaveCraft
                 if (pawn != null && Occupant == pawn && !pawn.Spawned &&
                     !innerContainer.TryDrop(pawn, cell, map, ThingPlaceMode.Direct, out _))
                     Log.Error($"[SSC] Failed to release {pawn} from a removed conversion pod at {cell}.");
-                if (pawn != null && pawn.Map == map) exiting?.Settle(pawn);
+                if (pawn != null && pawn.Map == map) exiting?.Settle(pawn, interruptedBy);
             }
             finally { releasing = false; }
         }

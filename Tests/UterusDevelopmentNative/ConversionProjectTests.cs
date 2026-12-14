@@ -12,6 +12,11 @@ internal static partial class Program
     {
         var scope = new Harmony("ssc.tests.crystal.conversion");
         var game = Current.Game;
+        var oldLetters = game.letterStack;
+        var oldNegative = LetterDefOf.NegativeEvent;
+        var oldNeutral = LetterDefOf.NeutralEvent;
+        var oldLanguage = LanguageDatabase.activeLanguage;
+        var oldDefault = LanguageDatabase.defaultLanguage;
         var previousResearch = game.researchManager;
         var previousQuests = game.questManager;
         var previousWorld = game.World;
@@ -37,6 +42,42 @@ internal static partial class Program
             var research = new ResearchProjectDef { defName = "SSC_RES_CorruptionCrystalPrecisionControl", baseCost = 2500 };
             DefDatabase<ResearchProjectDef>.Add(research);
             var xml = new XmlDocument();
+            // 只截住原版投递边界，逐项校验、实际效果读取和信件生成全部走生产路径。
+            game.letterStack = new LetterStack();
+            LetterDefOf.NegativeEvent ??= new LetterDef { defName = "NegativeEvent" };
+            LetterDefOf.NeutralEvent ??= new LetterDef { defName = "NeutralEvent" };
+            xml.Load(Path.Combine(repo, "1.7/Defs/LetterDefs/SSC_ConversionPod.xml"));
+            // 独立宿主不启动 DLC。模拟已启用 Biotech 后的节点，再由原版解析继承关系。
+            var letterNode = xml.DocumentElement["LetterDef"];
+            Require(letterNode.GetAttribute("MayRequire") == "Ludeon.RimWorld.Biotech");
+            letterNode.RemoveAttribute("MayRequire");
+            var core = new XmlDocument();
+            core.Load(Path.Combine(Path.GetDirectoryName(typeof(LetterDef).Assembly.Location),
+                "Data/Core/Defs/Misc/LetterDefs/StandardLetters.xml"));
+            if (DefDatabase<SoundDef>.GetNamedSilentFail("LetterArrive_Good") == null)
+                DefDatabase<SoundDef>.Add(new SoundDef { defName = "LetterArrive_Good" });
+            LetterDef complete;
+            XmlInheritance.Clear();
+            try
+            {
+                XmlInheritance.TryRegister(core.SelectSingleNode("/Defs/LetterDef[@Name='PositiveEvent']"), null);
+                XmlInheritance.TryRegister(letterNode, null);
+                XmlInheritance.Resolve();
+                complete = DirectXmlToObject.ObjectFromXml<LetterDef>(letterNode, true);
+            }
+            finally { XmlInheritance.Clear(); }
+            DefDatabase<LetterDef>.Add(complete);
+            scope.Patch(AccessTools.GetDeclaredMethods(typeof(LetterStack))
+                .Single(m => m.Name == nameof(LetterStack.ReceiveLetter) && m.GetParameters().Length == 10),
+                prefix: new HarmonyMethod(typeof(Program), nameof(CaptureConversionLetter)) { priority = Priority.First });
+            LoadBodyManagementLanguage(repo, "English");
+            foreach (string file in new[] { "SSC_ConversionPod.xml", "SSCConversionProjects.xml" })
+            {
+                xml.Load(Path.Combine(repo, "1.7/Languages/English/Keyed", file));
+                foreach (XmlElement node in xml.DocumentElement.SelectNodes("*"))
+                    LanguageDatabase.activeLanguage.keyedReplacements[node.Name] = new LoadedLanguage.KeyedReplacement
+                        { key = node.Name, value = node.InnerText.Replace("\\n", "\n") };
+            }
             xml.Load(Path.Combine(repo, "1.7/Defs/SSCConversionProjects.xml"));
             foreach (XmlNode node in xml.DocumentElement.SelectNodes("SexSlaveCraft.SSCConversionProjectDef"))
                 DefDatabase<SSCConversionProjectDef>.Add(DirectXmlToObject.ObjectFromXml<SSCConversionProjectDef>(node, false));
@@ -289,6 +330,7 @@ internal static partial class Program
 
             Check("conversion pays once, pauses on an empty tank without power, reloads and releases only valid projects", () =>
             {
+                conversionLetters.Clear();
                 var p = Member(GuestStatus.Prisoner);
                 p.guest.will = 8f;
                 p.guest.Recruitable = false;
@@ -349,6 +391,7 @@ internal static partial class Program
                 on.SetValue(trader, false);
                 tick();
                 Require(loaded.WaitingForSpace && loaded.RemainingTicks == 0 && p.Suspended && pod.Working);
+                Require(conversionLetters.Count == 0);
                 var retry = AccessTools.Method(typeof(Building_SSCConversionPod), "ReleasePlan")
                     .CreateDelegate<Action<SSCConversionPlan>>(pod);
                 retry(loaded);
@@ -365,10 +408,15 @@ internal static partial class Program
                 loaded.Settle(p);
                 Near(.5f, effect.Severity);
                 Require(recovery.ticksToDisappear == 44999 && p.health.hediffSet.hediffs.Count(h => h.def == recoveryDef) == 1);
+                var letter = conversionLetters.Single();
+                Require(letter.def == complete && letter.target == p && letter.title.Contains(p.LabelShort));
+                Require(letter.body.Contains("8.0 → 0.0") && letter.body.Contains("SSC_Conversion_NoLoyalty".Translate())
+                    && letter.body.Contains("100%") && letter.body.Contains("18 h") && letter.body.Contains("15"), letter.body);
             });
 
             Check("conversion debug finish only completes the original paid plan and uses normal release while unpowered", () =>
             {
+                conversionLetters.Clear();
                 var p = Member(GuestStatus.Prisoner);
                 p.guest.will = 4f;
                 var pod = TestPod();
@@ -396,9 +444,11 @@ internal static partial class Program
                     prefs.devMode = true;
                     pod.DebugFinishConversion(new SSCConversionPlan(p, quote), p);
                     Require(plan.Running && plan.Progress == 0f && p.Suspended);
+                    Require(conversionLetters.Count == 0);
                     pod.DebugFinishConversion(plan, p);
                     Require(plan.Phase == SSCConversionPhase.Completed && plan.RemainingTicks == 0 && p.Spawned);
                     Require(p.guest.will == 0 && !pod.HoldsPlan(plan, p));
+                    Require(conversionLetters.Single().def == complete && conversionLetters[0].target == p);
                     Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
                     Require(HediffComp_SSCConversionRecovery.Find(p).ticksToDisappear == 12 * GenDate.TicksPerHour);
                     // 出舱后的后遗症只封锁新疗程，不能阻止同一人再次被指派休眠。
@@ -415,6 +465,7 @@ internal static partial class Program
 
             Check("conversion abort at zero progress still hypnotizes, but a revoked plan stays revoked through save", () =>
             {
+                conversionLetters.Clear();
                 var p = Member(GuestStatus.Prisoner);
                 p.guest.will = 4f;
                 Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
@@ -439,6 +490,75 @@ internal static partial class Program
                 invalid.Settle(other);
                 Require(other.guest.will == 6f && SSCCorruptionGelEffectUtility.Find(other) == null);
                 Require(HediffComp_SSCConversionRecovery.Find(other) == null);
+                Require(conversionLetters.Count == 0);
+            });
+
+            Check("conversion with no remaining valid project reports a neutral outcome after release", () =>
+            {
+                conversionLetters.Clear();
+                var p = Member(GuestStatus.Prisoner);
+                p.guest.will = 4f;
+                Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
+                var plan = new SSCConversionPlan(p, quote);
+                p.guest.will = 0f;
+                plan.Advance(true, true);
+                Release(p);
+                plan.Settle(p);
+                var letter = conversionLetters.Single();
+                Require(letter.def == LetterDefOf.NeutralEvent && letter.target == p &&
+                    letter.body.Contains("SSC_Conversion_NoWill".Translate()) && !letter.body.Contains("→"), letter.body);
+            });
+
+            Check("conversion pod removal reports interrupted work and preserves blocked release decisions", () =>
+            {
+                // 隔离原版拆图和掉落搜索，保留转化舱 DeSpawn、原格兜底放人及出舱结算。
+                scope.Patch(AccessTools.DeclaredMethod(typeof(Building_Enterable), nameof(Building_Enterable.DeSpawn)),
+                    prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+                foreach (var (mode, phase) in new[] {
+                    (DestroyMode.Deconstruct, SSCConversionPhase.Running),
+                    (DestroyMode.KillFinalize, SSCConversionPhase.Running),
+                    (DestroyMode.Vanish, SSCConversionPhase.Running),
+                    (DestroyMode.Deconstruct, SSCConversionPhase.Aborted),
+                    (DestroyMode.KillFinalize, SSCConversionPhase.Completed) })
+                {
+                    conversionLetters.Clear();
+                    var p = Member(GuestStatus.Prisoner);
+                    p.guest.will = 4f;
+                    Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
+                    var plan = new SSCConversionPlan(p, quote);
+                    var pod = TestPod();
+                    var trader = new CompPowerTrader { parent = pod, props = new CompProperties_Power() };
+                    AccessTools.Field(typeof(ThingWithComps), "comps").SetValue(pod, new List<ThingComp> { trader });
+                    Require(pod.innerContainer.TryAdd(p));
+                    AccessTools.Field(typeof(Building_SSCConversionPod), "plan").SetValue(pod, plan);
+                    for (int i = 0; i < quote.WorkTicks / 2; i++) plan.Advance(true);
+                    plan.Advance(false);
+                    // 已经决定完工或中止但无法弹出时，拆毁仅提供落点，不能重新决定发信类型。
+                    if (phase != SSCConversionPhase.Running)
+                    {
+                        if (phase == SSCConversionPhase.Completed) plan.Advance(false, true);
+                        else plan.Abort();
+                        plan.MarkBlocked();
+                    }
+                    pod.DeSpawn(mode);
+                    Require(p.Spawned);
+                    if (phase == SSCConversionPhase.Completed)
+                    {
+                        Require(p.guest.will == 0f && conversionLetters.Single().def == complete);
+                        continue;
+                    }
+                    Require(p.guest.will == 4f);
+                    if (phase == SSCConversionPhase.Aborted || mode == DestroyMode.Vanish)
+                    {
+                        Require(conversionLetters.Count == 0);
+                        continue;
+                    }
+                    var letter = conversionLetters.Single();
+                    string key = mode == DestroyMode.Deconstruct ? "SSC_Pod_LetterDismantled" : "SSC_Pod_LetterDestroyed";
+                    Require(letter.def == LetterDefOf.NegativeEvent && letter.target == p &&
+                        letter.body.Contains(key.Translate(p.LabelShort)) && letter.body.Contains("50%") &&
+                        letter.body.Contains("3 h / 6 h") && letter.body.Contains("100%"), letter.body);
+                }
             });
 
             Check("conversion abort uses powered time, preserves fractional boundaries and recovers across a save", () =>
@@ -524,6 +644,12 @@ internal static partial class Program
         finally
         {
             scope.UnpatchAll(scope.Id);
+            conversionLetters.Clear();
+            game.letterStack = oldLetters;
+            LetterDefOf.NegativeEvent = oldNegative;
+            LetterDefOf.NeutralEvent = oldNeutral;
+            LanguageDatabase.activeLanguage = oldLanguage;
+            LanguageDatabase.defaultLanguage = oldDefault;
             difficulty.unwaveringPrisoners = previousLoyalty;
             game.researchManager = previousResearch;
             game.questManager = previousQuests;
@@ -532,6 +658,14 @@ internal static partial class Program
         }
     }
     private static Pawn blockedConversionPawn;
+
+    private static readonly List<(LetterDef def, Thing target, string title, string body)> conversionLetters = new();
+
+    private static bool CaptureConversionLetter(TaggedString __0, TaggedString __1, LetterDef __2, LookTargets __3)
+    {
+        conversionLetters.Add((__2, __3.targets.Single().Thing, __0.ToString(), __1.ToString()));
+        return false;
+    }
 
     // 隔离原版地图寻路和生成事件，仍要求先从同一座舱中移出角色，再模拟生成完成。
     private static bool ConversionDrop(ThingOwner __instance, Thing __0, ref bool __result)

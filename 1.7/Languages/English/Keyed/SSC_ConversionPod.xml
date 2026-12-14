@@ -42,7 +42,7 @@
   <SSC_Pod_Loyalty>Unwavering</SSC_Pod_Loyalty>
   <SSC_Pod_Will>Will</SSC_Pod_Will>
   <SSC_Pod_Resistance>Resistance</SSC_Pod_Resistance>
-  <SSC_Pod_Hypnosis>Hypnosis on exit</SSC_Pod_Hypnosis>
+  <SSC_Pod_Hypnosis>Hypnosis applied</SSC_Pod_Hypnosis>
   <SSC_Pod_Effects>Aftereffects</SSC_Pod_Effects>
   <SSC_Pod_Mild>Mild</SSC_Pod_Mild>
   <SSC_Pod_Moderate>Moderate</SSC_Pod_Moderate>
@@ -52,4 +52,15 @@
   <SSC_Pod_Count>Selected: {0}</SSC_Pod_Count>
   <SSC_Pod_Cost>Cost: {0} PNA</SSC_Pod_Cost>
   <SSC_Pod_Work>Pod time: {0}</SSC_Pod_Work>
+
+  <SSC_Pod_LetterComplete>Conversion pod cycle complete: {0}</SSC_Pod_LetterComplete>
+  <SSC_Pod_LetterInterrupted>Conversion pod cycle interrupted: {0}</SSC_Pod_LetterInterrupted>
+  <SSC_Pod_LetterDone>The depravity conversion pod has completed its cycle and released {0}.</SSC_Pod_LetterDone>
+  <SSC_Pod_LetterNoChanges>The depravity conversion pod has completed its cycle and released {0}. None of the selected procedures were still applicable.</SSC_Pod_LetterNoChanges>
+  <SSC_Pod_LetterSkipped>Skipped procedures</SSC_Pod_LetterSkipped>
+  <SSC_Pod_LetterChanged>The original plan no longer applies because the condition has changed.</SSC_Pod_LetterChanged>
+  <SSC_Pod_LetterCost>Standard PNA spent   {0}\nActive time   {1}</SSC_Pod_LetterCost>
+  <SSC_Pod_LetterDismantled>The depravity conversion pod was dismantled mid-cycle, releasing {0} early. None of the selected procedures took effect.</SSC_Pod_LetterDismantled>
+  <SSC_Pod_LetterDestroyed>The depravity conversion pod was destroyed mid-cycle, releasing {0} early. None of the selected procedures took effect.</SSC_Pod_LetterDestroyed>
+  <SSC_Pod_LetterProgress>Progress at interruption   {0}%\nActive time   {1} / {2}\nThe {3} units of standard PNA spent will not be refunded.</SSC_Pod_LetterProgress>
 </LanguageData>

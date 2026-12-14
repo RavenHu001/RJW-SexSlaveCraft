@@ -42,7 +42,7 @@
   <SSC_Pod_Loyalty>Верность</SSC_Pod_Loyalty>
   <SSC_Pod_Will>Воля</SSC_Pod_Will>
   <SSC_Pod_Resistance>Сопротивление</SSC_Pod_Resistance>
-  <SSC_Pod_Hypnosis>Гипноз при выходе</SSC_Pod_Hypnosis>
+  <SSC_Pod_Hypnosis>Наложенный гипноз</SSC_Pod_Hypnosis>
   <SSC_Pod_Effects>Последствия</SSC_Pod_Effects>
   <SSC_Pod_Mild>Лёгкие</SSC_Pod_Mild>
   <SSC_Pod_Moderate>Умеренные</SSC_Pod_Moderate>
@@ -52,4 +52,15 @@
   <SSC_Pod_Count>Выбрано: {0}</SSC_Pod_Count>
   <SSC_Pod_Cost>Расход: {0} PNA</SSC_Pod_Cost>
   <SSC_Pod_Work>Время в капсуле: {0}</SSC_Pod_Work>
+
+  <SSC_Pod_LetterComplete>Цикл капсулы развращения завершён: {0}</SSC_Pod_LetterComplete>
+  <SSC_Pod_LetterInterrupted>Цикл капсулы развращения прерван: {0}</SSC_Pod_LetterInterrupted>
+  <SSC_Pod_LetterDone>Капсула развращения завершила цикл и выпустила {0}.</SSC_Pod_LetterDone>
+  <SSC_Pod_LetterNoChanges>Капсула развращения завершила цикл и выпустила {0}. К концу цикла ни одну из выбранных процедур уже нельзя было провести.</SSC_Pod_LetterNoChanges>
+  <SSC_Pod_LetterSkipped>Пропущенные процедуры</SSC_Pod_LetterSkipped>
+  <SSC_Pod_LetterChanged>Состояние изменилось. Процедуру нельзя провести по исходному плану.</SSC_Pod_LetterChanged>
+  <SSC_Pod_LetterCost>Расход обычного PNA   {0}\nВремя работы   {1}</SSC_Pod_LetterCost>
+  <SSC_Pod_LetterDismantled>Капсулу развращения разобрали до завершения цикла. Из неё досрочно выпустили {0}. Ни одна из выбранных процедур не дала результата.</SSC_Pod_LetterDismantled>
+  <SSC_Pod_LetterDestroyed>Капсула развращения была уничтожена до завершения цикла. Из неё досрочно выпустили {0}. Ни одна из выбранных процедур не дала результата.</SSC_Pod_LetterDestroyed>
+  <SSC_Pod_LetterProgress>Прогресс на момент прерывания   {0}%\nВремя работы   {1} / {2}\nПотраченные {3} ед. обычного PNA не вернутся.</SSC_Pod_LetterProgress>
 </LanguageData>

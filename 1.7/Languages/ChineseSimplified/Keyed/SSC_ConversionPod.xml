@@ -42,7 +42,7 @@
   <SSC_Pod_Loyalty>死忠</SSC_Pod_Loyalty>
   <SSC_Pod_Will>意志</SSC_Pod_Will>
   <SSC_Pod_Resistance>抵抗</SSC_Pod_Resistance>
-  <SSC_Pod_Hypnosis>出舱催眠</SSC_Pod_Hypnosis>
+  <SSC_Pod_Hypnosis>施加催眠</SSC_Pod_Hypnosis>
   <SSC_Pod_Effects>后遗症</SSC_Pod_Effects>
   <SSC_Pod_Mild>轻度</SSC_Pod_Mild>
   <SSC_Pod_Moderate>中度</SSC_Pod_Moderate>
@@ -52,4 +52,15 @@
   <SSC_Pod_Count>已选 {0} 项</SSC_Pod_Count>
   <SSC_Pod_Cost>消耗 {0} PNA</SSC_Pod_Cost>
   <SSC_Pod_Work>占舱 {0}</SSC_Pod_Work>
+
+  <SSC_Pod_LetterComplete>转化舱运行完成：{0}</SSC_Pod_LetterComplete>
+  <SSC_Pod_LetterInterrupted>转化舱运行中断：{0}</SSC_Pod_LetterInterrupted>
+  <SSC_Pod_LetterDone>淫堕转化舱已完成本次运行，并释放了{0}。</SSC_Pod_LetterDone>
+  <SSC_Pod_LetterNoChanges>淫堕转化舱已完成本次运行，并释放了{0}。所有选定项目均已失效。</SSC_Pod_LetterNoChanges>
+  <SSC_Pod_LetterSkipped>已跳过的项目</SSC_Pod_LetterSkipped>
+  <SSC_Pod_LetterChanged>状态已改变，无法按原方案执行。</SSC_Pod_LetterChanged>
+  <SSC_Pod_LetterCost>消耗普通 PNA　{0}\n有效工时　{1}</SSC_Pod_LetterCost>
+  <SSC_Pod_LetterDismantled>淫堕转化舱在运行中被拆除，{0}被提前释放。选定的项目均未生效。</SSC_Pod_LetterDismantled>
+  <SSC_Pod_LetterDestroyed>淫堕转化舱在运行中被摧毁，{0}被提前释放。选定的项目均未生效。</SSC_Pod_LetterDestroyed>
+  <SSC_Pod_LetterProgress>中断进度　{0}%\n有效工时　{1} / {2}\n已消耗的 {3} 份普通 PNA 不会退还。</SSC_Pod_LetterProgress>
 </LanguageData>

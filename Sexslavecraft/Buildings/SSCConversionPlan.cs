@@ -172,17 +172,29 @@ namespace SexSlaveCraft
         /// 仅在原角色成功回到地图后调用。健康或恶堕满值回调可能重入，先消耗结算资格，
         /// 再执行项目。中止时即使有效工时为零也施加满催眠。
         /// </summary>
-        internal void Settle(Pawn released)
+        /// <param name="released">实际从容器落地的角色。Bind 会再次核对原身体与人格。</param>
+        /// <param name="interruptedBy">仅拆图路径可能传入。主动中止、正常完工及重试弹出均不附带移除原因。</param>
+        internal void Settle(Pawn released, DestroyMode? interruptedBy = null)
         {
             if (Running || released == null || !released.Spawned || released.Suspended || !Bind(released)) return;
             settled = true;
+            // 结果随本次结算创建和消费。受阻存档只保存原计划，不能用当时的预览值提前生成信件。
+            // 完工时即使所有项目都失效，也保留每一行的跳过原因。中止则从未执行项目复核。
+            List<SSCConversionResult> results = null;
             if (phase == SSCConversionPhase.Completed)
-                SSCConversionUtility.ApplyProjects(released, Quote);
+            {
+                results = new List<SSCConversionResult>(Quote.Items.Count);
+                SSCConversionUtility.ApplyProjects(released, Quote, results);
+            }
             if (Quote.Subject.IsOwner(released))
                 SSCHypnosisUtility.TryApply(released, 1f);
             // 满催眠与后遗症分开结算。立即中止也会催眠，但 RecoveryTicks 为零，不创建状态。
             // 沿用已付款的受术者凭据，避免催眠回调更换人格后把后遗症交给新的人格。
             HediffComp_SSCConversionRecovery.Apply(released, Quote.Subject, RecoveryTicks);
+            // 催眠或后遗症的健康回调也可能改变角色归属。最后核对一次，防止把新人格当作定位对象。
+            // 通知使用保存的付款和通电计时，停电、等落点和后续调价都不改变这两项。
+            if (released.Spawned && !released.Dead && Quote.Subject.IsOwner(released))
+                SSCConversionLetter.Send(released, results, interruptedBy, paid, elapsedTicks, workTicks);
         }
     }
 }

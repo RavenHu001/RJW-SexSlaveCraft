@@ -17,6 +17,9 @@ namespace SexSlaveCraft
     internal readonly record struct SSCConversionPreview(SSCConversionSelection Selection,
         SSCConversionMeasure Measure, float Before, float After, int PnaCost);
 
+    // 只在本次出舱时使用。成功行保留已核对的执行前值，信件在全部效果落地后读取最终值。
+    internal readonly record struct SSCConversionResult(SSCConversionMeasure Measure, float Before, string SkipReason);
+
     /// <summary>
     /// 在读取第一个选项前固定受术者。Pawn 可以原地更换人格，健康、访客及需求对象也可能
     /// 被其他系统替换。即使新对象的数值完全相同，也不得沿用原对象的选择。
@@ -185,9 +188,9 @@ namespace SexSlaveCraft
 
         /// <summary>
         /// 仅供正常完成且成功出舱后调用。按提交时的顺序逐项核对，跳过失效项。
-        /// 只返回是否实际执行过项目。即便全部失效，原受术者仍按已启动疗程结算催眠。
+        /// 返回是否执行过项目，并在跳过的当下记录原因。写入以后再询问资格会把刚清除的指标误报为无效。
         /// </summary>
-        internal static bool ApplyProjects(Pawn pawn, SSCConversionQuote quote)
+        internal static bool ApplyProjects(Pawn pawn, SSCConversionQuote quote, List<SSCConversionResult> results = null)
         {
             if (quote == null || pawn == null) return false;
             bool applied = false;
@@ -195,15 +198,58 @@ namespace SexSlaveCraft
             {
                 if (!pawn.Spawned || pawn.Suspended || !quote.Subject.IsOwner(pawn)) break;
                 // 保留已付价格。配置调价不会补扣，也不把变动后的数值或新档位套到旧选择上。
-                if (!quote.Subject.HasTracker(pawn, item.Measure) ||
-                    ValidateSelection(pawn, item.Selection, out var current) != null ||
-                    current.Measure != item.Measure || current.Before != item.Before || current.After != item.After)
-                    continue;
-                if (!quote.Subject.IsOwner(pawn) || !quote.Subject.HasTracker(pawn, item.Measure)) continue;
-                item.Selection.Project.Worker.Apply(pawn, item.Selection);
-                applied = true;
+                // 载体已被替换时不能在新对象上查询旧项目。载体仍有效时才取具体失效原因，
+                // 并在 Preview 返回后复核输入和写入目标，连数值相同的新跟踪器也不接受。
+                string reason = "SSC_Pod_LetterChanged";
+                if (quote.Subject.HasTracker(pawn, item.Measure))
+                {
+                    reason = ValidateSelection(pawn, item.Selection, out var current);
+                    if (reason == null && (current.Measure != item.Measure || current.Before != item.Before ||
+                        current.After != item.After || !quote.Subject.HasTracker(pawn, item.Measure)))
+                        reason = "SSC_Pod_LetterChanged";
+                }
+                // 单项失效只跳过该行。原身体或人格失效则终止整批，Settle 也会拦住后续通知。
+                if (!quote.Subject.IsOwner(pawn)) break;
+                if (reason == null)
+                {
+                    item.Selection.Project.Worker.Apply(pawn, item.Selection);
+                    applied = true;
+                }
+                results?.Add(new SSCConversionResult(item.Measure, item.Before, reason));
             }
             return applied;
+        }
+
+        // 窗口与结果信共用四个指标。即使存档中某项的 Def 已移除，也能从原指标说明跳过了哪一项。
+        internal static string MeasureLabel(SSCConversionMeasure measure) => (measure switch
+        {
+            SSCConversionMeasure.Corruption => "SSC_Pod_Corruption",
+            SSCConversionMeasure.Unwavering => "SSC_Pod_Loyalty",
+            SSCConversionMeasure.Will => "SSC_Pod_Will",
+            SSCConversionMeasure.Resistance => "SSC_Pod_Resistance",
+            _ => "SSC_Conversion_Invalid"
+        }).Translate();
+
+        internal static float? ReadValue(Pawn pawn, SSCConversionMeasure measure) => measure switch
+        {
+            SSCConversionMeasure.Corruption => pawn.needs?.TryGetNeed<Need_Corruption>()?.CurLevel,
+            SSCConversionMeasure.Unwavering =>
+                pawn.guest == null || !(pawn.IsSlaveOfColony || pawn.IsPrisonerOfColony) || pawn.IsSubhuman
+                    ? null : pawn.guest.Recruitable ? 0f : 1f,
+            SSCConversionMeasure.Will => pawn.guest?.will,
+            SSCConversionMeasure.Resistance => pawn.guest?.resistance,
+            _ => null
+        };
+
+        internal static string FormatValue(SSCConversionMeasure measure, float? value)
+        {
+            if (value is not float v || !float.IsFinite(v) || v < 0) return "—";
+            return measure switch
+            {
+                SSCConversionMeasure.Unwavering => (v > 0 ? "Yes" : "No").Translate(),
+                SSCConversionMeasure.Corruption => v.ToStringPercent(),
+                _ => v.ToString("0.0")
+            };
         }
     }
 }
