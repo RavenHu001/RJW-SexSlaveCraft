@@ -3,7 +3,7 @@
   <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Biotech">
     <defName>SSC_ConversionPod</defName>
     <label>depravity conversion pod</label>
-    <description>A sealed upright pod fitted with six depravity crystals. It can keep one person in suspended animation indefinitely, even without external power.</description>
+    <description>A precision-engineered stasis pod for modifying the human body. It can keep one person in suspended animation indefinitely, even without external power.\n\nDuring a procedure, depravity crystals and Purple Aphrodisiac Nanofluid work together to overwhelm the occupant with pleasure, leaving the pod free to reshape their mind and body as programmed.</description>
     <thingClass>SexSlaveCraft.Building_SSCConversionPod</thingClass>
     <techLevel>Spacer</techLevel>
     <designationCategory>SSC_Architect</designationCategory>

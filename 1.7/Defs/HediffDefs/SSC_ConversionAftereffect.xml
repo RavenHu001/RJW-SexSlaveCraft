@@ -3,8 +3,8 @@
   <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>SSC_Hediff_ConversionAftereffect</defName>
     <hediffClass>HediffWithComps</hediffClass>
-    <label>conversion aftereffects</label>
-    <description>Lingering exhaustion from conversion makes it hard to focus and leaves the limbs weak and aching.</description>
+    <label>overstimulation</label>
+    <description>Intense pleasure has exhausted both mind and body, leaving thoughts hazy and limbs weak.</description>
     <!-- 一次疗程的临时状态。原版复制在此排除，SSC 兔克隆另由 RabbitCloneUtility 过滤。 -->
     <duplicationAllowed>false</duplicationAllowed>
     <!-- 严重度 1／2／3 只记录轻、中、重三档。剩余时间由出舱时的有效工时决定。 -->

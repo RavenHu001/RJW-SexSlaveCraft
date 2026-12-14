@@ -30,8 +30,8 @@
   <!-- 入舱和搬运使用 Biotech 的 JobDef，仅转化舱这一支要求 DLC。 -->
   <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>SSC_RES_CorruptionCrystalPrecisionControl</defName>
-    <label>precision control of depravity crystals</label>
-    <description>Control the influence of powered depravity crystals on individual minds with greater precision.</description>
+    <label>targeted control of depravity crystals</label>
+    <description>Combine depravity crystals with Purple Aphrodisiac Nanofluid and fine-tune their effects to make targeted changes to the mind and body.</description>
     <techLevel>Spacer</techLevel>
     <baseCost>2500</baseCost>
     <tab>SSC_ResearchTabDef</tab>
