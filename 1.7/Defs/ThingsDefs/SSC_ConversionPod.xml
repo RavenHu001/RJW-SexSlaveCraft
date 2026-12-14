@@ -22,12 +22,16 @@
     <placeWorkers><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
     <containedPawnsSelectable>true</containedPawnsSelectable>
     <tickerType>Normal</tickerType>
-    <!-- 四个朝向共用直立舱体，旋转只改变交互格方向。上移图面，使底座落在占地格内。 -->
+    <!-- 底图印入地图网格，DrawAt 只补画有人时的覆盖图。 -->
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <!-- 旋转只改变交互格方向。禁用西向镜像，让底图的玻璃高光始终对齐覆盖图。 -->
     <graphicData>
       <texPath>Things/Building/SSC_ConversionPod/Empty</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawRotated>false</drawRotated>
+      <allowFlip>false</allowFlip>
       <drawSize>(1.94,1.94)</drawSize>
+      <!-- 上移图面，使底座落在占地格内。 -->
       <drawOffset>(0,0,0.425)</drawOffset>
     </graphicData>
     <building><ai_chillDestination>false</ai_chillDestination></building>
