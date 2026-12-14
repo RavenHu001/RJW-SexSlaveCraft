@@ -18,9 +18,15 @@ namespace SexSlaveCraft
         private static readonly Type Part = AccessTools.TypeByName("FacialAnimation.NLFacialAnimationPartNode");
         private static readonly Type Master = Part?.Assembly.GetType("FacialAnimation.NLFacialAnimationMasterNode");
         private static readonly FieldInfo Controller = Part?.GetField("controller");
+        private static readonly FieldInfo Layer = Part?.GetField("layerType");
         private static readonly Func<object, object> Copy = typeof(object)
             .GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic)
             .CreateDelegate<Func<object, object>>();
+
+        // 闭眼时 Basic 保留睫毛轮廓。Cover 是皮肤遮罩，不能作为眼罩定位参考。
+        internal static bool IsLidSource(PawnRenderNode node) =>
+            Part?.IsInstanceOfType(node) == true && Controller?.GetValue(node)?.GetType().Name == "LidControllerComp"
+            && Layer?.GetValue(node)?.ToString() == "Basic";
 
         // FA 是可选依赖。Harmony 会把空的目标集合当作缺失目标，必须在解析补丁前主动跳过。
         private static bool Prepare() => TargetMethod() != null;

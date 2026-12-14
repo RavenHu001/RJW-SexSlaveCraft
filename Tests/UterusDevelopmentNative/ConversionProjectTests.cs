@@ -282,6 +282,13 @@ internal static partial class Program
                 // 相隔四分之一周期的正弦、余弦分量能还原实际振幅，无需假定随机初相。
                 float quarter = a.TextureST(first + a.Period * .25).w;
                 Near(3f, MathF.Sqrt(initial.w * initial.w + quarter * quarter) * 256f);
+                // 相机偏移后，框中心与上下边沿仍跟随人物同一采样点。框线占纹理中央 7/8。
+                var guide = new Building_SSCConversionPod.DeviceGuide(new Vector3(.1f, 0, -.35f),
+                    new UnityEngine.Vector2(.25f, .16f), new Vector3(-.16f, 0, 0), .75f);
+                var marker = guide.TextureST(initial.w);
+                Near(.5f, (.5f + .26f * .375f) * marker.x + marker.z);
+                Near(.9375f, (.5f - .27f * .375f - initial.w) * marker.y + marker.w);
+                Near(.0625f, (.5f - .43f * .375f - initial.w) * marker.y + marker.w);
                 fit.m22 = 1.5f;
                 var zoomed = new Building_SSCConversionPod.OccupantMotion(1, fit);
                 Near(initial.w, zoomed.TextureST(first).w * fit.m22);

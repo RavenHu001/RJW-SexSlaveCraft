@@ -11,7 +11,7 @@ namespace SexSlaveCraft
     {
         private const string Folder = "Things/Building/SSC_ConversionPod/";
         // 1.7.5028 的 Cutout 和 Transparent 默认队列都是 2900。机壳和舱底先写深度，
-        // 人物、气泡、前玻璃仍接受深度测试，但不写深度。三层分开排序，确保玻璃最后混合。
+        // 人物、定位框、气泡、前玻璃分别排序，均接受深度测试且不写深度。
         // 队列只决定提交顺序，机壳能遮住上下接缝仍靠下方 ChamberLayerStep 的高度差。
         internal const int OccupantQueue = 2901;
         private Graphic shell;
@@ -37,12 +37,12 @@ namespace SexSlaveCraft
                 Folder + "Shell", req.shader, drawSize, color, colorTwo, data);
             openChamber = MaterialPool.MatFrom(open, req.shader, color, req.renderQueue);
             filledChamber = MaterialPool.MatFrom(filled, req.shader, color, req.renderQueue);
-            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white, OccupantQueue + 2);
+            FrontGlass = MaterialPool.MatFrom(glass, ShaderDatabase.Transparent, Color.white, OccupantQueue + 3);
 
             // 转化舱与培育舱同属 Biotech。只取气泡纹理，位置和晃动由本舱计算，
             // 避免原版 Fleck 的地图高度和抖动着色器让气泡越过玻璃。
             Texture2D bubble = ContentFinder<Texture2D>.Get("Things/Mote/VatBubble");
-            Bubble = bubble == null ? null : MaterialPool.MatFrom(bubble, ShaderDatabase.Transparent, Color.white, OccupantQueue + 1);
+            Bubble = bubble == null ? null : MaterialPool.MatFrom(bubble, ShaderDatabase.Transparent, Color.white, OccupantQueue + 2);
 
             // Glow 与机壳共用 256×256 画布。RGB 区分灯芯、光晕和舱液，alpha 控制各处强度。
             // 用白色共享材质保留原色。泛光缺失时仍可照常显示分层舱体和人物。

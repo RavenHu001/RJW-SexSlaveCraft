@@ -25,6 +25,7 @@ namespace SexSlaveCraft
         private static readonly FieldInfo DrawAge = Comp?.FieldType.GetField("isDrawAge");
         private static readonly FieldInfo CrotchVisible = Comp?.FieldType.GetField("canDrawPrivateCrotch");
         private static readonly FieldInfo Group = Part?.FieldType.GetField("bodyPartOf");
+
         private static readonly FieldInfo Visible = Part?.FieldType.GetField("cachedCanDraw");
         private static readonly FieldInfo Size = Part?.FieldType.GetField("currentSeverityInt");
         private static readonly MethodInfo UpdateGraphic = Part?.FieldType.GetMethod("UpdateGraphic",
@@ -38,6 +39,11 @@ namespace SexSlaveCraft
         // 1.7 的 EnsureInitialized 会原地清空并重填 graphics，还会重写 primaryGraphic。
         // 保存列表内容，恢复时保留列表本身的引用，其他模组也可能持有它。
         private readonly List<(PawnRenderNode node, object part, Graphic primary, Graphic[] graphics)> originals = new();
+
+        // 还原临时节点后，分组仍与本次取图一致。只读分组，避免按已经恢复的衣物遮挡状态漏掉部位。
+        internal static bool IsCoverSource(PawnRenderNode node) =>
+            NodeType?.IsInstanceOfType(node) == true && Part?.GetValue(node) is object part
+            && Group?.GetValue(part)?.ToString() is "Vagina" or "Penis";
 
         /// <summary>
         /// 由 CaptureOccupant 在成年资格和相机可用性检查之后调用。返回 null 时继续正常取图。

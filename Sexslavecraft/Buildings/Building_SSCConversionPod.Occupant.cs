@@ -119,14 +119,19 @@ namespace SexSlaveCraft
             if (occupantMaterial == null || occupantMesh == null) return;
             // 振幅为零时传空属性块，沿用原来的静止取样，不继承上一座舱的偏移。
             MaterialPropertyBlock properties = null;
+            float sampleOffset = 0f;
             if (occupantMotion.AmplitudeUV > 0f)
             {
                 // 休眠、运行与断电共用同一段运动。只更改本次人物绘制，不触碰肖像和角色状态。
                 double seconds = occupantClock.Advance(Time.frameCount, Time.unscaledDeltaTime, Find.TickManager.Paused);
                 properties = occupantProperties ??= new MaterialPropertyBlock();
-                properties.SetVector("_MainTex_ST", occupantMotion.TextureST(seconds));
+                var st = occupantMotion.TextureST(seconds);
+                sampleOffset = st.w;
+                properties.SetVector("_MainTex_ST", st);
             }
-            Graphics.DrawMesh(occupantMesh, chamber * occupantTransform, occupantMaterial, 0, null, 0, properties);
+            var matrix = chamber * occupantTransform;
+            Graphics.DrawMesh(occupantMesh, matrix, occupantMaterial, 0, null, 0, properties);
+            DrawDeviceGuides(matrix, sampleOffset);
         }
 
         private bool NeedsOccupantImage(Pawn pawn, PawnRenderTree tree)
@@ -209,6 +214,8 @@ namespace SexSlaveCraft
                 // 非标准渲染树等拿不到身体定位时才读回 RGBA，保留原有的空图检测。
                 bool positioned = tree.rootNode != null &&
                     TryFitBody(tree, cameraPosition, actualZoom, out occupantTransform);
+                // 仅有整张图的轮廓时分不清头身和附属物，不能用轮廓中心猜测装置位置。
+                if (positioned) MeasureDeviceGuides(tree, cameraPosition, actualZoom);
                 if (!positioned && tree.rootNode != null && renderer.TryReadPixels(occupantTexture, out byte[] pixels))
                 {
                     positioned = TryFitOccupant(pixels, out occupantTransform,
@@ -336,6 +343,7 @@ namespace SexSlaveCraft
             occupantMesh = null;
             occupantMaterial = null;
             occupantTexture = null;
+            visorGuide = coverGuide = default;
             imagePawn = null;
             imageRoot = null;
         }
