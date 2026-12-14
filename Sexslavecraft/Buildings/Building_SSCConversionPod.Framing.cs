@@ -46,14 +46,13 @@ namespace SexSlaveCraft
         internal static Matrix4x4 FitToChamber(Matrix4x4 fit, float canvasWidth)
         {
             const float referenceWidth = 1.94f;
-            const float centerZ = -CenterBelowCanvas / CanvasSize;
             float ratio = referenceWidth / canvasWidth;
-            // 以舱室中心为缩放原点。连同人物原点偏移一起缩放，保留头身中点，
+            // 以人物锚点为缩放原点。连同人物原点偏移一起缩放，保留头身中点，
             // 不改变绘制高度。裁切窗口仍使用整座建筑的新尺寸。
             fit.m00 *= ratio;
             fit.m22 *= ratio;
             fit.m03 *= ratio;
-            fit.m23 = centerZ + (fit.m23 - centerZ) * ratio;
+            fit.m23 = OccupantAnchorZ + (fit.m23 - OccupantAnchorZ) * ratio;
             return fit;
         }
 
@@ -252,11 +251,10 @@ namespace SexSlaveCraft
                 // 因而 HAR 的 borderScale 只改变取景，下面的平移量无需再乘 scale。
                 float scale = display / zoom;
                 // 横向只对齐身体中轴，避免种族头部侧偏带动全身。纵向取头身中心的中点。
-                // 最终矩阵已包含成长阶段的 bodyDrawOffset。画布向下与场景 z 轴相反，
-                // 从 (128, 128) 下移 4 像素到 (128, 132)，这个偏移与人物缩放无关。
+                // 最终矩阵已包含成长阶段的 bodyDrawOffset。先消除相机偏移，再对齐舱内锚点。
                 float anchorZ = center.z + (headZ - center.z) * HeadWeight;
                 float dx = (cameraPosition.x - center.x) * display * .5f;
-                float dz = (cameraPosition.z - anchorZ) * display * .5f - CenterBelowCanvas / CanvasSize;
+                float dz = (cameraPosition.z - anchorZ) * display * .5f + OccupantAnchorZ;
                 if (!float.IsFinite(scale) || scale <= 0f || !float.IsFinite(dx) || !float.IsFinite(dz)) return false;
 
                 // 先按完整单位平面定位。之后裁切只改变局部顶点和 UV，保留这份变换。

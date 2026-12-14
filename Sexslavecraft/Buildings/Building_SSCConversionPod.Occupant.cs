@@ -14,10 +14,13 @@ namespace SexSlaveCraft
         private const float CanvasSize = 256f;
         private const float CaptureZoom = .75f;
         private const float DisplayZoom = .8f;
+        // 目标位置以舱体画布为准。Y 从上向下，局部 z 从中心向上。
+        // 头身定位、轮廓回退和舱体尺寸补偿共用同一锚点，避免缩放后改变上下留白。
+        private const float OccupantAnchorY = 127f;
+        private const float OccupantAnchorZ = .5f - OccupantAnchorY / CanvasSize;
         // 仅在无法定位身体时使用旧版轮廓范围。正常路径允许头发、翅膀等超出这个矩形。
         private const float MaxWidth = 78f;
         private const float MaxHeight = 124f;
-        private const float CenterBelowCanvas = 4f;
 
         // 缓存只随地图中的建筑存活，不写入存档。纹理、材质和裁切网格由本舱独占。
         // 各舱玻璃轮廓相同，但不同取景与体型对应不同交点和 UV，网格须与取图一起失效。
@@ -217,10 +220,10 @@ namespace SexSlaveCraft
             float alignBounds = (CanvasSize * .5f - (left * toCanvas + width * .5f)) * scale;
             float room = Math.Max(0f, (MaxWidth - width * scale) * .5f);
             float dx = float.IsFinite(alignBody) ? Math.Clamp(alignBody, alignBounds - room, alignBounds + room) : alignBounds;
-            // 纵向仍按可见高度居中。贴图向下为正，地图 z 向上为正。
-            float dz = (top * toCanvas + height * .5f - CanvasSize * .5f) * scale - CenterBelowCanvas;
+            // 回退时用可见轮廓的纵向中点对齐人物锚点，避免让偏移量随取景倍率变化。
+            float dz = (top * toCanvas + height * .5f - CanvasSize * .5f) * scale;
             // 乘在 ChamberMatrix 右侧，沿用舱体的斜率和四向偏移。整个人物位于舱底和前玻璃之间。
-            transform = Matrix4x4.Translate(new Vector3(dx / CanvasSize, ChamberLayerStep, dz / CanvasSize));
+            transform = Matrix4x4.Translate(new Vector3(dx / CanvasSize, ChamberLayerStep, dz / CanvasSize + OccupantAnchorZ));
             transform.m00 = transform.m22 = scale;
             return true;
         }

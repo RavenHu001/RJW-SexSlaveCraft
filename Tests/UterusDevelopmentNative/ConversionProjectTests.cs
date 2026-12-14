@@ -272,10 +272,10 @@ internal static partial class Program
                 rgba[Alpha(80, 40)] = 255;
                 rgba[Alpha(400 - 1, 200 - 1)] = 255;
                 Require(Building_SSCConversionPod.TryFitOccupant(rgba, out var fit));
-                // 将边界从 plane10 局部坐标投影回舱体画布，宽度封顶为 78，中心在 (128,132)。
+                // 将边界从 plane10 局部坐标投影回舱体画布，宽度封顶为 78，中心在 (128,127)。
                 var corner = fit.MultiplyPoint3x4(new UnityEngine.Vector3(40f / 256 - .5f, 0f, .5f - 20f / 256));
                 Near(89f, 128f + corner.x * 256);
-                Near(112.5f, 128f - corner.z * 256);
+                Near(107.5f, 128f - corner.z * 256);
                 Near(fit.m00, fit.m22);
                 rgba[Alpha(400 - 1, 200 - 1)] = 0;
                 rgba[Alpha(160 - 1, 440 - 1)] = 255;
@@ -827,20 +827,20 @@ internal static partial class Program
                 // 身体 x=0.12，身体和头部纵向中点 z=0.07。将该点从正交相机投影回舱体。
                 var anchor = fit.MultiplyPoint3x4(new Vector3(.12f - camera.x, 0f, .07f - camera.z) * (zoom * .5f));
                 Near(128f, 128f + anchor.x * 256);
-                Near(132f, 128f - anchor.z * 256);
+                Near(127f, 128f - anchor.z * 256);
                 Near(.0005f, anchor.y);
                 Near(displayed, fit.m00 * zoom);
                 Near(fit.m00, fit.m22);
 
                 // 扩大舱体后，人物在地图上的尺寸不变，头身中点仍在同一画布坐标。
-                // 取景有偏移的角色也必须绕舱室中心缩放，玻璃轮廓则随建筑等比扩大。
+                // 取景有偏移的角色也必须绕人物锚点缩放，玻璃轮廓则随建筑等比扩大。
                 const float wider = 2.048f;
                 fit = Building_SSCConversionPod.FitToChamber(fit, wider);
                 Near(displayed * 1.94f, fit.m00 * zoom * wider);
                 Near(fit.m00, fit.m22);
                 anchor = fit.MultiplyPoint3x4(new Vector3(.12f - camera.x, 0f, .07f - camera.z) * (zoom * .5f));
                 Near(128f, 128f + anchor.x * 256);
-                Near(132f, 128f - anchor.z * 256);
+                Near(127f, 128f - anchor.z * 256);
                 Near(.0005f, anchor.y);
 
                 // 改变取景和体型后，舱壁仍固定在画布上。各顶点的 UV 必须继续采样
