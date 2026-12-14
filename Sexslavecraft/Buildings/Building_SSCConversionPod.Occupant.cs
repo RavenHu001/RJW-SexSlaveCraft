@@ -152,15 +152,6 @@ namespace SexSlaveCraft
         /// </summary>
         private void CaptureOccupant(Pawn pawn, PawnRenderTree tree, float canvasWidth)
         {
-            // 舱内处于休眠状态，只在生成图像时查询成年资格。其他角色沿用充液舱体，
-            // 不改变入舱资格和疗程判定，也无须在每一帧查询 RJW 的种族配置。
-            if (!SSCCultureGenderUtility.IsAdult(pawn))
-            {
-                imagePawn = pawn;
-                imageRoot = tree.rootNode;
-                return;
-            }
-
             // 相机与原版地图图集共用。遇到另一次取图时留到下一帧，避免覆盖其视口和目标。
             Camera camera = Find.PawnCacheCamera;
             var renderer = CameraTextureRenderer.Current;

@@ -11,7 +11,7 @@ namespace SexSlaveCraft
     /// <summary>
     /// SA 在地图 RenderPawnAt 的 DrawDebug 补丁中同步衣物标记。离屏 RenderCache 不经过
     /// 那里，节点仍会读穿衣时的 cachedCanDraw 和已按衣物尺寸选好的贴图。
-    /// 仅在成年角色的舱内取图期间替换节点引用，保留 SA 组件、装备和正常肖像的原始数据。
+    /// 仅在角色的舱内取图期间替换节点引用，保留 SA 组件、装备和正常肖像的原始数据。
     /// </summary>
     internal sealed class SSCConversionPodSizedApparel : IDisposable
     {
@@ -46,7 +46,7 @@ namespace SexSlaveCraft
             && Group?.GetValue(part)?.ToString() is "Vagina" or "Penis";
 
         /// <summary>
-        /// 由 CaptureOccupant 在成年资格和相机可用性检查之后调用。返回 null 时继续正常取图。
+        /// 由 CaptureOccupant 在相机可用性检查之后调用。返回 null 时继续正常取图。
         /// 不在这里重建整棵树，转化舱用根节点的引用判断已缓存的人物图是否还能复用。
         /// </summary>
         internal static SSCConversionPodSizedApparel TryBegin(Pawn pawn)
