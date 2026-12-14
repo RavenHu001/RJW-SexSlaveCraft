@@ -17,6 +17,56 @@ namespace SexSlaveCraft
         private const float MaxRelativeSize = 1.1f;
         private const float HeadWeight = .5f;
 
+        // 在 256×256 舱体画布上以 (128, 132) 为中心，边界为 x=87..169、y=54..210。
+        // 这些值按像素边界计，和人物离屏纹理分辨率无关。左右取玻璃窄处的内缘，
+        // 所以宽发型在舱体中部会提前截断。上下伸入机壳，由高出人物 0.001 格的
+        // 不透明部分遮住接缝。更换舱体时调这里的宽高，不要改取景倍率或体型上限。
+        private const float ClipWidth = 82f;
+        private const float ClipHeight = 156f;
+
+        /// <summary>
+        /// 将舱体的固定矩形反算到人物平面，与原图相交。两个定位分支都只使用正向缩放
+        /// 和平移，因此可逐轴求逆。舱体的斜率、朝向与世界高度仍由外层矩阵统一处理。
+        /// </summary>
+        /// <param name="mesh">本舱独占的网格。仅在返回成功后才能和本次人物纹理一起绘制。</param>
+        /// <param name="fit">从人物单位平面到舱体局部空间的变换，不含 ChamberMatrix。</param>
+        internal static bool TryBuildOccupantQuad(Mesh mesh, Matrix4x4 fit)
+        {
+            // 画布 y 向下、局部 z 向上。只在这里换算一次中心偏移，不能把相机或
+            // 人物的偏移再加到裁切框上，否则换人后舱壁也会跟着移动。
+            const float halfWidth = ClipWidth / (2f * CanvasSize);
+            const float halfHeight = ClipHeight / (2f * CanvasSize);
+            const float centerZ = -CenterBelowCanvas / CanvasSize;
+            if (!(fit.m00 > 0f && fit.m22 > 0f)) return false;
+
+            // 由 x舱 = m00 × x人物 + m03 反推人物局部坐标，z 轴同理。
+            // 原 plane10 在 x、z 两轴上都覆盖 [-0.5, 0.5]。小图只保留实际覆盖的部分，
+            // 避免采样到纹理外的重复图案，或把一条边缘像素拉伸到整个空白区域。
+            float left = Math.Max(-.5f, (-halfWidth - fit.m03) / fit.m00);
+            float right = Math.Min(.5f, (halfWidth - fit.m03) / fit.m00);
+            float bottom = Math.Max(-.5f, (centerZ - halfHeight - fit.m23) / fit.m22);
+            float top = Math.Min(.5f, (centerZ + halfHeight - fit.m23) / fit.m22);
+            // 相切、完全在框外或坐标为 NaN 时都没有可绘制面积，避免提交退化三角形。
+            if (!(left < right && bottom < top)) return false;
+
+            // 沿用原版平面的顶点顺序和 UV 对应关系。裁短顶点时同步裁短 UV，
+            // 使保留区域内的每个像素仍落在裁切前的位置，不影响头身比例和居中。
+            mesh.vertices = new[]
+            {
+                new Vector3(left, 0f, bottom), new Vector3(left, 0f, top),
+                new Vector3(right, 0f, top), new Vector3(right, 0f, bottom)
+            };
+            mesh.uv = new[]
+            {
+                new Vector2(left + .5f, bottom + .5f), new Vector2(left + .5f, top + .5f),
+                new Vector2(right + .5f, top + .5f), new Vector2(right + .5f, bottom + .5f)
+            };
+            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return true;
+        }
+
         // ParallelPreDraw 将网格与最终矩阵写入同一批请求，Draw 完成后列表还在。
         // 只缓存字段信息，绝不跨取图保留列表、节点或模组网格。
         private static readonly FieldInfo DrawRequests = AccessTools.Field(typeof(PawnRenderTree), "drawRequests");
@@ -68,7 +118,7 @@ namespace SexSlaveCraft
                 float dz = (cameraPosition.z - anchorZ) * display * .5f - CenterBelowCanvas / CanvasSize;
                 if (!float.IsFinite(scale) || scale <= 0f || !float.IsFinite(dx) || !float.IsFinite(dz)) return false;
 
-                // 变换作用于 plane10，外侧 ChamberMatrix 仍负责建筑朝向、斜率与绘制层级。
+                // 先按完整单位平面定位。之后裁切只改变局部顶点和 UV，保留这份变换。
                 transform = Matrix4x4.Translate(new Vector3(dx, ChamberLayerStep, dz));
                 transform.m00 = transform.m22 = scale;
                 return true;

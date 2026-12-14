@@ -766,6 +766,7 @@ internal static partial class Program
         var oldBody = PawnRenderNodeTagDefOf.Body;
         var oldHead = PawnRenderNodeTagDefOf.Head;
         var mesh = new UnityEngine.Mesh();
+        var clipped = new UnityEngine.Mesh();
         try
         {
             var body = Bare<PawnRenderNode>();
@@ -797,6 +798,27 @@ internal static partial class Program
                 Near(.0005f, anchor.y);
                 Near(displayed, fit.m00 * zoom);
                 Near(fit.m00, fit.m22);
+
+                // 改变取景和体型后，舱壁仍固定在画布上。各角的 UV 必须继续采样
+                // 原平面的同一位置，避免把人物整张压缩进矩形。
+                Require(Building_SSCConversionPod.TryBuildOccupantQuad(clipped, fit));
+                var vertices = clipped.vertices;
+                var uv = clipped.uv;
+                Require(vertices.Length == 4 && uv.Length == 4);
+                // 大头身网格触发缩小时，原图上下边可能先于机壳结束。按画布上的
+                // 原图边界与裁切矩形求交，不能要求这类图仍然铺满整个舱室。
+                float imageY = 128f - fit.m23 * 256;
+                float halfHeight = fit.m22 * 128f;
+                float top = Math.Max(54f, imageY - halfHeight);
+                float bottom = Math.Min(210f, imageY + halfHeight);
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    var corner = fit.MultiplyPoint3x4(vertices[i]);
+                    Near(i < 2 ? 87f : 169f, 128f + corner.x * 256);
+                    Near(i == 0 || i == 3 ? bottom : top, 128f - corner.z * 256);
+                    Near(vertices[i].x + .5f, uv[i].x);
+                    Near(vertices[i].z + .5f, uv[i].y);
+                }
             }
 
             requests.Add(Part(Bare<PawnRenderNode>(), -2f, 3f, 5f));
@@ -823,11 +845,29 @@ internal static partial class Program
             requests[1] = Part(body, .12f, -.10f, 1f);
             mesh.bounds = new UnityEngine.Bounds(Vector3.zero, new Vector3(1.8f, 0f, 1.5f));
             CheckFit(.5f, .8f * 1.1f / 1.2f);
+
+            // 像素回退给出很小的显示平面时，不能扩到舱壁或越界重复采样。
+            var small = Matrix4x4.identity;
+            small.m00 = small.m22 = .2f;
+            Require(Building_SSCConversionPod.TryBuildOccupantQuad(clipped, small));
+            Near(0f, clipped.uv[0].x);
+            Near(1f, clipped.uv[2].y);
+
+            // 只有右侧越界时，左边保留原图起点，右边截在舱壁。原图中心依旧在
+            // x=160，不能把剩余画面平移回裁切框中心或重新铺满整个纹理。
+            small.m03 = .125f;
+            Require(Building_SSCConversionPod.TryBuildOccupantQuad(clipped, small));
+            Near(0f, clipped.uv[0].x);
+            Near(.5f + (169f - 160f) / (256f * small.m00), clipped.uv[2].x);
+            Near(169f, 128f + small.MultiplyPoint3x4(clipped.vertices[2]).x * 256f);
+            small.m03 = .5f;
+            Require(!Building_SSCConversionPod.TryBuildOccupantQuad(clipped, small));
         }
         finally
         {
             PawnRenderNodeTagDefOf.Body = oldBody;
             PawnRenderNodeTagDefOf.Head = oldHead;
+            UnityEngine.Object.Destroy(clipped);
             UnityEngine.Object.Destroy(mesh);
         }
     }

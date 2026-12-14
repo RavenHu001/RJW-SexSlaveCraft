@@ -19,12 +19,13 @@ namespace SexSlaveCraft
         private const float MaxHeight = 124f;
         private const float CenterBelowCanvas = 4f;
 
-        // 缓存只随地图中的建筑存活，不写入存档。每座舱独占自己的纹理与材质，
-        // 避免换人时污染窗口肖像或让全局 MaterialPool 一直持有已离舱者的纹理。
+        // 缓存只随地图中的建筑存活，不写入存档。纹理、材质和裁切网格由本舱独占。
+        // 各舱裁切框相同，但不同取景与体型对应不同 UV，网格必须与这次取图一起失效。
         private Pawn imagePawn;
         private PawnRenderNode imageRoot;
         private RenderTexture occupantTexture;
         private Material occupantMaterial;
+        private Mesh occupantMesh;
         private Matrix4x4 occupantTransform;
 
         private void DrawOccupant(Pawn pawn, Matrix4x4 chamber)
@@ -43,8 +44,10 @@ namespace SexSlaveCraft
                 CaptureOccupant(pawn, tree);
             }
 
-            if (occupantMaterial != null)
-                Graphics.DrawMesh(MeshPool.plane10, chamber * occupantTransform, occupantMaterial, 0);
+            // 先用取图时的变换把裁好的顶点放回舱内，再随舱体一起绘制。
+            // 不能按新网格的 bounds 重新居中，否则单侧被截掉的尾巴仍会推偏身体。
+            if (occupantMaterial != null && occupantMesh != null)
+                Graphics.DrawMesh(occupantMesh, chamber * occupantTransform, occupantMaterial, 0);
         }
 
         private bool NeedsOccupantImage(Pawn pawn, PawnRenderTree tree)
@@ -56,7 +59,7 @@ namespace SexSlaveCraft
             // 真正的空引用表示本次已判定不显示或取图失败，等换人或外观变化再试。
             // Unity 的 == null 还会匹配被引擎销毁的对象。后者和仅丢失显存的情况都需要补图。
             if (occupantTexture is null) return false;
-            return occupantTexture == null || occupantMaterial == null || !occupantTexture.IsCreated();
+            return occupantTexture == null || occupantMaterial == null || occupantMesh == null || !occupantTexture.IsCreated();
         }
 
         /// <summary>
@@ -131,6 +134,13 @@ namespace SexSlaveCraft
                 {
                     positioned = TryFitOccupant(pixels, out occupantTransform,
                         pawn.ageTracker.CurLifeStage.bodyDrawOffset.x, actualZoom, cameraPosition.x);
+                }
+                // 头身定位和像素回退共用同一裁切步骤。定位成功但没有交集时也只显示
+                // 充液舱体，不能改画完整矩形。先记录网格引用，异常时由 finally 统一释放。
+                if (positioned)
+                {
+                    occupantMesh = new Mesh { name = "SSC conversion pod occupant" };
+                    positioned = TryBuildOccupantQuad(occupantMesh, occupantTransform);
                 }
                 if (!positioned)
                 {
@@ -231,10 +241,16 @@ namespace SexSlaveCraft
             base.Notify_MyMapRemoved();
         }
 
+        /// <summary>
+        /// 人物离舱、外观失效、建筑移除、地图卸载以及取图失败都从这里释放资源。
+        /// 同一座舱可能先收到移出通知再随地图释放，清空引用保证重复清理安全。
+        /// </summary>
         internal void ClearOccupantImage()
         {
+            if (occupantMesh != null) Object.Destroy(occupantMesh);
             if (occupantMaterial != null) Object.Destroy(occupantMaterial);
             if (occupantTexture != null) Object.Destroy(occupantTexture);
+            occupantMesh = null;
             occupantMaterial = null;
             occupantTexture = null;
             imagePawn = null;
