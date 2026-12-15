@@ -61,6 +61,9 @@
     <Compile Include="Comps/CompSSCAphrodisiacEmitter.cs" />
     <Compile Include="Comps/CompSSCApparelStatFactors.cs" />
     <Compile Include="Comps/CompSSCApparelHediff.cs" />
+    <Compile Include="Comps/CompSSCCrystalCollar.cs" />
+    <Compile Include="common/SSCCrystalCollarToggleBackend.cs" />
+    <Compile Include="UI/Dialog_SSCCrystalCollar.cs" />
     <Compile Include="Comps/CompSSCPnaMistEmitter.cs" />
     <Compile Include="UI/Gizmo_SSCAphrodisiacRadius.cs" />
     <Compile Include="common/SSCTrainerWorkUtility.cs" />

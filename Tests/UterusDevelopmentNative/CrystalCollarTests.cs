@@ -1,0 +1,140 @@
+using System.Xml;
+using HarmonyLib;
+using RimWorld;
+using SexSlaveCraft;
+using Verse;
+
+internal static partial class Program
+{
+    // 载入正式的装备组件和穿戴 Hediff，复用现有穿脱容器与读档夹具。
+    // 这里只调用原生开关与健康回调，指令图标、窗口排版和鼠标交互留给游戏内验收。
+    private static void CrystalCollarTests(string repo, Harmony harmony, HediffDef decoration, HediffDef lamp)
+    {
+        const string hypnosis = CompSSCCrystalCollar.Hypnosis;
+        const string maintenance = CompSSCCrystalCollar.Maintenance;
+        var xml = new XmlDocument();
+        xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalCollarEffect.xml"));
+        var effect = AddGelDef(DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false));
+        var thought = DirectXmlToObject.ObjectFromXml<ThoughtDef>(xml.DocumentElement["ThoughtDef"], false);
+        xml.Load(Path.Combine(repo, "1.7/Defs/ThingsDefs/SSC_CorruptionCrystalCollar.xml"));
+        var props = DirectXmlToObject.ObjectFromXml<List<CompProperties>>(xml.DocumentElement["ThingDef"]["comps"], false);
+        DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+        Require(errors.Count == 0, string.Join('\n', errors));
+
+        static void Set(Pawn p, string id, bool enabled)
+        {
+            var view = SSCAbilityToggleUtility.GetView(p, id);
+            Require(view.Visible && view.CanChange);
+            Require(SSCAbilityToggleUtility.TrySet(p, id, enabled, view.Context, out string reason), reason);
+        }
+
+        Check("collar switches gate initial and combined doses on a prisoner without changing the wearing mood", () =>
+            WithApparelEnvironment(harmony, () =>
+            {
+                var pawn = HypnosisTestPrisoner();
+                var need = GelUseNeed(pawn);
+                pawn.apparel = new Pawn_ApparelTracker(pawn);
+                var holder = pawn.apparel.GetDirectlyHeldThings();
+                var collar = DecayTestApparel(props.ToArray());
+                Require(holder.TryAdd(collar, false));
+                Require(pawn.IsPrisonerOfColony && !SSCAbilityToggleUtility.GetEnabled(pawn, hypnosis));
+                Near(.5f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
+                Near(0f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
+                TickMeditationHediffs(pawn);
+                Require(SSCCorruptionGelEffectUtility.Find(pawn) == null);
+
+                Set(pawn, hypnosis, true);
+                Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
+                var factors = props.OfType<CompProperties_SSCCrystalCollar>().Single();
+                var rows = factors.SpecialDisplayStats(StatRequest.For(collar)).ToList();
+                Equal(2, rows.Count);
+                Require(rows.All(row => row.ValueString == $"×{0f:0.00}"));
+                // 物品预览共用同一份 Def，不能泄露已穿戴实物的设置。
+                var preview = factors.SpecialDisplayStats(StatRequest.For(collar.def, collar.Stuff)).ToList();
+                Equal(2, preview.Count);
+                Require(preview.Any(row => row.ValueString == $"×{.5f:0.00}"));
+                TickMeditationHediffs(pawn, batchesLater: 10, delta: 2000);
+                var active = SSCCorruptionGelEffectUtility.Find(pawn);
+                Near(.08f, active.Severity);
+                Near(0f, need.CurLevel);
+                pawn.health.AddHediff(decoration);
+                pawn.health.AddHediff(lamp);
+                TickMeditationHediffs(pawn, batchesLater: 20, delta: 2000);
+                Near(.304f, active.Severity);
+                Near(.024f, need.CurLevel);
+
+                // 已有催眠会遍历全部来源；关闭时不能只拦截项圈自身的更新。
+                Set(pawn, hypnosis, false);
+                TickMeditationHediffs(pawn, batchesLater: 21);
+                Near(.304f + .0144f - .5f / 300f, active.Severity);
+                var moods = new List<Thought>();
+                var thoughts = new SituationalThoughtHandler(pawn);
+                thoughts.AppendMoodThoughts(thought, moods);
+                Near(4f, moods.Single().MoodOffset());
+
+                // 原项圈和人格均未替换，但玩家已失去监管权。旧请求和后端本身都应拒绝写入。
+                var prior = SSCAbilityToggleUtility.GetView(pawn, hypnosis).Context;
+                AccessTools.Field(typeof(Pawn_GuestTracker), "hostFactionInt").SetValue(pawn.guest, null);
+                Require(!SSCAbilityToggleUtility.TrySet(pawn, hypnosis, true, prior, out _));
+                var definition = SSCAbilityToggleUtility.Find(hypnosis);
+                Require(!definition.Backend.TrySetEnabled(pawn, definition, true, out string rejection) &&
+                    !string.IsNullOrEmpty(rejection), "A rejected collar write must report failure.");
+                Near(.5f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
+                holder.Remove(collar);
+                moods.Clear();
+                thoughts.AppendMoodThoughts(thought, moods);
+                Equal(0, moods.Count);
+                Require(SSCCorruptionGelEffectUtility.Find(pawn) == active);
+                Near(1f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
+            }));
+
+        Check("collar choices belong to the item across production, Scribe, re-wear and transfer", () =>
+            WithApparelEnvironment(harmony, () =>
+            {
+                var pawn = GelPawn();
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(pawn, hypnosisTestColony);
+                pawn.apparel = new Pawn_ApparelTracker(pawn);
+                pawn.story = new Pawn_StoryTracker(pawn);
+                var holder = pawn.apparel.GetDirectlyHeldThings();
+                var collar = DecayTestApparel(props.ToArray());
+                DefDatabase<ThingDef>.Add(collar.def);
+                try
+                {
+                    GelToggle(pawn, true);
+                    Require(holder.TryAdd(collar, false));
+                    Require(GelComp(pawn).IsProducing);
+                    Near(0f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
+                    Set(pawn, maintenance, false);
+                    Set(pawn, hypnosis, true);
+                    Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
+                    var restored = RoundTripApparel(pawn, effect);
+                    Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(restored));
+                    Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(restored));
+
+                    var previous = SSCAbilityToggleUtility.GetView(pawn, hypnosis).Context;
+                    holder.Remove(collar);
+                    Require(holder.TryAdd(collar, false));
+                    Require(!SSCAbilityToggleUtility.TrySet(pawn, hypnosis, false, previous, out _));
+                    previous = SSCAbilityToggleUtility.GetView(pawn, hypnosis).Context;
+                    Require(SSCPersonalityRuntimeUtility.TryBeginMutation(pawn, out var mutation));
+                    mutation.Dispose();
+                    Require(!SSCAbilityToggleUtility.TrySet(pawn, hypnosis, false, previous, out _));
+                    holder.Remove(collar);
+
+                    var next = HypnosisTestPrisoner();
+                    next.apparel = new Pawn_ApparelTracker(next);
+                    Require(next.apparel.GetDirectlyHeldThings().TryAdd(collar, false));
+                    Near(.5f, SSCNaturalDecayStats.CorruptionFactorFor(next));
+                    Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(next));
+                    AttachToggleTraining(next).pawnIdentity = PawnIdentity.Master;
+                    TickMeditationHediffs(next, delta: 2000);
+                    Require(SSCCorruptionGelEffectUtility.Find(next) == null);
+                    Require(!SSCAbilityToggleUtility.GetView(next, hypnosis).Active);
+                }
+                finally
+                {
+                    AccessTools.DeclaredMethod(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { collar.def });
+                }
+            }));
+    }
+}

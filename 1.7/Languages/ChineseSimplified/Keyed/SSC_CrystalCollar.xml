@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Collar_Control>项圈控制</SSC_Collar_Control>
+  <SSC_Collar_ControlTip>调整{0}佩戴的堕落结晶项圈。</SSC_Collar_ControlTip>
+  <SSC_Collar_Hypnosis_Label>主动催眠</SSC_Collar_Hypnosis_Label>
+  <SSC_Collar_Hypnosis_Tip>开启时停止催眠自然衰减，每游戏小时增加 10 个百分点的催眠严重度。关闭时停止施加催眠，催眠自然衰减速度减半。</SSC_Collar_Hypnosis_Tip>
+  <SSC_Collar_HypnosisInactive>当前佩戴者不会受到催眠影响。</SSC_Collar_HypnosisInactive>
+  <SSC_Collar_Maintenance_Label>恶堕维持</SSC_Collar_Maintenance_Label>
+  <SSC_Collar_Maintenance_Tip>开启时停止恶堕率自然衰减，关闭时自然衰减速度减半。其他直接增减照常生效。</SSC_Collar_Maintenance_Tip>
+  <SSC_Collar_AllowBreakdown_Label>允许奴性爆发</SSC_Collar_AllowBreakdown_Label>
+  <SSC_Collar_AllowBreakdown_Tip>关闭时阻止新的奴性爆发，已经开始的发作会照常结束。</SSC_Collar_AllowBreakdown_Tip>
+</LanguageData>

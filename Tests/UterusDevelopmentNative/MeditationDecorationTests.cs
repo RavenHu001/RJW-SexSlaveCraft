@@ -17,6 +17,53 @@ internal static partial class Program
         xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalLamp.xml"));
         var lamp = AddGelDef(DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false));
         CrystalLampTests(repo, lamp);
+        CrystalCollarTests(repo, harmony, facility, lamp);
+
+        Check("long intervals count staggered batches, skip the first decay and write corruption once", () =>
+        {
+            var pawn = GelConsumer();
+            var need = GelUseNeed(pawn);
+            pawn.health.AddHediff(facility);
+            // 同样从零开始的十次常规结算作为对照，先于写入次数的计数器运行。
+            var reference = GelConsumer();
+            var referenceNeed = GelUseNeed(reference);
+            reference.health.AddHediff(facility);
+            for (int i = 0; i < 10; i++)
+                TickMeditationHediffs(reference, batchesLater: i, delta: 200);
+            var write = AccessTools.Method(typeof(Need_Corruption), nameof(Need_Corruption.SetCorruption));
+            var count = AccessTools.Method(typeof(Program), nameof(CountCrystalWrites));
+            crystalWrites = 0;
+            harmony.Patch(write, postfix: new HarmonyMethod(count));
+            try
+            {
+                // 10 批包含首次施加，只有后 9 批衰减。下一次合并继续扣足 10 批。
+                TickMeditationHediffs(pawn, delta: 2000);
+                var effect = SSCCorruptionGelEffectUtility.Find(pawn);
+                Near(.066f, effect.Severity);
+                Near(.016f, need.CurLevel);
+                Near(SSCCorruptionGelEffectUtility.Find(reference).Severity, effect.Severity);
+                Near(referenceNeed.CurLevel, need.CurLevel);
+                Equal(1, crystalWrites);
+                TickMeditationHediffs(pawn, batchesLater: 10, delta: 2000);
+                Near(.066f + .096f - 10f / 300f, effect.Severity);
+                Near(.032f, need.CurLevel);
+                Equal(2, crystalWrites);
+
+                // 401 tick 覆盖两个完整周期，仅当末 tick 正落在结算点时多一批。
+                TickMeditationHediffs(pawn, justBeforeSettlement: true, batchesLater: 13, delta: 401);
+                Near(.0352f, need.CurLevel);
+                TickMeditationHediffs(pawn, batchesLater: 16, delta: 401);
+                Near(.04f, need.CurLevel);
+                // 到下个结算点前一 tick 的短回调不重复计算刚好落在起点的那批。
+                TickMeditationHediffs(pawn, justBeforeSettlement: true, batchesLater: 17, delta: 199);
+                Near(.04f, need.CurLevel);
+                pawn.health.RemoveHediff(pawn.health.hediffSet.GetFirstHediffOfDef(facility));
+                float before = effect.Severity;
+                TickMeditationHediffs(pawn, batchesLater: 26, delta: 2000);
+                Near(before - 10f / 300f, effect.Severity);
+            }
+            finally { harmony.Unpatch(write, count); }
+        });
 
         Check("meditation decoration pays at the next native settlement and stops after removal", () =>
         {
@@ -326,7 +373,7 @@ internal static partial class Program
     private static int crystalWrites;
     private static void CountCrystalWrites() => crystalWrites++;
 
-    private static void TickMeditationHediffs(Pawn pawn, bool justBeforeSettlement = false, int batchesLater = 0)
+    private static void TickMeditationHediffs(Pawn pawn, bool justBeforeSettlement = false, int batchesLater = 0, int delta = 1)
     {
         int originalTick = Find.TickManager.TicksGame;
         try
@@ -339,7 +386,7 @@ internal static partial class Program
 
             // 保留原版健康遍历的快照语义。宿主只执行 Hediff 回调，地图及原版免疫模块留给实机验证。
             foreach (Hediff hediff in pawn.health.hediffSet.hediffs.ToArray())
-                hediff.PostTickInterval(1);
+                hediff.PostTickInterval(delta);
         }
         finally { SetPartnerTick(originalTick); }
     }

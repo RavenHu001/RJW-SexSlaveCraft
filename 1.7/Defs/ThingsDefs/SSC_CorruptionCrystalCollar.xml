@@ -86,6 +86,14 @@
       <li Class="SexSlaveCraft.CompProperties_SSCApparelHediff">
         <hediff>SSC_Hediff_CorruptionCrystalCollar</hediff>
       </li>
+      <!-- 关闭时采用被动倍率。对应开关开启时，该件项圈把此项倍率改为 0。
+           角色属性与物品页读取同一入口，穿戴 Hediff 不再重复提供倍率。 -->
+      <li Class="SexSlaveCraft.CompProperties_SSCCrystalCollar">
+        <equippedStatFactors>
+          <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
+          <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
+        </equippedStatFactors>
+      </li>
     </comps>
   </ThingDef>
 </Defs>

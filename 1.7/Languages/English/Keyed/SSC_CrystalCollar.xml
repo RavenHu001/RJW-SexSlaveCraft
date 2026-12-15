@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Collar_Control>Collar controls</SSC_Collar_Control>
+  <SSC_Collar_ControlTip>Adjust the depravity crystal collar worn by {0}.</SSC_Collar_ControlTip>
+  <SSC_Collar_Hypnosis_Label>Active hypnosis</SSC_Collar_Hypnosis_Label>
+  <SSC_Collar_Hypnosis_Tip>When on, hypnosis stops fading and its severity increases by 10 percentage points per in-game hour. When off, the collar stops inducing hypnosis and halves its natural decay rate.</SSC_Collar_Hypnosis_Tip>
+  <SSC_Collar_HypnosisInactive>The current wearer is immune to hypnosis.</SSC_Collar_HypnosisInactive>
+  <SSC_Collar_Maintenance_Label>Maintain corruption</SSC_Collar_Maintenance_Label>
+  <SSC_Collar_Maintenance_Tip>When on, corruption stops decaying naturally. When off, it decays at half the usual rate. Direct gains and losses still apply.</SSC_Collar_Maintenance_Tip>
+  <SSC_Collar_AllowBreakdown_Label>Allow slave breakdowns</SSC_Collar_AllowBreakdown_Label>
+  <SSC_Collar_AllowBreakdown_Tip>When off, the collar prevents new slave breakdowns. A breakdown already in progress runs its course.</SSC_Collar_AllowBreakdown_Tip>
+</LanguageData>

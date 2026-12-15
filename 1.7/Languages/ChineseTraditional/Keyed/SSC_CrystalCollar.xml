@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Collar_Control>項圈控制</SSC_Collar_Control>
+  <SSC_Collar_ControlTip>調整{0}佩戴的墮落結晶項圈。</SSC_Collar_ControlTip>
+  <SSC_Collar_Hypnosis_Label>主動催眠</SSC_Collar_Hypnosis_Label>
+  <SSC_Collar_Hypnosis_Tip>開啟時停止催眠自然衰減，每遊戲小時增加 10 個百分點的催眠嚴重度。關閉時停止施加催眠，催眠自然衰減速度減半。</SSC_Collar_Hypnosis_Tip>
+  <SSC_Collar_HypnosisInactive>目前的佩戴者不受催眠影響。</SSC_Collar_HypnosisInactive>
+  <SSC_Collar_Maintenance_Label>惡墮維持</SSC_Collar_Maintenance_Label>
+  <SSC_Collar_Maintenance_Tip>開啟時停止惡墮率自然衰減，關閉時自然衰減速度減半。其他直接增減照常生效。</SSC_Collar_Maintenance_Tip>
+  <SSC_Collar_AllowBreakdown_Label>允許奴性爆發</SSC_Collar_AllowBreakdown_Label>
+  <SSC_Collar_AllowBreakdown_Tip>關閉時阻止新的奴性爆發，已經開始的發作會照常結束。</SSC_Collar_AllowBreakdown_Tip>
+</LanguageData>

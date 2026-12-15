@@ -20,6 +20,11 @@
       <!-- CompSSCApparelHediff 写入 wornApparel 并在卸下时按实例清理。
            原版组件也用这个引用检查来源，避免同款项圈接管上一件的状态。 -->
       <li Class="HediffCompProperties_RemoveIfApparelDropped" />
+      <!-- 与建筑在同一个角色结算点汇总。每游戏小时 10 个百分点，关闭只停剂量，保留穿戴心情。 -->
+      <li Class="SexSlaveCraft.HediffCompProperties_SSCCrystalFacility">
+        <requiresActiveHypnosis>true</requiresActiveHypnosis>
+        <hypnosisPerBatch>0.008</hypnosisPerBatch>
+      </li>
     </comps>
   </HediffDef>
   <!-- 持续心情只查询穿戴 Hediff。脱下后随状态消失，反复穿戴不累计记忆。 -->

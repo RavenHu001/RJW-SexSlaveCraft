@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Collar_Control>Управление ошейником</SSC_Collar_Control>
+  <SSC_Collar_ControlTip>Настроить ошейник с кристаллами развращения, который носит {0}.</SSC_Collar_ControlTip>
+  <SSC_Collar_Hypnosis_Label>Активный гипноз</SSC_Collar_Hypnosis_Label>
+  <SSC_Collar_Hypnosis_Tip>При включении гипноз перестаёт ослабевать и усиливается на 10 процентных пунктов за игровой час. При выключении ошейник перестаёт наводить гипноз и вдвое замедляет его естественное ослабление.</SSC_Collar_Hypnosis_Tip>
+  <SSC_Collar_HypnosisInactive>Носитель ошейника сейчас невосприимчив к гипнозу.</SSC_Collar_HypnosisInactive>
+  <SSC_Collar_Maintenance_Label>Поддержание развращения</SSC_Collar_Maintenance_Label>
+  <SSC_Collar_Maintenance_Tip>При включении естественное снижение уровня развращения прекращается, при выключении замедляется вдвое. Прямые изменения уровня развращения действуют как обычно.</SSC_Collar_Maintenance_Tip>
+  <SSC_Collar_AllowBreakdown_Label>Разрешить приступы покорности</SSC_Collar_AllowBreakdown_Label>
+  <SSC_Collar_AllowBreakdown_Tip>При выключении ошейник предотвращает новые приступы покорности. Уже начавшийся приступ закончится как обычно.</SSC_Collar_AllowBreakdown_Tip>
+</LanguageData>
