@@ -9,4 +9,11 @@
   <SSC_Collar_Maintenance_Tip>开启时停止恶堕率自然衰减，关闭时自然衰减速度减半。其他直接增减照常生效。</SSC_Collar_Maintenance_Tip>
   <SSC_Collar_AllowBreakdown_Label>允许奴性爆发</SSC_Collar_AllowBreakdown_Label>
   <SSC_Collar_AllowBreakdown_Tip>关闭时阻止新的奴性爆发，已经开始的发作会照常结束。</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_Inject>注入 PNA</SSC_Collar_Inject>
+  <SSC_Collar_InjectTip>将{0}的 PNA 负荷补至 100%。仅在佩戴时自动恢复储备。\n\n剩余次数：{1}</SSC_Collar_InjectTip>
+  <SSC_Collar_NextCharge>下次恢复还需 {0}。</SSC_Collar_NextCharge>
+  <SSC_Collar_Empty>项圈的 PNA 储备已用尽。</SSC_Collar_Empty>
+  <SSC_Collar_FullLoad>佩戴者的 PNA 负荷已满。</SSC_Collar_FullLoad>
+  <SSC_Collar_Immune>主人对 PNA 免疫。</SSC_Collar_Immune>
+  <SSC_Collar_InvalidTarget>佩戴者当前无法接受 PNA 注入。</SSC_Collar_InvalidTarget>
 </LanguageData>

@@ -33,6 +33,18 @@ internal static partial class Program
         Run("五份同 tick .20 满值且只有一个负荷实例", () => { var pawn = NewPawn(); for (int i=0;i<5;i++) Input(pawn,.20f); Near(1, SSCPnaExposureUtility.GetLoad(pawn)); Equal(1, pawn.health.hediffSet.hediffs.Count(h=>SSCPnaExposureUtility.IsBodyLoadDef(h.def))); });
         Run("满值真实暴露和零增加量分开", () => { var pawn=NewPawn(); Input(pawn,1); var r=Input(pawn,.08f); Assert(r.Accepted && r.IsFull, "真实输入仍满"); Near(.08,r.RequestedDose); Near(0,r.AddedLoad); });
         Run("P2 满值建立单份依赖并将首次需求设满", () => { var pawn=NewPawn(); Assert(Input(pawn,1).AddictionCreated,"创建结果"); Near(1,SSCPnaExposureUtility.GetAddiction(pawn).Severity); Near(1,pawn.needs.PnaNeed.Value); });
+        Run("项圈补满负荷和已有需求，已有成瘾只叠加末期强化", () =>
+        {
+            var pawn = NewPawn();
+            Raw(pawn, .8f);
+            var addiction = AddOldAddiction(pawn, .3f);
+            pawn.needs.PnaNeed = .2f;
+            var result = SSCPnaExposureUtility.ApplyExposure(pawn, 1f, SSCPnaExposureSource.CrystalCollar);
+            Assert(result.Accepted && result.IsFull && !result.AddictionCreated, "已有依赖");
+            Near(.6, result.AddedLoad);
+            Near(1, pawn.needs.PnaNeed.Value);
+            Near(.5, addiction.Severity);
+        });
         Run("大有限正剂量钳制不溢出", () => { var pawn=NewPawn(); Assert(Input(pawn,float.MaxValue).IsFull,"满值"); Near(2,Record(pawn).Severity); });
         Run("满值断供一天按分段积分", () => Near(.7892521413, SSCPnaMath.AdvanceSeverity(2,1)/2));
         Run("等于末期门槛后继续下降", () => Assert(SSCPnaMath.AdvanceSeverity(1.94f,.01) < 1.94f,"持续下降"));

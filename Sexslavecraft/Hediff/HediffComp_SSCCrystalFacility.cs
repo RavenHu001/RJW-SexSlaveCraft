@@ -37,7 +37,7 @@ namespace SexSlaveCraft
     public sealed class HediffComp_SSCCrystalFacility : HediffComp
     {
         // 记录本实例参与结算的游戏 tick，防止同一轮健康遍历中的后续回调再次发放。
-        // 下次结算点仍由角色的哈希间隔决定，挂卸和读档都无需恢复计时。
+        // 这里只为催眠和恶堕剂量去重。PNA 储备由物品存档，按每次健康回调的实际步长推进。
         private int lastBatchTick = -1;
 
         // 人格复制、还原和克隆只拿得到 Def。按组件识别可让新增设施自动沿用派生状态的排除规则。
@@ -45,13 +45,14 @@ namespace SexSlaveCraft
 
         // 绑定原版组件保存的 wornApparel，防止换装时残留的旧记录借用新项圈的设置。
         // 既有催眠会主动汇总剂量，故此检查必须同时用于来源回调和 TakeBatch。
-        private bool Enabled(HediffCompProperties_SSCCrystalFacility dose)
+        private CompSSCCrystalCollar WornCollar()
         {
-            if (!dose.requiresActiveHypnosis) return true;
             var collar = parent.TryGetComp<HediffComp_RemoveIfApparelDropped>()?.wornApparel;
-            return collar != null && collar.Wearer == Pawn &&
-                collar.TryGetComp<CompSSCCrystalCollar>()?.ActiveHypnosis == true;
+            return collar != null && collar.Wearer == Pawn ? collar.TryGetComp<CompSSCCrystalCollar>() : null;
         }
+
+        private bool Enabled(HediffCompProperties_SSCCrystalFacility dose) =>
+            !dose.requiresActiveHypnosis || WornCollar()?.ActiveHypnosis == true;
 
         // 先在当前健康列表中合并所有剂量，遍历结束后再触发可能增删 Hediff 的通知。
         private static (float hypnosis, float corruption) TakeBatch(HediffSet set)
@@ -81,11 +82,19 @@ namespace SexSlaveCraft
         public override void CompPostTickInterval(ref float severityAdjustment, int delta)
         {
             Pawn pawn = Pawn;
+            // requiresActiveHypnosis 标记与项圈绑定的剂量来源。地图设施没有穿戴者，跳过装备查询。
+            // 储备只跟随穿戴状态的实际 delta。催眠可能关闭或由别的 Hediff 先结算，
+            // 因此既不能在 TakeBatch 中恢复，也不能按跨过的催眠批次数折算时间。
+            if (((HediffCompProperties_SSCCrystalFacility)props).requiresActiveHypnosis)
+            {
+                var collar = WornCollar();
+                collar?.AdvancePnaReserve(delta);
+                if (collar?.ActiveHypnosis != true) return;
+            }
             // 设施先回调时，已有催眠会接管整批。催眠先回调时，本设施已在 TakeBatch 中登记。
             // 来源自身的 severityAdjustment 保持不变，覆盖结束或卸下装备时由各自的入口清理。
             int batches = HediffComp_SSCHypnosisDecay.BatchesElapsed(pawn, delta);
-            if (batches == 0 || lastBatchTick == Find.TickManager.TicksGame ||
-                !Enabled((HediffCompProperties_SSCCrystalFacility)props) || SSCCorruptionGelEffectUtility.Find(pawn) != null)
+            if (batches == 0 || lastBatchTick == Find.TickManager.TicksGame || SSCCorruptionGelEffectUtility.Find(pawn) != null)
                 return;
 
             // HealthTickInterval 在遍历前复制列表，本轮新建的催眠不会在同一批再扣自然衰减。

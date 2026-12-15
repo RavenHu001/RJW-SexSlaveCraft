@@ -1,11 +1,27 @@
 using System.Xml;
 using HarmonyLib;
 using RimWorld;
+using RimWorld.Planet;
 using SexSlaveCraft;
 using Verse;
 
 internal static partial class Program
 {
+    // 首次创建负荷时，记录尚未加入健康列表。此时重入不会被“负荷已满”挡住，
+    // 因此可以单独验证项圈在回调期间能否拒绝第二次提交。
+    private sealed class CollarLoadProbe : Hediff
+    {
+        public static Action OnMake;
+
+        public override void PostMake()
+        {
+            base.PostMake();
+            var once = OnMake;
+            OnMake = null;
+            once?.Invoke();
+        }
+    }
+
     private static void SetCollarToggle(Pawn pawn, string id, bool enabled)
     {
         var view = SSCAbilityToggleUtility.GetView(pawn, id);
@@ -86,6 +102,89 @@ internal static partial class Program
                 Equal(0, moods.Count);
                 Require(SSCCorruptionGelEffectUtility.Find(pawn) == active);
                 Near(1f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
+            }));
+
+        Check("collar injection consumes once and only worn health time recharges the same item", () =>
+            WithApparelEnvironment(harmony, () =>
+            {
+                // 共享受药入口会经 Pawn.Suspended 查询当前隔离世界的角色登记。
+                Current.Game.World.worldPawns = new WorldPawns();
+                var pawn = HypnosisTestPrisoner();
+                pawn.apparel = new Pawn_ApparelTracker(pawn);
+                var holder = pawn.apparel.GetDirectlyHeldThings();
+                var item = DecayTestApparel(props.ToArray());
+                var flesh = AccessTools.Field(typeof(RaceProperties), "fleshType");
+                var previousFlesh = flesh.GetValue(human.race);
+                var previousLoad = SSCDefOf.SSC_PnaLoad;
+                DefDatabase<ThingDef>.Add(item.def);
+                try
+                {
+                    flesh.SetValue(human.race, new FleshTypeDef { defName = "Normal", isOrganic = true });
+                    SSCDefOf.SSC_PnaLoad = new HediffDef
+                    {
+                        defName = SSCPnaExposureUtility.LoadDefName, hediffClass = typeof(CollarLoadProbe),
+                        maxSeverity = SSCPnaMath.MaximumSeverity
+                    };
+                    Require(holder.TryAdd(item, false));
+                    var collar = CompSSCCrystalCollar.WornBy(pawn);
+                    var context = SSCAbilityToggleUtility.GetView(pawn, hypnosis).Context;
+                    Equal(3, collar.PnaCharges);
+                    bool? nested = null;
+                    CollarLoadProbe.OnMake = () => nested = collar.TryInjectPna(pawn, context);
+                    Require(collar.TryInjectPna(pawn, context));
+                    Require(nested == false, "The nested injection must run and be rejected.");
+                    Near(1f, SSCPnaExposureUtility.GetLoad(pawn));
+                    Require(!collar.TryInjectPna(pawn, context));
+                    Equal(2, collar.PnaCharges);
+                    SSCPnaExposureUtility.ClearLoad(pawn);
+
+                    // 主动催眠默认关闭。再次使用不能清掉已经累计的 5 小时。
+                    TickMeditationHediffs(pawn, delta: 12500);
+                    Require(collar.TryInjectPna(pawn, context));
+                    SSCPnaExposureUtility.ClearLoad(pawn);
+                    var saved = CompSSCCrystalCollar.WornBy(RoundTripApparel(pawn, effect));
+                    Equal(1, saved.PnaCharges);
+                    Equal(7500, saved.PnaTicksLeft);
+                    holder.Remove(item);
+                    TickMeditationHediffs(pawn, delta: 60000);
+                    Require(holder.TryAdd(item, false));
+                    Require(!collar.TryInjectPna(pawn, context));
+                    holder.Remove(item);
+
+                    var next = HypnosisTestPrisoner();
+                    next.apparel = new Pawn_ApparelTracker(next);
+                    Require(next.apparel.GetDirectlyHeldThings().TryAdd(item, false));
+                    var current = SSCAbilityToggleUtility.GetView(next, hypnosis).Context;
+                    Require(collar.TryInjectPna(next, current));
+                    SSCPnaExposureUtility.ClearLoad(next);
+                    Require(!collar.TryInjectPna(next, current));
+                    Near(0f, SSCPnaExposureUtility.GetLoad(next));
+                    Equal(0, collar.PnaCharges);
+                    Equal(7500, collar.PnaTicksLeft);
+                    // 合并回调跨过多次恢复，后续已有催眠接管剂量时仍须继续充能。
+                    SetCollarToggle(next, hypnosis, true);
+                    TickMeditationHediffs(next, delta: 29500);
+                    Equal(2, collar.PnaCharges);
+                    Equal(18000, collar.PnaTicksLeft);
+                    Require(SSCCorruptionGelEffectUtility.Find(next) != null);
+                    TickMeditationHediffs(next, batchesLater: 110, delta: 22000);
+                    Equal(3, collar.PnaCharges);
+                    Require(collar.TryInjectPna(next, current));
+                    Equal(20000, collar.PnaTicksLeft);
+
+                    SSCPnaExposureUtility.ClearLoad(next);
+                    AttachToggleTraining(next).pawnIdentity = PawnIdentity.Master;
+                    var master = SSCAbilityToggleUtility.GetView(next, hypnosis).Context;
+                    Require(!collar.TryInjectPna(next, master));
+                    Equal(2, collar.PnaCharges);
+                }
+                finally
+                {
+                    CollarLoadProbe.OnMake = null;
+                    flesh.SetValue(human.race, previousFlesh);
+                    SSCDefOf.SSC_PnaLoad = previousLoad;
+                    AccessTools.DeclaredMethod(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { item.def });
+                }
             }));
 
         Check("collar choices belong to the item across production, Scribe, re-wear and transfer", () =>

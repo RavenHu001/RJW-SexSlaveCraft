@@ -9,4 +9,11 @@
   <SSC_Collar_Maintenance_Tip>При включении естественное снижение уровня развращения прекращается, при выключении замедляется вдвое. Прямые изменения уровня развращения действуют как обычно.</SSC_Collar_Maintenance_Tip>
   <SSC_Collar_AllowBreakdown_Label>Разрешить приступы покорности</SSC_Collar_AllowBreakdown_Label>
   <SSC_Collar_AllowBreakdown_Tip>При выключении ошейник предотвращает новые приступы покорности. Уже начавшийся приступ закончится как обычно.</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_Inject>Ввести PNA</SSC_Collar_Inject>
+  <SSC_Collar_InjectTip>Повысить нагрузку PNA до 100% у персонажа {0}. Ошейник восстанавливает заряды только во время ношения.\n\nОсталось зарядов: {1}</SSC_Collar_InjectTip>
+  <SSC_Collar_NextCharge>До следующего заряда: {0}.</SSC_Collar_NextCharge>
+  <SSC_Collar_Empty>В ошейнике закончились заряды PNA.</SSC_Collar_Empty>
+  <SSC_Collar_FullLoad>Нагрузка PNA уже достигла 100%.</SSC_Collar_FullLoad>
+  <SSC_Collar_Immune>Хозяева невосприимчивы к PNA.</SSC_Collar_Immune>
+  <SSC_Collar_InvalidTarget>Сейчас носителю нельзя ввести PNA.</SSC_Collar_InvalidTarget>
 </LanguageData>

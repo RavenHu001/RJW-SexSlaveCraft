@@ -9,6 +9,18 @@ namespace SexSlaveCraft
     {
         public CompProperties_SSCCrystalCollar() => compClass = typeof(CompSSCCrystalCollar);
 
+        // 两项由物品 Def 配置，分别表示最多可注入次数和每恢复一次所需的穿戴 ticks。
+        // 所有同款物品共享配置，单件的余量与进度由 Comp 保存，品质和外壳材质不参与换算。
+        public int pnaCapacity = 3;
+        public int pnaRechargeTicks = 20000;
+
+        public override IEnumerable<string> ConfigErrors(ThingDef parentDef)
+        {
+            foreach (string error in base.ConfigErrors(parentDef)) yield return error;
+            if (pnaCapacity <= 0 || pnaRechargeTicks <= 0)
+                yield return "Crystal collar PNA capacity and recharge interval must both be positive.";
+        }
+
         protected override float ResolveFactor(Apparel apparel, StatDef stat, float configured)
         {
             // 制作预览只有 ThingDef，沿用新项圈默认值。实物即使放在地上也显示其保存的设置。
@@ -24,8 +36,8 @@ namespace SexSlaveCraft
         }
     }
 
-    /// <summary>每件项圈只保存自己的控制设置。穿戴效果由装备属性和穿戴 Hediff 读取，无独立 Tick。</summary>
-    public sealed class CompSSCCrystalCollar : ThingComp
+    /// <summary>每件项圈保存自己的控制设置和 PNA 储备。穿戴效果由装备属性和穿戴 Hediff 处理，无独立 Tick。</summary>
+    public sealed partial class CompSSCCrystalCollar : ThingComp
     {
         internal const string Hypnosis = "SSC_Collar_Hypnosis";
         internal const string Maintenance = "SSC_Collar_Maintenance";
@@ -66,6 +78,7 @@ namespace SexSlaveCraft
             Scribe_Values.Look(ref activeHypnosis, "sscCollarActiveHypnosis");
             Scribe_Values.Look(ref maintainCorruption, "sscCollarMaintainCorruption", DefaultMaintenance);
             Scribe_Values.Look(ref allowBreakdown, "sscCollarAllowBreakdown");
+            ExposePnaReserve();
         }
 
         internal bool Read(string id) => id switch
@@ -104,7 +117,7 @@ namespace SexSlaveCraft
         }
 
         // 原版从 Pawn 的服装栏收集穿戴指令，囚犯和失控角色也能进入这里。
-        // 禁止多选合并，每个窗口只管理一个佩戴者和其当时佩戴的项圈。
+        // 两个指令都禁止多选合并，避免单次操作作用于多个佩戴者或消耗多件装备的储备。
         public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
         {
             Pawn pawn = (parent as Apparel)?.Wearer;
@@ -121,6 +134,7 @@ namespace SexSlaveCraft
                 groupable = false,
                 action = () => Dialog_SSCCrystalCollar.Open(pawn, context)
             };
+            yield return InjectionCommand(pawn, context);
         }
     }
 }

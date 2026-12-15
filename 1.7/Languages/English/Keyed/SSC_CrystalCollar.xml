@@ -9,4 +9,11 @@
   <SSC_Collar_Maintenance_Tip>When on, corruption stops decaying naturally. When off, it decays at half the usual rate. Direct gains and losses still apply.</SSC_Collar_Maintenance_Tip>
   <SSC_Collar_AllowBreakdown_Label>Allow slave breakdowns</SSC_Collar_AllowBreakdown_Label>
   <SSC_Collar_AllowBreakdown_Tip>When off, the collar prevents new slave breakdowns. A breakdown already in progress runs its course.</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_Inject>Inject PNA</SSC_Collar_Inject>
+  <SSC_Collar_InjectTip>Raise the PNA load of {0} to 100%. The collar recharges only while worn.\n\nCharges remaining: {1}</SSC_Collar_InjectTip>
+  <SSC_Collar_NextCharge>Next charge in {0}.</SSC_Collar_NextCharge>
+  <SSC_Collar_Empty>The collar is out of PNA charges.</SSC_Collar_Empty>
+  <SSC_Collar_FullLoad>The wearer's PNA load is already at 100%.</SSC_Collar_FullLoad>
+  <SSC_Collar_Immune>Masters are immune to PNA.</SSC_Collar_Immune>
+  <SSC_Collar_InvalidTarget>The wearer cannot receive a PNA injection right now.</SSC_Collar_InvalidTarget>
 </LanguageData>
