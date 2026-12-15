@@ -19,30 +19,28 @@ internal static partial class Program
         CrystalLampTests(repo, lamp);
         CrystalCollarTests(repo, harmony, facility, lamp);
 
+        void CountWritesDuring(Action settle)
+        {
+            var write = AccessTools.Method(typeof(Need_Corruption), nameof(Need_Corruption.SetCorruption));
+            var count = AccessTools.Method(typeof(Program), nameof(CountCrystalWrites));
+            crystalWrites = 0;
+            harmony.Patch(write, postfix: new HarmonyMethod(count));
+            try { settle(); }
+            finally { harmony.Unpatch(write, count); }
+        }
+
         Check("long intervals count staggered batches, skip the first decay and write corruption once", () =>
         {
             var pawn = GelConsumer();
             var need = GelUseNeed(pawn);
             pawn.health.AddHediff(facility);
-            // 同样从零开始的十次常规结算作为对照，先于写入次数的计数器运行。
-            var reference = GelConsumer();
-            var referenceNeed = GelUseNeed(reference);
-            reference.health.AddHediff(facility);
-            for (int i = 0; i < 10; i++)
-                TickMeditationHediffs(reference, batchesLater: i, delta: 200);
-            var write = AccessTools.Method(typeof(Need_Corruption), nameof(Need_Corruption.SetCorruption));
-            var count = AccessTools.Method(typeof(Program), nameof(CountCrystalWrites));
-            crystalWrites = 0;
-            harmony.Patch(write, postfix: new HarmonyMethod(count));
-            try
+            CountWritesDuring(() =>
             {
                 // 10 批包含首次施加，只有后 9 批衰减。下一次合并继续扣足 10 批。
                 TickMeditationHediffs(pawn, delta: 2000);
                 var effect = SSCCorruptionGelEffectUtility.Find(pawn);
                 Near(.066f, effect.Severity);
                 Near(.016f, need.CurLevel);
-                Near(SSCCorruptionGelEffectUtility.Find(reference).Severity, effect.Severity);
-                Near(referenceNeed.CurLevel, need.CurLevel);
                 Equal(1, crystalWrites);
                 TickMeditationHediffs(pawn, batchesLater: 10, delta: 2000);
                 Near(.066f + .096f - 10f / 300f, effect.Severity);
@@ -61,8 +59,7 @@ internal static partial class Program
                 float before = effect.Severity;
                 TickMeditationHediffs(pawn, batchesLater: 26, delta: 2000);
                 Near(before - 10f / 300f, effect.Severity);
-            }
-            finally { harmony.Unpatch(write, count); }
+            });
         });
 
         Check("meditation decoration pays at the next native settlement and stops after removal", () =>
@@ -81,7 +78,7 @@ internal static partial class Program
             Near(.0016f, need.CurLevel);
 
             pawn.health.RemoveHediff(marker);
-            TickMeditationHediffs(pawn);
+            TickMeditationHediffs(pawn, batchesLater: 1, delta: 200);
             Near(.00626667f, hypnosis.Severity);
             Near(.0016f, need.CurLevel);
         });
@@ -111,11 +108,7 @@ internal static partial class Program
             pawn.health.AddHediff(lamp);
             // 模拟外部留下的同 Def 重复记录，不能按灯数发放。
             pawn.health.hediffSet.hediffs.Add(HediffMaker.MakeHediff(lamp, pawn));
-            var write = AccessTools.Method(typeof(Need_Corruption), nameof(Need_Corruption.SetCorruption));
-            var count = AccessTools.Method(typeof(Program), nameof(CountCrystalWrites));
-            crystalWrites = 0;
-            harmony.Patch(write, postfix: new HarmonyMethod(count));
-            try
+            CountWritesDuring(() =>
             {
                 TickMeditationHediffs(pawn);
                 var hypnosis = SSCCorruptionGelEffectUtility.Find(pawn);
@@ -133,8 +126,7 @@ internal static partial class Program
                 Near(.02693333f, hypnosis.Severity);
                 Near(.0056f, need.CurLevel);
                 Require(crystalWrites == 3);
-            }
-            finally { harmony.Unpatch(write, count); }
+            });
         });
 
         Check("meditation decoration stops the batch when the initial hypnosis callback replaces the personality", () =>

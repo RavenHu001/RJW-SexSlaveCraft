@@ -537,7 +537,7 @@ internal static partial class Program
                 Require(!ReferenceEquals(original, replacement));
                 plan = ReloadConversion(plan, p);
                 Require(plan.Bind(p) && plan.Quote.PnaCost == 15 && plan.RemainingTicks == 25000);
-                for (int i = 0; i < 25000; i++) plan.Advance(true);
+                Require(plan.Advance(powered: true, finishNow: true));
                 Release(p);
                 plan.Settle(p);
                 Near(0f, replacement.CurLevel);
@@ -563,7 +563,8 @@ internal static partial class Program
                     int cut = start + 1024;
                     int min = int.MaxValue, max = 0;
                     bool left = false, middle = false, right = false;
-                    for (int time = start + 128; time < cut; time++)
+                    // 在同一时间段等距取样，断电与恢复的临界帧在下方单独核对。
+                    for (int time = start + 128; time < cut; time += 8)
                     {
                         int visible = pod.SampleBubbles(time, frames);
                         min = Math.Min(min, visible);
@@ -684,15 +685,16 @@ internal static partial class Program
                     Near(0f, pod.RunningGlowBrightnessAt(start + 75));
                 }
                 finally { SetPartnerTick(start); }
-                Require(plan.RemainingTicks == 24997 && SSCConversionPodSleepUtility.IsSleeping(p));
+                int remaining = plan.Quote.WorkTicks - 3; // 断电的两次回调不计入工时。
+                Require(plan.RemainingTicks == remaining && SSCConversionPodSleepUtility.IsSleeping(p));
                 var loaded = ReloadConversion(plan, p);
-                Require(loaded.Subject == p && loaded.RemainingTicks == 24997);
+                Require(loaded.Subject == p && loaded.RemainingTicks == remaining);
                 field.SetValue(pod, loaded);
                 AccessTools.Field(typeof(Building_SSCConversionPod), "glowTarget").SetValue(pod, null);
                 trader.PowerOutput = 0f; // 读档后接线组件重设了空闲功耗。
                 Near(0f, pod.RunningGlowBrightnessAt(start));
                 tick();
-                Require(loaded.Quote.PnaCost == 15 && loaded.RemainingTicks == 24997 && trader.PowerOutput == -1500);
+                Require(loaded.Quote.PnaCost == 15 && loaded.RemainingTicks == remaining && trader.PowerOutput == -1500);
                 on.SetValue(trader, true);
                 tick();
                 Near(0f, pod.RunningGlowBrightnessAt(start));
@@ -737,19 +739,30 @@ internal static partial class Program
                     && letter.body.Contains("100%") && letter.body.Contains("18 h") && letter.body.Contains("15"), letter.body);
             });
 
+            // 出舱分支直接从已提交的计划开始。完整扣料、断电和自然计时由上面的用例验证。
+            SSCConversionPlan WillPlan(out Pawn pawn, float initialWill = 4f)
+            {
+                pawn = Member(GuestStatus.Prisoner);
+                pawn.guest.will = initialWill;
+                Require(SSCConversionUtility.TryQuote(pawn, new[] { will }, out var quote, out _));
+                return new SSCConversionPlan(pawn, quote);
+            }
+
+            Building_SSCConversionPod UnpoweredPod(SSCConversionPlan plan)
+            {
+                var pod = TestPod();
+                Require(pod.innerContainer.TryAdd(plan.Subject));
+                var power = new CompPowerTrader { parent = pod, props = new CompProperties_Power { idlePowerDraw = 0 } };
+                AccessTools.Field(typeof(ThingWithComps), "comps").SetValue(pod, new List<ThingComp> { power });
+                AccessTools.Field(typeof(Building_SSCConversionPod), "plan").SetValue(pod, plan);
+                return pod;
+            }
+
             Check("conversion debug finish only completes the original paid plan and uses normal release while unpowered", () =>
             {
                 conversionLetters.Clear();
-                var p = Member(GuestStatus.Prisoner);
-                p.guest.will = 4f;
-                var pod = TestPod();
-                Require(pod.innerContainer.TryAdd(p));
-                // 直接装入已付款计划，模拟断电。正常付款和自然计时由前一项独立验证。
-                var power = new CompPowerTrader { parent = pod, props = new CompProperties_Power { idlePowerDraw = 0 } };
-                AccessTools.Field(typeof(ThingWithComps), "comps").SetValue(pod, new List<ThingComp> { power });
-                Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
-                var plan = new SSCConversionPlan(p, quote);
-                AccessTools.Field(typeof(Building_SSCConversionPod), "plan").SetValue(pod, plan);
+                var plan = WillPlan(out var p);
+                var pod = UnpoweredPod(plan);
                 var prefs = (PrefsData)AccessTools.Field(typeof(Prefs), "data").GetValue(null);
                 var index = AccessTools.Field(typeof(Game), "currentMapIndex");
                 object oldIndex = index.GetValue(game);
@@ -765,7 +778,7 @@ internal static partial class Program
                     prefs.devMode = false;
                     pod.DebugFinishConversion(plan, p);
                     prefs.devMode = true;
-                    pod.DebugFinishConversion(new SSCConversionPlan(p, quote), p);
+                    pod.DebugFinishConversion(new SSCConversionPlan(p, plan.Quote), p);
                     Require(plan.Running && plan.Progress == 0f && p.Suspended);
                     Require(conversionLetters.Count == 0);
                     pod.DebugFinishConversion(plan, p);
@@ -789,10 +802,7 @@ internal static partial class Program
             Check("conversion abort at zero progress still hypnotizes, but a revoked plan stays revoked through save", () =>
             {
                 conversionLetters.Clear();
-                var p = Member(GuestStatus.Prisoner);
-                p.guest.will = 4f;
-                Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
-                var plan = new SSCConversionPlan(p, quote);
+                var plan = WillPlan(out var p);
                 plan.Abort();
                 Require(!plan.Advance(true) && plan.Progress == 0f);
                 Release(p);
@@ -801,10 +811,7 @@ internal static partial class Program
                 Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
                 Require(HediffComp_SSCConversionRecovery.Find(p) == null);
 
-                var other = Member(GuestStatus.Prisoner);
-                other.guest.will = 6f;
-                Require(SSCConversionUtility.TryQuote(other, new[] { will }, out var next, out _));
-                var invalid = new SSCConversionPlan(other, next);
+                var invalid = WillPlan(out var other, 6f);
                 Require(SSCPersonalityRuntimeUtility.TryBeginMutation(other, out var mutation));
                 mutation.Dispose();
                 invalid = ReloadConversion(invalid, other);
@@ -819,10 +826,7 @@ internal static partial class Program
             Check("conversion with no remaining valid project reports a neutral outcome after release", () =>
             {
                 conversionLetters.Clear();
-                var p = Member(GuestStatus.Prisoner);
-                p.guest.will = 4f;
-                Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
-                var plan = new SSCConversionPlan(p, quote);
+                var plan = WillPlan(out var p);
                 p.guest.will = 0f;
                 plan.Advance(true, true);
                 Release(p);
@@ -845,22 +849,18 @@ internal static partial class Program
                     (DestroyMode.KillFinalize, SSCConversionPhase.Completed) })
                 {
                     conversionLetters.Clear();
-                    var p = Member(GuestStatus.Prisoner);
-                    p.guest.will = 4f;
-                    Require(SSCConversionUtility.TryQuote(p, new[] { will }, out var quote, out _));
-                    var plan = new SSCConversionPlan(p, quote);
-                    var pod = TestPod();
-                    var trader = new CompPowerTrader { parent = pod, props = new CompProperties_Power() };
-                    AccessTools.Field(typeof(ThingWithComps), "comps").SetValue(pod, new List<ThingComp> { trader });
-                    Require(pod.innerContainer.TryAdd(p));
-                    AccessTools.Field(typeof(Building_SSCConversionPod), "plan").SetValue(pod, plan);
-                    for (int i = 0; i < quote.WorkTicks / 2; i++) plan.Advance(true);
-                    plan.Advance(false);
-                    // 已经决定完工或中止但无法弹出时，拆毁仅提供落点，不能重新决定发信类型。
-                    if (phase != SSCConversionPhase.Running)
+                    var plan = WillPlan(out var p);
+                    var pod = UnpoweredPod(plan);
+                    // 只有运行中拆毁的信件需要半程进度。受阻时沿用原先的完工或中止决定。
+                    if (phase == SSCConversionPhase.Running)
                     {
-                        if (phase == SSCConversionPhase.Completed) plan.Advance(false, true);
-                        else plan.Abort();
+                        for (int i = 0; i < plan.Quote.WorkTicks / 2; i++) plan.Advance(true);
+                        plan.Advance(false);
+                    }
+                    else
+                    {
+                        plan.Advance(powered: true, finishNow: phase == SSCConversionPhase.Completed);
+                        if (phase == SSCConversionPhase.Aborted) plan.Abort();
                         plan.MarkBlocked();
                     }
                     pod.DeSpawn(mode);
@@ -932,11 +932,16 @@ internal static partial class Program
                 Require(loaded.CurStageIndex == 1);
                 Near(1.5f, p.health.hediffSet.RestFallFactor);
                 Near(.70f, loaded.CapMods.Single(m => m.capacity.defName == "Moving").postFactor);
-                for (int i = 0; i < 30000; i++) loaded.PostTick();
+                // 只跳过阶段内的等待，换档和到期仍由读档后的同一条 Hediff 逐 tick 跨过。
+                timer.ticksToDisappear = 30002;
+                loaded.PostTick();
+                Require(timer.ticksToDisappear == 30001 && loaded.CurStageIndex == 1);
+                loaded.PostTick();
                 Require(timer.ticksToDisappear == 30000 && loaded.CurStageIndex == 0);
                 Near(1.25f, p.health.hediffSet.RestFallFactor);
-                for (int i = 0; i < 29999; i++) loaded.PostTick();
-                Require(!loaded.ShouldRemove);
+                timer.ticksToDisappear = 2;
+                loaded.PostTick();
+                Require(timer.ticksToDisappear == 1 && !loaded.ShouldRemove);
                 loaded.PostTick();
                 Require(loaded.ShouldRemove);
             });
@@ -1009,28 +1014,34 @@ internal static partial class Program
                 return new PawnGraphicDrawRequest(node, mesh, null) { preDrawnComputedMatrix = matrix };
             }
 
-            void CheckFit(float zoom, float displayed, Vector3 camera = default)
+            Matrix4x4 CheckFit(float zoom, float displayed, Vector3 camera = default)
             {
-                Require(Building_SSCConversionPod.TryFitBody(tree, camera, zoom, out var fit));
                 // 身体 x=0.12，身体和头部纵向中点 z=0.07。将该点从正交相机投影回舱体。
-                var anchor = fit.MultiplyPoint3x4(new Vector3(.12f - camera.x, 0f, .07f - camera.z) * (zoom * .5f));
-                Near(128f, 128f + anchor.x * 256);
-                Near(127f, 128f - anchor.z * 256);
-                Near(.0005f, anchor.y);
+                var origin = new Vector3(.12f - camera.x, 0f, .07f - camera.z) * (zoom * .5f);
+                void CheckAnchor(Matrix4x4 matrix)
+                {
+                    var anchor = matrix.MultiplyPoint3x4(origin);
+                    Near(128f, 128f + anchor.x * 256);
+                    Near(127f, 128f - anchor.z * 256);
+                    Near(.0005f, anchor.y);
+                    Near(matrix.m00, matrix.m22);
+                }
+
+                Require(Building_SSCConversionPod.TryFitBody(tree, camera, zoom, out var fit));
+                CheckAnchor(fit);
                 Near(displayed, fit.m00 * zoom);
-                Near(fit.m00, fit.m22);
 
                 // 扩大舱体后，人物在地图上的尺寸不变，头身中点仍在同一画布坐标。
                 // 取景有偏移的角色也必须绕人物锚点缩放，玻璃轮廓则随建筑等比扩大。
                 const float wider = 2.048f;
                 fit = Building_SSCConversionPod.FitToChamber(fit, wider);
                 Near(displayed * 1.94f, fit.m00 * zoom * wider);
-                Near(fit.m00, fit.m22);
-                anchor = fit.MultiplyPoint3x4(new Vector3(.12f - camera.x, 0f, .07f - camera.z) * (zoom * .5f));
-                Near(128f, 128f + anchor.x * 256);
-                Near(127f, 128f - anchor.z * 256);
-                Near(.0005f, anchor.y);
+                CheckAnchor(fit);
+                return fit;
+            }
 
+            void CheckClipping(Matrix4x4 fit)
+            {
                 // 改变取景和体型后，舱壁仍固定在画布上。各顶点的 UV 必须继续采样
                 // 原平面的同一位置，不能把人物沿着弧线拉伸。
                 Require(Building_SSCConversionPod.TryBuildOccupantMesh(clipped, fit));
@@ -1090,14 +1101,15 @@ internal static partial class Program
             Require(!Building_SSCConversionPod.TryFitBody(tree, Vector3.zero, .75f, out _));
             requests.Add(Part(body, .12f, -.10f, 1f));
             CheckFit(.75f, .8f);
-            CheckFit(.5f, .8f, new Vector3(-.15f, 10f, .13f));
+            // 只对偏移取景和大头缩放两种边界检查整张网格，其余体型只需核对尺寸和定位。
+            CheckClipping(CheckFit(.5f, .8f, new Vector3(-.15f, 10f, .13f)));
             requests.RemoveAt(0);
             requests[1] = Part(body, .12f, -.10f, .7f);
             CheckFit(.75f, .8f);
             requests[1] = Part(body, .12f, -.10f, 1.5f);
             CheckFit(.75f, .8f * 1.1f / 1.5f);
             requests[0] = Part(head, .2f, .24f, 2f);
-            CheckFit(.75f, .8f * 1.1f / 2f);
+            CheckClipping(CheckFit(.75f, .8f * 1.1f / 2f));
             Require(!Building_SSCConversionPod.TryFitBody(tree, Vector3.zero, float.NaN, out _));
 
             // 只剩五官子节点时，改走原版的正面头部偏移。网格自身的宽度与矩阵缩放

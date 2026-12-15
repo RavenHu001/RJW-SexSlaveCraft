@@ -2204,12 +2204,18 @@ internal static partial class Program
                 Require(pawn.MentalState is MentalState_SSCSlaveBreakdown);
             });
 
-            Case("collar blocks new breakdowns and risk but preserves imprint, active episode and cooldown", () =>
+            static Apparel WearBreakdownCollar(Pawn pawn)
             {
-                var (pawn, need) = BreakdownPawn();
                 pawn.apparel ??= new Pawn_ApparelTracker(pawn);
                 var collar = DecayTestApparel(new CompProperties_SSCCrystalCollar());
                 Require(pawn.apparel.GetDirectlyHeldThings().TryAdd(collar, false));
+                return collar;
+            }
+
+            Case("collar blocks new breakdowns and risk but preserves imprint, active episode and cooldown", () =>
+            {
+                var (pawn, need) = BreakdownPawn();
+                WearBreakdownCollar(pawn);
                 Mark(pawn, SSCImprintUtility.InitialDefName);
                 need.SetCorruption(.97f);
                 breakdownRollSucceeds = true;
@@ -2246,13 +2252,11 @@ internal static partial class Program
             {
                 var (pawn, need) = BreakdownPawn();
                 var (other, otherNeed) = BreakdownPawn();
-                pawn.apparel ??= new Pawn_ApparelTracker(pawn);
-                var holder = pawn.apparel.GetDirectlyHeldThings();
-                var collar = DecayTestApparel(new CompProperties_SSCCrystalCollar());
                 need.SetCorruption(1f);
                 otherNeed.SetCorruption(1f);
                 Require(runtime.HasFullRequest(pawn) && runtime.HasFullRequest(other));
-                Require(holder.TryAdd(collar, false));
+                var collar = WearBreakdownCollar(pawn);
+                var holder = pawn.apparel.GetDirectlyHeldThings();
                 holder.Remove(collar);
                 Require(!runtime.HasFullRequest(pawn) && SSCSlaveBreakdown.IsAtRisk(pawn));
 
@@ -2273,8 +2277,7 @@ internal static partial class Program
             Case("collar revocation during startup rolls back the temporary identity and effect without a cooldown", () =>
             {
                 var (pawn, need) = BreakdownPawn();
-                pawn.apparel ??= new Pawn_ApparelTracker(pawn);
-                Require(pawn.apparel.GetDirectlyHeldThings().TryAdd(DecayTestApparel(new CompProperties_SSCCrystalCollar()), false));
+                WearBreakdownCollar(pawn);
                 SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
                 // 此时原版已经写入精神状态，SSC 尚未确认本次发作。模拟健康回调中关闭又恢复许可。
                 beforeBreakdownEffectAdd = () =>
