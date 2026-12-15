@@ -5,11 +5,11 @@
   <ThingDef ParentName="ApparelBase">
     <defName>SSC_CorruptionCrystalCollar</defName>
     <label>depravity crystal collar</label>
-    <description>A finely crafted metal collar set with two depravity crystals. A faint warmth pulses against the throat in time with the wearer's heartbeat.</description>
+    <description>An ornate, finely crafted metal collar. Its overlapping bands conceal a mind control device powered by depravity crystals.</description>
     <techLevel>Ultra</techLevel>
     <graphicData>
-      <!-- 暂借项链物品图和材质遮罩，后续替换为项圈专图。 -->
-      <texPath>Things/Item/SSC_CorruptionCrystalNecklace/Necklace</texPath>
+      <!-- Collar_m 的红通道只给金属带和活动环染色，内衬、结晶缝隙和黑边保留原色。 -->
+      <texPath>Things/Item/SSC_CorruptionCrystalCollar/Collar</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>CutoutComplex</shaderType>
     </graphicData>

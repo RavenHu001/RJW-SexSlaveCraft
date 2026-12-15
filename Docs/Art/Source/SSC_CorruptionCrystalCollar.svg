@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256" stroke-linejoin="round" stroke-linecap="round">
+ <title>堕落结晶项圈 · 穿孔活动金环</title>
+ <defs>
+   <path id="hoop" fill-rule="evenodd" d="M18 103C18 66 64 39 128 39S238 66 238 103L236 131C232 155 200 167 174 170C152 173 146 185 139 193C133 200 123 200 117 193C110 185 104 173 82 170C56 167 24 155 20 131Z M31 104C43 125 73 129 91 132Q111 135 128 147Q145 135 165 132C183 129 213 125 225 104C210 87 176 76 128 76S46 87 31 104Z"/>
+   <clipPath id="silhouette"><use xlink:href="#hoop" clip-rule="evenodd"/></clipPath>
+   <g id="rift">
+     <path d="M26 128Q43 144 79 145Q96 145 109 153Q95 161 79 161C53 160 36 151 26 128" fill="#281824"/>
+     <path d="M41 141C60 152 80 146 99 154C74 155 58 155 41 141Z" fill="#883451"/>
+     <path d="M55 147Q62 150 82 150L89 152Q66 153 55 147Z" fill="#bf5c75"/>
+   </g>
+ </defs>
+ <g transform="translate(0 -5) rotate(-11 128 125)">
+   <!-- Rear leg of the suspended ring goes behind the V. -->
+   <circle cx="128" cy="204" r="18" fill="none" stroke="#0b090c" stroke-width="13.5"/>
+   <circle cx="128" cy="204" r="18" fill="none" stroke="#ae723d" stroke-width="7.5"/>
+   <path d="M114.2 192.4A18 18 0 0 0 119 219.59" fill="none" stroke="#edc072" stroke-width="6.6"/>
+   <path d="M110 203Q110 209 114 215" fill="none" stroke="#fff2c3" stroke-width="3.2"/>
+   <g clip-path="url(#silhouette)">
+   <!-- Liner and rear wall -->
+   <use xlink:href="#hoop" fill="#372731" stroke="#100e12" stroke-width="9"/>
+   <path fill="#513744" d="M27 101C28 68 71 46 128 46S228 68 229 101C207 79 169 71 128 71S49 79 27 101Z"/>
+   <path fill="#251b23" d="M27 102Q32 75 71 61L59 84L35 100Z M229 102Q224 75 185 61L197 84L221 100Z"/>
+   <path fill="#9c6d48" d="M55 84Q84 66 128 67Q170 67 201 84Q165 72 128 72T55 84Z"/>
+   <!-- Upper rim -->
+   <path d="M18 105C18 66 64 39 128 39S238 66 238 105L226 116C228 80 190 51 128 51S28 80 30 116Z" fill="#d9aa61" stroke="#24191b" stroke-width="3"/>
+   <path d="M19 102C19 66 65 40 128 40C179 40 219 58 232 83C210 57 172 46 128 46C75 46 29 67 19 102Z" fill="#ffebaf"/>
+   <path d="M46 60Q66 45 101 42L87 49Q58 55 40 68Z M171 45Q198 51 213 63L201 59Q182 51 165 49Z" fill="#fff9d9"/>
+   <path d="M18 101Q20 83 35 74Q25 100 51 119C75 133 104 125 128 147C152 125 181 133 205 119Q231 100 221 74Q236 83 238 101L236 131C232 155 200 167 174 170C154 172 144 188 135 197Q128 202 121 197C112 188 102 172 82 170C56 167 24 155 20 131Z" fill="#a77542"/>
+   <path d="M20 121C53 147 78 134 128 156C178 134 203 147 236 121C215 167 169 154 128 185C87 154 41 167 20 121" fill="#34202d"/>
+   <use xlink:href="#rift"/>
+   <use xlink:href="#rift" transform="translate(256 0) scale(-1 1)"/>
+
+   <path d="M236 127C219 153 189 155 158 161C142 164 136 170 128 178L134 202C152 174 178 172 198 166C225 155 233 141 236 127Z" fill="#daab63"/>
+   <path d="M236 128C224 150 199 155 169 160C151 162 144 167 134 176L139 181C160 159 191 170 222 150Q234 140 236 128Z" fill="#ffe4a0"/>
+   <!-- Far gold ribbon winds behind the near one. -->
+   <path d="M237 101C228 126 193 130 165 132C129 136 118 161 81 159C50 157 31 145 19 126C21 158 51 170 83 174C105 177 112 185 120 193L141 158C154 148 160 148 174 147C207 145 234 137 237 118Z" fill="#ce9651" stroke="#271719" stroke-width="3.5"/>
+   <path d="M237 103C225 127 189 131 165 133C129 137 119 162 81 160Q37 155 21 131C34 158 79 170 105 162C130 155 143 141 166 140C196 137 227 136 237 103Z" fill="#f7d791"/>
+   <path d="M35 147Q54 158 80 160L69 164Q45 157 35 147Z M190 130Q218 126 228 115Q223 126 198 134Z" fill="#ffefbb"/>
+   <!-- Continuous fold from the upper left edge down over the ring. -->
+   <path d="M19 100C29 125 60 128 91 132C122 136 124 157 151 160C179 163 220 155 236 127C220 159 178 161 158 172C144 180 143 199 133 201Q119 205 113 194C109 186 115 177 108 165C96 150 86 148 69 146C43 143 23 135 19 119Z" fill="#e0af60" stroke="#261518" stroke-width="3.3"/>
+   <path d="M20 109C32 133 60 133 88 139C117 144 121 159 146 165Q163 166 179 160Q149 170 138 182Q130 178 114 161C101 146 88 143 71 142Q31 141 20 117Z" fill="#f6ce80"/>
+   <path d="M20 106Q31 127 91 133C121 136 128 163 165 161Q211 159 231 135C210 165 155 176 128 158Q104 142 87 141C60 137 30 137 20 106Z" fill="#ffebac"/>
+   <path d="M55 129L89 133L79 140Q61 137 47 134Z" fill="#fff7d9"/>
+   <path d="M22 119Q36 138 77 141C112 144 120 165 122 184L123 197L114 190Q115 152 70 145Q28 140 22 119Z" fill="#a66d3b"/>
+   <path d="M100 145C120 155 121 171 128 185Q130 193 140 187Q136 195 127 194C118 189 124 160 100 145Z" fill="#ffeaac"/>
+   <path d="M107 150Q126 162 126 181L122 174Q119 159 107 150Z" fill="#fff8d6"/>
+   <ellipse cx="129" cy="185" rx="9.5" ry="7.7" fill="#9d602e"/>
+   <ellipse cx="129" cy="186.2" rx="8.7" ry="6.8" fill="#180f12"/>
+   </g>
+   <use xlink:href="#hoop" fill="none" stroke="#0b090c" stroke-width="6.5"/>
+   <!-- Right side exits the eyelet and crosses the front lip. -->
+   <path d="M129 186.03A18 18 0 0 1 146 204" fill="none" stroke="#0b090c" stroke-width="12.4"/>
+   <path d="M129 186.03A18 18 0 0 1 128 222" fill="none" stroke="#ae723d" stroke-width="7.5"/>
+   <path d="M132 186.25A18 18 0 0 1 142 215.3" fill="none" stroke="#f3c574" stroke-width="6.6"/>
+   <path d="M136 187.9Q143 191 145 198" stroke="#fff1bb" stroke-width="3.6" fill="none"/>
+   <path d="M141 217Q137 221 129 222" stroke="#ffd990" stroke-width="3.2" fill="none"/>
+ </g>
+</svg>

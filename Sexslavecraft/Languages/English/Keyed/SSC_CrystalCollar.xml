@@ -3,17 +3,17 @@
   <SSC_Collar_Control>Collar controls</SSC_Collar_Control>
   <SSC_Collar_ControlTip>Adjust the depravity crystal collar worn by {0}.</SSC_Collar_ControlTip>
   <SSC_Collar_Hypnosis_Label>Active hypnosis</SSC_Collar_Hypnosis_Label>
-  <SSC_Collar_Hypnosis_Tip>When on, hypnosis stops fading and its severity increases by 10 percentage points per in-game hour. When off, the collar stops inducing hypnosis and halves its natural decay rate.</SSC_Collar_Hypnosis_Tip>
-  <SSC_Collar_HypnosisInactive>The current wearer is immune to hypnosis.</SSC_Collar_HypnosisInactive>
+  <SSC_Collar_Hypnosis_Tip>When on, the collar maintains hypnosis and increases its severity by 10 percentage points per hour. When off, hypnosis fades at half the normal rate.</SSC_Collar_Hypnosis_Tip>
+  <SSC_Collar_HypnosisInactive>The wearer is immune to hypnosis.</SSC_Collar_HypnosisInactive>
   <SSC_Collar_Maintenance_Label>Maintain corruption</SSC_Collar_Maintenance_Label>
-  <SSC_Collar_Maintenance_Tip>When on, corruption stops decaying naturally. When off, it decays at half the usual rate. Direct gains and losses still apply.</SSC_Collar_Maintenance_Tip>
+  <SSC_Collar_Maintenance_Tip>When on, the collar stops natural corruption decay. When off, it halves the decay rate.</SSC_Collar_Maintenance_Tip>
   <SSC_Collar_AllowBreakdown_Label>Allow slave breakdowns</SSC_Collar_AllowBreakdown_Label>
-  <SSC_Collar_AllowBreakdown_Tip>When off, the collar prevents new slave breakdowns. A breakdown already in progress runs its course.</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_AllowBreakdown_Tip>Allow the wearer to have slave breakdowns. Turning this off won't end a breakdown already in progress.</SSC_Collar_AllowBreakdown_Tip>
   <SSC_Collar_Inject>Inject PNA</SSC_Collar_Inject>
-  <SSC_Collar_InjectTip>Raise the PNA load of {0} to 100%. The collar recharges only while worn.\n\nCharges remaining: {1}</SSC_Collar_InjectTip>
+  <SSC_Collar_InjectTip>Inject {0} with concentrated PNA to immediately raise their PNA load to 100%.\n\nWhile worn, the collar restores one charge every 8 hours, up to 3 charges.\n\nCharges remaining: {1}</SSC_Collar_InjectTip>
   <SSC_Collar_NextCharge>Next charge in {0}.</SSC_Collar_NextCharge>
-  <SSC_Collar_Empty>The collar is out of PNA charges.</SSC_Collar_Empty>
+  <SSC_Collar_Empty>No PNA charges left.</SSC_Collar_Empty>
   <SSC_Collar_FullLoad>The wearer's PNA load is already at 100%.</SSC_Collar_FullLoad>
   <SSC_Collar_Immune>Masters are immune to PNA.</SSC_Collar_Immune>
-  <SSC_Collar_InvalidTarget>The wearer cannot receive a PNA injection right now.</SSC_Collar_InvalidTarget>
+  <SSC_Collar_InvalidTarget>The wearer cannot receive an injection.</SSC_Collar_InvalidTarget>
 </LanguageData>

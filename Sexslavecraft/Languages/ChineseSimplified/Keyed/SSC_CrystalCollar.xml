@@ -3,17 +3,17 @@
   <SSC_Collar_Control>项圈控制</SSC_Collar_Control>
   <SSC_Collar_ControlTip>调整{0}佩戴的堕落结晶项圈。</SSC_Collar_ControlTip>
   <SSC_Collar_Hypnosis_Label>主动催眠</SSC_Collar_Hypnosis_Label>
-  <SSC_Collar_Hypnosis_Tip>开启时停止催眠自然衰减，每游戏小时增加 10 个百分点的催眠严重度。关闭时停止施加催眠，催眠自然衰减速度减半。</SSC_Collar_Hypnosis_Tip>
-  <SSC_Collar_HypnosisInactive>当前佩戴者不会受到催眠影响。</SSC_Collar_HypnosisInactive>
+  <SSC_Collar_Hypnosis_Tip>开启时维持催眠，并使催眠严重度每小时增加 10%。关闭时催眠自然衰减速度减半。</SSC_Collar_Hypnosis_Tip>
+  <SSC_Collar_HypnosisInactive>佩戴者免疫催眠。</SSC_Collar_HypnosisInactive>
   <SSC_Collar_Maintenance_Label>恶堕维持</SSC_Collar_Maintenance_Label>
-  <SSC_Collar_Maintenance_Tip>开启时停止恶堕率自然衰减，关闭时自然衰减速度减半。其他直接增减照常生效。</SSC_Collar_Maintenance_Tip>
+  <SSC_Collar_Maintenance_Tip>开启时阻止恶堕率自然下降，关闭时下降速度减半。</SSC_Collar_Maintenance_Tip>
   <SSC_Collar_AllowBreakdown_Label>允许奴性爆发</SSC_Collar_AllowBreakdown_Label>
-  <SSC_Collar_AllowBreakdown_Tip>关闭时阻止新的奴性爆发，已经开始的发作会照常结束。</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_AllowBreakdown_Tip>允许佩戴者发生奴性爆发。关闭后不会中止已经发生的奴性爆发。</SSC_Collar_AllowBreakdown_Tip>
   <SSC_Collar_Inject>注入 PNA</SSC_Collar_Inject>
-  <SSC_Collar_InjectTip>将{0}的 PNA 负荷补至 100%。仅在佩戴时自动恢复储备。\n\n剩余次数：{1}</SSC_Collar_InjectTip>
-  <SSC_Collar_NextCharge>下次恢复还需 {0}。</SSC_Collar_NextCharge>
-  <SSC_Collar_Empty>项圈的 PNA 储备已用尽。</SSC_Collar_Empty>
+  <SSC_Collar_InjectTip>向{0}体内注入浓缩 PNA，立即将其 PNA 负荷提升至 100%。\n\n项圈在佩戴期间每 8 小时恢复一次注入次数，最多储备 3 次。\n\n剩余次数：{1}</SSC_Collar_InjectTip>
+  <SSC_Collar_NextCharge>距下次恢复还有 {0}。</SSC_Collar_NextCharge>
+  <SSC_Collar_Empty>PNA 储备已耗尽。</SSC_Collar_Empty>
   <SSC_Collar_FullLoad>佩戴者的 PNA 负荷已满。</SSC_Collar_FullLoad>
-  <SSC_Collar_Immune>主人对 PNA 免疫。</SSC_Collar_Immune>
-  <SSC_Collar_InvalidTarget>佩戴者当前无法接受 PNA 注入。</SSC_Collar_InvalidTarget>
+  <SSC_Collar_Immune>主人免疫 PNA。</SSC_Collar_Immune>
+  <SSC_Collar_InvalidTarget>佩戴者无法接受注入。</SSC_Collar_InvalidTarget>
 </LanguageData>

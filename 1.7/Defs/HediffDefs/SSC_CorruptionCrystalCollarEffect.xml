@@ -3,7 +3,7 @@
   <HediffDef>
     <defName>SSC_Hediff_CorruptionCrystalCollar</defName>
     <label>embrace of depravity</label>
-    <description>Each pulse of warmth from the crystals around the neck brings a wave of pleasure and a deepening sense of calm.</description>
+    <description>The collar exerts a constant influence on the wearer's mind, soothing restlessness and weaving obedience and pleasure together.</description>
     <hediffClass>SexSlaveCraft.Hediff_SSCApparelEffect</hediffClass>
     <initialSeverity>1</initialSeverity>
     <maxSeverity>1</maxSeverity>
@@ -37,7 +37,7 @@
     <stages>
       <li>
         <label>embrace of depravity</label>
-        <description>It fits so snugly around my neck… I never knew that could feel so good.</description>
+        <description>I think… Mmm, all I have to do is obey. I don't have to think about anything. It feels so good…</description>
         <baseMoodEffect>4</baseMoodEffect>
       </li>
     </stages>
