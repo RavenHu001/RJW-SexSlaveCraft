@@ -6,4 +6,6 @@
   <SSC_RES_CorruptionCrystalActivation.description>透過供能主動發揮結晶的作用，用於製作能在運作時施加影響的設備。</SSC_RES_CorruptionCrystalActivation.description>
   <SSC_RES_CorruptionCrystalPrecisionControl.label>墮落結晶定向調控</SSC_RES_CorruptionCrystalPrecisionControl.label>
   <SSC_RES_CorruptionCrystalPrecisionControl.description>將墮落結晶與紫色奈米催情液結合使用，精確控制兩者對人體的影響，使定向改造心智與肉體成為可能。</SSC_RES_CorruptionCrystalPrecisionControl.description>
+  <SSC_RES_CorruptionCrystalPrecisionIntegration.label>墮落結晶精密整合</SSC_RES_CorruptionCrystalPrecisionIntegration.label>
+  <SSC_RES_CorruptionCrystalPrecisionIntegration.description>將墮落結晶和調控零件整合到可獨立使用的精密裝置和裝備中。</SSC_RES_CorruptionCrystalPrecisionIntegration.description>
 </LanguageData>

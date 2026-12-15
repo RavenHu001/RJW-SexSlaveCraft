@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- ApparelBase 已提供品质组件。物品美观 Beauty 受材质与品质修正，
+       佩戴者魅力 PawnBeauty 由下方装备偏移单独提供。 -->
+  <ThingDef ParentName="ApparelBase">
+    <defName>SSC_CorruptionCrystalCollar</defName>
+    <label>depravity crystal collar</label>
+    <description>A finely crafted metal collar set with two depravity crystals. A faint warmth pulses against the throat in time with the wearer's heartbeat.</description>
+    <techLevel>Ultra</techLevel>
+    <graphicData>
+      <!-- 暂借项链物品图和材质遮罩，后续替换为项圈专图。 -->
+      <texPath>Things/Item/SSC_CorruptionCrystalNecklace/Necklace</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+    </graphicData>
+    <thingCategories>
+      <li>Headgear</li>
+    </thingCategories>
+    <statBases>
+      <Beauty>10</Beauty>
+      <MaxHitPoints>150</MaxHitPoints>
+      <Mass>0.5</Mass>
+      <EquipDelay>3</EquipDelay>
+      <WorkToMake>15000</WorkToMake>
+    </statBases>
+    <!-- 原版自动配方把可选金属放在首个原料栏，以它决定成品材质和遮罩颜色。
+         costStuffCount 按体积计，5 份外壳需要 5 钢或 50 黄金。costList 为额外固定耗材，
+         选塑钢外壳时还要加上内部结构的 15 份，共消耗 20 份塑钢。 -->
+    <stuffCategories>
+      <li>Metallic</li>
+    </stuffCategories>
+    <costStuffCount>5</costStuffCount>
+    <defaultStuff>Steel</defaultStuff>
+    <costList>
+      <SSC_CorruptionCrystal>2</SSC_CorruptionCrystal>
+      <Plasteel>15</Plasteel>
+      <ComponentSpacer>2</ComponentSpacer>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <!-- 精密装配台由锻造工作派单，最低技能与成品品质均取手工。 -->
+      <workSkill>Crafting</workSkill>
+      <requiredGiverWorkType>Smithing</requiredGiverWorkType>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <!-- 采用支持 Metallic 的半成品，订单中断后仍保留已选的外壳材质。 -->
+      <unfinishedThingDef>UnfinishedApparel</unfinishedThingDef>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+      <!-- 新订单只默认勾选钢制外壳，玩家可另选金属。固定原料由原版单独匹配，
+           此处勾选 Plasteel 会同时允许用它制作外壳。 -->
+      <defaultIngredientFilter>
+        <thingDefs>
+          <li>Steel</li>
+        </thingDefs>
+      </defaultIngredientFilter>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+      <researchPrerequisite>SSC_RES_CorruptionCrystalPrecisionIntegration</researchPrerequisite>
+    </recipeMaker>
+    <apparel>
+      <!-- Neck + Overhead 保留与项链、奴隶项圈的原版互斥关系。省略 wornGraphicPath，
+           穿戴时不绘制项圈，也不隐藏头发等图层。HAR 白名单只补种族许可。 -->
+      <bodyPartGroups>
+        <li>Neck</li>
+      </bodyPartGroups>
+      <layers>
+        <li>Overhead</li>
+      </layers>
+      <renderSkipFlags>
+        <li>None</li>
+      </renderSkipFlags>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <equippedStatOffsets>
+      <PawnBeauty>2</PawnBeauty>
+      <MentalBreakThreshold>-0.10</MentalBreakThreshold>
+      <!-- 仅压制属性依赖 Ideology。无该 DLC 时仍保留其余偏移、穿戴状态和心情。 -->
+      <SlaveSuppressionOffset MayRequire="Ludeon.RimWorld.Ideology">0.20</SlaveSuppressionOffset>
+    </equippedStatOffsets>
+    <comps>
+      <li Class="SexSlaveCraft.CompProperties_SSCApparelHediff">
+        <hediff>SSC_Hediff_CorruptionCrystalCollar</hediff>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

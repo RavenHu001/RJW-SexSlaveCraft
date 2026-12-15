@@ -46,4 +46,24 @@
       <li>MultiAnalyzer</li>
     </requiredResearchFacilities>
   </ResearchProjectDef>
+  <!-- 精密集成从结晶加工另起一支。直接依赖原版高级精密装配，保证可自产高级零部件。
+       上方的定向调控随 Biotech 加载，不能作为此处前置；无 DLC 时也要保留本研究和项圈订单。 -->
+  <ResearchProjectDef>
+    <defName>SSC_RES_CorruptionCrystalPrecisionIntegration</defName>
+    <label>precision integration of depravity crystals</label>
+    <description>Integrate depravity crystals and their control components into self-contained devices and equipment.</description>
+    <techLevel>Ultra</techLevel>
+    <baseCost>3500</baseCost>
+    <tab>SSC_ResearchTabDef</tab>
+    <researchViewX>3</researchViewX>
+    <researchViewY>7.5</researchViewY>
+    <prerequisites>
+      <li>SSC_RES_CorruptionCrystalProcessing</li>
+      <li>AdvancedFabrication</li>
+    </prerequisites>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+  </ResearchProjectDef>
 </Defs>
