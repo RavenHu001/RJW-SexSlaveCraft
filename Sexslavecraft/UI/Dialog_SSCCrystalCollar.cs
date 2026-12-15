@@ -11,13 +11,15 @@ namespace SexSlaveCraft
         private readonly SSCAbilityToggleContext opened;
         private SSCAbilityToggleView pressed;
 
-        // 标题、两行开关及底部原版关闭按钮。后续开放第 3 行时需再留出一行的高度。
-        public override Vector2 InitialSize => new Vector2(380f, 208f);
+        // 标题、三行开关及底部原版关闭按钮。
+        public override Vector2 InitialSize => new Vector2(380f, 248f);
 
         private Dialog_SSCCrystalCollar(Pawn pawn, SSCAbilityToggleContext context)
         {
             wearer = pawn;
             opened = context;
+            // 游戏继续运行，穿脱与控制权可能在两次绘制之间变化。保留玩家原有的暂停或倍速选择。
+            forcePause = false;
             optionalTitle = "SSC_Collar_Control".Translate();
             doCloseX = doCloseButton = true;
             closeOnClickedOutside = true;

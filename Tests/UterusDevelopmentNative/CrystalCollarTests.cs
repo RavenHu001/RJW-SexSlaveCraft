@@ -6,6 +6,13 @@ using Verse;
 
 internal static partial class Program
 {
+    private static void SetCollarToggle(Pawn pawn, string id, bool enabled)
+    {
+        var view = SSCAbilityToggleUtility.GetView(pawn, id);
+        Require(view.Visible && view.CanChange);
+        Require(SSCAbilityToggleUtility.TrySet(pawn, id, enabled, view.Context, out string reason), reason);
+    }
+
     // 载入正式的装备组件和穿戴 Hediff，复用现有穿脱容器与读档夹具。
     // 这里只调用原生开关与健康回调，指令图标、窗口排版和鼠标交互留给游戏内验收。
     private static void CrystalCollarTests(string repo, Harmony harmony, HediffDef decoration, HediffDef lamp)
@@ -20,13 +27,6 @@ internal static partial class Program
         var props = DirectXmlToObject.ObjectFromXml<List<CompProperties>>(xml.DocumentElement["ThingDef"]["comps"], false);
         DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
         Require(errors.Count == 0, string.Join('\n', errors));
-
-        static void Set(Pawn p, string id, bool enabled)
-        {
-            var view = SSCAbilityToggleUtility.GetView(p, id);
-            Require(view.Visible && view.CanChange);
-            Require(SSCAbilityToggleUtility.TrySet(p, id, enabled, view.Context, out string reason), reason);
-        }
 
         Check("collar switches gate initial and combined doses on a prisoner without changing the wearing mood", () =>
             WithApparelEnvironment(harmony, () =>
@@ -43,7 +43,7 @@ internal static partial class Program
                 TickMeditationHediffs(pawn);
                 Require(SSCCorruptionGelEffectUtility.Find(pawn) == null);
 
-                Set(pawn, hypnosis, true);
+                SetCollarToggle(pawn, hypnosis, true);
                 Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
                 var factors = props.OfType<CompProperties_SSCCrystalCollar>().Single();
                 var rows = factors.SpecialDisplayStats(StatRequest.For(collar)).ToList();
@@ -64,7 +64,7 @@ internal static partial class Program
                 Near(.024f, need.CurLevel);
 
                 // 已有催眠会遍历全部来源；关闭时不能只拦截项圈自身的更新。
-                Set(pawn, hypnosis, false);
+                SetCollarToggle(pawn, hypnosis, false);
                 TickMeditationHediffs(pawn, batchesLater: 21);
                 Near(.304f + .0144f - .5f / 300f, active.Severity);
                 var moods = new List<Thought>();
@@ -104,12 +104,14 @@ internal static partial class Program
                     Require(holder.TryAdd(collar, false));
                     Require(GelComp(pawn).IsProducing);
                     Near(0f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
-                    Set(pawn, maintenance, false);
-                    Set(pawn, hypnosis, true);
+                    SetCollarToggle(pawn, maintenance, false);
+                    SetCollarToggle(pawn, hypnosis, true);
+                    SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
                     Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
                     var restored = RoundTripApparel(pawn, effect);
                     Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(restored));
                     Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(restored));
+                    Require(SSCAbilityToggleUtility.GetEnabled(restored, CompSSCCrystalCollar.Breakdown));
 
                     var previous = SSCAbilityToggleUtility.GetView(pawn, hypnosis).Context;
                     holder.Remove(collar);
@@ -124,6 +126,7 @@ internal static partial class Program
                     var next = HypnosisTestPrisoner();
                     next.apparel = new Pawn_ApparelTracker(next);
                     Require(next.apparel.GetDirectlyHeldThings().TryAdd(collar, false));
+                    Require(SSCAbilityToggleUtility.GetEnabled(next, CompSSCCrystalCollar.Breakdown));
                     Near(.5f, SSCNaturalDecayStats.CorruptionFactorFor(next));
                     Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(next));
                     AttachToggleTraining(next).pawnIdentity = PawnIdentity.Master;

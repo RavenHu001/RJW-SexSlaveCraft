@@ -62,6 +62,7 @@ internal static partial class Program
         }
     }
     private static Pawn skipBreakdownEffectFor;
+    private static Action beforeBreakdownEffectAdd;
     private static Action beforeBreakdownCooldownAdd;
     private static Pawn interruptBeforeBreakdownStart;
     private static int invitedUseDispatches;
@@ -108,6 +109,10 @@ internal static partial class Program
             game.questManager = new QuestManager();
             breakdownMap = new Map();
             breakdownMap.mapPawns = new MapPawns(breakdownMap);
+            // 原版 ThingOwner 在穿戴前清理指向物品的指令。宿主未加载地图指令 Def，只提供该物品索引。
+            breakdownMap.designationManager = Bare<DesignationManager>();
+            AccessTools.Field(typeof(DesignationManager), "thingDesignations")
+                .SetValue(breakdownMap.designationManager, new Dictionary<Thing, List<Designation>>());
             breakdownMap.gatherSpotLister = new GatherSpotLister();
             JobDefOf.Wait ??= new JobDef { defName = "Wait", driverClass = typeof(JobDriver_Wait) };
             // 精神状态调用更新入口，独立宿主将网格更新隔离在下方边界。
@@ -218,6 +223,8 @@ internal static partial class Program
             void Prefix(MethodBase method, string name) => boundary.Patch(method, prefix: new HarmonyMethod(typeof(Program), name));
             Prefix(AccessTools.Method(typeof(AttackTargetsCache), nameof(AttackTargetsCache.UpdateTarget)), nameof(Skip));
             Prefix(AccessTools.Method(typeof(MapPawns), "DoListChangedNotifications"), nameof(Skip));
+            // 仅跳过服装绘制刷新，保留真实容器的穿脱通知和项圈回调。
+            Prefix(AccessTools.Method(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.Notify_ApparelChanged)), nameof(Skip));
             Prefix(AccessTools.Method(typeof(Pawn), nameof(Pawn.ClearReservationsForJob)), nameof(BreakdownReservationBoundary));
             Prefix(AccessTools.Method(typeof(GridsUtility), nameof(GridsUtility.Fogged), new[] { typeof(IntVec3), typeof(Map) }),
                 nameof(BreakdownInvitationFogBoundary));
@@ -275,6 +282,7 @@ internal static partial class Program
                     breakdownRolls = 0;
                     tickDuringImprintLetter = false;
                     skipBreakdownEffectFor = null;
+                    beforeBreakdownEffectAdd = null;
                     beforeBreakdownCooldownAdd = null;
                     interruptBeforeBreakdownStart = null;
                     invitedUseDispatches = 0;
@@ -2196,6 +2204,95 @@ internal static partial class Program
                 Require(pawn.MentalState is MentalState_SSCSlaveBreakdown);
             });
 
+            Case("collar blocks new breakdowns and risk but preserves imprint, active episode and cooldown", () =>
+            {
+                var (pawn, need) = BreakdownPawn();
+                pawn.apparel ??= new Pawn_ApparelTracker(pawn);
+                var collar = DecayTestApparel(new CompProperties_SSCCrystalCollar());
+                Require(pawn.apparel.GetDirectlyHeldThings().TryAdd(collar, false));
+                Mark(pawn, SSCImprintUtility.InitialDefName);
+                need.SetCorruption(.97f);
+                breakdownRollSucceeds = true;
+                need.NeedInterval();
+                Equal(0, breakdownRolls);
+                Require(!SSCSlaveBreakdown.IsEligiblePawn(pawn) && !SSCSlaveBreakdown.IsAtRisk(pawn));
+
+                // 禁止时照常完成满值印记分化，不产生发作待办或消费满值触发记录。
+                need.SetCorruption(1f);
+                Require(breakdownLetters.SequenceEqual(new[] { (pawn, "imprint", SSCImprintKind.Slave, false) }));
+                Require(!runtime.HasFullRequest(pawn) && !SSCSlaveBreakdown.IsAtRisk(pawn));
+                SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
+                runtime.GameComponentTick();
+                Require(pawn.MentalState == null && SSCSlaveBreakdown.IsAtRisk(pawn));
+                need.NeedInterval();
+                var episode = pawn.MentalState as MentalState_SSCSlaveBreakdown;
+                var training = pawn.TryGetComp<CompSexSlaveTraining>();
+                Require(episode != null && !training.SlaveBreakdownFullTriggerUsed);
+
+                // 发作开始后关闭，仍按原时限结束并留下正常冷却。
+                SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, false);
+                SetBreakdownTick(15999);
+                pawn.mindState.mentalStateHandler.MentalStateHandlerTickInterval(1);
+                Require(pawn.MentalState == episode);
+                SetBreakdownTick(16000);
+                pawn.mindState.mentalStateHandler.MentalStateHandlerTickInterval(1);
+                Require(pawn.MentalState == null);
+                Equal(60000, training.SlaveBreakdownCooldownRemainingTicks);
+                SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
+                Require(!SSCSlaveBreakdown.IsAtRisk(pawn));
+            });
+
+            Case("collar revokes only the wearer's queued and in-flight crossings even within one tick", () =>
+            {
+                var (pawn, need) = BreakdownPawn();
+                var (other, otherNeed) = BreakdownPawn();
+                pawn.apparel ??= new Pawn_ApparelTracker(pawn);
+                var holder = pawn.apparel.GetDirectlyHeldThings();
+                var collar = DecayTestApparel(new CompProperties_SSCCrystalCollar());
+                need.SetCorruption(1f);
+                otherNeed.SetCorruption(1f);
+                Require(runtime.HasFullRequest(pawn) && runtime.HasFullRequest(other));
+                Require(holder.TryAdd(collar, false));
+                holder.Remove(collar);
+                Require(!runtime.HasFullRequest(pawn) && SSCSlaveBreakdown.IsAtRisk(pawn));
+
+                // 在需求写入与排队之间快速关闭再允许。旧请求的授权不能随开关一同恢复。
+                Require(holder.TryAdd(collar, false));
+                SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
+                need.SetCorruption(.97f);
+                var captured = runtime.CaptureFullCrossing(pawn, need);
+                Require(captured != null);
+                SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, false);
+                SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
+                need.CurLevel = 1f;
+                runtime.QueueFullCrossing(captured);
+                runtime.GameComponentTick();
+                Require(pawn.MentalState == null && other.MentalState is MentalState_SSCSlaveBreakdown);
+            });
+
+            Case("collar revocation during startup rolls back the temporary identity and effect without a cooldown", () =>
+            {
+                var (pawn, need) = BreakdownPawn();
+                pawn.apparel ??= new Pawn_ApparelTracker(pawn);
+                Require(pawn.apparel.GetDirectlyHeldThings().TryAdd(DecayTestApparel(new CompProperties_SSCCrystalCollar()), false));
+                SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
+                // 此时原版已经写入精神状态，SSC 尚未确认本次发作。模拟健康回调中关闭又恢复许可。
+                beforeBreakdownEffectAdd = () =>
+                {
+                    beforeBreakdownEffectAdd = null;
+                    SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, false);
+                    SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
+                };
+                need.SetCorruption(1f);
+                runtime.GameComponentTick();
+                Require(beforeBreakdownEffectAdd == null);
+                Require(pawn.MentalState == null && !pawn.health.hediffSet.HasHediff(breakdownEffect));
+                Equal(PawnIdentity.Unset, SSCIdentityUtility.GetIdentity(pawn));
+                var comp = pawn.TryGetComp<CompSexSlaveTraining>();
+                Equal(0, comp.SlaveBreakdownCooldownRemainingTicks);
+                Require(!comp.SlaveBreakdownFullTriggerUsed && breakdownLetters.Count == 0);
+            });
+
             Case("switch clears pending triggers even during pause and lets an active episode keep its timeout", () =>
             {
                 var (pawn, need) = BreakdownPawn();
@@ -2516,6 +2613,7 @@ internal static partial class Program
 
     private static bool BreakdownHediffAddBoundary(Hediff __0)
     {
+        if (__0 is Hediff_SSCSlaveBreakdown) beforeBreakdownEffectAdd?.Invoke();
         if (__0 is Hediff_SSCSlaveBreakdownCooldown) beforeBreakdownCooldownAdd?.Invoke();
         return skipBreakdownEffectFor == null || __0 is not Hediff_SSCSlaveBreakdown || __0.pawn != skipBreakdownEffectFor;
     }

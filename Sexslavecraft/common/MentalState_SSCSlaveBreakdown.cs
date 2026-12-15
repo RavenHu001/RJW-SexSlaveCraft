@@ -49,9 +49,11 @@ namespace SexSlaveCraft
         /// <summary>原版已安装状态。身份和健康效果就绪后，才由 SSC 确认本次启动。</summary>
         public override void PostStart(string reason)
         {
-            // 原版安装精神状态后还会运行通知。再次核对资格与原绑定，避免将启动转交给回调建立的新关系。
-            if (!SSCSlaveBreakdown.IsEligiblePawn(pawn) ||
-                SSCSlaveBreakdownGameComponent.Current?.MatchesStartingBinding(pawn) == false)
+            // 原版安装状态后还会发通知。保留进入 PostStart 时的许可版本，覆盖后续身份与健康回调。
+            CaptureCarrier();
+            int requestVersion = training?.SlaveBreakdownRequestVersion ?? 0;
+            if (training == null || !SSCSlaveBreakdown.IsEligiblePawn(pawn) ||
+                SSCSlaveBreakdownGameComponent.Current?.MatchesStartingContext(pawn, requestVersion) == false)
             {
                 EndCurrentState();
                 return;
@@ -63,7 +65,7 @@ namespace SexSlaveCraft
             startingOwnerless = boundEpisode ? null : Hediff_SSCOwnerlessSlave.Find(pawn);
             hadOwnerlessRecord = startingOwnerless != null;
             startingOwnerlessStage = TrainingOutcomeUtility.GetSexSlaveProgressStage(startingOwnerless).Stage;
-            if (!TryInitialize())
+            if (!TryInitialize(requestVersion))
             {
                 EndCurrentState();
                 return;
@@ -226,23 +228,25 @@ namespace SexSlaveCraft
                 ? PawnIdentity.Unset : current;
         }
 
-        private bool TryInitialize()
+        private bool TryInitialize(int requestVersion)
         {
-            CaptureCarrier();
+            // 临时身份和 Hediff 尚未全部就绪时，项圈仍能撤销本次启动。失败交由原结束流程
+            // 清理临时身份及效果。initialized 一旦置位，正常续行只再检查原载体和绑定。
+            bool CanInitialize() => CanInitializeOrContinue() && training.SlaveBreakdownRequestVersion == requestVersion;
             try
             {
                 HediffDef def = DefDatabase<HediffDef>.GetNamedSilentFail(Hediff_SSCSlaveBreakdown.DefName);
-                if (!CanInitializeOrContinue() || def?.hediffClass != typeof(Hediff_SSCSlaveBreakdown)) return false;
+                if (!CanInitialize() || def?.hediffClass != typeof(Hediff_SSCSlaveBreakdown)) return false;
                 // 只认领本次真正写入的身份。先前的正式身份以及满值分化写入均由其原来源持有。
                 if (training.pawnIdentity == PawnIdentity.Unset && !SSCIdentityUtility.TrySetBreakdownIdentity(pawn,
-                    () => CanInitializeOrContinue(), () => temporaryIdentity = true)) return false;
-                if (!CanInitializeOrContinue() || !SSCIdentityUtility.IsSexSlave(pawn)) return false;
+                    CanInitialize, () => temporaryIdentity = true)) return false;
+                if (!CanInitialize() || !SSCIdentityUtility.IsSexSlave(pawn)) return false;
 
                 effect = (Hediff_SSCSlaveBreakdown)HediffMaker.MakeHediff(def, pawn);
                 if (RemainingTicks <= 0) return false;
                 // 先保存实例引用，再交给原版健康系统。添加过程可因状态或健康回调重入而中止。
                 health.AddHediff(effect);
-                if (!CanInitializeOrContinue() || !SSCIdentityUtility.IsSexSlave(pawn) || !HasEffect()) return false;
+                if (!CanInitialize() || !SSCIdentityUtility.IsSexSlave(pawn) || !HasEffect()) return false;
                 // AddHediff 已刷新健康缓存，属性读取会查询 CurStage。确认启动后即可生效。
                 initialized = true;
                 return true;

@@ -12,11 +12,11 @@ namespace SexSlaveCraft
         internal static SSCAbilityToggleDefinition Define(string id, int order, bool initial = false) =>
             new SSCAbilityToggleDefinition(id, SSCAbilityToggleGroup.Collar, PawnIdentity.Unset,
                 id + "_Label", id + "_Tip", defaultEnabled: initial, backend: Instance, order: order,
-                visibleRule: pawn => Implemented(id) && CompSSCCrystalCollar.WornBy(pawn) != null);
+                visibleRule: pawn => Supports(id) && CompSSCCrystalCollar.WornBy(pawn) != null);
 
-        // 奴性爆发的原有规则在第 3 阶段接线。预留其保存字段和 ID，期间不开放编辑。
-        private static bool Implemented(string id) =>
-            id == CompSSCCrystalCollar.Hypnosis || id == CompSSCCrystalCollar.Maintenance;
+        // 这里只验证设备支持的控制项。允许发作是一项许可，佩戴者当下不满足发作条件时也能预设。
+        private static bool Supports(string id) =>
+            id is CompSSCCrystalCollar.Hypnosis or CompSSCCrystalCollar.Maintenance or CompSSCCrystalCollar.Breakdown;
 
         // 指令由玩家遥控，不依赖征召、清醒、行动能力或角色当前能否接取任务。
         internal static bool CanControl(Pawn pawn) =>
@@ -35,7 +35,7 @@ namespace SexSlaveCraft
 
         public override string ActivationFailure(Pawn pawn, SSCAbilityToggleDefinition definition)
         {
-            if (!Implemented(definition.Id) || CompSSCCrystalCollar.WornBy(pawn) == null)
+            if (!Supports(definition.Id) || CompSSCCrystalCollar.WornBy(pawn) == null)
                 return SSCAbilityToggleUtility.Reason("Unavailable");
             // 免疫仅阻止当前角色接受主动剂量。转交时新佩戴者继续沿用这件项圈的选择。
             if (definition.Id == CompSSCCrystalCollar.Hypnosis && !SSCCorruptionGelEffectUtility.CanReceive(pawn))
@@ -46,7 +46,7 @@ namespace SexSlaveCraft
         // 查询和提交共用相同的授权条件。阵营或监管关系可能在操作期间改变，
         // 此时佩戴凭据与人格都还有效，仍须拒绝先前的控制请求。
         private static CompSSCCrystalCollar EditableCollar(Pawn pawn, SSCAbilityToggleDefinition definition) =>
-            Implemented(definition.Id) && CanControl(pawn) ? CompSSCCrystalCollar.WornBy(pawn) : null;
+            Supports(definition.Id) && CanControl(pawn) ? CompSSCCrystalCollar.WornBy(pawn) : null;
 
         public override string ChangeFailure(Pawn pawn, SSCAbilityToggleDefinition definition, bool enabled) =>
             EditableCollar(pawn, definition) != null ? null : SSCAbilityToggleUtility.Reason("Unavailable");

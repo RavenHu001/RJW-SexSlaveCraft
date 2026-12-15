@@ -37,10 +37,27 @@ namespace SexSlaveCraft
         private bool allowBreakdown;
         internal bool ActiveHypnosis => activeHypnosis;
         internal bool MaintainCorruption => maintainCorruption;
+        internal bool AllowBreakdown => allowBreakdown;
 
         // 同一个人摘下再戴回同一件项圈也要让旧指令失效。凭据仅在运行时有效，不进存档。
         internal object WearToken { get; private set; } = new object();
         public override void Notify_Unequipped(Pawn pawn) => WearToken = new object();
+
+        /// <summary>穿戴和关闭许可共用同一撤销入口，只影响还未确认启动的请求。</summary>
+        private void ApplyBreakdownRestriction(Pawn wearer)
+        {
+            // 角色可能已有一份等候苏醒的满值请求。即时撤销使同一 tick 的摘戴、切换也能生效。
+            // 许可随项圈实物保存，待办归佩戴者。只处理此刻实际佩戴者，不能把待办带到下一人身上。
+            if (!allowBreakdown)
+                wearer?.TryGetComp<CompSexSlaveTraining>()?.CancelPendingSlaveBreakdown();
+        }
+
+        public override void Notify_Equipped(Pawn pawn)
+        {
+            // 先运行的穿戴组件可能在健康通知中再次移走装备，不能继续处理旧的穿戴事件。
+            if (parent is Apparel apparel && apparel.Wearer == pawn)
+                ApplyBreakdownRestriction(pawn);
+        }
 
         public override void PostExposeData()
         {
@@ -67,7 +84,12 @@ namespace SexSlaveCraft
             {
                 case Hypnosis: activeHypnosis = enabled; break;
                 case Maintenance: maintainCorruption = enabled; break;
-                case Breakdown: allowBreakdown = enabled; break;
+                case Breakdown:
+                    if (allowBreakdown == enabled) break;
+                    allowBreakdown = enabled;
+                    // 重新允许或摘下只恢复后续准入，不能制造一次新的满值跨越。
+                    ApplyBreakdownRestriction((parent as Apparel)?.Wearer);
+                    break;
             }
         }
 
