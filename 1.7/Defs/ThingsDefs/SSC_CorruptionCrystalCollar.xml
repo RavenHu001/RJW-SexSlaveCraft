@@ -35,6 +35,7 @@
       <SSC_CorruptionCrystal>2</SSC_CorruptionCrystal>
       <Plasteel>15</Plasteel>
       <ComponentSpacer>2</ComponentSpacer>
+      <Purple_Aphrodisiac_Nanofluid_Plus>15</Purple_Aphrodisiac_Nanofluid_Plus>
     </costList>
     <recipeMaker>
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
