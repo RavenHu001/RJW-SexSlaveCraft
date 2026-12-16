@@ -4,8 +4,8 @@ using Verse;
 
 namespace SexSlaveCraft
 {
-    /// <summary>把 XML 中各自的被动倍率按实物设置切换为零。物品详情和角色结算共用这一次换算。</summary>
-    public sealed class CompProperties_SSCCrystalCollar : CompProperties_SSCApparelStatFactors
+    /// <summary>项圈实物的控制与储备配置。自然衰减由穿戴 Hediff 提供。</summary>
+    public sealed class CompProperties_SSCCrystalCollar : CompProperties
     {
         public CompProperties_SSCCrystalCollar() => compClass = typeof(CompSSCCrystalCollar);
 
@@ -19,20 +19,6 @@ namespace SexSlaveCraft
             foreach (string error in base.ConfigErrors(parentDef)) yield return error;
             if (pnaCapacity <= 0 || pnaRechargeTicks <= 0)
                 yield return "Crystal collar PNA capacity and recharge interval must both be positive.";
-        }
-
-        protected override float ResolveFactor(Apparel apparel, StatDef stat, float configured)
-        {
-            // 制作预览只有 ThingDef，沿用新项圈默认值。实物即使放在地上也显示其保存的设置。
-            // 这里只决定装备乘数，产胶等其他来源仍由 StatWorker 合成。切勿修改共享的 StatModifier。
-            var collar = apparel?.TryGetComp<CompSSCCrystalCollar>();
-            bool pause = stat.defName switch
-            {
-                SSCNaturalDecayStats.HypnosisDefName => collar?.ActiveHypnosis == true,
-                SSCNaturalDecayStats.CorruptionDefName => collar?.MaintainCorruption ?? CompSSCCrystalCollar.DefaultMaintenance,
-                _ => false
-            };
-            return pause ? 0f : configured;
         }
     }
 

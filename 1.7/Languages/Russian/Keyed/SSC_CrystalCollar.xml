@@ -9,6 +9,12 @@
   <SSC_Collar_Maintenance_Tip>Если включено, уровень развращения не снижается естественным путём. Если выключено, он снижается вдвое медленнее.</SSC_Collar_Maintenance_Tip>
   <SSC_Collar_AllowBreakdown_Label>Разрешить приступы покорности</SSC_Collar_AllowBreakdown_Label>
   <SSC_Collar_AllowBreakdown_Tip>Разрешить приступы покорности у носителя. Отключение не прерывает уже начавшийся приступ.</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_HypnosisOff>Выкл.</SSC_Collar_HypnosisOff>
+  <SSC_Collar_HypnosisImmune>Иммунитет</SSC_Collar_HypnosisImmune>
+  <SSC_Collar_HypnosisRate>+{0} в час</SSC_Collar_HypnosisRate>
+  <SSC_Collar_Breakdown>Приступы покорности</SSC_Collar_Breakdown>
+  <SSC_Collar_BreakdownAllowed>Разрешены</SSC_Collar_BreakdownAllowed>
+  <SSC_Collar_BreakdownBlocked>Запрещены</SSC_Collar_BreakdownBlocked>
   <SSC_Collar_Inject>Ввести PNA</SSC_Collar_Inject>
   <SSC_Collar_InjectTip>Ввести концентрированный PNA персонажу {0} и сразу повысить нагрузку PNA до 100%.\n\nПри ношении ошейник восстанавливает один заряд каждые 8 часов. Максимум — 3 заряда.\n\nОсталось зарядов: {1}</SSC_Collar_InjectTip>
   <SSC_Collar_NextCharge>До следующего заряда: {0}.</SSC_Collar_NextCharge>

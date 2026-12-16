@@ -2,7 +2,7 @@
 
 第 16.2 项在 1.7 主线完成中世纪加工、两种用途及原版供给接入。对应 PR #55。下列记录按实际验收范围拆分。[版本核对](../../../Releases/2.5.5/2.5.5开发归并核对.md) · [后续应用规划](../../../Design/堕落结晶与跨时代应用设计草案.md)
 
-第 16.2 项后续开发另记。第 5 步见[工业照灯](#ssc-crystal-lamp-runtime)。第 6 步[淫堕转化舱首批实施与验收](淫堕转化舱首批实施与验收.md)收录定向调控研究、四项改造、休眠、过度刺激、信件、舱内表现及四语文案，发布版本待定。
+第 16.2 项后续开发另记。第 5 步见[工业照灯](#ssc-crystal-lamp-runtime)。第 6 步[淫堕转化舱首批实施与验收](淫堕转化舱首批实施与验收.md)收录定向调控研究、四项改造、休眠、过度刺激、信件、舱内表现及四语文案，发布版本待定。第 7 步见[堕落结晶项圈](#ssc-crystal-collar-runtime)。
 
 ## 研究与加工
 
@@ -52,3 +52,15 @@
 - [照灯](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystalLamp.xml)改用 40 份可选建材、5 钢和 1 颗结晶。基础美观 35，功耗 30 W。[底图](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp.png)的[建材遮罩](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp_m.png)只标记拱架和底座。
 - 地图照明沿用原版 `CompGlower`。照灯读取亮灯状态，通过与冥想雕饰[共用的绘制方法](../../../../Sexslavecraft/Comps/CompProperties_SSCCrystalGlow.cs)叠加[宝石泛光](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp_Glow.png)。照灯随开关即时亮灭，雕饰保留渐变。
 - 精简[照灯回归](../../../../Tests/UterusDevelopmentNative/CrystalLampTests.cs)后，隔离候选通过凝胶专项 86／86、完整原生宿主 782／782。宿主不执行图形绘制，未运行整仓发布门禁。[整图存读档](../../Verification/README.md#ssc-255-open-checks)另行核查。
+
+<a id="ssc-crystal-collar-runtime"></a>
+
+## 第 7 步 · 堕落结晶项圈
+
+2026-12-15，维护者在 RimWorld 1.7.5028 rev893 上完成两轮实机测试，均反馈未发现问题。[设计归档](../../../Design/Archive/堕落结晶项圈设计.md) · [穿戴倍率接入规范](../../Reference/自然衰减属性与装备倍率接入规范.md#xml-接入)
+
+- **首轮功能。** `68a5922c` 对应的隔离构建已接入极致研究、金属项圈制作、穿戴心情、三个控制开关、PNA 注入、物品图和四语文案。第 4 阶段的原生宿主通过 812/812，含凝胶与结晶专项 113/113。[PNA 专项](../../../../Tests/PnaLoad/Program.cs)当时通过 379/379。
+- **穿戴效果复测。** 第二轮使用 DLL 的 SHA-256 前缀为 `9f724a437085`。两项自然衰减倍率从装备迁入[「堕落之拥」](../../../../1.7/Defs/HediffDefs/SSC_CorruptionCrystalCollarEffect.xml)。角色结算和健康栏共用[当前阶段](../../../../Sexslavecraft/Hediff/HediffStage_SSCCrystalCollar.cs)，[展示补丁](../../../../Sexslavecraft/ThePatches/Harmony_CrystalCollarDisplay.cs)仅补充主动催眠和奴性爆发许可。装备继续保存开关、注入次数和恢复进度。
+- **提交前复核。** 补充代码注释后单独构建，零警告、零错误。复核 DLL 的 SHA-256 前缀为 `3dd74e144635`。完整原生宿主 812/812 通过，含 `--corruption-gel` 专项 113/113。[项圈用例](../../../../Tests/UterusDevelopmentNative/CrystalCollarTests.cs)核对四种倍率组合、制作预览和实物显示、穿戴引用失效、产胶叠加、读档后同款项圈独立切换及免疫提示。四语、镜像和 1.6 冻结检查另行执行。
+
+两轮实机测试使用开发候选。仓库正式 DLL 和发布门禁仍按发布流程处理。

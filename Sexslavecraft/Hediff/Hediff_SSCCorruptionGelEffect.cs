@@ -11,6 +11,9 @@ namespace SexSlaveCraft
 
     public sealed class HediffComp_SSCHypnosisDecay : HediffComp_SeverityPerDay
     {
+        // 提示显示长期平均速率。每小时可以跨过非整数批，不能用整除或一次回调的 delta 换算。
+        internal static float HourlyDose(float perBatch) => perBatch * GenDate.TicksPerHour / SeverityUpdateInterval;
+
         /// <summary>按角色的原版错峰位置计算本轮经过的完整结算点数，设施、项圈和自然衰减共用。</summary>
         /// <param name="delta">健康回调实际传入的累计步长。外部跳过更新且没有传递步长时，无法推知漏掉的时间。</param>
         internal static int BatchesElapsed(Pawn pawn, int delta)

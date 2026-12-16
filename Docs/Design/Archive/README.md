@@ -1,5 +1,7 @@
 # 已交付设计与历史方案
 
+第 16.2 项的[堕落结晶项圈设计](堕落结晶项圈设计.md)已归档。[两轮实机验收与回归记录](../../Development/Completed/堕落结晶/README.md#ssc-crystal-collar-runtime)涵盖基础功能和「堕落之拥」的动态倍率。
+
 2.5.5 的[书籍催眠首批设计](书籍催眠首批开发规划.md)已归档。结晶仍有后续用途，[混合方案](../堕落结晶与跨时代应用设计草案.md)继续留在当前规划，已实现部分按[完成索引](../../Development/Completed/README.md#ssc-255-completed)查阅。
 
 2.5.4 的已实现设计包括 [RJW 绑定仪式适配](绑定仪式RJW行为与动画部位适配规划.md)、[共用催眠](共用催眠效果设计.md)和[非调教恶堕结算](非调教恶堕来源统一结算设计.md)。实施和原候选验收见[2.5.4 完成索引](../../Development/Completed/README.md#ssc-254-completed)。

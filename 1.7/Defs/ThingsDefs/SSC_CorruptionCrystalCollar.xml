@@ -87,16 +87,11 @@
       <li Class="SexSlaveCraft.CompProperties_SSCApparelHediff">
         <hediff>SSC_Hediff_CorruptionCrystalCollar</hediff>
       </li>
-      <!-- 关闭时采用被动倍率。对应开关开启时，该件项圈把此项倍率改为 0。
-           角色属性与物品页读取同一入口，穿戴 Hediff 不再重复提供倍率。 -->
+      <!-- 实物保存开关和储备。两个衰减倍率由「堕落之拥」的当前阶段提供。 -->
       <li Class="SexSlaveCraft.CompProperties_SSCCrystalCollar">
         <!-- 只累计实际穿戴的健康回调时间。8 游戏小时恢复一次，制造后无需再装填。 -->
         <pnaCapacity>3</pnaCapacity>
         <pnaRechargeTicks>20000</pnaRechargeTicks>
-        <equippedStatFactors>
-          <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
-          <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
-        </equippedStatFactors>
       </li>
     </comps>
   </ThingDef>

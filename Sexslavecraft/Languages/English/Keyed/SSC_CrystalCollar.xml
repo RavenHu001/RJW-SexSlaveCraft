@@ -9,6 +9,12 @@
   <SSC_Collar_Maintenance_Tip>When on, the collar stops natural corruption decay. When off, it halves the decay rate.</SSC_Collar_Maintenance_Tip>
   <SSC_Collar_AllowBreakdown_Label>Allow slave breakdowns</SSC_Collar_AllowBreakdown_Label>
   <SSC_Collar_AllowBreakdown_Tip>Allow the wearer to have slave breakdowns. Turning this off won't end a breakdown already in progress.</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_HypnosisOff>Off</SSC_Collar_HypnosisOff>
+  <SSC_Collar_HypnosisImmune>Immune</SSC_Collar_HypnosisImmune>
+  <SSC_Collar_HypnosisRate>+{0} per hour</SSC_Collar_HypnosisRate>
+  <SSC_Collar_Breakdown>Slave breakdowns</SSC_Collar_Breakdown>
+  <SSC_Collar_BreakdownAllowed>Allowed</SSC_Collar_BreakdownAllowed>
+  <SSC_Collar_BreakdownBlocked>Blocked</SSC_Collar_BreakdownBlocked>
   <SSC_Collar_Inject>Inject PNA</SSC_Collar_Inject>
   <SSC_Collar_InjectTip>Inject {0} with concentrated PNA to immediately raise their PNA load to 100%.\n\nWhile worn, the collar restores one charge every 8 hours, up to 3 charges.\n\nCharges remaining: {1}</SSC_Collar_InjectTip>
   <SSC_Collar_NextCharge>Next charge in {0}.</SSC_Collar_NextCharge>

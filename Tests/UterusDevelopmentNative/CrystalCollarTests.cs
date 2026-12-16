@@ -30,18 +30,25 @@ internal static partial class Program
     }
 
     // 载入正式的装备组件和穿戴 Hediff，复用现有穿脱容器与读档夹具。
-    // 这里只调用原生开关与健康回调，指令图标、窗口排版和鼠标交互留给游戏内验收。
+    // 通过原生开关、健康回调及属性条目核对行为，指令图标、窗口排版和鼠标交互留给游戏内验收。
     private static void CrystalCollarTests(string repo, Harmony harmony, HediffDef decoration, HediffDef lamp)
     {
         const string hypnosis = CompSSCCrystalCollar.Hypnosis;
         const string maintenance = CompSSCCrystalCollar.Maintenance;
         var xml = new XmlDocument();
+        // 通过原版翻译器核对穿戴提示随实物和佩戴者变化。键与占位符对齐由资源脚本检查。
+        xml.Load(Path.Combine(repo, "1.7/Languages/English/Keyed/SSC_CrystalCollar.xml"));
+        foreach (XmlElement node in xml.DocumentElement.SelectNodes("*"))
+            LanguageDatabase.activeLanguage.keyedReplacements[node.Name] = new LoadedLanguage.KeyedReplacement
+                { key = node.Name, value = node.InnerText.Replace("\\n", "\n") };
         xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_CorruptionCrystalCollarEffect.xml"));
         var effect = AddGelDef(DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false));
         var thought = DirectXmlToObject.ObjectFromXml<ThoughtDef>(xml.DocumentElement["ThoughtDef"], false);
         xml.Load(Path.Combine(repo, "1.7/Defs/ThingsDefs/SSC_CorruptionCrystalCollar.xml"));
         var props = DirectXmlToObject.ObjectFromXml<List<CompProperties>>(xml.DocumentElement["ThingDef"]["comps"], false);
         DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+        // 与游戏顺序一致，先解析 statFactors 引用，再由 Hediff 组件生成共享阶段。
+        effect.ResolveReferences();
         Require(errors.Count == 0, string.Join('\n', errors));
 
         Check("collar switches gate initial and combined doses on a prisoner without changing the wearing mood", () =>
@@ -61,14 +68,15 @@ internal static partial class Program
 
                 SetCollarToggle(pawn, hypnosis, true);
                 Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
-                var factors = props.OfType<CompProperties_SSCCrystalCollar>().Single();
+                var factors = props.OfType<CompProperties_SSCApparelHediff>().Single();
                 var rows = factors.SpecialDisplayStats(StatRequest.For(collar)).ToList();
                 Equal(2, rows.Count);
                 Require(rows.All(row => row.ValueString == $"×{0f:0.00}"));
                 // 物品预览共用同一份 Def，不能泄露已穿戴实物的设置。
                 var preview = factors.SpecialDisplayStats(StatRequest.For(collar.def, collar.Stuff)).ToList();
                 Equal(2, preview.Count);
-                Require(preview.Any(row => row.ValueString == $"×{.5f:0.00}"));
+                Require(preview.Count(row => row.ValueString == $"×{.5f:0.00}") == 1 &&
+                    preview.Count(row => row.ValueString == $"×{0f:0.00}") == 1);
                 TickMeditationHediffs(pawn, batchesLater: 10, delta: 2000);
                 var active = SSCCorruptionGelEffectUtility.Find(pawn);
                 Near(.08f, active.Severity);
@@ -196,21 +204,58 @@ internal static partial class Program
                 pawn.story = new Pawn_StoryTracker(pawn);
                 var holder = pawn.apparel.GetDirectlyHeldThings();
                 var collar = DecayTestApparel(props.ToArray());
+                var stats = AccessTools.Method(typeof(HediffStatsUtility), nameof(HediffStatsUtility.SpecialDisplayStats));
+                var display = AccessTools.Method(typeof(Harmony_CrystalCollarDisplay), nameof(Harmony_CrystalCollarDisplay.Postfix));
+                harmony.Patch(stats, postfix: new HarmonyMethod(display));
+                // 原版健康提示在拼接组件说明前会查询佩戴者是否为血肉生物。
+                var flesh = AccessTools.Field(typeof(RaceProperties), "fleshType");
+                var previousFlesh = flesh.GetValue(human.race);
                 DefDatabase<ThingDef>.Add(collar.def);
                 try
                 {
+                    flesh.SetValue(human.race, new FleshTypeDef { defName = "Normal", isOrganic = true });
                     GelToggle(pawn, true);
                     Require(holder.TryAdd(collar, false));
                     Require(GelComp(pawn).IsProducing);
+                    var wornEffect = pawn.health.hediffSet.GetFirstHediffOfDef(effect);
+                    string passive = wornEffect.TipStringExtra;
+                    Require(passive.Contains("SSC_Collar_HypnosisOff".Translate().ToString()) &&
+                        passive.Contains("SSC_Collar_BreakdownBlocked".Translate().ToString()), passive);
                     Near(0f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
                     SetCollarToggle(pawn, maintenance, false);
+                    // 两个开关均关闭时，原穿戴记录回到 XML 基础阶段。只解除装备引用应使两项倍率一起失效。
+                    Require(ReferenceEquals(wornEffect.CurStage, effect.stages[0]));
+                    Near(.5f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
+                    Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
+                    var link = wornEffect.TryGetComp<HediffComp_RemoveIfApparelDropped>();
+                    link.wornApparel = null;
+                    Near(1f, SSCNaturalDecayStats.HypnosisFactorFor(pawn));
+                    Near(2f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
+                    link.wornApparel = collar;
                     SetCollarToggle(pawn, hypnosis, true);
                     SetCollarToggle(pawn, CompSSCCrystalCollar.Breakdown, true);
+                    // 产胶使角色总倍率回到 1，提示仍须只显示项圈自己的 0.5。
+                    Require(ReferenceEquals(wornEffect, pawn.health.hediffSet.GetFirstHediffOfDef(effect)));
+                    string activeTip = wornEffect.TipStringExtra;
+                    var decay = DefDatabase<StatDef>.GetNamed(SSCNaturalDecayStats.CorruptionDefName);
+                    string half = decay.Worker.ValueToString(.5f, false, ToStringNumberSense.Factor);
+                    var rows = HediffStatsUtility.SpecialDisplayStats(wornEffect.CurStage, wornEffect).ToList();
+                    Require(rows.Single(row => row.LabelCap == decay.LabelCap).ValueString == half, activeTip);
+                    Require(wornEffect.SpecialDisplayStats(StatRequest.For(pawn)).Single(row => row.LabelCap == decay.LabelCap).ValueString == half);
+                    Require(activeTip.Contains("10%") && activeTip.Contains(half) &&
+                        activeTip.Contains("SSC_Collar_BreakdownAllowed".Translate().ToString()), activeTip);
                     Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
                     var restored = RoundTripApparel(pawn, effect);
                     Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(restored));
                     Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(restored));
                     Require(SSCAbilityToggleUtility.GetEnabled(restored, CompSSCCrystalCollar.Breakdown));
+                    // 同 Def、同设置可复用阶段。只切换原件，读档所得的另一件仍应保持自己的倍率。
+                    var restoredEffect = restored.health.hediffSet.GetFirstHediffOfDef(effect);
+                    Require(ReferenceEquals(wornEffect.CurStage, restoredEffect.CurStage));
+                    SetCollarToggle(pawn, maintenance, true);
+                    Near(0f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
+                    Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(restored));
+                    SetCollarToggle(pawn, maintenance, false);
 
                     var previous = SSCAbilityToggleUtility.GetView(pawn, hypnosis).Context;
                     holder.Remove(collar);
@@ -229,12 +274,16 @@ internal static partial class Program
                     Near(.5f, SSCNaturalDecayStats.CorruptionFactorFor(next));
                     Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(next));
                     AttachToggleTraining(next).pawnIdentity = PawnIdentity.Master;
+                    string immune = next.health.hediffSet.GetFirstHediffOfDef(effect).TipStringExtra;
+                    Require(!immune.Contains("10%") && immune.Contains("SSC_Collar_HypnosisImmune".Translate().ToString()), immune);
                     TickMeditationHediffs(next, delta: 2000);
                     Require(SSCCorruptionGelEffectUtility.Find(next) == null);
                     Require(!SSCAbilityToggleUtility.GetView(next, hypnosis).Active);
                 }
                 finally
                 {
+                    harmony.Unpatch(stats, display);
+                    flesh.SetValue(human.race, previousFlesh);
                     AccessTools.DeclaredMethod(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { collar.def });
                 }
             }));

@@ -20,6 +20,14 @@ namespace SexSlaveCraft
         internal bool ValidDose => float.IsFinite(hypnosisPerBatch) && hypnosisPerBatch >= 0f &&
             float.IsFinite(corruptionPerBatch) && corruptionPerBatch >= 0f;
 
+        public override void ResolveReferences(HediffDef parent)
+        {
+            base.ResolveReferences(parent);
+            // XML 交叉引用已就绪，按本 Def 的实际倍率一次生成，其他设施没有项圈阶段。
+            if (parent.stages is [HediffStage_SSCCrystalCollar stage])
+                stage.Prepare();
+        }
+
         public override IEnumerable<string> ConfigErrors(HediffDef parentDef)
         {
             foreach (string error in base.ConfigErrors(parentDef)) yield return error;
@@ -43,12 +51,12 @@ namespace SexSlaveCraft
         // 人格复制、还原和克隆只拿得到 Def。按组件识别可让新增设施自动沿用派生状态的排除规则。
         internal static bool IsEffectDef(HediffDef def) => def?.HasComp(typeof(HediffComp_SSCCrystalFacility)) == true;
 
-        // 绑定原版组件保存的 wornApparel，防止换装时残留的旧记录借用新项圈的设置。
-        // 既有催眠会主动汇总剂量，故此检查必须同时用于来源回调和 TakeBatch。
-        private CompSSCCrystalCollar WornCollar()
+        // 衰减、剂量、储备恢复和健康提示都跟随原版保存的 wornApparel。转交时旧记录可能仍在回调快照中，
+        // 必须核对当前佩戴者，不能按 Def 从原角色身上找另一件同款项圈。佩戴关系不等于主动催眠资格。
+        internal CompSSCCrystalCollar WornCollar()
         {
             var collar = parent.TryGetComp<HediffComp_RemoveIfApparelDropped>()?.wornApparel;
-            return collar != null && collar.Wearer == Pawn ? collar.TryGetComp<CompSSCCrystalCollar>() : null;
+            return collar != null && Pawn != null && collar.Wearer == Pawn ? collar.TryGetComp<CompSSCCrystalCollar>() : null;
         }
 
         private bool Enabled(HediffCompProperties_SSCCrystalFacility dose) =>

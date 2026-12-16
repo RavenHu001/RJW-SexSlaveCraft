@@ -254,6 +254,7 @@
     <Compile Include="common/Culture/SSCPartnerCorruptionScene.cs" />
     <Compile Include="Hediff/Hediff_SSCCorruptionGelEffect.cs" />
     <Compile Include="Hediff/HediffComp_SSCCrystalFacility.cs" />
+    <Compile Include="Hediff/HediffStage_SSCCrystalCollar.cs" />
     <Compile Include="Comps/CompProperties_SSCCrystalGlow.cs" />
     <Compile Include="Comps/CompSSCMeditationDecoration.cs" />
     <Compile Include="Comps/CompSSCCrystalLamp.cs" />
@@ -300,6 +301,7 @@
     <Compile Include="common/SSCUterusPregnancyUtility.cs" />
     <Compile Include="ThePatches/Harmony_UterusPregnancy.cs" />
     <Compile Include="ThePatches/Harmony_HediffFertilityDisplay.cs" />
+    <Compile Include="ThePatches/Harmony_CrystalCollarDisplay.cs" />
     <Compile Include="ThePatches/Harmony_LactationFertilityControl.cs" />
     <Compile Include="common/SSCUterusDevelopmentUtility.cs" />
     <Compile Include="common/SSCUterusDevelopmentUtility.Identity.cs" />

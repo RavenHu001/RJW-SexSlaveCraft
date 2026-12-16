@@ -9,6 +9,12 @@
   <SSC_Collar_Maintenance_Tip>开启时阻止恶堕率自然下降，关闭时下降速度减半。</SSC_Collar_Maintenance_Tip>
   <SSC_Collar_AllowBreakdown_Label>允许奴性爆发</SSC_Collar_AllowBreakdown_Label>
   <SSC_Collar_AllowBreakdown_Tip>允许佩戴者发生奴性爆发。关闭后不会中止已经发生的奴性爆发。</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_HypnosisOff>关闭</SSC_Collar_HypnosisOff>
+  <SSC_Collar_HypnosisImmune>免疫</SSC_Collar_HypnosisImmune>
+  <SSC_Collar_HypnosisRate>每小时 +{0}</SSC_Collar_HypnosisRate>
+  <SSC_Collar_Breakdown>奴性爆发</SSC_Collar_Breakdown>
+  <SSC_Collar_BreakdownAllowed>允许</SSC_Collar_BreakdownAllowed>
+  <SSC_Collar_BreakdownBlocked>禁止</SSC_Collar_BreakdownBlocked>
   <SSC_Collar_Inject>注入 PNA</SSC_Collar_Inject>
   <SSC_Collar_InjectTip>向{0}体内注入浓缩 PNA，立即将其 PNA 负荷提升至 100%。\n\n项圈在佩戴期间每 8 小时恢复一次注入次数，最多储备 3 次。\n\n剩余次数：{1}</SSC_Collar_InjectTip>
   <SSC_Collar_NextCharge>距下次恢复还有 {0}。</SSC_Collar_NextCharge>

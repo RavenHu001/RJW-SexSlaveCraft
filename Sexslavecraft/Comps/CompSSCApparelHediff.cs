@@ -29,7 +29,11 @@ namespace SexSlaveCraft
         public override IEnumerable<StatDrawEntry> SpecialDisplayStats(StatRequest req)
         {
             // 物品页预览穿戴后 Hediff 提供的倍率，与角色结算共用 statFactors。
-            var factors = hediff?.stages?.FirstOrDefault()?.statFactors;
+            var stage = hediff?.stages?.FirstOrDefault();
+            // 放在地上的实物仍沿用其保存的选择。只有制作预览使用新项圈默认设置。
+            if (stage is HediffStage_SSCCrystalCollar template)
+                stage = template.ForCollar((req.Thing as Apparel)?.TryGetComp<CompSSCCrystalCollar>());
+            var factors = stage?.statFactors;
             if (factors == null)
                 yield break;
 
@@ -83,6 +87,28 @@ namespace SexSlaveCraft
     {
         // 原版按 Def 和部位合并 Hediff，每件装备的来源引用需要各自保留。
         public override bool TryMergeWith(Hediff other) => false;
+
+        // 未绑定时不能使用默认预览值，否则读档恢复引用前就会提前停止恶堕衰减。
+        private static readonly HediffStage NeutralStage = new HediffStage();
+
+        // 只切换 CurStage 返回的属性，保留原版 CurStageIndex 和严重度。
+        // 四种组合因此共用同一个心情阶段，切换开关也不会重置穿戴状态的健康回调。
+        public override HediffStage CurStage
+        {
+            get
+            {
+                var stage = base.CurStage;
+                if (stage is not HediffStage_SSCCrystalCollar template) return stage;
+                var collar = this.TryGetComp<HediffComp_SSCCrystalFacility>()?.WornCollar();
+                return collar == null ? NeutralStage : template.ForCollar(collar);
+            }
+        }
+
+        // 原版实例信息页默认只读 Def 上的静态阶段。动态项圈与健康悬停共用实例条目，项链走原路径。
+        public override IEnumerable<StatDrawEntry> SpecialDisplayStats(StatRequest req) =>
+            base.CurStage is HediffStage_SSCCrystalCollar
+                ? HediffStatsUtility.SpecialDisplayStats(CurStage, this)
+                : base.SpecialDisplayStats(req);
 
         // 原版组件负责检查装备引用，先处理角色没有服装追踪器的情形。
         public override bool ShouldRemove => pawn?.apparel == null || base.ShouldRemove;

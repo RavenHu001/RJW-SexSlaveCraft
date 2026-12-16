@@ -12,9 +12,15 @@
     <everCurableByItem>false</everCurableByItem>
     <!-- 该状态随项圈实物挂卸。复制身体时不会复制原装备，不能把来源引用带到分身。 -->
     <duplicationAllowed>false</duplicationAllowed>
-    <!-- 穿戴组件要求单一阶段。动态衰减留给项圈控制，不叠加项链的固定倍率。 -->
+    <!-- 两个开关均关闭时的被动倍率。打开对应开关后，当前阶段只将该项乘数改为零。
+         四种组合共用一个穿戴状态，严重度和心情阶段不随开关变化。 -->
     <stages>
-      <li />
+      <li Class="SexSlaveCraft.HediffStage_SSCCrystalCollar">
+        <statFactors>
+          <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
+          <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
+        </statFactors>
+      </li>
     </stages>
     <comps>
       <!-- CompSSCApparelHediff 写入 wornApparel 并在卸下时按实例清理。
