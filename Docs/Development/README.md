@@ -28,7 +28,7 @@
 
 1. 先看[开发说明](../Releases/2.5.5/2.5.5发布说明.md)和[归并范围](../Releases/2.5.5/2.5.5开发归并核对.md)，确认两个合并批次与此前平衡调整。
 2. 按[完成索引](Completed/README.md#ssc-255-completed)查书籍、结晶、衰减、转奴与无主修复。新增衰减来源先读[自然衰减与装备倍率规范](Reference/自然衰减属性与装备倍率接入规范.md)。
-3. [版本验证](../Releases/2.5.5/2.5.5版本验证.md)区分仓库 DLL 和本机实测候选。实际贸易、奖励、焦点及整图读档查[独立核查](Verification/README.md#ssc-255-open-checks)，未实现的结晶应用查[当前规划](../Design/README.md#当前专项规划)。
+3. [版本验证](../Releases/2.5.5/2.5.5版本验证.md)区分仓库 DLL 和本机实测候选。实际贸易、奖励、焦点及整图读档查[独立核查](Verification/README.md#ssc-255-open-checks)，分支上的照灯、转化舱、项圈和催眠适应查[结晶后续记录](Completed/堕落结晶/README.md#ssc-crystal-followup)。待开发内容查[当前规划](../Design/README.md#当前专项规划)。
 
 <a id="ssc-254-reading-order"></a>
 

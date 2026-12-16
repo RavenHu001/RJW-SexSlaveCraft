@@ -19,8 +19,8 @@
 | 9 | [RimTalk 兼容重做](未来内容开发规划.md#9-rimtalk-兼容模块重置) | 设计对话触发与设定／角色上下文接入。 |
 | 10 | [特质拓展](未来内容开发规划.md#10-模组特质的调整与拓展) | 评估既有特质的调整及新增特质。 |
 | 13 | [堕落凝胶药效与衍生用途](未来内容开发规划.md#13-堕落凝胶承载情绪感官与记忆碎片的药品) | 贸易、配方、来源碎片、耐受／成瘾和外部事件适配待设计。 |
-| 16.2 | [堕落结晶与跨时代应用](堕落结晶与跨时代应用设计草案.md) | [工业照灯](堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp)已实测。[极致项圈](Archive/堕落结晶项圈设计.md)已完成[两轮实机验收](../Development/Completed/堕落结晶/README.md#ssc-crystal-collar-runtime)。[主人免疫与性奴的催眠适应](堕落结晶与跨时代应用设计草案.md#ssc-crystal-hypnosis-roles)已通过[实机验收](../Development/Completed/堕落结晶/README.md#ssc-crystal-hypnosis-roles)。已接入内容见[实施索引](../Development/Completed/堕落结晶/README.md)，实际供给及雕饰复测见[待验收](../Development/Verification/README.md#ssc-255-open-checks)。 |
-| 16.2 | [淫堕转化舱](淫堕转化舱设计.md) | [首批六步已完成](../Development/Completed/堕落结晶/淫堕转化舱首批实施与验收.md)。功能和美术已分批实测，四语文案已核对。后续规划见[心智重塑、躯体重塑与转化后效控制](未来内容开发规划.md#ssc-conversion-pod-expansion)。 |
+| 16.2 | [堕落结晶后续用途](未来内容开发规划.md#ssc-crystal-future) | 催眠手机、睡眠催眠仪、范围广播和工业高效配方保留为候选。[七步设计归档](Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages) · [待验收](../Development/Verification/README.md#ssc-255-open-checks) |
+| 16.2 | [淫堕转化舱后续研究与改造](淫堕转化舱后续研究与改造.md) | 心智重塑、躯体重塑与转化后效控制待开发。研究条件、混选与定价见[待定问题](未来内容开发规划.md#ssc-conversion-pod-expansion)。 |
 | 17 | [Equal Milking 兼容排查](未来内容开发规划.md#17-永久泌乳与-equal-milking-的兼容排查及可能修复) | 核对永久泌乳与挤奶的实际兼容，依据复现结果确定修复范围。 |
 | 18 | [特化后续](未来内容开发规划.md#18-性奴特化系统的完善调整与拓展部分实现) | 评估新增方向、阶段反馈、手动入口及专属图标。训导官首批以外的心情与社交反馈与第 4 项衔接。 |
 | 18.2 | [宠物亲昵重做](未来内容开发规划.md#182-宠物亲昵行为的重置与优化2026-10-15-补充) | 设计触发、表现、频率、任务交接和玩家控制。 |
@@ -42,7 +42,7 @@
 | 50 | [性刺激与高潮独立框架](性刺激与高潮独立框架规划.md) | 整合场景适配与日常新增功能，确定状态规则、保存和界面。 |
 | 51 | [终极成果开关](未来内容开发规划.md#ssc-training-itab-redesign) | 评估开关语义及其对技能、效果和资格的影响。 |
 | 52 | [人格凝胶与空壳身体流通](未来内容开发规划.md#ssc-personality-and-body-circulation) | 评估交易、任务、快速换人格、离体训练和闲置人格再利用。 |
-| 53 | [恶堕增减来源与速率修正](未来内容开发规划.md#ssc-corruption-change-sources) | 两项自然衰减属性及[项链的装备倍率](../Development/Completed/堕落结晶项链实施与实机验收.md)已通过实机验收。[既有来源迁移](未来内容开发规划.md#ssc-natural-decay-migration)已通过功能实测，百分比显示随后调整为一位小数，其他增减来源继续设计。 |
+| 53 | [恶堕增减来源与速率修正](未来内容开发规划.md#ssc-corruption-change-sources) | 两项自然衰减属性及[项链的装备倍率](../Development/Completed/堕落结晶/堕落结晶项链实施与实机验收.md)已通过实机验收。[既有来源迁移](未来内容开发规划.md#ssc-natural-decay-migration)已通过功能实测，百分比显示随后调整为一位小数，其他增减来源继续设计。 |
 
 1.7 开发版已调整[默认基础日衰减与两项场末收益](未来内容开发规划.md#ssc-corruption-default-decay)。
 
