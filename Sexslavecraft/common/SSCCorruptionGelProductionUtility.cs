@@ -126,6 +126,8 @@ namespace SexSlaveCraft
             {
                 SSCCorruptionGelProductionUtility.EnsureProducer(pawn);
                 SSCCorruptionGelEffectUtility.RefreshBodyState(pawn);
+                // 此时 wornApparel 已完成交叉引用。免疫期间没有穿戴 Hediff，却仍有实物需要核对。
+                CompSSCApparelHediff.RefreshEligibility(pawn);
             }
         }
     }

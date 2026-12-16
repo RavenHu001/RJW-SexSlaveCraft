@@ -103,6 +103,8 @@ namespace SexSlaveCraft
                 SSCRomanceLifecycle.Notify(pawn);
                 // 全部人格写入结束后，按最终身份／空壳状态恢复当前身体的有效档位。
                 SSCOrgasmSensitivityUtility.NotifyStateChanged(pawn);
+                // 装备留在原身体上，即使交接中没有穿脱通知，也要按最终身份核对主人免疫。
+                CompSSCApparelHediff.RefreshEligibility(pawn);
                 // 替换期间曾暂停受药资格，作用域释放后才按当前身份恢复两类结晶设施的效果。
                 MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
                 MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);

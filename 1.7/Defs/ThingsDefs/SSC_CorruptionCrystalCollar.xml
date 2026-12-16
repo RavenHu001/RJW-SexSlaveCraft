@@ -86,6 +86,7 @@
     <comps>
       <li Class="SexSlaveCraft.CompProperties_SSCApparelHediff">
         <hediff>SSC_Hediff_CorruptionCrystalCollar</hediff>
+        <immuneForMaster>true</immuneForMaster>
       </li>
       <!-- 实物保存开关和储备。两个衰减倍率由「堕落之拥」的当前阶段提供。 -->
       <li Class="SexSlaveCraft.CompProperties_SSCCrystalCollar">

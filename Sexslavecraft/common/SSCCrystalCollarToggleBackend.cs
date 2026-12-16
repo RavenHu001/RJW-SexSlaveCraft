@@ -37,7 +37,9 @@ namespace SexSlaveCraft
         {
             if (!Supports(definition.Id) || CompSSCCrystalCollar.WornBy(pawn) == null)
                 return SSCAbilityToggleUtility.Reason("Unavailable");
-            // 免疫仅阻止当前角色接受主动剂量。转交时新佩戴者继续沿用这件项圈的选择。
+            // 主人可预设开关，三个选择都保存在实物上，转交时由新佩戴者的资格决定是否生效。
+            if (SSCIdentityUtility.IsMaster(pawn))
+                return "SSC_Collar_MasterInactive".Translate().ToString();
             if (definition.Id == CompSSCCrystalCollar.Hypnosis && !SSCCorruptionGelEffectUtility.CanReceive(pawn))
                 return "SSC_Collar_HypnosisInactive".Translate().ToString();
             return null;

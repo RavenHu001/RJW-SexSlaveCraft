@@ -102,7 +102,8 @@ namespace SexSlaveCraft
             var drug = DefDatabase<ThingDef>.GetNamedSilentFail("Purple_Aphrodisiac_Nanofluid_Plus");
             string count = $"{pnaCharges}/{Settings.pnaCapacity}";
             string tip = "SSC_Collar_InjectTip".Translate(pawn.LabelShort, count);
-            if (PnaTicksLeft > 0)
+            // 主人没有驱动回充的穿戴 Hediff。保留剩余进度，但不要将它显示成正在推进的倒计时。
+            if (PnaTicksLeft > 0 && !SSCIdentityUtility.IsMaster(pawn))
                 tip += "\n" + "SSC_Collar_NextCharge".Translate(PnaTicksLeft.ToStringTicksToPeriod());
 
             var command = new InjectCommand

@@ -8,6 +8,8 @@ namespace SexSlaveCraft
     public sealed class CompProperties_SSCApparelHediff : CompProperties
     {
         public HediffDef hediff;
+        // 仅约束这件装备附加的状态，装备自身的属性偏移继续由原版处理。
+        public bool immuneForMaster;
 
         public CompProperties_SSCApparelHediff() => compClass = typeof(CompSSCApparelHediff);
 
@@ -53,7 +55,25 @@ namespace SexSlaveCraft
     {
         private HediffDef Effect => ((CompProperties_SSCApparelHediff)props).hediff;
 
-        public override void Notify_Equipped(Pawn pawn) => EnsureEffect(pawn);
+        private bool ImmuneForMaster => ((CompProperties_SSCApparelHediff)props).immuneForMaster;
+
+        public override void Notify_Equipped(Pawn pawn) => RefreshEffect(pawn);
+
+        /// <summary>身份写入、人格交接结束或读档恢复后，仅协调声明了主人免疫的穿戴状态。</summary>
+        /// <remarks>这里仅检查 SSC 主人身份。共用催眠的受药资格还会排除空壳和人格交接期，
+        /// 用它判断穿戴会连带撤掉仍应保留的装备效果，并中断项圈回充。</remarks>
+        internal static void RefreshEligibility(Pawn pawn)
+        {
+            var worn = pawn?.apparel?.WornApparel;
+            if (worn == null || worn.Count == 0 || Scribe.mode != LoadSaveMode.Inactive) return;
+            for (int i = worn.Count - 1; i >= 0; i--)
+            {
+                // 健康回调可能同步移走多件装备。下标只用于遍历，来源由实物和佩戴者共同确认。
+                if (i >= worn.Count) continue;
+                var source = worn[i].TryGetComp<CompSSCApparelHediff>();
+                if (source?.ImmuneForMaster == true) source.RefreshEffect(pawn);
+            }
+        }
 
         public override void Notify_Unequipped(Pawn pawn)
         {
@@ -63,15 +83,24 @@ namespace SexSlaveCraft
                 pawn.health.RemoveHediff(effect);
         }
 
-        private void EnsureEffect(Pawn pawn)
+        private void RefreshEffect(Pawn pawn)
         {
-            if (pawn?.health == null || parent is not Apparel apparel || apparel.Wearer != pawn ||
-                Effect == null || FindEffect(pawn) != null)
+            if (pawn?.health == null || parent is not Apparel apparel || apparel.Wearer != pawn || Effect == null)
                 return;
+            var current = FindEffect(pawn);
+            if (ImmuneForMaster && SSCIdentityUtility.IsMaster(pawn))
+            {
+                // 只撤掉这件实物派生的状态。没有发生脱衣，物品上的开关、储量和剩余时间均保留。
+                if (current != null) pawn.health.RemoveHediff(current);
+                return;
+            }
+            if (current != null) return;
 
             var effect = HediffMaker.MakeHediff(Effect, pawn);
             var link = effect.TryGetComp<HediffComp_RemoveIfApparelDropped>();
-            if (link == null)
+            // MakeHediff 会调用组件与外部补丁。返回时可能已转交、获得免疫或由嵌套事件补挂。
+            if (link == null || apparel.Wearer != pawn || (ImmuneForMaster && SSCIdentityUtility.IsMaster(pawn)) ||
+                FindEffect(pawn) != null)
                 return;
 
             // 健康回调可能同步脱下装备，提交前先绑定实际来源以便脱下回调能清理。

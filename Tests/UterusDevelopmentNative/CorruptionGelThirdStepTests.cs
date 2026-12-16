@@ -39,6 +39,7 @@ internal static partial class Program
         product.comps = DirectXmlToObject.ObjectFromXml<List<CompProperties>>(authored.SelectSingleNode("comps"), false);
         product.thingClass = typeof(ThingWithComps); product.ingestible.parent = product;
         DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+        gelEffect.ResolveReferences();
         Require(errors.Count == 0, string.Join('\n', errors));
         // 无营养、无固定食物中毒风险的原生基础属性；不替代IngestedCalculateAmounts或扣份逻辑。
         StatDefOf.Nutrition = GelIngestionStat("Nutrition", 0);
@@ -411,6 +412,14 @@ internal static partial class Program
             var situationalThoughts = new SituationalThoughtHandler(pawn);
             var moodThoughts = new List<Thought>();
             var holder = pawn.apparel.GetDirectlyHeldThings();
+            var master = GelConsumer();
+            AttachToggleTraining(master).pawnIdentity = PawnIdentity.Master;
+            master.apparel = new Pawn_ApparelTracker(master);
+            var masterHolder = master.apparel.GetDirectlyHeldThings();
+            Require(masterHolder.TryAdd(necklace, false));
+            CompSSCApparelHediff.RefreshEligibility(master);
+            Require(!master.health.hediffSet.HasHediff(necklaceEffect));
+            masterHolder.Remove(necklace);
             Require(holder.TryAdd(necklace, false));
             var wornEffect = pawn.health.hediffSet.GetFirstHediffOfDef(necklaceEffect);
             Require(wornEffect?.TryGetComp<HediffComp_RemoveIfApparelDropped>()?.wornApparel == necklace);

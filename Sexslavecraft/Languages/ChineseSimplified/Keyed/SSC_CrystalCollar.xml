@@ -20,6 +20,7 @@
   <SSC_Collar_NextCharge>距下次恢复还有 {0}。</SSC_Collar_NextCharge>
   <SSC_Collar_Empty>PNA 储备已耗尽。</SSC_Collar_Empty>
   <SSC_Collar_FullLoad>佩戴者的 PNA 负荷已满。</SSC_Collar_FullLoad>
-  <SSC_Collar_Immune>主人免疫 PNA。</SSC_Collar_Immune>
+  <SSC_Collar_Immune>主人免疫 PNA，佩戴期间暂停回充。</SSC_Collar_Immune>
+  <SSC_Collar_MasterInactive>主人免疫项圈效果。设置会保留在项圈上。</SSC_Collar_MasterInactive>
   <SSC_Collar_InvalidTarget>佩戴者无法接受注入。</SSC_Collar_InvalidTarget>
 </LanguageData>

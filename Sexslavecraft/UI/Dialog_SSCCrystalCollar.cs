@@ -62,13 +62,18 @@ namespace SexSlaveCraft
         private void DrawRow(Rect rect, SSCAbilityToggleDefinition definition, SSCAbilityToggleView state)
         {
             string tip = definition.TipKey.Translate();
-            if (state.Enabled && !state.Active) tip += "\n\n" + state.InactiveReason;
+            // 关闭维持通常仍会减半衰减，免疫时连这项被动效果也没有。
+            bool immune = SSCIdentityUtility.IsMaster(wearer);
+            if (immune) tip += "\n\n" + "SSC_Collar_MasterInactive".Translate();
+            else if (state.Enabled && !state.Active) tip += "\n\n" + state.InactiveReason;
             bool editable = GUI.enabled && state.CanChange;
             var input = Event.current;
             if (editable && input.type == EventType.mouseDown && input.button == 0 && Mouse.IsOver(rect))
                 pressed = state;
 
-            bool next = SSCUIWidgets.Checkbox(rect, definition.LabelKey.Translate(), state.Enabled, editable, tip);
+            string label = definition.LabelKey.Translate();
+            if (immune) label += " (" + "SSC_Collar_HypnosisImmune".Translate() + ")";
+            bool next = SSCUIWidgets.Checkbox(rect, label, state.Enabled, editable, tip);
             if (next == state.Enabled) return;
             // 复选框可能在松开时才改变。若此时已换行、原值发生变化或佩戴凭据失效，
             // 直接丢弃这次点击。提交时仍由框架和后端复查人格、控制权及原项圈。

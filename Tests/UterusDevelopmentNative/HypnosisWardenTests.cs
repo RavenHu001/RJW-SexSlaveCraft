@@ -30,6 +30,7 @@ internal static partial class Program
         var recruit = AccessTools.DeclaredMethod(typeof(InteractionWorker_RecruitAttempt), nameof(InteractionWorker_RecruitAttempt.Interacted));
         var enslave = AccessTools.DeclaredMethod(typeof(InteractionWorker_EnslaveAttempt), nameof(InteractionWorker_EnslaveAttempt.Interacted));
         var originalStages = gelEffect.stages;
+        HediffDef temporaryOwnerless = null;
         bool originalIdeology = ModsConfig.IdeologyActive;
         var originalNegotiation = StatDefOf.NegotiationAbility;
         var originalConversion = StatDefOf.ConversionPower;
@@ -71,6 +72,7 @@ internal static partial class Program
                 var withoutIdeology = DirectXmlToObject.ObjectFromXml<HediffDef>(hediffXml.DocumentElement["HediffDef"], false);
                 DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
                 gelEffect.stages = withoutIdeology.stages;
+                gelEffect.ResolveReferences();
                 Require(gelEffect.stages.All(s => s.statFactors.All(m => m.stat.defName != "CertaintyLossFactor")
                     && s.statOffsets?.Any(m => m.stat.defName == "SlaveSuppressionOffset") != true));
                 var withoutSuppression = new XmlDocument();
@@ -86,6 +88,16 @@ internal static partial class Program
                 Require(vanillaDrop > 0f);
                 GelDose(prisoner);
                 Near(vanillaDrop * 1.5f, HypnosisTestResistanceDrop(warden, prisoner));
+                AttachToggleTraining(prisoner).pawnIdentity = PawnIdentity.Slave;
+                prisoner.health.AddHediff(SSCDefOf.ChainOfSexSlave);
+                Near(1.05f, GelWork(prisoner));
+                Near(1.5f, prisoner.GetStatValue(loss));
+                // 先有进度再施加催眠，验证偏移和产胶乘数的实际合成顺序。
+                var producer = GelPawn();
+                producer.health.AddHediff(SSCDefOf.ChainOfSexSlave);
+                GelToggle(producer, true);
+                Require(SSCHypnosisUtility.TryApply(producer, .75f));
+                Near(1.15f * .90f, GelWork(producer));
                 prisoner.guest = new Pawn_GuestTracker(prisoner);
                 Near(vanillaDrop, HypnosisTestResistanceDrop(warden, prisoner));
             });
@@ -148,6 +160,7 @@ internal static partial class Program
                     vanillaStats.SelectSingleNode("/Defs/StatDef[defName='SlaveSuppressionFallRate']"), false);
                 gelEffect.stages = DirectXmlToObject.ObjectFromXml<HediffDef>(hediffXml.DocumentElement["HediffDef"], false).stages;
                 DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+                gelEffect.ResolveReferences();
 
                 var warden = GelConsumer();
                 var oldPawn = GelConsumer();
@@ -162,6 +175,43 @@ internal static partial class Program
                 float baselineCertainty = InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, GelConsumer());
                 Require(baselineCertainty > 0f);
                 Near(baselineCertainty * 2.5f, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
+                // 同一个催眠实例在未成形、无主和失去进度时切换，验证游戏实际读取的属性和信息页。
+                AttachToggleTraining(restored).pawnIdentity = PawnIdentity.Slave;
+                SSCAbilityToggleUtility.SyncMarkers(restored);
+                Near(1f, GelWork(restored));
+                var ownerless = DefDatabase<HediffDef>.GetNamedSilentFail(Hediff_SSCOwnerlessSlave.DefName)
+                    ?? (temporaryOwnerless = AddGelDef(new HediffDef { defName = Hediff_SSCOwnerlessSlave.DefName,
+                        hediffClass = typeof(Hediff_SSCOwnerlessSlave), initialSeverity = .2f }));
+                var progress = restored.health.AddHediff(ownerless);
+                Near(1.15f, GelWork(restored));
+                Near(baselineCertainty, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
+                Require(effect.CurStage.capMods.All(m => m.capacity.defName != "Consciousness"));
+                // 原版实例信息会先检查出血资格，属性偏移行只携带格式化后的名称和值。
+                var flesh = AccessTools.Field(typeof(RaceProperties), "fleshType");
+                var originalFlesh = flesh.GetValue(human.race);
+                var work = DefDatabase<StatDef>.GetNamed("WorkSpeedGlobal");
+                var unlabeled = effect.CurStage.statOffsets.Concat(effect.CurStage.statFactors)
+                    .Select(m => m.stat).Where(s => s.label == null).Distinct().ToList();
+                try
+                {
+                    flesh.SetValue(human.race, new FleshTypeDef { defName = "Normal", isOrganic = true });
+                    foreach (var stat in unlabeled) stat.label = stat.defName;
+                    string offset = work.Worker.ValueToString(.15f, false, ToStringNumberSense.Offset);
+                    Require(effect.SpecialDisplayStats(StatRequest.For(restored))
+                        .Any(row => row.LabelCap == work.LabelCap && row.ValueString == offset));
+                }
+                finally
+                {
+                    foreach (var stat in unlabeled) stat.label = null;
+                    flesh.SetValue(human.race, originalFlesh);
+                }
+                effect.Severity = .4f;
+                Near(1.10f, GelWork(restored));
+                restored.health.RemoveHediff(progress);
+                Near(1f, GelWork(restored));
+                Near(.4f, effect.Severity);
+                Require(ReferenceEquals(effect.CurStage, gelEffect.stages[1]));
+                effect.Severity = .8f;
                 var fallRate = StatDefOf.SlaveSuppressionFallRate;
                 Near(.05f, restored.GetStatValue(fallRate));
                 need.NeedInterval();
@@ -218,6 +268,9 @@ internal static partial class Program
             boundaries.UnpatchAll(boundaries.Id);
             SetStatic(typeof(ModsConfig), "ideologyActive", originalIdeology);
             gelEffect.stages = originalStages;
+            // 后续无主进度套件会注册完整四阶定义，不能留下这里只用于健康增删的临时定义。
+            if (temporaryOwnerless != null)
+                AccessTools.DeclaredMethod(typeof(DefDatabase<HediffDef>), "Remove").Invoke(null, new object[] { temporaryOwnerless });
             StatDefOf.NegotiationAbility = originalNegotiation;
             StatDefOf.ConversionPower = originalConversion;
             StatDefOf.CertaintyLossFactor = originalCertainty;

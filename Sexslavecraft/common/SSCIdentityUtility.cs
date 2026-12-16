@@ -250,6 +250,7 @@ namespace SexSlaveCraft
             {
 #if SSC_RW17
                 SSCCorruptionGelEffectUtility.RefreshBodyState(pawn);
+                CompSSCApparelHediff.RefreshEligibility(pawn);
                 if (!SyncSexSlaveTraitAfterIdentityWrite(pawn, comp, identity, personalityToken)) return false;
 #endif
                 if (restoredQualification.HasValue) comp.ReplaceMasterQualification(restoredQualification.Value);
@@ -307,7 +308,8 @@ namespace SexSlaveCraft
             SSCCorruptionStages.NotifyContextChanged(pawn);
             // 身份先落地即撤销凝胶受药；后续成长／仪式回调提前退出也不能留下主人的药效。
             SSCCorruptionGelEffectUtility.RefreshBodyState(pawn);
-            // 身份落地后只刷新当事人的两类设施标记和冥想发光贡献。
+            // 身份落地后只刷新当事人的首饰、两类设施标记和冥想发光贡献。
+            CompSSCApparelHediff.RefreshEligibility(pawn);
             MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
             MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
             if (!SyncSexSlaveTraitAfterIdentityWrite(pawn, comp, identity, personalityToken)) return false;

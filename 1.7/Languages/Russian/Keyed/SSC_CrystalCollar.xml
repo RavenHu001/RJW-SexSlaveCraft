@@ -20,6 +20,7 @@
   <SSC_Collar_NextCharge>До следующего заряда: {0}.</SSC_Collar_NextCharge>
   <SSC_Collar_Empty>Запас PNA исчерпан.</SSC_Collar_Empty>
   <SSC_Collar_FullLoad>Нагрузка PNA уже достигла 100%.</SSC_Collar_FullLoad>
-  <SSC_Collar_Immune>Хозяева невосприимчивы к PNA.</SSC_Collar_Immune>
+  <SSC_Collar_Immune>Хозяева невосприимчивы к PNA. Пока ошейник носит хозяин, заряды не восстанавливаются.</SSC_Collar_Immune>
+  <SSC_Collar_MasterInactive>Ошейник не действует на хозяина. Настройки сохраняются в ошейнике.</SSC_Collar_MasterInactive>
   <SSC_Collar_InvalidTarget>Носителю нельзя сделать инъекцию.</SSC_Collar_InvalidTarget>
 </LanguageData>

@@ -64,3 +64,13 @@
 - **提交前复核。** 补充代码注释后单独构建，零警告、零错误。复核 DLL 的 SHA-256 前缀为 `3dd74e144635`。完整原生宿主 812/812 通过，含 `--corruption-gel` 专项 113/113。[项圈用例](../../../../Tests/UterusDevelopmentNative/CrystalCollarTests.cs)核对四种倍率组合、制作预览和实物显示、穿戴引用失效、产胶叠加、读档后同款项圈独立切换及免疫提示。四语、镜像和 1.6 冻结检查另行执行。
 
 两轮实机测试使用开发候选。仓库正式 DLL 和发布门禁仍按发布流程处理。
+
+<a id="ssc-crystal-hypnosis-roles"></a>
+
+## 主人免疫与性奴的催眠适应
+
+2026-12-15，维护者在 RimWorld 1.7.5028 rev893 上测试主人免疫和性奴催眠适应，反馈未发现问题。实测 DLL 的 SHA-256 前缀为 `28673557f307`。[资格与三档数值](../../../Design/堕落结晶与跨时代应用设计草案.md#ssc-crystal-hypnosis-roles)
+
+- **穿戴免疫。** [穿戴组件](../../../../Sexslavecraft/Comps/CompSSCApparelHediff.cs)按装备 XML 的 `immuneForMaster` 处理。主人仍可佩戴项链和项圈，保留装备偏移，免疫「堕落之温」「堕落之拥」及关联心情。取得主人身份时沿用共用催眠清理。退出时按实物补挂穿戴状态，已清除的催眠不会恢复。项圈仍保留开关、PNA 储量和回充进度。[开关接入](../../Reference/个人能力开关接入规范.md)
+- **催眠适应。** [共用催眠](../../../../Sexslavecraft/Hediff/Hediff_SSCCorruptionGelEffect.cs)以 SSC 性奴身份和锁链或无主进度记录选择阶段。适应后催眠不再降低意识或提高全局动摇系数，按深度提供 +5%／+10%／+15% 全局工作速度。原有严重度、心情、场次记账及衰减节拍保持不变。[阶段与倍率接入](../../Reference/自然衰减属性与装备倍率接入规范.md#持续催眠与合并更新)
+- **提交前复核。** 补注后隔离构建零警告、零错误，DLL 的 SHA-256 前缀为 `d3f9c513d681`。凝胶与催眠专项 113／113，完整原生宿主 812／812（含专项）。[项链](../../../../Tests/UterusDevelopmentNative/CorruptionGelThirdStepTests.cs)与[项圈](../../../../Tests/UterusDevelopmentNative/CrystalCollarTests.cs)覆盖主人穿戴、身份与人格切换、读档恢复和回充续计。[催眠档位](../../../../Tests/UterusDevelopmentNative/HypnosisWardenTests.cs)覆盖有主与无主进度、失去进度、工作速度与产胶叠加、健康详情和 Ideology 启停。四语键值、Def 和语言镜像、1.6 冻结资源检查通过。未执行整仓发布门禁。

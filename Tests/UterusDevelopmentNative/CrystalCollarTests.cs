@@ -169,6 +169,17 @@ internal static partial class Program
                     Near(0f, SSCPnaExposureUtility.GetLoad(next));
                     Equal(0, collar.PnaCharges);
                     Equal(7500, collar.PnaTicksLeft);
+                    // 佩戴中切换身份，空仓的剩余恢复时间必须停在原值。
+                    AttachToggleTraining(next).ReplaceMasterQualification(true);
+                    Require(SSCIdentityUtility.TrySetIdentity(next, PawnIdentity.Master));
+                    Require(!next.health.hediffSet.HasHediff(effect));
+                    Require(!SSCAbilityToggleUtility.GetView(next, maintenance).Active);
+                    TickMeditationHediffs(next, delta: 20000);
+                    Equal(7500, collar.PnaTicksLeft);
+                    Require(SSCIdentityUtility.TrySetIdentity(next, PawnIdentity.Unset));
+                    CompSSCApparelHediff.RefreshEligibility(next);
+                    Equal(1, next.health.hediffSet.hediffs.Count(h => h.def == effect));
+                    current = SSCAbilityToggleUtility.GetView(next, hypnosis).Context;
                     // 合并回调跨过多次恢复，后续已有催眠接管剂量时仍须继续充能。
                     SetCollarToggle(next, hypnosis, true);
                     TickMeditationHediffs(next, delta: 29500);
@@ -252,6 +263,13 @@ internal static partial class Program
                     // 同 Def、同设置可复用阶段。只切换原件，读档所得的另一件仍应保持自己的倍率。
                     var restoredEffect = restored.health.hediffSet.GetFirstHediffOfDef(effect);
                     Require(ReferenceEquals(wornEffect.CurStage, restoredEffect.CurStage));
+                    // 读档后的装备引用已经恢复，按最终身份清除旧佩戴状态，不改写实物设置。
+                    AttachToggleTraining(restored).pawnIdentity = PawnIdentity.Master;
+                    CompSSCApparelHediff.RefreshEligibility(restored);
+                    Require(!restored.health.hediffSet.HasHediff(effect));
+                    Require(CompSSCCrystalCollar.WornBy(restored).ActiveHypnosis);
+                    AttachToggleTraining(restored).pawnIdentity = PawnIdentity.Slave;
+                    CompSSCApparelHediff.RefreshEligibility(restored);
                     SetCollarToggle(pawn, maintenance, true);
                     Near(0f, SSCNaturalDecayStats.CorruptionFactorFor(pawn));
                     Near(1f, SSCNaturalDecayStats.CorruptionFactorFor(restored));
@@ -273,9 +291,13 @@ internal static partial class Program
                     Require(SSCAbilityToggleUtility.GetEnabled(next, CompSSCCrystalCollar.Breakdown));
                     Near(.5f, SSCNaturalDecayStats.CorruptionFactorFor(next));
                     Near(0f, SSCNaturalDecayStats.HypnosisFactorFor(next));
+                    // 人格交接结束时按最终身份清除穿戴状态，保留项圈上的主动催眠选择。
+                    Require(SSCPersonalityRuntimeUtility.TryBeginMutation(next, out var swap));
                     AttachToggleTraining(next).pawnIdentity = PawnIdentity.Master;
-                    string immune = next.health.hediffSet.GetFirstHediffOfDef(effect).TipStringExtra;
-                    Require(!immune.Contains("10%") && immune.Contains("SSC_Collar_HypnosisImmune".Translate().ToString()), immune);
+                    swap.Dispose();
+                    Require(!next.health.hediffSet.HasHediff(effect));
+                    Require(SSCAbilityToggleUtility.GetEnabled(next, hypnosis));
+                    Near(1f, SSCNaturalDecayStats.HypnosisFactorFor(next));
                     TickMeditationHediffs(next, delta: 2000);
                     Require(SSCCorruptionGelEffectUtility.Find(next) == null);
                     Require(!SSCAbilityToggleUtility.GetView(next, hypnosis).Active);

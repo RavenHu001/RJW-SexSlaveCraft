@@ -64,6 +64,7 @@
     <comps>
       <li Class="SexSlaveCraft.CompProperties_SSCApparelHediff">
         <hediff>SSC_Hediff_CorruptionCrystalNecklace</hediff>
+        <immuneForMaster>true</immuneForMaster>
       </li>
     </comps>
   </ThingDef>

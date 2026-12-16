@@ -1,4 +1,5 @@
 // AI 辅助生成：共用催眠复用原版严重度与衰减，兼容旧凝胶倒计时。
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
@@ -7,6 +8,40 @@ namespace SexSlaveCraft
     public sealed class HediffCompProperties_SSCHypnosisDecay : HediffCompProperties_SeverityPerDay
     {
         public HediffCompProperties_SSCHypnosisDecay() => compClass = typeof(HediffComp_SSCHypnosisDecay);
+
+        public override void ResolveReferences(HediffDef parent)
+        {
+            base.ResolveReferences(parent);
+            // 等 XML 交叉引用解析完成再筛选属性。派生阶段不插入 stages，原版索引仍只表示催眠深度。
+            if (parent.stages == null) return;
+            foreach (var stage in parent.stages)
+                if (stage is HediffStage_SSCHypnosis template) template.Prepare();
+        }
+    }
+
+    /// <summary>每个严重度阶段派生一份共享的适应效果。XML 原阶段始终留给常规角色。</summary>
+    public sealed class HediffStage_SSCHypnosis : HediffStage
+    {
+        public float slaveWorkSpeedOffset;
+        [Unsaved(false)] private HediffStage adapted;
+        internal HediffStage Adapted => adapted ?? this;
+
+        internal void Prepare()
+        {
+            // 修改副本的列表，不改原有条目。未启用 Ideology 时原列表中就没有动摇系数。
+            var variant = (HediffStage_SSCHypnosis)MemberwiseClone();
+            variant.adapted = null;
+            variant.capMods = capMods?.FindAll(m => m.capacity?.defName != "Consciousness");
+            variant.statFactors = statFactors?.FindAll(m => m.stat?.defName != "CertaintyLossFactor");
+            // 保留压制偏移等原有条目。工作速度先按偏移合计，再由原版乘上产胶等来源的倍率。
+            variant.statOffsets = statOffsets == null ? new List<StatModifier>() : new List<StatModifier>(statOffsets);
+            variant.statOffsets.Add(new StatModifier
+            {
+                stat = DefDatabase<StatDef>.GetNamed("WorkSpeedGlobal"),
+                value = slaveWorkSpeedOffset
+            });
+            adapted = variant;
+        }
     }
 
     public sealed class HediffComp_SSCHypnosisDecay : HediffComp_SeverityPerDay
@@ -72,20 +107,48 @@ namespace SexSlaveCraft
     public sealed class Hediff_SSCCorruptionGelEffect : HediffWithComps
     {
         private static readonly HediffStage NeutralStage = new HediffStage();
-        private bool? observedActive;
+        // 只在身份和健康事件中重新选择进度载体，不把适应资格写入存档。
+        private bool adapted;
+        private HediffStage observedStage;
         public override bool ShouldRemove => base.ShouldRemove || SSCIdentityUtility.IsMaster(pawn);
 
         /// <summary>失去身体资格时暂停属性；严重度仍由原版组件推进。</summary>
-        public override HediffStage CurStage => SSCCorruptionGelEffectUtility.IsActive(this) ? base.CurStage : NeutralStage;
+        public override HediffStage CurStage
+        {
+            get
+            {
+                if (!SSCCorruptionGelEffectUtility.IsActive(this)) return NeutralStage;
+                var stage = base.CurStage;
+                return adapted && stage is HediffStage_SSCHypnosis template ? template.Adapted : stage;
+            }
+        }
 
-        /// <summary>身份和人格变化也会换有效阶段；严重度跨档由原版自行通知。</summary>
+        // 多阶段 Def 的默认信息页没有当前实例的属性，沿用健康栏显示的同一组原版条目。
+        public override IEnumerable<StatDrawEntry> SpecialDisplayStats(StatRequest req) =>
+            HediffStatsUtility.SpecialDisplayStats(CurStage, this);
+
+        /// <summary>有主与无主交接时只需判断是否仍有进度，保持原严重度、心情索引和场次记账。</summary>
         internal void RefreshEffects()
         {
             if (Scribe.mode != LoadSaveMode.Inactive) return;
-            bool active = SSCCorruptionGelEffectUtility.IsActive(this);
-            if (observedActive == active) return;
-            observedActive = active;
+            // 手动指定的性奴可以没有进度。这里看载体是否存在，低于首阶阈值的记录也算。
+            adapted = SSCIdentityUtility.IsSexSlave(pawn) && TrainingOutcomeUtility.GetSexSlaveProgress(pawn) != null;
+            RefreshStage();
+        }
+
+        private void RefreshStage()
+        {
+            if (Scribe.mode != LoadSaveMode.Inactive) return;
+            var stage = CurStage;
+            // 同一深度的常规档和适应档索引相同，但各自复用独立的阶段对象。
+            // 按引用比较也能识别免疫时的中性阶段，避免每次健康更新都清缓存。
+            if (ReferenceEquals(observedStage, stage)) return;
+            observedStage = stage;
+            // 身份变化可以在严重度不变时改变意识。健康缓存和 StatWorker 的短期缓存分别失效。
             pawn?.health?.hediffSet?.DirtyCache();
+            SSCCorruptionGelProductionUtility.ClearWorkSpeedCache(pawn);
+            if (pawn != null && ModsConfig.IdeologyActive)
+                StatDefOf.CertaintyLossFactor?.Worker.ClearCacheForThing(pawn);
             pawn?.needs?.mood?.thoughts?.situational?.Notify_SituationalThoughtsDirty();
         }
 
@@ -95,7 +158,7 @@ namespace SexSlaveCraft
             RefreshEffects();
         }
         public override void PostRemoved() { base.PostRemoved(); RefreshEffects(); }
-        public override void PostTickInterval(int delta) { base.PostTickInterval(delta); RefreshEffects(); }
+        public override void PostTickInterval(int delta) { base.PostTickInterval(delta); RefreshStage(); }
 
         public override void ExposeData()
         {
