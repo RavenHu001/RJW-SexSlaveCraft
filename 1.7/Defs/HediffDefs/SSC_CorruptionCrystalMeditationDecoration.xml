@@ -17,7 +17,8 @@
       </li>
     </stages>
     <comps>
-      <li Class="SexSlaveCraft.HediffCompProperties_SSCMeditationDecoration">
+      <!-- 按角色每 200 tick 结算一次，平均每游戏小时 12.5 批。多座雕饰共用此标记。 -->
+      <li Class="SexSlaveCraft.HediffCompProperties_SSCCrystalFacility">
         <hypnosisPerBatch>0.0096</hypnosisPerBatch>
         <corruptionPerBatch>0.0016</corruptionPerBatch>
       </li>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_LoadDesc>Выберите человека для погружения в анабиоз. Носильщики доставят заключённых и тех, кто не может войти самостоятельно. Для анабиоза не требуются электричество и PNA.</SSC_Pod_LoadDesc>
+  <SSC_Pod_Eject>Открыть капсулу</SSC_Pod_Eject>
+  <SSC_Pod_EjectDesc>Прервать анабиоз и выпустить из капсулы ({0}).</SSC_Pod_EjectDesc>
+  <SSC_Pod_Waiting>Ожидается прибытие — {0}</SSC_Pod_Waiting>
+  <SSC_Pod_Asleep>В анабиозе — {0}</SSC_Pod_Asleep>
+  <SSC_Pod_Master>Хозяева SSC не могут войти в капсулу</SSC_Pod_Master>
+  <SSC_Pod_NoCandidates>Нет подходящих людей</SSC_Pod_NoCandidates>
+  <SSC_Pod_AlreadyAssigned>Для {0} уже выбрана другая капсула.</SSC_Pod_AlreadyAssigned>
+  <SSC_Pod_Blocked>Рядом с капсулой нет места для выхода.</SSC_Pod_Blocked>
+
+  <SSC_Pod_Start>Начать</SSC_Pod_Start>
+  <SSC_Pod_OpenDesc>Выберите процедуры для {0} и оцените их результаты и расход обычного PNA.</SSC_Pod_OpenDesc>
+  <SSC_Pod_Powered>Питание есть</SSC_Pod_Powered>
+  <SSC_Pod_NoPower>Не хватает энергии</SSC_Pod_NoPower>
+  <SSC_Pod_Stock>Запас: {0} PNA</SSC_Pod_Stock>
+  <SSC_Pod_NotEnough>В капсуле недостаточно обычного PNA.</SSC_Pod_NotEnough>
+  <SSC_Pod_Changed>Персонаж в капсуле или план преобразования изменился. Выберите процедуры заново.</SSC_Pod_Changed>
+  <SSC_Pod_View>План преобразования</SSC_Pod_View>
+  <SSC_Pod_ViewDesc>Показать выбранные процедуры и оставшееся время для {0}.</SSC_Pod_ViewDesc>
+  <SSC_Pod_Running>Преобразование</SSC_Pod_Running>
+  <SSC_Pod_Paused>Нет питания, пауза</SSC_Pod_Paused>
+  <SSC_Pod_Progress>Выполнено {0}   Осталось {1}</SSC_Pod_Progress>
+  <SSC_Pod_Paid>Расход {0} PNA</SSC_Pod_Paid>
+  <SSC_Pod_Abort>Прервать и извлечь</SSC_Pod_Abort>
+  <SSC_Pod_AbortDesc>Прервать преобразование и извлечь {0} из капсулы.</SSC_Pod_AbortDesc>
+  <SSC_Pod_AbortConfirm>Прервать преобразование и извлечь {0} из капсулы?\n\nВсе процедуры будут отменены. Потраченные {1} ед. обычного PNA не вернутся. При выходе из капсулы уровень гипноза всё равно достигнет 100%.\n\nОжидаемые последствия   {2}</SSC_Pod_AbortConfirm>
+  <SSC_Pod_None>Нет</SSC_Pod_None>
+  <SSC_Pod_Recovering>Последствия чрезмерной стимуляции пройдут через {0}. В анабиозе восстановление приостанавливается.</SSC_Pod_Recovering>
+  <SSC_Pod_Pending>Ожидает извлечения — {0}</SSC_Pod_Pending>
+  <SSC_Pod_Retry>Повторить извлечение</SSC_Pod_Retry>
+  <SSC_Pod_RetryDesc>Освободите место у капсулы и повторите попытку извлечь {0}.</SSC_Pod_RetryDesc>
+  <SSC_Pod_Missing>Процедура недоступна</SSC_Pod_Missing>
+  <SSC_Pod_Prisoner>Заключённый</SSC_Pod_Prisoner>
+  <SSC_Pod_Slave>Раб</SSC_Pod_Slave>
+  <SSC_Pod_Colonist>Поселенец</SSC_Pod_Colonist>
+  <SSC_Pod_State>Показатель</SSC_Pod_State>
+  <SSC_Pod_Now>Сейчас</SSC_Pod_Now>
+  <SSC_Pod_After>Итог</SSC_Pod_After>
+  <SSC_Pod_Corruption>Развращение</SSC_Pod_Corruption>
+  <SSC_Pod_Loyalty>Верность</SSC_Pod_Loyalty>
+  <SSC_Pod_Will>Воля</SSC_Pod_Will>
+  <SSC_Pod_Resistance>Сопротивление</SSC_Pod_Resistance>
+  <SSC_Pod_Hypnosis>Наложенный гипноз</SSC_Pod_Hypnosis>
+  <SSC_Pod_Effects>Последствия</SSC_Pod_Effects>
+  <SSC_Pod_Mild>Лёгкие</SSC_Pod_Mild>
+  <SSC_Pod_Moderate>Умеренные</SSC_Pod_Moderate>
+  <SSC_Pod_Severe>Тяжёлые</SSC_Pod_Severe>
+  <SSC_Pod_Hours>{0} ч</SSC_Pod_Hours>
+  <SSC_Pod_Mental>Базовое воздействие на психику</SSC_Pod_Mental>
+  <SSC_Pod_Count>Выбрано: {0}</SSC_Pod_Count>
+  <SSC_Pod_Cost>Расход: {0} PNA</SSC_Pod_Cost>
+  <SSC_Pod_Work>Время в капсуле: {0}</SSC_Pod_Work>
+
+  <SSC_Pod_LetterComplete>Цикл капсулы развращения завершён: {0}</SSC_Pod_LetterComplete>
+  <SSC_Pod_LetterInterrupted>Цикл капсулы развращения прерван: {0}</SSC_Pod_LetterInterrupted>
+  <SSC_Pod_LetterDone>Капсула развращения завершила цикл и выпустила {0}.</SSC_Pod_LetterDone>
+  <SSC_Pod_LetterNoChanges>Капсула развращения завершила цикл и выпустила {0}. К концу цикла ни одну из выбранных процедур уже нельзя было провести.</SSC_Pod_LetterNoChanges>
+  <SSC_Pod_LetterSkipped>Пропущенные процедуры</SSC_Pod_LetterSkipped>
+  <SSC_Pod_LetterChanged>Состояние изменилось. Процедуру нельзя провести по исходному плану.</SSC_Pod_LetterChanged>
+  <SSC_Pod_LetterCost>Расход обычного PNA   {0}\nВремя работы   {1}</SSC_Pod_LetterCost>
+  <SSC_Pod_LetterDismantled>Капсулу развращения разобрали до завершения цикла. Из неё досрочно выпустили {0}. Ни одна из выбранных процедур не дала результата.</SSC_Pod_LetterDismantled>
+  <SSC_Pod_LetterDestroyed>Капсула развращения была уничтожена до завершения цикла. Из неё досрочно выпустили {0}. Ни одна из выбранных процедур не дала результата.</SSC_Pod_LetterDestroyed>
+  <SSC_Pod_LetterProgress>Прогресс на момент прерывания   {0}%\nВремя работы   {1} / {2}\nПотраченные {3} ед. обычного PNA не вернутся.</SSC_Pod_LetterProgress>
+</LanguageData>

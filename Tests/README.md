@@ -1,6 +1,24 @@
 # 测试说明索引
 
+2026-12-15，[转化舱与结晶项圈回归精简](UterusDevelopmentNative/README.md#ssc-crystal-test-trim)保留原有用例，减少重复取样和逐 tick 等待。精简前后凝胶专项 112／112、印记专项 122／122、完整原生宿主 811／811 均通过。两项专项已计入完整宿主。
+
+2026-12-13，转化舱[第 6 步出舱信件](../Docs/Design/Archive/淫堕转化舱设计.md#ssc-pod-checks)在 1.7.5028 rev893 隔离构建通过。[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)加载原版正面信父定义，在投递时核对目标、信件类别和结果。覆盖受阻读档后重试、部分或全部项目失效、主动中止、拆除与损毁。凝胶专项 101／101，完整原生宿主 797／797（含专项）。测试模拟落点与原版拆图。维护者另行实测完成信与中断信，功能未发现问题。实测后调整的四语标题、正文与催眠标签仅做语言资源检查。未运行整仓发布门禁。
+
+2026-12-13，转化舱[第 5 步身心后遗症](../Docs/Design/Archive/淫堕转化舱设计.md#ssc-pod-aftereffects)在 1.7.5028 rev893 隔离构建通过。[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)补充 2 项 Core 并扩展现有出舱检查，覆盖有效工时折算、原版 Scribe、阶段变化、到期移除、恢复中再次入舱与旧方案拦截。`--corruption-gel` 99／99，完整原生宿主 795／795（含专项）。宿主模拟地图落点并单独推进健康状态。维护者另行实测第 5 步，反馈未发现问题。未运行整仓门禁。
+
+2026-12-13，转化舱[第 4 步疗程与出舱](../Docs/Design/Archive/淫堕转化舱设计.md#ssc-pod-checks)更新[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)，区分付款前整组复核与付款后跳过失效项目。新增 4 项默认 Core，覆盖实际扣料、暂停和 Scribe 恢复、受阻重试、立即中止、人格失效、调试权限及断电直接完工。复查时复现并修正了需求对象被替换后读档恢复旧项目资格的问题。1.7.5028 rev893 隔离构建通过，`--corruption-gel` 97／97，完整原生宿主 793／793（含专项）。宿主模拟落点及角色生成。维护者另行实测第 4 步，含正常完工，未发现问题。未运行整仓门禁。
+
+2026-12-13，转化舱[第 3 步预览](../Docs/Design/Archive/淫堕转化舱设计.md#ssc-pod-checks)在[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)新增 1 项默认 Core，验证草稿改档、撤选、换人和人格替换。1.7.5028 rev893 隔离构建通过，`--corruption-gel` 93／93，完整原生宿主 789／789（含专项）。维护者复测建造分类和多选预览窗口未发现问题。当时未接入实际疗程，未运行整仓门禁。
+
+2026-12-12，1.7 [淫堕转化舱项目](UterusDevelopmentNative/ConversionProjectTests.cs)新增 6 项默认 Core，覆盖四项改造的报价、准入、人格变更和出舱写入。复查修订后的隔离候选通过 `--corruption-gel` **92／92** 及包含该分区的完整原生宿主 **788／788**。[实施范围](../Docs/Design/Archive/淫堕转化舱设计.md#ssc-pod-checks)仅到首批第 2 步，未实机验收或运行整仓门禁。
+
 [SSC 2.5.5 开发版分批验证](../Docs/Releases/2.5.5/2.5.5版本验证.md)区分书籍、结晶、衰减、仪式与无主修复的受测候选。下列原生宿主结果只覆盖各自范围，2.5.5 整仓门禁尚未执行。
+
+2026-12-12，1.7 [多灯合并预览](UterusDevelopmentNative/CrystalLampTests.cs)新增 1 项 Core。隔离候选通过完整原生宿主 **782／782**，专项 `--corruption-gel` **86／86**、`--imprint` **119／119** 分别通过。[维护者实机反馈](../Docs/Development/Completed/堕落结晶/README.md#ssc-crystal-lamp-preview)未发现问题，未执行整仓门禁。
+
+2026-12-12，1.7 [堕落结晶照灯](../Docs/Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp)新增 2 项 Core，隔离候选通过完整原生宿主 **781／781**，专项 `--corruption-gel` **85／85**、`--imprint` **119／119**。维护者反馈建筑和覆盖实测未发现问题。未运行整仓门禁。
+
+2026-12-11，1.7 [结晶设施共用结算](../Docs/Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-facility-settlement)新增 1 项 Core，以第二个测试 Hediff 验证双来源合并。隔离候选通过完整原生宿主 **779／779**，其中 `--corruption-gel` **83／83** 和 `--imprint` **119／119** 也分别独立通过。未运行整仓门禁或实机测试。
 
 2026-12-11，1.7 无主阶段与常驻心情来源沿用既有原生用例，覆盖低进度旧记录、10% 资格切换、四阶心情及来源、绑定与解绑、性敏感改写手动档和自动档。原生宿主 **778／778** 通过，Def 和语言镜像检查通过。未运行整仓或发布门禁。[修复与实机验收](../Docs/Development/Completed/无主性奴/无主性奴实施与验收.md#ssc-ownerless-native-mood)
 

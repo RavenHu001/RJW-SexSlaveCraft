@@ -11,4 +11,17 @@
       <li>SSC_CorruptionCrystalNecklace</li>
     </value>
   </Operation>
+  <!-- 只补已有的服装白名单，不改变种族限制开关、颈部要求或槽位冲突。
+       两件装备分别判重，兼容第三方仅预先放行其中一件的情况。
+       目标种族未安装或已获许可时，空匹配也视为成功。 -->
+  <Operation Class="PatchOperationAdd">
+    <success>Always</success>
+    <xpath>Defs/AlienRace.ThingDef_AlienRace[
+      defName="Milira_Race" or defName="Kiiro_Race" or defName="Wolfein_Race"
+      or defName="Mincho_ThingDef" or @Name="BaseEponaRaceDef"
+    ]/alienRace/raceRestriction[onlyUseRaceRestrictedApparel="true"]/whiteApparelList[not(li="SSC_CorruptionCrystalCollar")]</xpath>
+    <value>
+      <li>SSC_CorruptionCrystalCollar</li>
+    </value>
+  </Operation>
 </Patch>

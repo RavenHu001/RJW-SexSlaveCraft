@@ -2,16 +2,16 @@
   "schemaVersion": 1,
   "gameVersion": "1.7",
   "binaryOrigin": "rebuilt",
-  "sourceVersion": "2.5.4",
+  "sourceVersion": "2.5.5",
   "modVersion": "2.5.4",
-  "sourceCommit": "66ae430fe827e3b8263f4877bf06d39e0c6b3f53",
-  "sourceWorkingTreeDirty": true,
+  "sourceCommit": "4cdf9dce13cb0c831b8a1465cf3b1484ec18b518",
+  "sourceWorkingTreeDirty": false,
   "assemblyPath": "1.7/Assemblies/Sexslavecraft.dll",
-  "sha256": "d5e3a4d4704737bebc64b22f1cbaa28748954924632fc09250e68709eeaa5fd7",
+  "sha256": "270bff68c5d83bc3ae0ba0285e53e3832c039de3d95d633578894513c2d52460",
   "gameBuild": "1.7.5028 rev893",
   "gameAssemblyPath": "D:\\STEAM\\steamapps\\common\\RimWorld\\Assembly-CSharp.dll",
   "gameAssemblySha256": "2c7329071431f108378cc1d2c2b0d2a3dcebd5d3053d7bd4f60684fd00966919",
-  "sdkVersion": "10.0.402",
+  "sdkVersion": "10.0.405",
   "references": [
     {
       "name": "RjwAssemblyPath",
@@ -26,7 +26,7 @@
     {
       "name": "GameHarmonyAssemblyPath",
       "path": "D:\\STEAM\\steamapps\\workshop\\content\\294100\\2009463077\\1.7\\Assemblies\\0Harmony.dll",
-      "sha256": "7252fbe77bc96fcfb5e6aa446a4957f4547de312d889046fe3ec7d15f7f0fcf5"
+      "sha256": "14f05294c3d35ea3e45b15e73de5ada2e5ffe61c6a867dcefd07dadcea517981"
     }
   ],
   "gameRuntimeVerified": false

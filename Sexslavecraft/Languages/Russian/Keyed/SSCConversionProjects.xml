@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Conversion_Invalid>Недопустимый проект или уровень.</SSC_Conversion_Invalid>
+  <SSC_Conversion_Research>Необходимое исследование не завершено.</SSC_Conversion_Research>
+  <SSC_Conversion_Ineligible>Для этого человека преобразование недоступно.</SSC_Conversion_Ineligible>
+  <SSC_Conversion_Empty>Выберите хотя бы один проект.</SSC_Conversion_Empty>
+  <SSC_Conversion_Duplicate>Этот эффект уже выбран.</SSC_Conversion_Duplicate>
+  <SSC_Conversion_NoNeed>У этого человека нет доступного показателя развращения.</SSC_Conversion_NoNeed>
+  <SSC_Conversion_Full>Развращение уже достигло максимума.</SSC_Conversion_Full>
+  <SSC_Conversion_RedundantTier>Более низкий уровень даёт тот же результат.</SSC_Conversion_RedundantTier>
+  <SSC_Conversion_NoLoyalty>Нет непоколебимой преданности, которую можно устранить.</SSC_Conversion_NoLoyalty>
+  <SSC_Conversion_NoWill>Нет воли для подавления.</SSC_Conversion_NoWill>
+  <SSC_Conversion_NoResistance>Нет сопротивления вербовке для подавления.</SSC_Conversion_NoResistance>
+</LanguageData>

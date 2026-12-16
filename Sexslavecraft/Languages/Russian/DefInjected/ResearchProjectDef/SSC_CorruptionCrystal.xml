@@ -2,4 +2,10 @@
 <LanguageData>
   <SSC_RES_CorruptionCrystalProcessing.label>обработка кристаллов развращения</SSC_RES_CorruptionCrystalProcessing.label>
   <SSC_RES_CorruptionCrystalProcessing.description>Перерабатывайте гель развращения в кристаллы, которые можно хранить и использовать для изготовления других предметов.</SSC_RES_CorruptionCrystalProcessing.description>
+  <SSC_RES_CorruptionCrystalActivation.label>активация кристаллов развращения</SSC_RES_CorruptionCrystalActivation.label>
+  <SSC_RES_CorruptionCrystalActivation.description>Подавайте энергию на кристаллы развращения, чтобы использовать их воздействие в электрических устройствах.</SSC_RES_CorruptionCrystalActivation.description>
+  <SSC_RES_CorruptionCrystalPrecisionControl.label>направленное воздействие кристаллов развращения</SSC_RES_CorruptionCrystalPrecisionControl.label>
+  <SSC_RES_CorruptionCrystalPrecisionControl.description>Сочетайте кристаллы развращения с фиолетовой наножидкостью-афродизиаком и точно регулируйте их воздействие на организм, чтобы целенаправленно изменять сознание и тело.</SSC_RES_CorruptionCrystalPrecisionControl.description>
+  <SSC_RES_CorruptionCrystalPrecisionIntegration.label>прецизионная интеграция кристаллов развращения</SSC_RES_CorruptionCrystalPrecisionIntegration.label>
+  <SSC_RES_CorruptionCrystalPrecisionIntegration.description>Объединяйте кристаллы развращения и управляющие модули в компактные автономные устройства и снаряжение.</SSC_RES_CorruptionCrystalPrecisionIntegration.description>
 </LanguageData>

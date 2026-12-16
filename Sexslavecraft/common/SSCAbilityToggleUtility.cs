@@ -9,7 +9,13 @@ using Verse;
 namespace SexSlaveCraft
 {
     // 分组只决定展示区域，不改变各后端的保存归属，也不自动附加身份或研究门槛。
-    public enum SSCAbilityToggleGroup { Master, Slave, Body, Appearance }
+    public enum SSCAbilityToggleGroup
+    {
+        Master, Slave, Body, Appearance,
+#if SSC_RW17
+        Collar,
+#endif
+    }
 
     /// <summary>声明个人开关；默认沿用人格存储，1.7 可适配其他原载体。</summary>
     public sealed class SSCAbilityToggleDefinition
@@ -109,6 +115,12 @@ namespace SexSlaveCraft
                 "SSC_GelAppearance_RenderEnabled", "SSC_GelAppearance_RenderTip", defaultEnabled: true,
                 backend: SSCGelRenderingAbilityToggleBackend.Instance,
                 visibleRule: pawn => FullGelAppearanceUtility.GetOwner(pawn) != null)
+#endif
+#if SSC_RW17 && !SSC_ABILITY_TOGGLE_SCOPED_TEST
+            // 项圈选择随装备保存，独立窗口使用同一套按下凭据，不加入人格字典或身体页。
+            , SSCCrystalCollarToggleBackend.Define(CompSSCCrystalCollar.Hypnosis, 1)
+            , SSCCrystalCollarToggleBackend.Define(CompSSCCrystalCollar.Maintenance, 2, CompSSCCrystalCollar.DefaultMaintenance)
+            , SSCCrystalCollarToggleBackend.Define(CompSSCCrystalCollar.Breakdown, 3)
 #endif
         };
         private static readonly IReadOnlyList<SSCAbilityToggleDefinition> readOnlyDefinitions = definitions.AsReadOnly();

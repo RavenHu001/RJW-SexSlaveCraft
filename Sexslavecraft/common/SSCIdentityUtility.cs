@@ -250,6 +250,7 @@ namespace SexSlaveCraft
             {
 #if SSC_RW17
                 SSCCorruptionGelEffectUtility.RefreshBodyState(pawn);
+                CompSSCApparelHediff.RefreshEligibility(pawn);
                 if (!SyncSexSlaveTraitAfterIdentityWrite(pawn, comp, identity, personalityToken)) return false;
 #endif
                 if (restoredQualification.HasValue) comp.ReplaceMasterQualification(restoredQualification.Value);
@@ -300,14 +301,17 @@ namespace SexSlaveCraft
             onWritten?.Invoke();
             if (identity == PawnIdentity.Master)
             {
+                Building_SSCConversionPod.RevokeFor(pawn);
                 SSCFullCorruptionImprint.CancelForMaster(pawn);
                 SSCSlaveBreakdownGameComponent.Current?.CancelFullRequest(pawn);
             }
             SSCCorruptionStages.NotifyContextChanged(pawn);
             // 身份先落地即撤销凝胶受药；后续成长／仪式回调提前退出也不能留下主人的药效。
             SSCCorruptionGelEffectUtility.RefreshBodyState(pawn);
-            // 冥想中的设施 Hediff 和发光贡献随本次身份提交一起对账。
+            // 身份落地后只刷新当事人的首饰、两类设施标记和冥想发光贡献。
+            CompSSCApparelHediff.RefreshEligibility(pawn);
             MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+            MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
             if (!SyncSexSlaveTraitAfterIdentityWrite(pawn, comp, identity, personalityToken)) return false;
             SSCPersonalityExcretionAdmission.RemoveForbiddenPreparation(pawn);
             // 身份写入后立即观察退出事件，不能等后续资格回调结束才撤销旧命令。

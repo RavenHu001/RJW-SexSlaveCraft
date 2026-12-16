@@ -10,7 +10,8 @@ internal static partial class Program
     {
         Check("toggle production registry contains original-storage, PNA and gel body adapters", () =>
         {
-            Equal(8, SSCAbilityToggleUtility.Definitions.Count);
+            // 设备开关拥有独立分组，不能混入身体页或随人格复制。
+            Require(SSCAbilityToggleUtility.Find(CompSSCCrystalCollar.Hypnosis)?.Group == SSCAbilityToggleGroup.Collar);
             Equal(5, SSCAbilityToggleUtility.Definitions.Count(d => d.Group == SSCAbilityToggleGroup.Body));
             Require(SSCAbilityToggleUtility.Find(SSCAbilityToggleUtility.MilkProduction).DefaultEnabled);
             Require(!SSCAbilityToggleUtility.Find(SSCAbilityToggleUtility.UterusFertility).DefaultEnabled);

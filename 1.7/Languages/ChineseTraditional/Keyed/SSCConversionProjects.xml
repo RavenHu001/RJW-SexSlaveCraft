@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Conversion_Invalid>項目或檔位無效。</SSC_Conversion_Invalid>
+  <SSC_Conversion_Research>前置研究尚未完成。</SSC_Conversion_Research>
+  <SSC_Conversion_Ineligible>此人無法接受轉化。</SSC_Conversion_Ineligible>
+  <SSC_Conversion_Empty>請至少選擇一個項目。</SSC_Conversion_Empty>
+  <SSC_Conversion_Duplicate>已選擇相同效果的項目。</SSC_Conversion_Duplicate>
+  <SSC_Conversion_NoNeed>此人沒有可用的惡墮需求。</SSC_Conversion_NoNeed>
+  <SSC_Conversion_Full>惡墮率已滿。</SSC_Conversion_Full>
+  <SSC_Conversion_RedundantTier>較低檔位已能達到相同效果。</SSC_Conversion_RedundantTier>
+  <SSC_Conversion_NoLoyalty>沒有可解除的死忠。</SSC_Conversion_NoLoyalty>
+  <SSC_Conversion_NoWill>沒有可清除的意志。</SSC_Conversion_NoWill>
+  <SSC_Conversion_NoResistance>沒有可清除的招募抵抗。</SSC_Conversion_NoResistance>
+</LanguageData>

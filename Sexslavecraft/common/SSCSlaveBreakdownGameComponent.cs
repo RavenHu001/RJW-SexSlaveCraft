@@ -14,6 +14,7 @@ namespace SexSlaveCraft
             internal readonly Need_Corruption Need;
             internal readonly int CancellationVersion;
             private readonly CompSexSlaveTraining comp;
+            private readonly int pawnRequestVersion;
             private readonly Pawn_HealthTracker health;
             private readonly object token;
             private readonly long expiresAt;
@@ -27,6 +28,7 @@ namespace SexSlaveCraft
                 Need = need;
                 CancellationVersion = cancellationVersion;
                 this.comp = comp;
+                pawnRequestVersion = comp.SlaveBreakdownRequestVersion;
                 health = pawn.health;
                 token = SSCPersonalityRuntimeUtility.Capture(pawn);
                 chain = SSCBondUtility.GetChain(pawn);
@@ -36,7 +38,9 @@ namespace SexSlaveCraft
 
             // 入队必须达到满值。等待期间允许回落到 95%，仍须保有捕获时的身体、人格和绑定。
             // 例如同一次仪式先写入满值、再首次建链时，待办不会转给新的有链分支。
-            internal bool IsCurrent => SSCSlaveBreakdown.Now < expiresAt &&
+            // 项圈只递增本人的版本。需求写入期间先禁止又允许时，单看当前开关无法识别这次撤销。
+            internal bool IsCurrent => pawnRequestVersion == comp.SlaveBreakdownRequestVersion &&
+                SSCSlaveBreakdown.Now < expiresAt &&
                 Need.CurLevel >= SSCSlaveBreakdown.TriggerLevel && SSCSlaveBreakdown.CanConsider(Pawn, Need) &&
                 SSCSlaveBreakdown.MatchesBinding(Pawn, chain, owner) &&
                 Pawn.health == health && Pawn.TryGetComp<CompSexSlaveTraining>() == comp &&
@@ -48,8 +52,10 @@ namespace SexSlaveCraft
         private readonly List<FullRequest> refresh = new();
         // 原版可能返回 true，但 PostStart 未运行或 SSC 身份和 Hediff 没有安装完成。
         // 只有 PostStart 提交成功才把 Started 写为 true。满值来源另用于更新直发记录。
-        // 这里的锁链与主人只跨越本次同步启动调用。启动完成后，由精神状态保存本场对应的引用。
-        private readonly Dictionary<Pawn, (Hediff_ChainOfSexSlave Chain, Pawn Owner, bool FromFull, bool Started)> starting = new();
+        // 调用原版启动前一并固定原绑定与本人的许可版本。确认启动后，精神状态自行保存绑定，
+        // 不再跟踪许可版本，途中换装或关闭开关不会将正在进行的发作撤回。
+        private readonly Dictionary<Pawn, (Hediff_ChainOfSexSlave Chain, Pawn Owner, int RequestVersion,
+            bool FromFull, bool Started)> starting = new();
         private int fullRequestCancellationVersion;
 
         public SSCSlaveBreakdownGameComponent(Game game) { }
@@ -110,7 +116,8 @@ namespace SexSlaveCraft
                         SSCSlaveBreakdown.TemporarilyBlocked(pawn))) continue;
                     try
                     {
-                        if (canAttempt) TryStart(pawn, fromFull: true);
+                        // 等候条件的查询可能触发同步通知，不能拿已经撤销的快照启动或代替新的待办。
+                        if (canAttempt && IsRegistered(request)) TryStart(pawn, fromFull: true);
                     }
                     finally
                     {
@@ -129,7 +136,7 @@ namespace SexSlaveCraft
         internal bool TryStart(Pawn pawn, bool fromFull = false)
             => StartState(pawn, fromFull, forced: false);
 
-        // 显式测试跳过功能开关、恶堕阈值和冷却。使用同一 PostStart，不制造满值跨越。
+        // 显式测试跳过全局开关、恶堕阈值和冷却。仍遵守项圈许可，使用同一 PostStart，不制造满值跨越。
         internal bool TryStartForDebug(Pawn pawn)
             => Prefs.DevMode && SSCMod.settings?.enableDebugGizmos == true && Scribe.mode == LoadSaveMode.Inactive &&
                SSCSlaveBreakdown.Now >= 0 && SSCSlaveBreakdown.IsEligiblePawn(pawn) &&
@@ -139,11 +146,13 @@ namespace SexSlaveCraft
 
         private bool StartState(Pawn pawn, bool fromFull, bool forced)
         {
+            if (pawn?.TryGetComp<CompSexSlaveTraining>() is not { } comp) return false;
+            int requestVersion = comp.SlaveBreakdownRequestVersion;
             MentalStateDef def = SSCSlaveBreakdown.StateDef;
             var chain = SSCBondUtility.GetChain(pawn);
             Pawn owner = chain?.LinkedPawn;
             if (def == null || (!forced && !def.Worker.StateCanOccur(pawn)) ||
-                !starting.TryAdd(pawn, (chain, owner, fromFull, false))) return false;
+                !starting.TryAdd(pawn, (chain, owner, requestVersion, fromFull, false))) return false;
             try
             {
                 // 直接向原版状态处理器启动，沿用状态槽、任务中断和开始信。原版低心情抽选有自己的候选入口。
@@ -152,16 +161,19 @@ namespace SexSlaveCraft
             finally { starting.Remove(pawn); }
         }
 
-        // 原版在安装精神状态与 PostStart 之间会发通知。旧启动不能借这次回调切换到另一条链。
-        internal bool MatchesStartingBinding(Pawn pawn) => !starting.TryGetValue(pawn, out var attempt) ||
-            SSCSlaveBreakdown.MatchesBinding(pawn, attempt.Chain, attempt.Owner);
+        // 原版在安装精神状态与 PostStart 之间会发通知。即使回调结束时许可已重新打开，
+        // 被撤销的旧启动仍须退出。外部直接启动没有 SSC 调用记录，仍由 PostStart 检查当前资格。
+        internal bool MatchesStartingContext(Pawn pawn, int requestVersion) =>
+            !starting.TryGetValue(pawn, out var attempt) ||
+            (attempt.RequestVersion == requestVersion && SSCSlaveBreakdown.MatchesBinding(pawn, attempt.Chain, attempt.Owner));
 
         /// <summary>身份与效果就绪后确认启动，在原版任务中断和发信之前清理本场的满值待办。</summary>
         internal void NotifyStarted(Pawn pawn)
         {
             CancelFullRequest(pawn);
             if (!starting.TryGetValue(pawn, out var attempt)) return;
-            starting[pawn] = (attempt.Chain, attempt.Owner, attempt.FromFull, true);
+            attempt.Started = true;
+            starting[pawn] = attempt;
             if (attempt.FromFull &&
                 pawn.TryGetComp<CompSexSlaveTraining>() is CompSexSlaveTraining comp)
                 comp.SlaveBreakdownFullTriggerUsed = true;

@@ -2,4 +2,10 @@
 <LanguageData>
   <SSC_RES_CorruptionCrystalProcessing.label>堕落结晶加工</SSC_RES_CorruptionCrystalProcessing.label>
   <SSC_RES_CorruptionCrystalProcessing.description>将堕落凝胶加工成便于储存和利用的结晶。</SSC_RES_CorruptionCrystalProcessing.description>
+  <SSC_RES_CorruptionCrystalActivation.label>堕落结晶活化</SSC_RES_CorruptionCrystalActivation.label>
+  <SSC_RES_CorruptionCrystalActivation.description>通过供能主动发挥结晶的作用，用于制作能在运行时施加影响的设备。</SSC_RES_CorruptionCrystalActivation.description>
+  <SSC_RES_CorruptionCrystalPrecisionControl.label>堕落结晶定向调控</SSC_RES_CorruptionCrystalPrecisionControl.label>
+  <SSC_RES_CorruptionCrystalPrecisionControl.description>将堕落结晶与紫色纳米催情液结合使用，精确控制两者对人体的影响，使定向改造心智与肉体成为可能。</SSC_RES_CorruptionCrystalPrecisionControl.description>
+  <SSC_RES_CorruptionCrystalPrecisionIntegration.label>堕落结晶精密集成</SSC_RES_CorruptionCrystalPrecisionIntegration.label>
+  <SSC_RES_CorruptionCrystalPrecisionIntegration.description>将堕落结晶和调控部件集成到可独立使用的精密装置和装备中。</SSC_RES_CorruptionCrystalPrecisionIntegration.description>
 </LanguageData>

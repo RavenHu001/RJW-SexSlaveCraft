@@ -39,6 +39,7 @@ internal static partial class Program
         product.comps = DirectXmlToObject.ObjectFromXml<List<CompProperties>>(authored.SelectSingleNode("comps"), false);
         product.thingClass = typeof(ThingWithComps); product.ingestible.parent = product;
         DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+        gelEffect.ResolveReferences();
         Require(errors.Count == 0, string.Join('\n', errors));
         // 无营养、无固定食物中毒风险的原生基础属性；不替代IngestedCalculateAmounts或扣份逻辑。
         StatDefOf.Nutrition = GelIngestionStat("Nutrition", 0);
@@ -161,7 +162,8 @@ internal static partial class Program
                 SSCCorruptionGelEffectUtility.RefreshBodyState(p);
                 Require(SSCCorruptionGelEffectUtility.Find(p) == null);
             });
-            Check("natural decay stats combine XML modifiers, necklace lifecycle and production", () => GelNaturalDecayStatTest(repo, harmony));
+            Check("natural decay stats combine XML modifiers, necklace lifecycle and production",
+                () => WithApparelEnvironment(harmony, () => GelNaturalDecayStatTest(repo)));
             Check("gel masters consume an item without an effect and reject external additions", () =>
             {
                 var p = GelConsumer(); AttachToggleTraining(p).pawnIdentity = PawnIdentity.Master;
@@ -260,6 +262,7 @@ internal static partial class Program
             HypnosisWardenTests(repo);
             GelFourthStepTests(repo, harmony);
             MeditationDecorationTests(repo, harmony);
+            ConversionProjectTests(repo);
         }
         finally
         {
@@ -303,10 +306,9 @@ internal static partial class Program
         finally { SetPartnerTick(tick); }
     }
 
-    private static void GelNaturalDecayStatTest(string repo, Harmony harmony)
+    private static void WithApparelEnvironment(Harmony harmony, Action run)
     {
         var previousSettings = SSCMod.settings;
-        ThingDef savedNecklaceDef = null;
         var mapsField = AccessTools.Field(typeof(Game), "maps");
         var previousMaps = mapsField.GetValue(Current.Game);
         var previousWorld = Current.Game.World;
@@ -320,6 +322,22 @@ internal static partial class Program
             Current.Game.World.factionManager = new FactionManager();
             harmony.Patch(apparelRendering, prefix: new HarmonyMethod(skip));
             SSCMod.settings = new SSCSettings { corruptionDecayPerDay = .2f };
+            run();
+        }
+        finally
+        {
+            harmony.Unpatch(apparelRendering, skip);
+            mapsField.SetValue(Current.Game, previousMaps);
+            Current.Game.World = previousWorld;
+            SSCMod.settings = previousSettings;
+        }
+    }
+
+    private static void GelNaturalDecayStatTest(string repo)
+    {
+        ThingDef savedNecklaceDef = null;
+        try
+        {
             var pawn = GelPawn();
             AccessTools.Field(typeof(Pawn_AgeTracker), "ageBiologicalTicksInt").SetValue(pawn.ageTracker, 25L * GenDate.TicksPerYear);
             var corruptionStat = DefDatabase<StatDef>.GetNamed(SSCNaturalDecayStats.CorruptionDefName);
@@ -394,6 +412,14 @@ internal static partial class Program
             var situationalThoughts = new SituationalThoughtHandler(pawn);
             var moodThoughts = new List<Thought>();
             var holder = pawn.apparel.GetDirectlyHeldThings();
+            var master = GelConsumer();
+            AttachToggleTraining(master).pawnIdentity = PawnIdentity.Master;
+            master.apparel = new Pawn_ApparelTracker(master);
+            var masterHolder = master.apparel.GetDirectlyHeldThings();
+            Require(masterHolder.TryAdd(necklace, false));
+            CompSSCApparelHediff.RefreshEligibility(master);
+            Require(!master.health.hediffSet.HasHediff(necklaceEffect));
+            masterHolder.Remove(necklace);
             Require(holder.TryAdd(necklace, false));
             var wornEffect = pawn.health.hediffSet.GetFirstHediffOfDef(necklaceEffect);
             Require(wornEffect?.TryGetComp<HediffComp_RemoveIfApparelDropped>()?.wornApparel == necklace);
@@ -451,31 +477,27 @@ internal static partial class Program
         }
         finally
         {
-            harmony.Unpatch(apparelRendering, skip);
-            mapsField.SetValue(Current.Game, previousMaps);
-            Current.Game.World = previousWorld;
-            SSCMod.settings = previousSettings;
             if (savedNecklaceDef != null)
                 AccessTools.DeclaredMethod(typeof(DefDatabase<ThingDef>), "Remove").Invoke(null, new object[] { savedNecklaceDef });
         }
     }
 
-    private static Apparel DecayTestApparel(CompProperties props)
+    private static Apparel DecayTestApparel(params CompProperties[] props)
     {
         var def = Bare<ThingDef>();
         def.defName = "SSC_DecayApparelFixture" + ++nextId + "Item";
         def.thingClass = typeof(Apparel);
         def.category = ThingCategory.Item;
         def.apparel = new ApparelProperties { layers = new List<ApparelLayerDef> { new ApparelLayerDef() } };
-        def.comps = new List<CompProperties> { props };
+        def.comps = props.ToList();
         var apparel = new Apparel { def = def, thingIDNumber = ++nextId, stackCount = 1 };
         apparel.InitializeComps();
         return apparel;
     }
 
-    private static void VerifyNecklaceSave(Pawn pawn, HediffDef effect)
+    private static Pawn RoundTripApparel(Pawn pawn, HediffDef effect)
     {
-        string path = Path.Combine(saveDirectory, "necklace-" + ++nextId + ".xml");
+        string path = Path.Combine(saveDirectory, "apparel-" + ++nextId + ".xml");
         var fixture = new DecayApparelSaveFixture(pawn);
         Scribe.saver.InitSaving(path, "ApparelFixture");
         Scribe_Deep.Look(ref fixture, "body");
@@ -490,6 +512,13 @@ internal static partial class Program
         var linkedEffect = wearer.health.hediffSet.hediffs.Single(item => item.def == effect);
         var garment = wearer.apparel.WornApparel.Single();
         Require(linkedEffect.TryGetComp<HediffComp_RemoveIfApparelDropped>().wornApparel == garment);
+        return wearer;
+    }
+
+    private static void VerifyNecklaceSave(Pawn pawn, HediffDef effect)
+    {
+        var wearer = RoundTripApparel(pawn, effect);
+        var garment = wearer.apparel.WornApparel.Single();
         // 读档后产胶与项链相抵，测试偏移和乘数仍有效。
         Require(GelComp(wearer).IsProducing);
         Near(.4f, SSCNaturalDecayStats.CorruptionFactorFor(wearer));

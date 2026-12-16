@@ -2,6 +2,8 @@
 <Defs>
   <ThingDef ParentName="FurnitureWithQualityBase">
     <defName>SSC_CorruptionCrystalMeditationDecoration</defName>
+    <designationCategory>SSC_Architect</designationCategory>
+    <uiOrder>60</uiOrder>
     <label>depravity crystal ornament</label>
     <description>A finely crafted ornament set with three depravity crystals. The polished gems sometimes give off a soft purplish-red glow.</description>
     <thingClass>Building</thingClass>

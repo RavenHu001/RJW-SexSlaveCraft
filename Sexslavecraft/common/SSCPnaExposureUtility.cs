@@ -8,7 +8,7 @@ namespace SexSlaveCraft
 {
     // 来源决定需求补充及已有成瘾的基础增量；事件认领由调用方完成，核心不读取来源任务。
     // 保留旧来源序号与 OrdinaryExposure 的兼容行为，新性交来源各自声明补充规则。
-    public enum SSCPnaExposureSource { Debug, OrdinaryExposure, Ingestion, Weapon, ProducerSex, MasterInfestation, Blast, MistEmitter }
+    public enum SSCPnaExposureSource { Debug, OrdinaryExposure, Ingestion, Weapon, ProducerSex, MasterInfestation, Blast, MistEmitter, CrystalCollar }
 
     /// <summary>真实正暴露和钳制后的增量分开；依赖只由成功的满值正输入建立。</summary>
     public struct SSCPnaExposureResult
@@ -135,7 +135,7 @@ namespace SexSlaveCraft
             // 健康通知可能原地更换人格；中止余下写入，不回滚已合法加入的身体负荷。
             if (!Continue()) return result;
             if (Scribe.mode != LoadSaveMode.Inactive || !IsValidTarget(pawn) || !SSCPnaMath.IsFinite(dose) || dose <= 0f ||
-                source < SSCPnaExposureSource.Debug || source > SSCPnaExposureSource.MistEmitter) return result;
+                source < SSCPnaExposureSource.Debug || source > SSCPnaExposureSource.CrystalCollar) return result;
             result.RequestedDose = dose;
 
             // 2. 先协调普通／性奴形态并结算已累计的有效健康时间，再处理本次剂量。
@@ -229,7 +229,7 @@ namespace SexSlaveCraft
                     }
                 }
                 // 6. 原版服药已补充需求时不再重复加量；首次摄入与独立来源仍在这里补充。
-                // 保留旧普通侵蚀 +0.12；产出者性交补 +0.10，主人侵染直接补满。
+                // 保留旧普通侵蚀 +0.12；产出者性交补 +0.10，主人侵染和项圈注入直接补满。
                 // 新来源仍只补已有合法需求，首次新需求初始化继续使用上方原版准入。
                 // 枪械按钳制后的实际增量补充；满值输入可建依赖，但不虚构负荷增量。
                 if (!Continue()) { result.Accepted = false; return result; }
@@ -237,7 +237,7 @@ namespace SexSlaveCraft
                 float refill = source == SSCPnaExposureSource.Ingestion ? (refillIngestionNeed ? 1f : 0f) :
                     source == SSCPnaExposureSource.OrdinaryExposure ? .12f :
                     source == SSCPnaExposureSource.ProducerSex ? .10f :
-                    source == SSCPnaExposureSource.MasterInfestation ? (need?.MaxLevel ?? 0f) :
+                    source is SSCPnaExposureSource.MasterInfestation or SSCPnaExposureSource.CrystalCollar ? (need?.MaxLevel ?? 0f) :
                     source == SSCPnaExposureSource.Weapon ? result.AddedLoad * 2f : 0f;
                 if (IsValidTarget(pawn) && !HasAddictionImmunity(pawn) && need != null && refill > 0f)
                     need.CurLevel = System.Math.Min(need.MaxLevel, need.CurLevel + refill);
@@ -245,6 +245,7 @@ namespace SexSlaveCraft
                 // 产出者性交与枪械有效输入均对已有成瘾基础 +0.01，末期再额外 +0.2。
                 // 枪械沿用一次 Apply 的输入认领，不因部位传播重复加深；服药基础增量仍由原版处理。
                 // 主人侵染对已有成瘾基础 +0.02；同场择强只从调用方进入一次。
+                // 项圈没有基础成瘾增量，仅对已有依赖沿用末期强化。注入不触发原版服药流程。
                 // 初次成瘾仍只由满负荷建立。调试、爆炸和发烟器沿用输入前的已有成瘾进度。
                 // 其他适用来源的满值正输入仍算真实暴露，即使实际负荷增量为零。
                 if (!Continue()) { result.Accepted = false; return result; }

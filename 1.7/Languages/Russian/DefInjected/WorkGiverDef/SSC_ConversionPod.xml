@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_EnterConversionPod.label>войти в капсулу развращения</SSC_EnterConversionPod.label>
+  <SSC_EnterConversionPod.verb>войти</SSC_EnterConversionPod.verb>
+  <SSC_EnterConversionPod.gerund>входит</SSC_EnterConversionPod.gerund>
+  <SSC_CarryToConversionPod.label>доставка в капсулу развращения</SSC_CarryToConversionPod.label>
+  <SSC_CarryToConversionPod.verb>отнести в капсулу развращения</SSC_CarryToConversionPod.verb>
+  <SSC_CarryToConversionPod.gerund>несёт в капсулу развращения</SSC_CarryToConversionPod.gerund>
+</LanguageData>

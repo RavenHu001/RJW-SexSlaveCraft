@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_EnterConversionPod.label>进入转化舱</SSC_EnterConversionPod.label>
+  <SSC_EnterConversionPod.verb>进入</SSC_EnterConversionPod.verb>
+  <SSC_EnterConversionPod.gerund>进入</SSC_EnterConversionPod.gerund>
+  <SSC_CarryToConversionPod.label>送入转化舱</SSC_CarryToConversionPod.label>
+  <SSC_CarryToConversionPod.verb>送入转化舱</SSC_CarryToConversionPod.verb>
+  <SSC_CarryToConversionPod.gerund>送入转化舱</SSC_CarryToConversionPod.gerund>
+</LanguageData>

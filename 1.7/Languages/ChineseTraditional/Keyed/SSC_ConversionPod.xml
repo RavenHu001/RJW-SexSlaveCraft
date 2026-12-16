@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_LoadDesc>選擇一人進入休眠。囚犯和無法自行進入的人員將由搬運工送入。休眠無需供電，也不消耗 PNA。</SSC_Pod_LoadDesc>
+  <SSC_Pod_Eject>彈出人員</SSC_Pod_Eject>
+  <SSC_Pod_EjectDesc>結束{0}的休眠並將其彈出艙外。</SSC_Pod_EjectDesc>
+  <SSC_Pod_Waiting>等待入艙　{0}</SSC_Pod_Waiting>
+  <SSC_Pod_Asleep>休眠中　{0}</SSC_Pod_Asleep>
+  <SSC_Pod_Master>SSC 主人無法入艙</SSC_Pod_Master>
+  <SSC_Pod_NoCandidates>沒有可入艙的人員</SSC_Pod_NoCandidates>
+  <SSC_Pod_AlreadyAssigned>{0}已被指派到另一座轉化艙。</SSC_Pod_AlreadyAssigned>
+  <SSC_Pod_Blocked>艙門附近沒有可供人員離艙的空間。</SSC_Pod_Blocked>
+
+  <SSC_Pod_Start>開始轉化</SSC_Pod_Start>
+  <SSC_Pod_OpenDesc>為休眠中的{0}選擇轉化項目，預覽效果與所需的普通 PNA。</SSC_Pod_OpenDesc>
+  <SSC_Pod_Powered>供電正常</SSC_Pod_Powered>
+  <SSC_Pod_NoPower>供電不足</SSC_Pod_NoPower>
+  <SSC_Pod_Stock>庫存 {0} PNA</SSC_Pod_Stock>
+  <SSC_Pod_NotEnough>艙內的普通 PNA 不足。</SSC_Pod_NotEnough>
+  <SSC_Pod_Changed>艙內人員或轉化方案已變化，請重新選擇。</SSC_Pod_Changed>
+  <SSC_Pod_View>查看轉化方案</SSC_Pod_View>
+  <SSC_Pod_ViewDesc>查看{0}正在進行的轉化項目和剩餘時間。</SSC_Pod_ViewDesc>
+  <SSC_Pod_Running>轉化中</SSC_Pod_Running>
+  <SSC_Pod_Paused>斷電暫停</SSC_Pod_Paused>
+  <SSC_Pod_Progress>進度 {0}　剩餘 {1}</SSC_Pod_Progress>
+  <SSC_Pod_Paid>已耗 {0} PNA</SSC_Pod_Paid>
+  <SSC_Pod_Abort>中止並彈出</SSC_Pod_Abort>
+  <SSC_Pod_AbortDesc>中止轉化並將{0}彈出艙外。</SSC_Pod_AbortDesc>
+  <SSC_Pod_AbortConfirm>確定要中止轉化並彈出{0}嗎？\n\n所有轉化項目都將作廢，已消耗的 {1} 份普通 PNA 不會退還。出艙時催眠嚴重度仍將達到 100%。\n\n預計後遺症　{2}</SSC_Pod_AbortConfirm>
+  <SSC_Pod_None>無</SSC_Pod_None>
+  <SSC_Pod_Recovering>過度刺激尚未消退，還需恢復 {0}。休眠期間恢復暫停。</SSC_Pod_Recovering>
+  <SSC_Pod_Pending>等待彈出　{0}</SSC_Pod_Pending>
+  <SSC_Pod_Retry>重試彈出</SSC_Pod_Retry>
+  <SSC_Pod_RetryDesc>騰出艙門附近的空間後，再次嘗試彈出{0}。</SSC_Pod_RetryDesc>
+  <SSC_Pod_Missing>項目已失效</SSC_Pod_Missing>
+  <SSC_Pod_Prisoner>殖民地囚犯</SSC_Pod_Prisoner>
+  <SSC_Pod_Slave>殖民地奴隸</SSC_Pod_Slave>
+  <SSC_Pod_Colonist>殖民者</SSC_Pod_Colonist>
+  <SSC_Pod_State>狀態</SSC_Pod_State>
+  <SSC_Pod_Now>目前</SSC_Pod_Now>
+  <SSC_Pod_After>轉化後</SSC_Pod_After>
+  <SSC_Pod_Corruption>惡墮率</SSC_Pod_Corruption>
+  <SSC_Pod_Loyalty>死忠</SSC_Pod_Loyalty>
+  <SSC_Pod_Will>意志</SSC_Pod_Will>
+  <SSC_Pod_Resistance>抵抗</SSC_Pod_Resistance>
+  <SSC_Pod_Hypnosis>施加催眠</SSC_Pod_Hypnosis>
+  <SSC_Pod_Effects>後遺症</SSC_Pod_Effects>
+  <SSC_Pod_Mild>輕度</SSC_Pod_Mild>
+  <SSC_Pod_Moderate>中度</SSC_Pod_Moderate>
+  <SSC_Pod_Severe>重度</SSC_Pod_Severe>
+  <SSC_Pod_Hours>{0} 小時</SSC_Pod_Hours>
+  <SSC_Pod_Mental>基礎精神干涉</SSC_Pod_Mental>
+  <SSC_Pod_Count>已選 {0} 項</SSC_Pod_Count>
+  <SSC_Pod_Cost>消耗 {0} PNA</SSC_Pod_Cost>
+  <SSC_Pod_Work>佔艙 {0}</SSC_Pod_Work>
+
+  <SSC_Pod_LetterComplete>轉化艙運行完成：{0}</SSC_Pod_LetterComplete>
+  <SSC_Pod_LetterInterrupted>轉化艙運行中斷：{0}</SSC_Pod_LetterInterrupted>
+  <SSC_Pod_LetterDone>淫墮轉化艙已完成本次運行，並釋放了{0}。</SSC_Pod_LetterDone>
+  <SSC_Pod_LetterNoChanges>淫墮轉化艙已完成本次運行，並釋放了{0}。所有選定項目均已失效。</SSC_Pod_LetterNoChanges>
+  <SSC_Pod_LetterSkipped>已跳過的項目</SSC_Pod_LetterSkipped>
+  <SSC_Pod_LetterChanged>狀態已改變，無法按原方案執行。</SSC_Pod_LetterChanged>
+  <SSC_Pod_LetterCost>消耗普通 PNA　{0}\n有效工時　{1}</SSC_Pod_LetterCost>
+  <SSC_Pod_LetterDismantled>淫墮轉化艙在運行中被拆除，{0}被提前釋放。選定的項目均未生效。</SSC_Pod_LetterDismantled>
+  <SSC_Pod_LetterDestroyed>淫墮轉化艙在運行中被摧毀，{0}被提前釋放。選定的項目均未生效。</SSC_Pod_LetterDestroyed>
+  <SSC_Pod_LetterProgress>中斷進度　{0}%\n有效工時　{1} / {2}\n已消耗的 {3} 份普通 PNA 不會退還。</SSC_Pod_LetterProgress>
+</LanguageData>

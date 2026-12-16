@@ -59,7 +59,7 @@
 
 编译使用本机 **RimWorld 1.7.4981 rev136** 及当前记录的 RJW、动画框架和游戏 Harmony 引用；目标游戏程序集 SHA-256 为 `EB0826B85AF430D13962E5C097EF53D869CF6A031656FB6A3673168A761C9F23`，MVID 为 `f1e6382600a84191bbc6d8a184fd6b57`。构建输出更新工作区 `1.7/Assemblies/Sexslavecraft.dll` 和 [BUILD-INFO.json](../../../1.7/BUILD-INFO.json)，`gameRuntimeVerified=false`；未同步至游戏模组目录。
 
-证据目录为 `.builds/pna-coating-step1/`：`PnaLoad.log`、`build-1.7.log`、`source-evidence.json`、[全量汇总](../../../.builds/pna-coating-step1/validation/summary.json)及各套日志。原工作区 DLL／构建信息备份位于该目录 `before-build/`；源码哈希与构建信息中的 DLL 哈希已核对。
+证据目录为 `.builds/pna-coating-step1/`：`PnaLoad.log`、`build-1.7.log`、`source-evidence.json`、全量汇总 `.builds/pna-coating-step1/validation/summary.json` 及各套日志。原工作区 DLL／构建信息备份位于该目录 `before-build/`；源码哈希与构建信息中的 DLL 哈希已核对。
 
 随后补全处理器的类型／方法文档、结算分段注释及测试分组／边界注释。注释前源码与上述测试／构建哈希一致；保留字符串并去除注释和空白后，两份 C# 文件的词法 token 序列一致，结果见 `comment-review.json`。本次没有更改逻辑或 DLL，未重复运行测试／构建；`source-evidence.json` 保留原受测源码哈希，注释后的哈希另记在该对照记录中。
 

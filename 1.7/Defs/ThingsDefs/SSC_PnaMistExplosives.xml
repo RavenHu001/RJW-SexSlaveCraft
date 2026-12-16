@@ -42,6 +42,8 @@
 
   <ThingDef ParentName="TrapIEDBase">
     <defName>SSC_Trap_PnaMist</defName>
+    <designationCategory>SSC_Architect</designationCategory>
+    <uiOrder>50</uiOrder>
     <label>PNA 雾气陷阱</label>
     <description>由踩踏或受损触发。引爆时爆散成一团紫雾，使波及的有效目标即时增加 25 个百分点的 PNA 负荷。</description>
     <graphicData>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Conversion_Invalid>Invalid project or tier.</SSC_Conversion_Invalid>
+  <SSC_Conversion_Research>Required research incomplete.</SSC_Conversion_Research>
+  <SSC_Conversion_Ineligible>This person cannot undergo conversion.</SSC_Conversion_Ineligible>
+  <SSC_Conversion_Empty>Select at least one project.</SSC_Conversion_Empty>
+  <SSC_Conversion_Duplicate>This effect is already selected.</SSC_Conversion_Duplicate>
+  <SSC_Conversion_NoNeed>No applicable depravity need.</SSC_Conversion_NoNeed>
+  <SSC_Conversion_Full>Depravity is already at its maximum.</SSC_Conversion_Full>
+  <SSC_Conversion_RedundantTier>A lower tier gives the same result.</SSC_Conversion_RedundantTier>
+  <SSC_Conversion_NoLoyalty>No unwavering loyalty to remove.</SSC_Conversion_NoLoyalty>
+  <SSC_Conversion_NoWill>No will to clear.</SSC_Conversion_NoWill>
+  <SSC_Conversion_NoResistance>No recruitment resistance to clear.</SSC_Conversion_NoResistance>
+</LanguageData>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Conversion_Corruption.label>惡墮誘導</SSC_Conversion_Corruption.label>
+  <SSC_Conversion_Corruption.description>按所選檔位提高惡墮率，最高達到 100%。</SSC_Conversion_Corruption.description>
+  <SSC_Conversion_Loyalty.label>死忠清除</SSC_Conversion_Loyalty.label>
+  <SSC_Conversion_Loyalty.description>解除死忠，保留目前身分、意志和抵抗。</SSC_Conversion_Loyalty.description>
+  <SSC_Conversion_Will.label>意志清除</SSC_Conversion_Will.label>
+  <SSC_Conversion_Will.description>將目前意志降至零。</SSC_Conversion_Will.description>
+  <SSC_Conversion_Resistance.label>抵抗清除</SSC_Conversion_Resistance.label>
+  <SSC_Conversion_Resistance.description>將目前招募抵抗降至零。</SSC_Conversion_Resistance.description>
+</LanguageData>

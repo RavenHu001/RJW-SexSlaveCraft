@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Collar_Control>Управление ошейником</SSC_Collar_Control>
+  <SSC_Collar_ControlTip>Настроить ошейник с кристаллами развращения, который носит {0}.</SSC_Collar_ControlTip>
+  <SSC_Collar_Hypnosis_Label>Активный гипноз</SSC_Collar_Hypnosis_Label>
+  <SSC_Collar_Hypnosis_Tip>Если включено, ошейник поддерживает гипноз и усиливает его на 10 процентных пунктов в час. Если выключено, гипноз ослабевает вдвое медленнее.</SSC_Collar_Hypnosis_Tip>
+  <SSC_Collar_HypnosisInactive>Носитель невосприимчив к гипнозу.</SSC_Collar_HypnosisInactive>
+  <SSC_Collar_Maintenance_Label>Поддержание развращения</SSC_Collar_Maintenance_Label>
+  <SSC_Collar_Maintenance_Tip>Если включено, уровень развращения не снижается естественным путём. Если выключено, он снижается вдвое медленнее.</SSC_Collar_Maintenance_Tip>
+  <SSC_Collar_AllowBreakdown_Label>Разрешить приступы покорности</SSC_Collar_AllowBreakdown_Label>
+  <SSC_Collar_AllowBreakdown_Tip>Разрешить приступы покорности у носителя. Отключение не прерывает уже начавшийся приступ.</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_HypnosisOff>Выкл.</SSC_Collar_HypnosisOff>
+  <SSC_Collar_HypnosisImmune>Иммунитет</SSC_Collar_HypnosisImmune>
+  <SSC_Collar_HypnosisRate>+{0} в час</SSC_Collar_HypnosisRate>
+  <SSC_Collar_Breakdown>Приступы покорности</SSC_Collar_Breakdown>
+  <SSC_Collar_BreakdownAllowed>Разрешены</SSC_Collar_BreakdownAllowed>
+  <SSC_Collar_BreakdownBlocked>Запрещены</SSC_Collar_BreakdownBlocked>
+  <SSC_Collar_Inject>Ввести PNA</SSC_Collar_Inject>
+  <SSC_Collar_InjectTip>Ввести концентрированный PNA персонажу {0} и сразу повысить нагрузку PNA до 100%.\n\nПри ношении ошейник восстанавливает один заряд каждые 8 часов. Максимум — 3 заряда.\n\nОсталось зарядов: {1}</SSC_Collar_InjectTip>
+  <SSC_Collar_NextCharge>До следующего заряда: {0}.</SSC_Collar_NextCharge>
+  <SSC_Collar_Empty>Запас PNA исчерпан.</SSC_Collar_Empty>
+  <SSC_Collar_FullLoad>Нагрузка PNA уже достигла 100%.</SSC_Collar_FullLoad>
+  <SSC_Collar_Immune>Хозяева невосприимчивы к PNA. Пока ошейник носит хозяин, заряды не восстанавливаются.</SSC_Collar_Immune>
+  <SSC_Collar_MasterInactive>Ошейник не действует на хозяина. Настройки сохраняются в ошейнике.</SSC_Collar_MasterInactive>
+  <SSC_Collar_InvalidTarget>Носителю нельзя сделать инъекцию.</SSC_Collar_InvalidTarget>
+</LanguageData>

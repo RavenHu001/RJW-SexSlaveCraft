@@ -18,7 +18,8 @@
     <fillPercent>0.2</fillPercent>
     <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
     <tickerType>Normal</tickerType>
-    <designationCategory>Misc</designationCategory>
+    <designationCategory>SSC_Architect</designationCategory>
+    <uiOrder>20</uiOrder>
     <minifiedDef>MinifiedThing</minifiedDef>
     <statBases><MaxHitPoints>200</MaxHitPoints><WorkToBuild>10000</WorkToBuild><Mass>20</Mass><Flammability>0.5</Flammability></statBases>
     <constructionSkillPrerequisite>8</constructionSkillPrerequisite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_EnterConversionPod.label>enter conversion pod</SSC_EnterConversionPod.label>
+  <SSC_EnterConversionPod.verb>enter</SSC_EnterConversionPod.verb>
+  <SSC_EnterConversionPod.gerund>entering</SSC_EnterConversionPod.gerund>
+  <SSC_CarryToConversionPod.label>carry to conversion pod</SSC_CarryToConversionPod.label>
+  <SSC_CarryToConversionPod.verb>carry to conversion pod</SSC_CarryToConversionPod.verb>
+  <SSC_CarryToConversionPod.gerund>carrying to conversion pod</SSC_CarryToConversionPod.gerund>
+</LanguageData>

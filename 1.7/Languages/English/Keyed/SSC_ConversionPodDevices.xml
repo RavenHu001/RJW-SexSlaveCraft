@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_Devices>Pod devices</SSC_Pod_Devices>
+  <SSC_Pod_Visor>Brainwashing visor</SSC_Pod_Visor>
+  <SSC_Pod_Cover>Pelvic plate</SSC_Pod_Cover>
+  <SSC_Pod_DeviceShow>Show</SSC_Pod_DeviceShow>
+  <SSC_Pod_DeviceReset>Reset</SSC_Pod_DeviceReset>
+  <SSC_Pod_DeviceScale>Size</SSC_Pod_DeviceScale>
+  <SSC_Pod_DeviceHeight>Height</SSC_Pod_DeviceHeight>
+  <SSC_Pod_DeviceShare>Set as default for this race and body type</SSC_Pod_DeviceShare>
+  <SSC_Pod_DeviceShareTip>On confirmation, this pawn will follow the new defaults. Devices customized for other pawns keep their individual settings.</SSC_Pod_DeviceShareTip>
+  <SSC_Pod_DeviceHint>This pawn only. Positive height moves up, negative down.</SSC_Pod_DeviceHint>
+  <SSC_Pod_DeviceGroupHint>Other pawns keep their individual adjustments.</SSC_Pod_DeviceGroupHint>
+  <SSC_Pod_DeviceResetAll>Reset all</SSC_Pod_DeviceResetAll>
+  <SSC_Pod_DeviceInherit>Use group</SSC_Pod_DeviceInherit>
+</LanguageData>

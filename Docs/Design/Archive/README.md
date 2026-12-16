@@ -1,10 +1,12 @@
 # 已交付设计与历史方案
 
-2.5.5 的[书籍催眠首批设计](书籍催眠首批开发规划.md)已归档。结晶仍有后续用途，[混合方案](../堕落结晶与跨时代应用设计草案.md)继续留在当前规划，已实现部分按[完成索引](../../Development/Completed/README.md#ssc-255-completed)查阅。
+2026-12-16，第 16.2 项的[堕落结晶七步设计](堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages)、[转化舱首批](淫堕转化舱设计.md)与[极致项圈](堕落结晶项圈设计.md)已归档。按[实施索引](../../Development/Completed/堕落结晶/README.md)区分主线与后续分支。转化舱的[三项扩展研究](../淫堕转化舱后续研究与改造.md)及[其他候选用途](../未来内容开发规划.md#ssc-crystal-future)继续留在当前规划。
+
+2.5.5 开发版的[书籍催眠首批设计](书籍催眠首批开发规划.md)已归档。已合入的范围见[开发版完成索引](../../Development/Completed/README.md#ssc-255-completed)。
 
 2.5.4 的已实现设计包括 [RJW 绑定仪式适配](绑定仪式RJW行为与动画部位适配规划.md)、[共用催眠](共用催眠效果设计.md)和[非调教恶堕结算](非调教恶堕来源统一结算设计.md)。实施和原候选验收见[2.5.4 完成索引](../../Development/Completed/README.md#ssc-254-completed)。
 
-当前归档基线为 **SSC 2.5.3 正式版**。第 6／6.1 项无主与解绑、2.5.2 里程碑的恶堕解耦、奴性爆发及文化结算均已交付；先读[本版完成索引](../../Development/Completed/README.md#ssc-253-completed)和[2.5.2 完成索引](../../Development/Completed/README.md#ssc-252-completed)，再查本目录设计原稿。剩余需求统一从[当前规划](../README.md#当前专项规划)进入，明确待验收场景见[待验收索引](../../Development/Verification/README.md#当前专项)。
+**SSC 2.5.3 正式版及更早版本。** 第 6／6.1 项无主与解绑、2.5.2 里程碑的恶堕解耦、奴性爆发及文化结算均已交付；先读[本版完成索引](../../Development/Completed/README.md#ssc-253-completed)和[2.5.2 完成索引](../../Development/Completed/README.md#ssc-252-completed)，再查本目录设计原稿。剩余需求统一从[当前规划](../README.md#当前专项规划)进入，明确待验收场景见[待验收索引](../../Development/Verification/README.md#当前专项)。
 
 按需求编号查[已完成需求清单](已交付开发索引与历史更新.md#ssc-completed-requirements)，按版本查[实施与验收](../../Development/Completed/README.md)。历次设计归属和原时点更新摘录见[已交付开发索引与历史更新](已交付开发索引与历史更新.md)。
 
@@ -45,6 +47,8 @@
 2026-11-02：[堕落凝胶四步规划](堕落凝胶开发规划.md)已交付并获维护者整体实机认可，归入本目录。分步实施与最终产物收录见[完成核对](../../Development/Completed/堕落凝胶/堕落凝胶四步开发完成核对.md)；配方、美术、耐受及衍生用途另定，未发布。
 
 2026-11-01：[三档发烟器开发规划](单格电力催情发烟器开发规划.md)与[具体实现分析](单格电力催情发烟器具体实现分析.md)归档。三档机制、定稿文案及专用贴图均已实现并获维护者认可，见[完成验收](../../Development/Completed/催情发烟器/中世纪与工业发烟器实现与验证.md#三档专用美术实机验收关闭)；扫描优化仍暂缓，不随本次归档视为已实施。
+
+2026-10-31，第 21.1 项[调教员指派与工作启用便捷操作](调教员指派与工作启用便捷操作开发规划.md)已完成并通过实机验收。[实施与验证](../../Development/Completed/调教员指派与工作启用便捷操作实现与验证.md)
 
 2026-10-31：孕母特化现有五部分、文案与配色已全部完成，[主体详细设计](生育向性奴特化阶段规划与设计分析.md)继续留在本目录。最终校对及验收归[Completed](../../Development/Completed/生育性奴主体阶段完成核对.md)，文案过程归[History](../../Development/Reference/History/README.md)；[分身独立项目](../生育特化自克隆分支规划与取证.md)仍暂缓，留在当前规划。
 

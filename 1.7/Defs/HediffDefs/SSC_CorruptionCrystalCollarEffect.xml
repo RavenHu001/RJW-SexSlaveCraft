@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>SSC_Hediff_CorruptionCrystalCollar</defName>
+    <label>embrace of depravity</label>
+    <description>The collar exerts a constant influence on the wearer's mind, soothing restlessness and weaving obedience and pleasure together.</description>
+    <hediffClass>SexSlaveCraft.Hediff_SSCApparelEffect</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <isBad>false</isBad>
+    <tendable>false</tendable>
+    <everCurableByItem>false</everCurableByItem>
+    <!-- 该状态随项圈实物挂卸。复制身体时不会复制原装备，不能把来源引用带到分身。 -->
+    <duplicationAllowed>false</duplicationAllowed>
+    <!-- 两个开关均关闭时的被动倍率。打开对应开关后，当前阶段只将该项乘数改为零。
+         四种组合共用一个穿戴状态，严重度和心情阶段不随开关变化。 -->
+    <stages>
+      <li Class="SexSlaveCraft.HediffStage_SSCCrystalCollar">
+        <statFactors>
+          <SSC_CorruptionDecayFactor>0.5</SSC_CorruptionDecayFactor>
+          <SSC_HypnosisDecayFactor>0.5</SSC_HypnosisDecayFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <!-- CompSSCApparelHediff 写入 wornApparel 并在卸下时按实例清理。
+           原版组件也用这个引用检查来源，避免同款项圈接管上一件的状态。 -->
+      <li Class="HediffCompProperties_RemoveIfApparelDropped" />
+      <!-- 与建筑在同一个角色结算点汇总。每游戏小时 10 个百分点，关闭只停剂量，保留穿戴心情。 -->
+      <li Class="SexSlaveCraft.HediffCompProperties_SSCCrystalFacility">
+        <requiresActiveHypnosis>true</requiresActiveHypnosis>
+        <hypnosisPerBatch>0.008</hypnosisPerBatch>
+      </li>
+    </comps>
+  </HediffDef>
+  <!-- 持续心情只查询穿戴 Hediff。脱下后随状态消失，反复穿戴不累计记忆。 -->
+  <ThoughtDef>
+    <defName>SSC_CorruptionCrystalCollar_Mood</defName>
+    <thoughtClass>Thought_Situational</thoughtClass>
+    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <hediff>SSC_Hediff_CorruptionCrystalCollar</hediff>
+    <validWhileDespawned>true</validWhileDespawned>
+    <stages>
+      <li>
+        <label>embrace of depravity</label>
+        <description>I think… Mmm, all I have to do is obey. I don't have to think about anything. It feels so good…</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+</Defs>

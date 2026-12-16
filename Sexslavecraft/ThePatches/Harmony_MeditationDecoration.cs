@@ -54,9 +54,12 @@ namespace SexSlaveCraft
     {
         private static void Postfix(Thing __instance)
         {
-            // 角色可被传送而保留当前任务。直接在位置变动时刷新，健康结算仍只读 Hediff。
-            if (__instance is Pawn { Spawned: true } pawn && pawn.jobs?.curDriver is JobDriver_Meditate)
-                pawn.Map.GetComponent<MapComponent_SSCMeditationDecorations>().RefreshRegisteredPawn(pawn);
+            // 两类设施共用原有位置回调。照灯对任何任务生效，冥想则只需刷新已进入冥想任务的角色。
+            // 传送可能保留原任务，因此不能只靠任务起止更新覆盖。
+            if (__instance is not Pawn { Spawned: true } pawn) return;
+            MapComponent_SSCCrystalLamps.PositionChanged(pawn);
+            if (pawn.jobs?.curDriver is JobDriver_Meditate)
+                pawn.Map?.GetComponent<MapComponent_SSCMeditationDecorations>()?.RefreshRegisteredPawn(pawn);
         }
     }
 }

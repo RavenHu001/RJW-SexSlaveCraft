@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Pod_LoadDesc>Choose someone to enter suspended animation. Haulers will carry prisoners and anyone unable to enter on their own. Suspended animation requires no power or PNA.</SSC_Pod_LoadDesc>
+  <SSC_Pod_Eject>Eject occupant</SSC_Pod_Eject>
+  <SSC_Pod_EjectDesc>Wake {0} and release them from the pod.</SSC_Pod_EjectDesc>
+  <SSC_Pod_Waiting>Awaiting entry — {0}</SSC_Pod_Waiting>
+  <SSC_Pod_Asleep>In suspended animation — {0}</SSC_Pod_Asleep>
+  <SSC_Pod_Master>SSC masters cannot enter</SSC_Pod_Master>
+  <SSC_Pod_NoCandidates>No eligible occupants</SSC_Pod_NoCandidates>
+  <SSC_Pod_AlreadyAssigned>{0} is already assigned to another pod.</SSC_Pod_AlreadyAssigned>
+  <SSC_Pod_Blocked>There is no room to release the occupant near the pod.</SSC_Pod_Blocked>
+
+  <SSC_Pod_Start>Start conversion</SSC_Pod_Start>
+  <SSC_Pod_OpenDesc>Choose procedures for {0} in suspended animation and preview the results and PNA cost.</SSC_Pod_OpenDesc>
+  <SSC_Pod_Powered>Powered</SSC_Pod_Powered>
+  <SSC_Pod_NoPower>Insufficient power</SSC_Pod_NoPower>
+  <SSC_Pod_Stock>Stock: {0} PNA</SSC_Pod_Stock>
+  <SSC_Pod_NotEnough>Not enough standard PNA in the pod.</SSC_Pod_NotEnough>
+  <SSC_Pod_Changed>The occupant or the conversion plan has changed. Please select the procedures again.</SSC_Pod_Changed>
+  <SSC_Pod_View>View conversion plan</SSC_Pod_View>
+  <SSC_Pod_ViewDesc>View the procedures and remaining time for {0}.</SSC_Pod_ViewDesc>
+  <SSC_Pod_Running>Converting</SSC_Pod_Running>
+  <SSC_Pod_Paused>Paused, no power</SSC_Pod_Paused>
+  <SSC_Pod_Progress>Progress {0}   Time left {1}</SSC_Pod_Progress>
+  <SSC_Pod_Paid>Spent {0} PNA</SSC_Pod_Paid>
+  <SSC_Pod_Abort>Abort and eject</SSC_Pod_Abort>
+  <SSC_Pod_AbortDesc>Abort the conversion and release {0}.</SSC_Pod_AbortDesc>
+  <SSC_Pod_AbortConfirm>Abort the conversion and release {0}?\n\nAll procedures will be cancelled. The {1} units of standard PNA already spent will not be refunded. Hypnosis will still reach 100% on release.\n\nExpected aftereffects   {2}</SSC_Pod_AbortConfirm>
+  <SSC_Pod_None>None</SSC_Pod_None>
+  <SSC_Pod_Recovering>The effects of overstimulation will wear off in {0}. Recovery pauses in suspended animation.</SSC_Pod_Recovering>
+  <SSC_Pod_Pending>Awaiting release — {0}</SSC_Pod_Pending>
+  <SSC_Pod_Retry>Retry ejection</SSC_Pod_Retry>
+  <SSC_Pod_RetryDesc>Clear space near the pod and try to release {0} again.</SSC_Pod_RetryDesc>
+  <SSC_Pod_Missing>Procedure unavailable</SSC_Pod_Missing>
+  <SSC_Pod_Prisoner>Prisoner</SSC_Pod_Prisoner>
+  <SSC_Pod_Slave>Slave</SSC_Pod_Slave>
+  <SSC_Pod_Colonist>Colonist</SSC_Pod_Colonist>
+  <SSC_Pod_State>State</SSC_Pod_State>
+  <SSC_Pod_Now>Now</SSC_Pod_Now>
+  <SSC_Pod_After>After</SSC_Pod_After>
+  <SSC_Pod_Corruption>Depravity</SSC_Pod_Corruption>
+  <SSC_Pod_Loyalty>Unwavering</SSC_Pod_Loyalty>
+  <SSC_Pod_Will>Will</SSC_Pod_Will>
+  <SSC_Pod_Resistance>Resistance</SSC_Pod_Resistance>
+  <SSC_Pod_Hypnosis>Hypnosis applied</SSC_Pod_Hypnosis>
+  <SSC_Pod_Effects>Aftereffects</SSC_Pod_Effects>
+  <SSC_Pod_Mild>Mild</SSC_Pod_Mild>
+  <SSC_Pod_Moderate>Moderate</SSC_Pod_Moderate>
+  <SSC_Pod_Severe>Severe</SSC_Pod_Severe>
+  <SSC_Pod_Hours>{0} h</SSC_Pod_Hours>
+  <SSC_Pod_Mental>Basic mental conditioning</SSC_Pod_Mental>
+  <SSC_Pod_Count>Selected: {0}</SSC_Pod_Count>
+  <SSC_Pod_Cost>Cost: {0} PNA</SSC_Pod_Cost>
+  <SSC_Pod_Work>Pod time: {0}</SSC_Pod_Work>
+
+  <SSC_Pod_LetterComplete>Conversion pod cycle complete: {0}</SSC_Pod_LetterComplete>
+  <SSC_Pod_LetterInterrupted>Conversion pod cycle interrupted: {0}</SSC_Pod_LetterInterrupted>
+  <SSC_Pod_LetterDone>The depravity conversion pod has completed its cycle and released {0}.</SSC_Pod_LetterDone>
+  <SSC_Pod_LetterNoChanges>The depravity conversion pod has completed its cycle and released {0}. None of the selected procedures were still applicable.</SSC_Pod_LetterNoChanges>
+  <SSC_Pod_LetterSkipped>Skipped procedures</SSC_Pod_LetterSkipped>
+  <SSC_Pod_LetterChanged>The original plan no longer applies because the condition has changed.</SSC_Pod_LetterChanged>
+  <SSC_Pod_LetterCost>Standard PNA spent   {0}\nActive time   {1}</SSC_Pod_LetterCost>
+  <SSC_Pod_LetterDismantled>The depravity conversion pod was dismantled mid-cycle, releasing {0} early. None of the selected procedures took effect.</SSC_Pod_LetterDismantled>
+  <SSC_Pod_LetterDestroyed>The depravity conversion pod was destroyed mid-cycle, releasing {0} early. None of the selected procedures took effect.</SSC_Pod_LetterDestroyed>
+  <SSC_Pod_LetterProgress>Progress at interruption   {0}%\nActive time   {1} / {2}\nThe {3} units of standard PNA spent will not be refunded.</SSC_Pod_LetterProgress>
+</LanguageData>

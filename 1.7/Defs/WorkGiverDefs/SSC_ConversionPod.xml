@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 自行进入的命令中断后，沿用原版 EnterBuilding 工作重新接单。 -->
+  <WorkGiverDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_EnterConversionPod</defName>
+    <label>enter conversion pod</label>
+    <giverClass>SexSlaveCraft.WorkGiver_SSCEnterConversionPod</giverClass>
+    <verb>enter</verb>
+    <gerund>entering</gerund>
+    <priorityInType>90</priorityInType>
+    <requiredCapacities><li>Moving</li></requiredCapacities>
+  </WorkGiverDef>
+  <!-- 与原版基因提取器一致，搬运工作由有操作能力的搬运工领取，目标由舱体指派。 -->
+  <WorkGiverDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_CarryToConversionPod</defName>
+    <label>carry to conversion pod</label>
+    <giverClass>SexSlaveCraft.WorkGiver_SSCCarryToConversionPod</giverClass>
+    <workType>Hauling</workType>
+    <verb>carry to conversion pod</verb>
+    <gerund>carrying to conversion pod</gerund>
+    <priorityInType>90</priorityInType>
+    <requiredCapacities><li>Manipulation</li></requiredCapacities>
+    <canBeDoneByMechs>false</canBeDoneByMechs>
+  </WorkGiverDef>
+</Defs>

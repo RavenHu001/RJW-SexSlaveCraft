@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Hediff_ConversionAftereffect</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>overstimulation</label>
+    <description>Intense pleasure has exhausted both mind and body, leaving thoughts hazy and limbs weak.</description>
+    <!-- 一次疗程的临时状态。原版复制在此排除，SSC 兔克隆另由 RabbitCloneUtility 过滤。 -->
+    <duplicationAllowed>false</duplicationAllowed>
+    <!-- 严重度 1／2／3 只记录轻、中、重三档。剩余时间由出舱时的有效工时决定。 -->
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>3</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <compClass>SexSlaveCraft.HediffComp_SSCConversionRecovery</compClass>
+        <!-- 初建默认轻度 12 小时。正式出舱在 AddHediff 前按本次疗程覆盖总时长与剩余时长。 -->
+        <disappearsAfterTicks>30000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+        <canUseDecimalsShortForm>true</canUseDecimalsShortForm>
+      </li>
+    </comps>
+    <!-- 意识还会间接影响移动和操控。下列 postFactor 只写各能力自身的倍率，
+         催眠带来的意识下降由共用催眠 Hediff 提供，不在这里重复乘入。 -->
+    <stages>
+      <li>
+        <label>mild</label>
+        <minSeverity>0</minSeverity>
+        <capMods>
+          <li><capacity>Consciousness</capacity><postFactor>0.95</postFactor></li>
+          <li><capacity>Moving</capacity><postFactor>0.85</postFactor></li>
+          <li><capacity>Manipulation</capacity><postFactor>0.85</postFactor></li>
+        </capMods>
+        <statFactors><GlobalLearningFactor>0.70</GlobalLearningFactor></statFactors>
+        <statOffsets><MentalBreakThreshold>0.05</MentalBreakThreshold></statOffsets>
+        <restFallFactor>1.25</restFallFactor>
+      </li>
+      <li>
+        <label>moderate</label>
+        <minSeverity>2</minSeverity>
+        <capMods>
+          <li><capacity>Consciousness</capacity><postFactor>0.90</postFactor></li>
+          <li><capacity>Moving</capacity><postFactor>0.70</postFactor></li>
+          <li><capacity>Manipulation</capacity><postFactor>0.65</postFactor></li>
+        </capMods>
+        <statFactors><GlobalLearningFactor>0.40</GlobalLearningFactor></statFactors>
+        <statOffsets><MentalBreakThreshold>0.10</MentalBreakThreshold></statOffsets>
+        <restFallFactor>1.50</restFallFactor>
+      </li>
+      <li>
+        <label>severe</label>
+        <minSeverity>3</minSeverity>
+        <capMods>
+          <li><capacity>Consciousness</capacity><postFactor>0.85</postFactor></li>
+          <li><capacity>Moving</capacity><postFactor>0.50</postFactor></li>
+          <li><capacity>Manipulation</capacity><postFactor>0.45</postFactor></li>
+        </capMods>
+        <statFactors><GlobalLearningFactor>0.20</GlobalLearningFactor></statFactors>
+        <statOffsets><MentalBreakThreshold>0.15</MentalBreakThreshold></statOffsets>
+        <restFallFactor>2.00</restFallFactor>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

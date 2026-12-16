@@ -14,7 +14,8 @@
       </li>
     </comps>
     <stages>
-      <li>
+      <li Class="SexSlaveCraft.HediffStage_SSCHypnosis">
+        <slaveWorkSpeedOffset>0.05</slaveWorkSpeedOffset>
         <minSeverity>0</minSeverity><label>tipsy</label><painFactor>0.90</painFactor>
         <capMods><li><capacity>Consciousness</capacity><postFactor>0.95</postFactor></li></capMods>
         <statFactors>
@@ -27,7 +28,8 @@
           <SlaveSuppressionOffset MayRequire="Ludeon.RimWorld.Ideology">0.05</SlaveSuppressionOffset>
         </statOffsets>
       </li>
-      <li>
+      <li Class="SexSlaveCraft.HediffStage_SSCHypnosis">
+        <slaveWorkSpeedOffset>0.10</slaveWorkSpeedOffset>
         <minSeverity>0.40</minSeverity><label>intoxicated</label><painFactor>0.75</painFactor>
         <capMods><li><capacity>Consciousness</capacity><postFactor>0.90</postFactor></li></capMods>
         <statFactors>
@@ -40,7 +42,8 @@
           <SlaveSuppressionOffset MayRequire="Ludeon.RimWorld.Ideology">0.10</SlaveSuppressionOffset>
         </statOffsets>
       </li>
-      <li>
+      <li Class="SexSlaveCraft.HediffStage_SSCHypnosis">
+        <slaveWorkSpeedOffset>0.15</slaveWorkSpeedOffset>
         <minSeverity>0.75</minSeverity><label>consumed</label><painFactor>0.50</painFactor>
         <capMods><li><capacity>Consciousness</capacity><postFactor>0.80</postFactor></li></capMods>
         <statFactors>

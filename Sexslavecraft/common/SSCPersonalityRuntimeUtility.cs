@@ -43,10 +43,14 @@ namespace SexSlaveCraft
             {
                 // 外部健康事件也能让身体变为空壳，撤销旧凭据及进行中的发作。
                 state.Token = new object();
+                Building_SSCConversionPod.RevokeFor(pawn);
                 MentalState_SSCSlaveBreakdown.CurrentFor(pawn)?.InvalidatePersonality();
             }
             if (changed)
+            {
                 MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+                MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
+            }
             return entered;
         }
 #endif
@@ -64,6 +68,7 @@ namespace SexSlaveCraft
             state.Mutation = scope;
 #if SSC_RW17
             // 读档后发作可能还没重新捕获运行期凭据，立即失效以免认领换入后的人格。
+            Building_SSCConversionPod.RevokeFor(pawn);
             MentalState_SSCSlaveBreakdown.CurrentFor(pawn)?.InvalidatePersonality();
             // 已换 token 且已占用替换作用域后，才终止前任待用种子任务，阻止其结果落到换入者。
             SSCImprintUtility.CancelPendingSeedUse(pawn);
@@ -72,6 +77,7 @@ namespace SexSlaveCraft
             // 暂停身体指令的派生效果，不把身体选择清到人格字典或转移到新人格载荷。
             SSCOrgasmSensitivityUtility.NotifyStateChanged(pawn);
             MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+            MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
 #endif
             return true;
         }
@@ -97,8 +103,11 @@ namespace SexSlaveCraft
                 SSCRomanceLifecycle.Notify(pawn);
                 // 全部人格写入结束后，按最终身份／空壳状态恢复当前身体的有效档位。
                 SSCOrgasmSensitivityUtility.NotifyStateChanged(pawn);
-                // 替换期间曾暂停受药资格，作用域释放后才按当前身份恢复冥想覆盖。
+                // 装备留在原身体上，即使交接中没有穿脱通知，也要按最终身份核对主人免疫。
+                CompSSCApparelHediff.RefreshEligibility(pawn);
+                // 替换期间曾暂停受药资格，作用域释放后才按当前身份恢复两类结晶设施的效果。
                 MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
+                MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
 #endif
                 SSCAbilityToggleUtility.SyncMarkers(pawn);
             }

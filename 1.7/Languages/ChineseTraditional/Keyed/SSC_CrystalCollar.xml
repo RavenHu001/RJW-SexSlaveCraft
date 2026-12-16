@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_Collar_Control>項圈控制</SSC_Collar_Control>
+  <SSC_Collar_ControlTip>調整{0}佩戴的墮落結晶項圈。</SSC_Collar_ControlTip>
+  <SSC_Collar_Hypnosis_Label>主動催眠</SSC_Collar_Hypnosis_Label>
+  <SSC_Collar_Hypnosis_Tip>開啟時維持催眠，並使催眠嚴重度每小時增加 10%。關閉時催眠自然衰減速度減半。</SSC_Collar_Hypnosis_Tip>
+  <SSC_Collar_HypnosisInactive>佩戴者免疫催眠。</SSC_Collar_HypnosisInactive>
+  <SSC_Collar_Maintenance_Label>惡墮維持</SSC_Collar_Maintenance_Label>
+  <SSC_Collar_Maintenance_Tip>開啟時阻止惡墮率自然下降，關閉時下降速度減半。</SSC_Collar_Maintenance_Tip>
+  <SSC_Collar_AllowBreakdown_Label>允許奴性爆發</SSC_Collar_AllowBreakdown_Label>
+  <SSC_Collar_AllowBreakdown_Tip>允許佩戴者發生奴性爆發。關閉後不會中止已經發生的奴性爆發。</SSC_Collar_AllowBreakdown_Tip>
+  <SSC_Collar_HypnosisOff>關閉</SSC_Collar_HypnosisOff>
+  <SSC_Collar_HypnosisImmune>免疫</SSC_Collar_HypnosisImmune>
+  <SSC_Collar_HypnosisRate>每小時 +{0}</SSC_Collar_HypnosisRate>
+  <SSC_Collar_Breakdown>奴性爆發</SSC_Collar_Breakdown>
+  <SSC_Collar_BreakdownAllowed>允許</SSC_Collar_BreakdownAllowed>
+  <SSC_Collar_BreakdownBlocked>禁止</SSC_Collar_BreakdownBlocked>
+  <SSC_Collar_Inject>注入 PNA</SSC_Collar_Inject>
+  <SSC_Collar_InjectTip>向{0}體內注入濃縮 PNA，立即將其 PNA 負荷提升至 100%。\n\n項圈在佩戴期間每 8 小時恢復一次注入次數，最多儲備 3 次。\n\n剩餘次數：{1}</SSC_Collar_InjectTip>
+  <SSC_Collar_NextCharge>距下次恢復還有 {0}。</SSC_Collar_NextCharge>
+  <SSC_Collar_Empty>PNA 儲備已耗盡。</SSC_Collar_Empty>
+  <SSC_Collar_FullLoad>佩戴者的 PNA 負荷已滿。</SSC_Collar_FullLoad>
+  <SSC_Collar_Immune>主人免疫 PNA，佩戴期間暫停回充。</SSC_Collar_Immune>
+  <SSC_Collar_MasterInactive>主人免疫項圈效果。設定會保留在項圈上。</SSC_Collar_MasterInactive>
+  <SSC_Collar_InvalidTarget>佩戴者無法接受注入。</SSC_Collar_InvalidTarget>
+</LanguageData>

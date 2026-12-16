@@ -34,6 +34,9 @@ namespace SexSlaveCraft
         internal static bool IsEligiblePawn(Pawn pawn)
         {
             if (!IsEligibleSubject(pawn)) return false;
+            // 只限制新发作。续行和本场调教使用 IsEligibleSubject，途中关闭许可不打断当前发作。
+            // 没戴项圈时沿用原规则，不能将缺少装备时开关查询的默认 false 解释成禁止。
+            if (CompSSCCrystalCollar.WornBy(pawn)?.AllowBreakdown == false) return false;
             // 两类最高阶都退出候选。零阶和无主一至三阶仍使用同一发作准入及触发节奏。
             if (!Utils.HasChainHediff(pawn)) return Hediff_SSCOwnerlessSlave.GetActiveStage(pawn) < 4;
             var chain = SSCBondUtility.GetChain(pawn);
