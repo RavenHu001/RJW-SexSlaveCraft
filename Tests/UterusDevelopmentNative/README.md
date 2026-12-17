@@ -1,5 +1,14 @@
 # 子宫开发第 1～5 批原生专项
 
+<a id="ssc-prisoner-request-b2"></a>
+
+**2026-12-17 [囚犯特批请求与结算第二批](../../Docs/Design/囚犯奴性爆发与无主性奴属性设计.md#ssc-prisoner-request-implementation)**
+
+- [爆发回归](SlaveBreakdownTests.cs)新增 2 项默认 Core。用原版选择信和 Scribe 验证在押请求恢复、获释后结束、招募后旧信失效、缺字段批准读档后被捕、开工及认领后身份变化。扩展现有用例，检查禁止两种新绑定、20% 成形、无主与原链成长、暂挂链回滚、爆发跳过转奴及在押者的仪式首次绑定、交接与转奴判定。
+- 先以正常角色启动发作，再用原版 GuestTracker 设置在押身份。宿主的 `BreakdownPrisonerBoundary` 只对指定在押角色放行 `IsEligibleSubject`，第四批移除。复用调教员可达性隔离，直接登记选择信并模拟派发，验证真实授权与结算。未运行监牢寻路、完整 RJW 演出或游戏内自然发作。
+- RimWorld 1.7.5041 rev1065，.NET SDK 10.0.405。隔离生产 DLL 和宿主均零警告、零错误。首轮候选 SHA-256 为 `5a06822a55abdbe901989611d93eebaf32d6ef265a805043e7be7f91fae2f51a`，`--imprint` 124／124、`--corruption-gel` 115／115、完整宿主 816／816 通过（含专项）。日志在本机 `.builds/prisoner-request-b2/`。未替换正式 DLL、同步游戏或执行发布门禁。
+- 提交前复查扩展同一封信的回归。派发前在 `CanApproach` 返回时模拟再次被捕，修复前旧批准仍进入 `TryValidateTarget`（专项 123／124），修复后先撤权，未执行身体兼容处理。原链成长结束后撤掉测试放行，确认囚犯仍不能开启新发作。复查候选 SHA-256 为 `f1caa5c4087e2cd83d64a67253db2fe99260dc2609926635e786d59e340cb8a8`，两项构建均零警告、零错误，`--imprint` 124／124、完整宿主 816／816 通过。修复前后日志在本机 `.builds/prisoner-request-b2-review/`。
+
 <a id="ssc-ownerless-stats-b1"></a>
 
 **2026-12-17 [无主阶段属性与统一意志削减第一批](../../Docs/Design/囚犯奴性爆发与无主性奴属性设计.md#ssc-prisoner-batches)**

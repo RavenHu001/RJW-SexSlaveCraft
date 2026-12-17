@@ -26,6 +26,31 @@ internal static partial class Program
     private static int breakdownEnslavementAttempts;
     private static Action<Hediff_ChainOfSexSlave> onBreakdownChainAdded;
 
+    // 第二批仅隔离指定受方在发作后的续行准入。第四批开放正式准入时移除此边界。
+    private static Pawn breakdownPrisoner;
+
+    private static bool BreakdownPrisonerBoundary(Pawn __0, ref bool __result)
+    {
+        if (__0 == null || __0 != breakdownPrisoner || !__0.IsPrisonerOfColony) return true;
+        __result = true;
+        return false;
+    }
+
+    private static void SetBreakdownPrisoner(Pawn pawn)
+    {
+        pawn.guest = new Pawn_GuestTracker(pawn);
+        AccessTools.Field(typeof(Pawn_GuestTracker), "guestStatusInt").SetValue(pawn.guest, GuestStatus.Prisoner);
+        AccessTools.Field(typeof(Pawn_GuestTracker), "hostFactionInt").SetValue(pawn.guest, breakdownFaction);
+        Require(pawn.IsPrisonerOfColony);
+        breakdownPrisoner = pawn;
+    }
+
+    private static void ArrestAfterBreakdownApproach(MentalState_SSCSlaveBreakdown __instance)
+        => SetBreakdownPrisoner(__instance.pawn);
+
+    private static void RejectStaleBreakdownPreparation()
+        => throw new InvalidOperationException("Revoked request reached target compatibility preparation");
+
     private static void NotifyBreakdownChainAdded(Hediff_ChainOfSexSlave __instance)
         => onBreakdownChainAdded?.Invoke(__instance);
 
@@ -252,6 +277,7 @@ internal static partial class Program
                 new[] { typeof(string), typeof(Pawn), typeof(string), typeof(bool) }), nameof(BreakdownGrammarBoundary));
             Prefix(AccessTools.Method(typeof(ColoredText), nameof(ColoredText.Resolve)), nameof(BreakdownColorBoundary));
             Prefix(AccessTools.Method(typeof(MentalState_SSCSlaveBreakdown), "CanApproach"), nameof(BreakdownTrainerBoundary));
+            Prefix(AccessTools.Method(typeof(SSCSlaveBreakdown), nameof(SSCSlaveBreakdown.IsEligibleSubject)), nameof(BreakdownPrisonerBoundary));
             Prefix(AccessTools.Method(typeof(MentalState_SSCSlaveBreakdown), "TrainerEligible"), nameof(BreakdownTrainerBoundary));
             Prefix(AccessTools.Method(typeof(Messages), nameof(Messages.Message),
                 new[] { typeof(string), typeof(LookTargets), typeof(MessageTypeDef), typeof(bool) }), nameof(Skip));
@@ -278,6 +304,7 @@ internal static partial class Program
                     breakdownFailureLetters.Clear();
                     Find.LetterStack.LettersListForReading.Clear();
                     reachableBreakdownTrainer = null;
+                    breakdownPrisoner = null;
                     breakdownRollSucceeds = false;
                     breakdownRolls = 0;
                     tickDuringImprintLetter = false;
@@ -297,6 +324,18 @@ internal static partial class Program
 
             bool CanApprove(MentalState_SSCSlaveBreakdown state, ChoiceLetter_SSCBreakdownTraining letter)
                 => state.CanApprove(letter, state.TrainingChoices().First());
+
+            // 宿主不跑地图寻路。只替代派发及移动，开工与结算由实际任务编号和原批准授权。
+            JobDriver_Training StartApprovedJob(MentalState_SSCSlaveBreakdown state, Pawn trainer)
+            {
+                Require(state.HasApprovedTraining);
+                var job = JobMaker.MakeJob(trainingDef, state.pawn);
+                var driver = new JobDriver_Training { pawn = trainer, job = job };
+                SetBreakdownPhase(state, "Dispatched");
+                BreakdownField("trainingJobId").SetValue(state, job.loadID);
+                state.MarkApprovedTrainingStarted(driver);
+                return driver;
+            }
 
             Pawn RitualOfficer()
             {
@@ -431,6 +470,7 @@ internal static partial class Program
                     {
                         SSCMod.settings.enableRitualEnslavement = enable;
                         var (binding, _, _) = RitualSubject(master, .8f, .96f);
+                        if (enable) SetBreakdownPrisoner(binding);
                         var (growth, _, source) = RitualSubject(officer, .4f, .6f);
                         CorruptionProgressionUtility.ProcessCorruptionProgression(master, binding, true, 75f);
                         CorruptionProgressionUtility.ProcessCorruptionProgression(officer, growth, true, 75f);
@@ -469,6 +509,105 @@ internal static partial class Program
                 Require(!restored.IsPendingDecision(loaded.Request));
                 Equal("Approved", BreakdownField("requestPhase").GetValue(restored).ToString());
                 Equal(0, Find.LetterStack.LettersListForReading.Count);
+            });
+
+            Case("prisoner letter survives Scribe, recruitment revokes it and re-arrest blocks preparation", () =>
+            {
+                var (pawn, need) = BreakdownPawn();
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                reachableBreakdownTrainer = trainer;
+                var state = StartWanderingBreakdown(pawn, need);
+                SetBreakdownPrisoner(pawn);
+                var letter = InstallBreakdownRequest(state, pawn, trainer, requestDef);
+                Equal(TrainingDecision.FormOwnerless, state.TrainingChoices().Single());
+                state.Decide(letter, TrainingDecision.FormBound);
+                Require(state.IsPendingDecision(letter));
+                string path = SaveBreakdown(new SlaveBreakdownSaveFixture(pawn, SSCMod.settings) { Request = letter });
+                // 获释回到外部势力会结束整场。再从同一份在押存档验证加入我方后只撤销请求。
+                pawn.guest = new Pawn_GuestTracker(pawn);
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(pawn, null);
+                state.MentalStateTick(1);
+                Require(!pawn.InMentalState && !Find.LetterStack.LettersListForReading.Contains(letter));
+                Require(TrainingOutcomeUtility.GetSexSlaveProgress(pawn) == null);
+                var (loaded, _) = BreakdownPawn();
+                loaded.thingIDNumber = pawn.thingIDNumber;
+                SetBreakdownPrisoner(loaded);
+                var restoredLetter = LoadBreakdown(path, loaded, loaded, trainer).Request;
+                var restored = (MentalState_SSCSlaveBreakdown)loaded.MentalState;
+                Find.LetterStack.LettersListForReading.Add(restoredLetter);
+                Require(restored.CanApprove(restoredLetter, TrainingDecision.FormOwnerless));
+                Action accept = restoredLetter.Choices.First().action;
+                loaded.guest = new Pawn_GuestTracker(loaded);
+                accept();
+                Require(!restored.HasApprovedTraining && !restored.IsPendingDecision(restoredLetter));
+                restored.MentalStateTick(1);
+                Require(loaded.InMentalState && !Find.LetterStack.LettersListForReading.Contains(restoredLetter));
+                Equal(4750L, (long)BreakdownField("nextRequestAt").GetValue(restored));
+                SetBreakdownTick(4750);
+                var fresh = InstallBreakdownRequest(restored, loaded, trainer, requestDef);
+                accept();
+                Require(restored.CanApprove(fresh, TrainingDecision.FormBound));
+
+                // 新批准派发时，路径／预约回调仍可能再次改变身份。失效后连身体兼容迁移也不能执行。
+                restored.Decide(fresh, TrainingDecision.FormBound);
+                Require(restored.HasApprovedTraining);
+                var hook = new Harmony("ssc.tests.slave-breakdown.approach-arrest");
+                try
+                {
+                    hook.Patch(AccessTools.Method(typeof(MentalState_SSCSlaveBreakdown), "CanApproach"),
+                        postfix: new HarmonyMethod(typeof(Program), nameof(ArrestAfterBreakdownApproach)));
+                    hook.Patch(AccessTools.Method(typeof(TrainingJobUtility), nameof(TrainingJobUtility.TryValidateTarget),
+                        new[] { typeof(Pawn), typeof(bool), typeof(string) }),
+                        prefix: new HarmonyMethod(typeof(Program), nameof(RejectStaleBreakdownPreparation)));
+                    restored.MentalStateTick(1);
+                    Require(loaded.IsPrisonerOfColony && !restored.HasApprovedTraining && trainer.CurJob == null);
+                }
+                finally { hook.UnpatchAll(hook.Id); }
+            });
+
+            Case("arrest revokes legacy approvals, started work and a claimed outcome before writing", () =>
+            {
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                reachableBreakdownTrainer = trainer;
+                foreach (string phase in new[] { "approved", "started", "claimed" })
+                {
+                    var (pawn, need) = BreakdownPawn();
+                    var state = StartWanderingBreakdown(pawn, need);
+                    var letter = InstallBreakdownRequest(state, pawn, trainer, requestDef);
+                    state.Decide(letter, phase == "claimed" ? TrainingDecision.FormBound : TrainingDecision.FormOwnerless);
+                    Require(state.HasApprovedTraining);
+                    if (phase == "approved")
+                    {
+                        // false 由 Scribe 省略，等价于没有在押字段的旧批准。读档时已经被捕。
+                        string path = SaveBreakdown(new SlaveBreakdownSaveFixture(pawn, SSCMod.settings));
+                        var (loaded, _) = BreakdownPawn();
+                        loaded.thingIDNumber = pawn.thingIDNumber;
+                        SetBreakdownPrisoner(loaded);
+                        LoadBreakdown(path, loaded, loaded, trainer);
+                        var restored = (MentalState_SSCSlaveBreakdown)loaded.MentalState;
+                        restored.MentalStateTick(1);
+                        Require(loaded.InMentalState && !restored.HasApprovedTraining && trainer.CurJob == null);
+                        continue;
+                    }
+                    var driver = StartApprovedJob(state, trainer);
+                    Require(state.CanSettleApprovedTraining(driver));
+                    if (phase == "started")
+                    {
+                        SetBreakdownPrisoner(pawn);
+                        Require(!state.OwnsTrainingJob(trainer, driver.job) && !state.ClaimTrainingSuccess(driver, 5f));
+                        state.MentalStateTick(1);
+                        Require(!state.HasApprovedTraining && pawn.InMentalState);
+                    }
+                    else
+                    {
+                        Require(state.ClaimTrainingSuccess(driver, 5f));
+                        beforeBreakdownCooldownAdd = () => SetBreakdownPrisoner(pawn);
+                        try { state.FinishSuccessfulTraining(); }
+                        finally { beforeBreakdownCooldownAdd = null; }
+                        Require(pawn.IsPrisonerOfColony && !pawn.InMentalState && breakdownFailureLetters.Contains(pawn));
+                    }
+                    Require(TrainingOutcomeUtility.GetSexSlaveProgress(pawn) == null);
+                }
             });
 
             Case("rejection revokes stale accept and expiration publishes one failure", () =>
@@ -605,11 +744,12 @@ internal static partial class Program
 
             Case("a restored bound episode advances only its original stage on successful training", () =>
             {
-                foreach (var (initial, external, expected) in new[]
+                foreach (var (initial, external, expected, prisoner) in new[]
                 {
-                    (.50f, .50f, .80f),
-                    (.70f, .70f, .90f),
-                    (.70f, .90f, .90f)
+                    (.50f, .50f, .80f, false),
+                    (.70f, .70f, .90f, false),
+                    (.70f, .90f, .90f, false),
+                    (.50f, .50f, .80f, true)
                 })
                 {
                     var (pawn, need) = BreakdownPawn(PawnIdentity.Slave);
@@ -617,11 +757,13 @@ internal static partial class Program
                     Hediff_ChainOfSexSlave.AddToPawn(pawn, owner).Severity = initial;
                     reachableBreakdownTrainer = owner;
                     var state = StartWanderingBreakdown(pawn, need);
+                    if (prisoner) SetBreakdownPrisoner(pawn);
                     var request = InstallBreakdownRequest(state, pawn, owner, requestDef);
                     string path = SaveBreakdown(new SlaveBreakdownSaveFixture(pawn, SSCMod.settings) { Request = request });
                     Find.LetterStack.LettersListForReading.Clear();
                     var (loaded, loadedNeed) = BreakdownPawn();
                     loaded.thingIDNumber = pawn.thingIDNumber;
+                    if (prisoner) SetBreakdownPrisoner(loaded);
                     var fixture = LoadBreakdown(path, loaded, loaded, owner);
                     var restored = (MentalState_SSCSlaveBreakdown)loaded.MentalState;
                     var chain = SSCBondUtility.GetChain(loaded);
@@ -635,11 +777,7 @@ internal static partial class Program
                     Require(CanApprove(restored, fixture.Request));
                     fixture.Request.Choices.First().action();
 
-                    var job = JobMaker.MakeJob(trainingDef, loaded);
-                    var driver = new JobDriver_Training { pawn = owner, job = job };
-                    SetBreakdownPhase(restored, "Dispatched");
-                    BreakdownField("trainingJobId").SetValue(restored, job.loadID);
-                    restored.MarkApprovedTrainingStarted(driver);
+                    var driver = StartApprovedJob(restored, owner);
                     Require(restored.ClaimTrainingSuccess(driver, 5f) && !restored.ClaimTrainingSuccess(driver, 5f));
                     restored.FinishSuccessfulTraining();
                     restored.FinishSuccessfulTraining();
@@ -647,7 +785,9 @@ internal static partial class Program
                     Require(Math.Abs(chain.Severity - expected) < .0001f);
                     Require(!loaded.InMentalState && SSCBondUtility.GetChain(loaded) == chain &&
                         SSCBondUtility.IsBoundTo(loaded, owner));
-                    Equal(expected < .90f, SSCSlaveBreakdown.IsEligiblePawn(loaded));
+                    // 续行与结算已结束。检查新发作资格时必须撤掉宿主放行，第二批仍不开放囚犯入场。
+                    breakdownPrisoner = null;
+                    Equal(!prisoner && expected < .90f, SSCSlaveBreakdown.IsEligiblePawn(loaded));
                     Equal(1, memories.Memories.Single(thought => thought.def.defName == "SSC_BreakdownSuccess").CurStageIndex);
                     Equal(1, breakdownLetters.Count(item => item.Pawn == loaded && item.Type == "success"));
                     Require(!breakdownFailureLetters.Contains(loaded));
@@ -674,11 +814,7 @@ internal static partial class Program
                 LoadBreakdown(path, loaded, loaded, trainer);
                 loadedNeed.RestoreCorruption(1f, 1f);
                 var restored = (MentalState_SSCSlaveBreakdown)loaded.MentalState;
-                var job = JobMaker.MakeJob(trainingDef, loaded);
-                var driver = new JobDriver_Training { pawn = trainer, job = job };
-                SetBreakdownPhase(restored, "Dispatched");
-                BreakdownField("trainingJobId").SetValue(restored, job.loadID);
-                restored.MarkApprovedTrainingStarted(driver);
+                var driver = StartApprovedJob(restored, trainer);
                 Require(restored.ClaimTrainingSuccess(driver, 5f));
                 restored.FinishSuccessfulTraining();
                 Require(SSCBondUtility.IsBoundTo(loaded, trainer) && Hediff_SSCOwnerlessSlave.Find(loaded) == null);
@@ -714,13 +850,14 @@ internal static partial class Program
                 }
                 pawn.health.HealthTick();
                 zero.health.HealthTick();
+                SetBreakdownPrisoner(zero);
                 Require(state.CanApprove(letter, TrainingDecision.BindOwnerless));
                 Require(SSCRestrictionTrainingUtility.Evaluate(SSCRestrictionTrainingUtility.CreateRequest(master, pawn, true), false).Allowed);
                 Require(CorruptionProgressionUtility.ProcessCorruptionProgression(master, zero, true, 75f) != null);
                 Require(SSCBondUtility.IsBoundTo(zero, master) && Hediff_SSCOwnerlessSlave.Find(zero) == null);
             });
 
-            Case("binding rollback keeps the original ownerless record when a chain callback advances it or throws", () =>
+            Case("binding rollback keeps the original record after promotion, exception or arrest during attachment", () =>
             {
                 const string callbackError = "Injected chain attachment callback failure";
                 var hook = new Harmony("ssc.tests.slave-breakdown.binding-rollback");
@@ -753,6 +890,23 @@ internal static partial class Program
                         Require(Hediff_SSCOwnerlessSlave.Find(pawn) == source);
                         Near(throwOnAdd ? .8f : .9f, source.Severity);
                     }
+
+                    // 在实际爆发交接过程中被捕，暂挂的链必须撤回，不能改发无主成长。
+                    var (owner, _) = BreakdownPawn(PawnIdentity.Master);
+                    var (target, need, original) = RitualSubject(owner, .5f, .7f);
+                    reachableBreakdownTrainer = owner;
+                    var state = StartWanderingBreakdown(target, need);
+                    var request = InstallBreakdownRequest(state, target, owner, requestDef);
+                    state.Decide(request, TrainingDecision.BindOwnerless);
+                    Require(state.HasApprovedTraining);
+                    var driver = StartApprovedJob(state, owner);
+                    Require(state.ClaimTrainingSuccess(driver, 5f));
+                    onBreakdownChainAdded = _ => SetBreakdownPrisoner(target);
+                    state.FinishSuccessfulTraining();
+                    Require(target.IsPrisonerOfColony && breakdownFailureLetters.Contains(target));
+                    Require(SSCBondUtility.GetChain(target) == null && SSCBondUtility.GetBridle(owner)?.targets.Contains(target) != true);
+                    Require(Hediff_SSCOwnerlessSlave.Find(target) == original);
+                    Near(.5f, original.Severity);
                 }
                 finally
                 {
@@ -777,11 +931,7 @@ internal static partial class Program
                     var state = StartWanderingBreakdown(pawn, need);
                     var letter = InstallBreakdownRequest(state, pawn, trainer, requestDef);
                     state.Decide(letter, decision);
-                    var job = JobMaker.MakeJob(trainingDef, pawn);
-                    var driver = new JobDriver_Training { pawn = trainer, job = job };
-                    SetBreakdownPhase(state, "Dispatched");
-                    BreakdownField("trainingJobId").SetValue(state, job.loadID);
-                    state.MarkApprovedTrainingStarted(driver);
+                    var driver = StartApprovedJob(state, trainer);
                     Require(state.ClaimTrainingSuccess(driver, 5f));
                     state.FinishSuccessfulTraining();
                     if (decision == TrainingDecision.FormBound)
@@ -818,27 +968,36 @@ internal static partial class Program
                     Equal(1, breakdownEnslavementAttempts);
                     Complete(TrainingDecision.AdvanceOwnerless, enabled: true);
                     Equal(1, breakdownEnslavementAttempts);
+                    Complete(TrainingDecision.FormOwnerless, enabled: true, prisoner: true);
+                    Complete(TrainingDecision.AdvanceOwnerless, enabled: true, prisoner: true);
+                    Equal(1, breakdownEnslavementAttempts);
 
-                    void Complete(TrainingDecision decision, bool enabled)
+                    void Complete(TrainingDecision decision, bool enabled, bool prisoner = false)
                     {
                         SSCMod.settings.enableRitualEnslavement = enabled;
                         var (pawn, need) = BreakdownPawn(PawnIdentity.Slave);
                         pawn.guest = new Pawn_GuestTracker(pawn);
                         pawn.apparel = new Pawn_ApparelTracker(pawn);
                         if (decision == TrainingDecision.AdvanceOwnerless)
-                            pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(Hediff_SSCOwnerlessSlave.DefName));
+                            pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(Hediff_SSCOwnerlessSlave.DefName)).Severity = .5f;
                         var state = StartWanderingBreakdown(pawn, need);
+                        if (prisoner) SetBreakdownPrisoner(pawn);
                         var letter = InstallBreakdownRequest(state, pawn, trainer, requestDef);
+                        if (prisoner)
+                        {
+                            Equal(decision, state.TrainingChoices().Single());
+                            state.Decide(letter, decision == TrainingDecision.FormOwnerless
+                                ? TrainingDecision.FormBound : TrainingDecision.BindOwnerless);
+                            Require(state.IsPendingDecision(letter));
+                        }
                         state.Decide(letter, decision);
-                        var job = JobMaker.MakeJob(trainingDef, pawn);
-                        var driver = new JobDriver_Training { pawn = trainer, job = job };
-                        SetBreakdownPhase(state, "Dispatched");
-                        BreakdownField("trainingJobId").SetValue(state, job.loadID);
-                        state.MarkApprovedTrainingStarted(driver);
+                        Require(state.HasApprovedTraining);
+                        var driver = StartApprovedJob(state, trainer);
                         Require(state.ClaimTrainingSuccess(driver, 5f));
                         state.FinishSuccessfulTraining();
                         state.FinishSuccessfulTraining();
-                        Require(!pawn.IsSlave && Hediff_SSCOwnerlessSlave.Find(pawn) != null);
+                        Require(!pawn.IsSlave && !Utils.HasChainHediff(pawn) && pawn.IsPrisonerOfColony == prisoner);
+                        Near(decision == TrainingDecision.FormOwnerless ? .2f : .8f, Hediff_SSCOwnerlessSlave.Find(pawn).Severity);
                         Equal(1, breakdownLetters.Count(item => item.Pawn == pawn && item.Type == "success"));
                     }
                 }
@@ -2507,6 +2666,7 @@ internal static partial class Program
         finally
         {
             boundary.UnpatchAll(boundary.Id);
+            breakdownPrisoner = null;
             breakdownPawns.Clear();
             breakdownLetters.Clear();
             breakdownMap = null;
@@ -2847,11 +3007,9 @@ internal static partial class Program
             new LookTargets(pawn, trainer));
         letter.Subject = pawn;
         letter.Trainer = trainer;
+        // 与正式发信共用登记，确保存读档测试使用发信时捕获的身份。
+        AccessTools.Method(typeof(MentalState_SSCSlaveBreakdown), "RegisterTrainingRequest").Invoke(state, new object[] { letter });
         Find.LetterStack.LettersListForReading.Add(letter);
-        BreakdownField("requestTrainer").SetValue(state, trainer);
-        BreakdownField("trainerPersonality").SetValue(state, SSCPersonalityRuntimeUtility.Capture(trainer));
-        BreakdownField("requestId").SetValue(state, letter.ID);
-        SetBreakdownPhase(state, "Waiting");
         return letter;
     }
 

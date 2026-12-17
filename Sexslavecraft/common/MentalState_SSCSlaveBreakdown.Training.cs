@@ -25,6 +25,8 @@ namespace SexSlaveCraft
         private float completedTrainingScore; // 复用原任务的基础分，退出时仅供符合资格的原版转奴使用。
         private EpisodeResult episodeResult;
         private Pawn requestTrainer;
+        // 在押状态属于这封信。身份变化后重新申请，旧决定不能改选或沿用。
+        private bool requestWasPrisoner;
         private object trainerPersonality; // 仅当前进程有效，用于识别同一身体中的人格替换。
         private int requestId = -1;
         private int trainingJobId = -1;
@@ -40,6 +42,8 @@ namespace SexSlaveCraft
         internal static bool IsBreakdownTraining(Job job) => job?.def?.defName == TrainingDefName;
 
         private int RequestRemainingTicks => RemainingTicks - (trainingExtended ? GenDate.TicksPerHour : 0);
+        // 只比较发信时和当前的在押状态。获释后还能否继续发作，仍由 IsEligibleSubject 判定。
+        private bool RequestStatusCurrent => pawn != null && pawn.IsPrisonerOfColony == requestWasPrisoner;
         private bool TrainerIdentityCurrent => requestTrainer != null &&
             SSCPersonalityRuntimeUtility.IsCurrent(requestTrainer, trainerPersonality) &&
             !SSCPersonalityRuntimeUtility.IsMutating(requestTrainer);
@@ -53,6 +57,8 @@ namespace SexSlaveCraft
             Scribe_Values.Look(ref completedTrainingScore, "sscBreakdownCompletedTrainingScore", 0f);
             Scribe_Values.Look(ref episodeResult, "sscBreakdownResult", EpisodeResult.None);
             Scribe_References.Look(ref requestTrainer, "sscBreakdownTrainer");
+            // 旧版本只有非囚犯能发信，读档时不能用当前在押身份补授权。
+            Scribe_Values.Look(ref requestWasPrisoner, "sscBreakdownRequestWasPrisoner", false);
             Scribe_Values.Look(ref requestId, "sscBreakdownRequestId", -1);
             Scribe_Values.Look(ref trainingJobId, "sscBreakdownTrainingJobId", -1);
             Scribe_Values.Look(ref nextRequestAt, "sscBreakdownNextRequestAt", 0L);
@@ -119,7 +125,7 @@ namespace SexSlaveCraft
         internal bool IsPendingDecision(ChoiceLetter_SSCBreakdownTraining letter)
             => requestPhase == RequestPhase.Waiting && letter != null && requestId == letter.ID &&
                 requestTrainer == letter.Trainer && (!boundEpisode || requestTrainer == BoundOwner) &&
-                letter.Subject == pawn && CanRequestTraining && ActiveLetter == letter;
+                letter.Subject == pawn && RequestStatusCurrent && CanRequestTraining && ActiveLetter == letter;
 
         /// <summary>界面绘制和实际提交共用一套接受准入，点击时重新查询可达性、预约和调教员占用。</summary>
         internal bool CanApprove(ChoiceLetter_SSCBreakdownTraining letter, TrainingDecision decision)
@@ -129,8 +135,9 @@ namespace SexSlaveCraft
         /// <summary>按入场阶段及该封信调教员的当前身份提供选项。按钮可用性另由批准条件决定。</summary>
         internal IEnumerable<TrainingDecision> TrainingChoices()
         {
+            if (!RequestStatusCurrent) yield break;
             if (boundEpisode) { yield return TrainingDecision.AdvanceBound; yield break; }
-            if (SSCIdentityUtility.IsMaster(requestTrainer))
+            if (!requestWasPrisoner && SSCIdentityUtility.IsMaster(requestTrainer))
                 yield return startingOwnerlessStage > 0 ? TrainingDecision.BindOwnerless : TrainingDecision.FormBound;
             yield return startingOwnerlessStage > 0 ? TrainingDecision.AdvanceOwnerless : TrainingDecision.FormOwnerless;
         }
@@ -142,6 +149,8 @@ namespace SexSlaveCraft
         // 同一记录已被外部推进的成长任务仍可完成普通收益，额外进度由最终结算核对起始阶段。
         private bool CanUseDecision(TrainingDecision decision)
         {
+            // 旧对话、已批准的任务和最终结算都要复查。原主推进原链不属于新绑定。
+            if (!RequestStatusCurrent || (requestWasPrisoner && IsBindingDecision(decision))) return false;
             // 再绑定冷却沿用统一建绑准入，只限制有主成形和等进度绑定。保持无主仍可照常批准及结算。
             if (boundEpisode) return decision == TrainingDecision.AdvanceBound;
             int stage = Hediff_SSCOwnerlessSlave.GetActiveStage(pawn);
@@ -195,6 +204,12 @@ namespace SexSlaveCraft
         {
             // 极少数存档落在认领完成与恢复之间。读档后走统一结束入口，避免重派或重新发奖。
             if (episodeResult != EpisodeResult.None) { EndCurrentState(); return; }
+            // 已认领的普通收益由退出流程保留，最终提交还需要原决定。这里只撤销尚未完成的请求。
+            if (requestPhase != RequestPhase.None && !RequestStatusCurrent)
+            {
+                CancelTrainingRequest();
+                return;
+            }
             if (requestPhase == RequestPhase.Dispatched)
             {
                 // 当前驱动不再属于批准时，撤销原任务。原期限内仍可游荡并在冷却后重提。
@@ -252,20 +267,28 @@ namespace SexSlaveCraft
             letter.Subject = pawn;
             letter.Trainer = trainer;
             letter.disappearAtTick = now + RequestRemainingTicks;
-            // 先登记所属，再交信堆。收信侧的日志、UI 或兼容补丁可以同步查看当前申请。
-            requestTrainer = trainer;
-            trainerPersonality = SSCPersonalityRuntimeUtility.Capture(trainer);
+            RegisterTrainingRequest(letter);
+            Find.LetterStack.ReceiveLetter(letter);
+        }
+
+        // 先登记所属，再交信堆。收信侧的日志、UI 或兼容补丁可以同步查看当前申请。
+        private void RegisterTrainingRequest(ChoiceLetter_SSCBreakdownTraining letter)
+        {
+            requestTrainer = letter.Trainer;
+            trainerPersonality = SSCPersonalityRuntimeUtility.Capture(requestTrainer);
+            requestWasPrisoner = pawn.IsPrisonerOfColony;
             requestId = letter.ID;
             requestPhase = RequestPhase.Waiting;
-            Find.LetterStack.ReceiveLetter(letter);
         }
 
         private void DispatchApprovedTraining()
         {
-            // 启动前才执行原日常训练中带副作用的身体兼容准备，之后再次核对原批准是否仍有效。
             Pawn trainer = requestTrainer;
             var def = DefDatabase<JobDef>.GetNamedSilentFail(TrainingDefName);
-            if (def == null || !TrainingJobUtility.TryValidateTarget(pawn, false, "SSC_BREAKDOWN") ||
+            // 上一轮路径或预约回调可能改变在押状态。TryValidateTarget 可能移除冲突基因，
+            // 因此在兼容处理前先查授权，处理完成后仍按原流程复查决定及参与者。
+            if (def == null || requestPhase != RequestPhase.Approved || !RequestStatusCurrent ||
+                !TrainingJobUtility.TryValidateTarget(pawn, false, "SSC_BREAKDOWN") ||
                 requestPhase != RequestPhase.Approved || !CanRequestTraining || !TrainerIdentityCurrent || !CanUseDecision(approvedDecision) ||
                 !CanApproach(trainer) || !AvailableToTeach(trainer) || !CanReceiveBreakdownTraining)
             {
@@ -360,6 +383,7 @@ namespace SexSlaveCraft
             }
             trainingStarted = false;
             requestTrainer = null;
+            requestWasPrisoner = false;
             trainerPersonality = null;
             if (letter != null) Find.LetterStack.RemoveLetter(letter);
             // 成功 Job 自己完成最后一个 Toil。失败只删除精确的原任务，保护已接手的新任务和其他队列条目。
@@ -376,7 +400,8 @@ namespace SexSlaveCraft
         // 共享于写入前后，允许本场按批准结果交接原归属。来源 Hediff 与新链的核对由各个写入入口负责。
         private bool SettlementParticipantsCurrent(Need_Corruption need)
             => SameCarrier() && SSCSlaveBreakdown.IsEligibleSubject(pawn) && SSCIdentityUtility.IsSexSlave(pawn) &&
-                TrainerIdentityCurrent && TrainerEligible(requestTrainer) && SSCSlaveBreakdown.GetNeed(pawn) == need;
+                TrainerIdentityCurrent && TrainerEligible(requestTrainer) && SSCSlaveBreakdown.GetNeed(pawn) == need &&
+                RequestStatusCurrent;
 
         /// <summary>只提交玩家批准的结果。此时普通收益已经入账，退出流程仍持有原任务的凭据。</summary>
         private Hediff ApplyTrainingDecision(Need_Corruption need, out int beforeStage, out float before)
@@ -395,9 +420,11 @@ namespace SexSlaveCraft
             if (IsBindingDecision(approvedDecision))
             {
                 float severity = approvedDecision == TrainingDecision.BindOwnerless ? before : InitialTrainingProgress;
-                // 新归属在提交中是预期变化。回调复核双方和原需求，链及来源由绑定服务另行核对。
+                // canPrepare 在挂链前排除囚犯，isCurrent 在暂挂期间继续核对发信身份。
+                // 此时新链已经可见，不能再用要求无链的 CanUseDecision 判断，否则会撤回合法交接。
                 return SSCBondUtility.BindNewWithProgress(requestTrainer, pawn, startingOwnerless, severity,
-                    () => SettlementParticipantsCurrent(need), out var linked) ? linked : null;
+                    () => SettlementParticipantsCurrent(need), out var linked,
+                    canPrepare: () => RequestStatusCurrent && !requestWasPrisoner) ? linked : null;
             }
             if (approvedDecision == TrainingDecision.FormOwnerless)
             {
@@ -411,6 +438,8 @@ namespace SexSlaveCraft
                     if (def?.hediffClass != typeof(Hediff_SSCOwnerlessSlave)) return null;
                     ownerless = (Hediff_SSCOwnerlessSlave)HediffMaker.MakeHediff(def, pawn);
                 }
+                // 已挂载的零阶记录在写 Severity 时立即生效，必须在赋值前复核。
+                if (!SettlementParticipantsCurrent(need) || !HasCurrentBinding()) return null;
                 ownerless.Severity = InitialTrainingProgress;
                 if (adding && SettlementParticipantsCurrent(need) && HasCurrentBinding()) health.AddHediff(ownerless);
                 return SameCarrier() && TrainingOutcomeUtility.GetSexSlaveProgress(pawn) == ownerless ? ownerless : null;
@@ -423,6 +452,7 @@ namespace SexSlaveCraft
                 float next = CorruptionProgressionUtility.CalculateChainProgress(before, need.CurLevel, stage.Next);
                 if (next > before)
                 {
+                    if (!SettlementParticipantsCurrent(need) || !HasCurrentBinding()) return null;
                     if (original is Hediff_ChainOfSexSlave chain) chain.SetProgressSeverity(pawn, next);
                     else original.Severity = next;
                 }
@@ -434,7 +464,9 @@ namespace SexSlaveCraft
         /// <remarks>共用仪式开关，爆发使用普通调教评分及非仪式概率。转奴结果只用于反馈。</remarks>
         private string TryVanillaEnslavement(Need_Corruption need, Hediff written)
         {
-            if (approvedDecision is TrainingDecision.AdvanceBound or TrainingDecision.AdvanceOwnerless ||
+            // 我方囚犯可能同时满足 IsColonist。爆发不为其掷骰，仪式保留独立判定。
+            if (requestWasPrisoner || pawn.IsPrisonerOfColony ||
+                approvedDecision is TrainingDecision.AdvanceBound or TrainingDecision.AdvanceOwnerless ||
                 SSCMod.settings?.enableRitualEnslavement == false || !ModsConfig.IdeologyActive ||
                 !SettlementParticipantsCurrent(need) || TrainingOutcomeUtility.GetSexSlaveProgress(pawn) != written ||
                 pawn.IsSlave || pawn.guest == null || pawn.apparel == null || !pawn.IsColonist || need.CurLevel < .2f)

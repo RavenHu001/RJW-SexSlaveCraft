@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-17，[囚犯特批请求与结算](UterusDevelopmentNative/README.md#ssc-prisoner-request-b2)新增 2 项默认 Core，扩展爆发和仪式用例。提交前复查修正了派发前再次被捕时的兼容处理顺序，印记专项 124／124、完整原生宿主 816／816 通过。在押续行准入由宿主临时放行，正式发作待第四批联调。
+
 2026-12-17，[无主阶段属性与统一意志削减](UterusDevelopmentNative/README.md#ssc-ownerless-stats-b1)新增 2 项默认 Core，扩展监管、催眠与交易用例。1.7.5041 rev1065 隔离候选的完整原生宿主 814／814 通过，含凝胶专项 115／115 和印记专项 122／122。未执行整仓或发布门禁。
 
 2026-12-15，[转化舱与结晶项圈回归精简](UterusDevelopmentNative/README.md#ssc-crystal-test-trim)保留原有用例，减少重复取样和逐 tick 等待。精简前后凝胶专项 112／112、印记专项 122／122、完整原生宿主 811／811 均通过。两项专项已计入完整宿主。
