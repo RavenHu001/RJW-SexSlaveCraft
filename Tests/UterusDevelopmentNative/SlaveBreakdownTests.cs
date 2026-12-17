@@ -26,8 +26,48 @@ internal static partial class Program
     private static int breakdownEnslavementAttempts;
     private static Action<Hediff_ChainOfSexSlave> onBreakdownChainAdded;
 
-    // 第二批仅隔离指定受方在发作后的续行准入。第四批开放正式准入时移除此边界。
+    // 第二、三批仅隔离指定受方在发作后的续行准入。第四批开放正式准入时移除此边界。
     private static Pawn breakdownPrisoner;
+
+    // 宿主不生成区域网格。只替代格子到 Room 的查询，门口和游荡验证器仍使用原版逻辑。
+    private static Dictionary<IntVec3, Room> breakdownRooms;
+    private static Action duringBreakdownPairQuery;
+
+    private static bool BreakdownRoomAt(IntVec3 c, Map map, ref Room __result)
+    {
+        if (breakdownRooms == null || map != breakdownMap) return true;
+        breakdownRooms.TryGetValue(c, out __result);
+        return false;
+    }
+
+    private static Room BreakdownRoom(bool doorway = false)
+    {
+        var room = Bare<Room>();
+        var districts = new List<District>();
+        AccessTools.Field(typeof(Room), "districts").SetValue(room, districts);
+        if (doorway)
+        {
+            var region = Bare<Region>();
+            AccessTools.Field(typeof(Region), "door").SetValue(region, Bare<Building_Door>());
+            var district = Bare<District>();
+            AccessTools.Field(typeof(District), "regions").SetValue(district, new List<Region> { region });
+            districts.Add(district);
+        }
+        return room;
+    }
+
+    private static bool BreakdownWanderSearch(Pawn pawn, IntVec3 root, float radius,
+        Func<Pawn, IntVec3, IntVec3, bool> validator, Danger maxDanger, bool canBashDoors, ref IntVec3 __result)
+    {
+        if (breakdownRooms == null || pawn != breakdownPrisoner) return true;
+        Equal(pawn.Position, root);
+        Require(radius == 7f && maxDanger == Danger.Deadly && !canBashDoors);
+        Require(validator == WanderRoomUtility.IsValidWanderDest);
+        // 用真实验证器试相邻格，分别返回移动落点和原版搜索无果时的原地落点。
+        var adjacent = root + IntVec3.East;
+        __result = validator(pawn, adjacent, root) ? adjacent : root;
+        return false;
+    }
 
     private static bool BreakdownPrisonerBoundary(Pawn __0, ref bool __result)
     {
@@ -278,6 +318,8 @@ internal static partial class Program
             Prefix(AccessTools.Method(typeof(ColoredText), nameof(ColoredText.Resolve)), nameof(BreakdownColorBoundary));
             Prefix(AccessTools.Method(typeof(MentalState_SSCSlaveBreakdown), "CanApproach"), nameof(BreakdownTrainerBoundary));
             Prefix(AccessTools.Method(typeof(SSCSlaveBreakdown), nameof(SSCSlaveBreakdown.IsEligibleSubject)), nameof(BreakdownPrisonerBoundary));
+            Prefix(AccessTools.Method(typeof(RegionAndRoomQuery), nameof(RegionAndRoomQuery.RoomAt)), nameof(BreakdownRoomAt));
+            Prefix(AccessTools.Method(typeof(RCellFinder), nameof(RCellFinder.RandomWanderDestFor)), nameof(BreakdownWanderSearch));
             Prefix(AccessTools.Method(typeof(MentalState_SSCSlaveBreakdown), "TrainerEligible"), nameof(BreakdownTrainerBoundary));
             Prefix(AccessTools.Method(typeof(Messages), nameof(Messages.Message),
                 new[] { typeof(string), typeof(LookTargets), typeof(MessageTypeDef), typeof(bool) }), nameof(Skip));
@@ -305,6 +347,8 @@ internal static partial class Program
                     Find.LetterStack.LettersListForReading.Clear();
                     reachableBreakdownTrainer = null;
                     breakdownPrisoner = null;
+                    breakdownRooms = null;
+                    duringBreakdownPairQuery = null;
                     breakdownRollSucceeds = false;
                     breakdownRolls = 0;
                     tickDuringImprintLetter = false;
@@ -1552,6 +1596,146 @@ internal static partial class Program
                 Equal(unrelated, pawn.jobs.jobQueue.Single().job);
             });
 
+            Case("bound prisoner wanders from the current cell and keeps SSC handoff and cleanup", () =>
+            {
+                var (pawn, need) = BreakdownPawn(PawnIdentity.Slave);
+                var (owner, _) = BreakdownPawn(PawnIdentity.Master);
+                Hediff_ChainOfSexSlave.AddToPawn(pawn, owner).Severity = .5f;
+                var state = StartWanderingBreakdown(pawn, need);
+                SetBreakdownPrisoner(pawn);
+                reachableBreakdownTrainer = owner;
+                var position = AccessTools.Field(typeof(Thing), "positionInt");
+                position.SetValue(pawn, IntVec3.Zero);
+                position.SetValue(owner, new IntVec3(2, 0, 0));
+                var room = BreakdownRoom();
+                breakdownRooms = new() { [pawn.Position] = room, [IntVec3.East] = room, [owner.Position] = BreakdownRoom() };
+                var oldGoto = JobDefOf.GotoWander;
+                var oldWait = JobDefOf.Wait_Wander;
+                try
+                {
+                    JobDefOf.GotoWander ??= new JobDef { defName = "GotoWander" };
+                    JobDefOf.Wait_Wander ??= new JobDef { defName = "Wait_Wander", driverClass = typeof(JobDriver_Wait) };
+                    var giver = new JobGiver_SSCSlaveBreakdownWander();
+                    var move = giver.TryIssueJobPackage(pawn, default);
+                    Require(move.SourceNode == giver && move.Job.def == JobDefOf.GotoWander &&
+                        move.Job.targetA.Cell == IntVec3.East && move.Job.expiryInterval == 450 && move.Job.checkOverrideOnExpire);
+                    JobMaker.ReturnToPool(move.Job);
+                    position.SetValue(pawn, new IntVec3(9, 0, 0));
+                    breakdownRooms[pawn.Position] = BreakdownRoom();
+                    var wait = giver.TryIssueJobPackage(pawn, default);
+                    Require(wait.SourceNode == giver && wait.Job.def == JobDefOf.Wait_Wander && wait.Job.expiryInterval == 150);
+                    wait.Job.jobGiver = wait.SourceNode;
+                    pawn.jobs.curJob = wait.Job;
+                    pawn.jobs.curDriver = new JobDriver_Wait { pawn = pawn, job = wait.Job };
+                    var letter = InstallBreakdownRequest(state, pawn, owner, requestDef);
+                    Require(state.CanReceiveBreakdownTraining && state.CanApprove(letter, TrainingDecision.AdvanceBound));
+                    pawn.mindState.mentalStateHandler.Reset();
+                    Require(pawn.CurJob == null && !Find.LetterStack.LettersListForReading.Contains(letter));
+                }
+                finally
+                {
+                    JobDefOf.GotoWander = oldGoto;
+                    JobDefOf.Wait_Wander = oldWait;
+                }
+            });
+
+            Case("prisoner invitation needs a real shared room while native wandering can leave a doorway", () =>
+            {
+                var (subject, need) = BreakdownPawn();
+                var (actor, _) = BreakdownPawn();
+                var state = StartWanderingBreakdown(subject, need);
+                var position = AccessTools.Field(typeof(Thing), "positionInt");
+                position.SetValue(subject, IntVec3.Zero);
+                position.SetValue(actor, IntVec3.East);
+                var room = BreakdownRoom();
+                breakdownRooms = new() { [subject.Position] = room, [actor.Position] = BreakdownRoom() };
+                Require(state.CanInvite(actor));
+                SetBreakdownPrisoner(subject);
+                Require(!state.TryRecordInvitation(actor, SSCPersonalityRuntimeUtility.Capture(actor), false, out _));
+                breakdownRooms.Clear();
+                Require(!state.CanInvite(actor));
+                breakdownRooms[subject.Position] = BreakdownRoom(doorway: true);
+                breakdownRooms[actor.Position] = breakdownRooms[subject.Position];
+                Require(WanderRoomUtility.IsValidWanderDest(subject, actor.Position, subject.Position) && !state.CanInvite(actor));
+                breakdownRooms[subject.Position] = room;
+                breakdownRooms[actor.Position] = room;
+                position.SetValue(actor, new IntVec3(16, 0, 0));
+                breakdownRooms[actor.Position] = room;
+                Require(!state.CanInvite(actor));
+                position.SetValue(actor, IntVec3.East);
+                // 配对回调也可能只改变距离。即使仍在同一个大房间，越过 15 格也不能登记答复。
+                duringBreakdownPairQuery = () => position.SetValue(actor, new IntVec3(16, 0, 0));
+                Require(!state.TryRecordInvitation(actor, SSCPersonalityRuntimeUtility.Capture(actor), true, out _),
+                    "Pair moved beyond the invitation radius before registration");
+                position.SetValue(actor, IntVec3.East);
+                duringBreakdownPairQuery = () => breakdownRooms[actor.Position] = BreakdownRoom();
+                Require(!state.TryRecordInvitation(actor, SSCPersonalityRuntimeUtility.Capture(actor), true, out _));
+                breakdownRooms[actor.Position] = room;
+                // 同一 tick 仍能发起，先前隔墙的无效询问没有消耗任何邀约冷却。
+                var staleWait = RecordInvitedUse(state, actor);
+                breakdownRooms[actor.Position] = BreakdownRoom();
+                subject.jobs.StartJob(staleWait);
+                state.MentalStateTick(1);
+                Require(!state.HasBehaviorJob && subject.CurJob == null && actor.CurJob == null && invitedUseDispatches == 0);
+                breakdownRooms[actor.Position] = room;
+                SetBreakdownTick(2250);
+                subject.jobs.StartJob(RecordInvitedUse(state, actor));
+                Require(invitedUseDispatches == 1 && actor.jobs.curDriver is JobDriver_SSCBreakdownInvitedUse);
+                string path = SaveBreakdown(new SlaveBreakdownSaveFixture(subject, SSCMod.settings));
+                breakdownRooms[actor.Position] = BreakdownRoom();
+                // 宿主隔离了地图预约的安装。真实驱动必须在进入原版预约入口前就拒绝分房的双方。
+                Require(!actor.jobs.curDriver.TryMakePreToilReservations(false));
+                LoadBreakdown(path, subject, actor, subject);
+                var restored = (MentalState_SSCSlaveBreakdown)subject.MentalState;
+                restored.MentalStateTick(1);
+                Require(!restored.HasBehaviorJob && subject.CurJob == null && actor.CurJob == null);
+                breakdownRooms[actor.Position] = room;
+                SetBreakdownTick(3500);
+                Require(restored.TryBeginInvitationScan() && !restored.CanInvite(actor));
+            });
+
+            Case("room changes revoke prisoner invitation before Start but preserve the started pair", () =>
+            {
+                foreach (bool started in new[] { false, true })
+                {
+                    var (subject, need) = BreakdownPawn();
+                    var (actor, _) = BreakdownPawn();
+                    var state = StartWanderingBreakdown(subject, need);
+                    SetBreakdownPrisoner(subject);
+                    var position = AccessTools.Field(typeof(Thing), "positionInt");
+                    position.SetValue(subject, IntVec3.Zero);
+                    position.SetValue(actor, IntVec3.East);
+                    var room = BreakdownRoom();
+                    breakdownRooms = new() { [subject.Position] = room, [actor.Position] = room };
+                    subject.jobs.StartJob(RecordInvitedUse(state, actor));
+                    var driver = (JobDriver_SSCBreakdownInvitedUse)actor.jobs.curDriver;
+                    var receiver = JobMaker.MakeJob(rjw.xxx.gettin_raped, actor);
+                    RunBreakdownInvitationPreparation(driver, () =>
+                    {
+                        subject.jobs.curJob = receiver;
+                        subject.jobs.curDriver = new rjw.JobDriver_SexBaseRecieverRaped { pawn = subject, job = receiver };
+                    });
+                    Require(SSCRestrictionJobGuard.TryCheck(driver, "Start", out bool ready) && ready);
+                    if (started)
+                    {
+                        Require(SSCRestrictionJobGuard.TryMarkStarted(driver, true));
+                        string path = SaveBreakdown(new SlaveBreakdownSaveFixture(subject, SSCMod.settings));
+                        breakdownRooms[actor.Position] = BreakdownRoom();
+                        LoadBreakdown(path, subject, actor, subject);
+                        state = (MentalState_SSCSlaveBreakdown)subject.MentalState;
+                        state.MentalStateTick(1);
+                        Require(state.InvitedUseReceiverFor(receiver) != null && actor.jobs.curDriver == driver);
+                        actor.jobs.EndCurrentJob(JobCondition.Succeeded, startNewJob: false);
+                    }
+                    else
+                    {
+                        duringBreakdownPairQuery = () => breakdownRooms[actor.Position] = BreakdownRoom();
+                        Require(SSCRestrictionJobGuard.TryCheck(driver, "Start", out bool allowed) && !allowed);
+                    }
+                    Require(!state.HasBehaviorJob && subject.CurJob == null && actor.CurJob == null);
+                }
+            });
+
             Case("invitation deadlines distinguish the shared wait from a refusal or an accepted target", () =>
             {
                 var (pawn, need) = BreakdownPawn();
@@ -2667,6 +2851,8 @@ internal static partial class Program
         {
             boundary.UnpatchAll(boundary.Id);
             breakdownPrisoner = null;
+            breakdownRooms = null;
+            duringBreakdownPairQuery = null;
             breakdownPawns.Clear();
             breakdownLetters.Clear();
             breakdownMap = null;
@@ -2870,6 +3056,9 @@ internal static partial class Program
     private static bool BreakdownInvitedUsePairBoundary(rjw.SexProps props, ref List<SexInteractionResolved> __result)
     {
         if (!breakdownPawns.Contains(props.pawn) || !breakdownPawns.Contains(props.partner)) return true;
+        var callback = duringBreakdownPairQuery;
+        duringBreakdownPairQuery = null;
+        callback?.Invoke();
         Require(props.isRape && props.pawn.MentalState is not MentalState_SSCSlaveBreakdown &&
             props.partner.MentalState is MentalState_SSCSlaveBreakdown);
         __result = props.pawn == incompatibleInvitedUseActor ? new List<SexInteractionResolved>() :

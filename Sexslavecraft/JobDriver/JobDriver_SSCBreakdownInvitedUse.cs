@@ -19,10 +19,11 @@ namespace SexSlaveCraft
             // Native Partner 是目标 A，即保存发作和接受结果的受方。当前驱动的 pawn 才是受邀后接单的发起方。
             Pawn subject = Partner;
             var state = MentalState_SSCSlaveBreakdown.CurrentFor(subject);
-            // StartJob 在原生预约前已安装当前任务。缺少发作授权时直接拒绝预约，避免触碰其他任务或地图资源。
+            // StartJob 在原生预约前已安装当前任务。等待安装至此双方可能换房，
+            // 仍需用发作方的当前位置复查，避免失效邀约占用原版预约。
             return state?.InvitationFor(job) is { } invitation &&
                 state.CanIssueBehavior && !state.HasApprovedTraining && invitation.MatchesDirection(subject, this) &&
-                invitation.ParticipantsAreCurrent(subject) && invitation.CanPrepareRecipient(subject) &&
+                invitation.CanPrepareInRoom(subject) && invitation.CanPrepareRecipient(subject) &&
                 SSCBreakdownInvitation.IsAllowed(subject, pawn) &&
                 base.TryMakePreToilReservations(errorOnFailed);
         }
