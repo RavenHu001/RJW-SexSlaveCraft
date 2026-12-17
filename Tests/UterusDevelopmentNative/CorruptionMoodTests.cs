@@ -17,19 +17,31 @@ internal static partial class Program
         => Require(thought != null && thought.Description.EndsWith(source.LabelBase.CapitalizeFirst(), StringComparison.Ordinal),
             $"missing mood source {source.def.defName}");
 
+    // 印记与催眠分区都读取生产四阶定义，独立运行时也要先备齐引用。
+    private static HediffDef ReadOwnerlessDef(string repo)
+    {
+        var xml = new XmlDocument();
+        xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_OwnerlessSlave.xml"));
+        foreach (string name in new[] { "Consciousness", "Talking", "Manipulation" })
+            if (DefDatabase<PawnCapacityDef>.GetNamedSilentFail(name) == null)
+                DefDatabase<PawnCapacityDef>.Add(new PawnCapacityDef { defName = name });
+        GelIngestionStat("MarketValue", 1f);
+        if (DefDatabase<StatDef>.GetNamedSilentFail(WillReductionUtility.LossFactorDefName) == null)
+            LoadPrisonerStats(repo);
+        return DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false);
+    }
+
     private static void CorruptionMoodTests(string repo)
     {
         var xml = new XmlDocument();
         xml.Load(Path.Combine(repo, "1.7/Defs/ThoughtDefs/SSC_CorruptionLonging.xml"));
         var thought = DirectXmlToObject.ObjectFromXml<ThoughtDef>(xml.DocumentElement["ThoughtDef"], false);
         var dirty = AccessTools.Field(typeof(SituationalThoughtHandler), "thoughtsDirty");
-        xml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_OwnerlessSlave.xml"));
-        foreach (string name in new[] { "Consciousness", "Talking", "Manipulation" })
-            if (DefDatabase<PawnCapacityDef>.GetNamedSilentFail(name) == null)
-                DefDatabase<PawnCapacityDef>.Add(new PawnCapacityDef { defName = name });
-        if (DefDatabase<StatDef>.GetNamedSilentFail("MarketValue") == null)
-            DefDatabase<StatDef>.Add(new StatDef { defName = "MarketValue", defaultBaseValue = 1f });
-        var ownerlessDef = DirectXmlToObject.ObjectFromXml<HediffDef>(xml.DocumentElement["HediffDef"], false);
+        GelIngestionStat("RoyalFavorValue", 0f);
+        HediffDef ownerlessDef;
+        loadingOwnerlessWithRoyalty = true;
+        try { ownerlessDef = ReadOwnerlessDef(repo); }
+        finally { loadingOwnerlessWithRoyalty = false; }
         DefDatabase<HediffDef>.Add(ownerlessDef);
         var sensitivityDef = SSCOrgasmSensitivityUtility.Definition;
         if (sensitivityDef == null)
@@ -44,6 +56,8 @@ internal static partial class Program
         var ownerlessMood = DirectXmlToObject.ObjectFromXml<ThoughtDef>(xml.DocumentElement["ThoughtDef"], false);
         DefDatabase<ThoughtDef>.Add(ownerlessMood);
         DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+        // 后续 Check 会清空宿主错误列表，先核对新阶段的 DLC 与共用属性引用。
+        Require(errors.Count == 0, string.Join('\n', errors));
 
         (Pawn pawn, Need_Corruption need) Subject(PawnIdentity identity = PawnIdentity.Unset)
         {

@@ -12,7 +12,8 @@
     <initialSeverity>0.2</initialSeverity>
     <maxSeverity>1</maxSeverity>
     <!-- 与锁链相同，四个阶段和常驻心情一一对应。低于首个阈值的旧记录沿用原版第一项。 -->
-    <!-- 能力 offset 是百分点偏移；市值和 RJW 脆弱度通过原版 statFactors 乘算，实际 Stat 读取仍取各自的后处理结果。 -->
+    <!-- 能力 offset 按百分点偏移。原版合并各来源的倍率，催眠适应仅移除催眠自身的动摇加成。 -->
+    <!-- 各阶段都提供囚犯倍率，实际扣减时再检查在押身份。皇家征募按各族基础荣誉加固定点数，独立于市值。 -->
     <stages>
       <li>
         <minSeverity>0.1</minSeverity>
@@ -24,7 +25,12 @@
         <statFactors>
           <MarketValue>1.25</MarketValue>
           <Vulnerability>1.5</Vulnerability>
+          <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">1.5</CertaintyLossFactor>
+          <SSC_PrisonerWillAndResistanceLossFactor>1.25</SSC_PrisonerWillAndResistanceLossFactor>
         </statFactors>
+        <statOffsets>
+          <RoyalFavorValue MayRequire="Ludeon.RimWorld.Royalty">1</RoyalFavorValue>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.3</minSeverity>
@@ -37,7 +43,12 @@
         <statFactors>
           <MarketValue>1.5</MarketValue>
           <Vulnerability>2</Vulnerability>
+          <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">1.75</CertaintyLossFactor>
+          <SSC_PrisonerWillAndResistanceLossFactor>1.5</SSC_PrisonerWillAndResistanceLossFactor>
         </statFactors>
+        <statOffsets>
+          <RoyalFavorValue MayRequire="Ludeon.RimWorld.Royalty">2</RoyalFavorValue>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.5</minSeverity>
@@ -50,7 +61,12 @@
         <statFactors>
           <MarketValue>1.75</MarketValue>
           <Vulnerability>3</Vulnerability>
+          <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">2</CertaintyLossFactor>
+          <SSC_PrisonerWillAndResistanceLossFactor>1.75</SSC_PrisonerWillAndResistanceLossFactor>
         </statFactors>
+        <statOffsets>
+          <RoyalFavorValue MayRequire="Ludeon.RimWorld.Royalty">3</RoyalFavorValue>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.9</minSeverity>
@@ -63,7 +79,12 @@
         <statFactors>
           <MarketValue>2</MarketValue>
           <Vulnerability>4.5</Vulnerability>
+          <CertaintyLossFactor MayRequire="Ludeon.RimWorld.Ideology">2.5</CertaintyLossFactor>
+          <SSC_PrisonerWillAndResistanceLossFactor>2</SSC_PrisonerWillAndResistanceLossFactor>
         </statFactors>
+        <statOffsets>
+          <RoyalFavorValue MayRequire="Ludeon.RimWorld.Royalty">4</RoyalFavorValue>
+        </statOffsets>
       </li>
     </stages>
   </HediffDef>

@@ -11,8 +11,6 @@ namespace SexSlaveCraft
     [HarmonyPatch]
     internal static class Harmony_PrisonerWillAndResistance
     {
-        internal const string LossFactorDefName = "SSC_PrisonerWillAndResistanceLossFactor";
-
         private static IEnumerable<MethodBase> TargetMethods()
         {
             yield return AccessTools.DeclaredMethod(typeof(InteractionWorker_RecruitAttempt), nameof(InteractionWorker_RecruitAttempt.Interacted));
@@ -41,7 +39,8 @@ namespace SexSlaveCraft
                 return code;
             }
 
-            // Keep the amplified amount inside the native branch, before clamping and recording it.
+            // 两种互动都用监管者的谈判能力计算扣减。此时栈顶是该值，参数 2 是囚犯。
+            // 只调整本次计算的局部值，后续裁剪、互动记录及招募／奴役判定仍由原版处理。
             code.Insert(matches[0], new CodeInstruction(OpCodes.Ldarg_2));
             code.Insert(matches[0] + 1, new CodeInstruction(OpCodes.Call,
                 AccessTools.DeclaredMethod(typeof(Harmony_PrisonerWillAndResistance), nameof(ScaleNegotiation))));
@@ -49,13 +48,6 @@ namespace SexSlaveCraft
         }
 
         private static float ScaleNegotiation(float negotiation, Pawn recipient)
-        {
-            if (recipient?.IsPrisonerOfColony != true) return negotiation;
-            var stat = DefDatabase<StatDef>.GetNamedSilentFail(LossFactorDefName);
-            if (stat == null) return negotiation;
-
-            float factor = recipient.GetStatValue(stat);
-            return float.IsFinite(factor) && factor >= 0f ? negotiation * factor : negotiation;
-        }
+            => negotiation * WillReductionUtility.GetPrisonerLossFactor(recipient);
     }
 }

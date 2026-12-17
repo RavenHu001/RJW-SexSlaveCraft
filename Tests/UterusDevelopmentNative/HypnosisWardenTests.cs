@@ -26,7 +26,7 @@ internal static partial class Program
     {
         var boundaries = new Harmony("ssc.tests.hypnosis.warden.boundaries");
         var interactions = new Harmony("ssc.tests.hypnosis.warden.interactions");
-        var loss = DefDatabase<StatDef>.GetNamed(Harmony_PrisonerWillAndResistance.LossFactorDefName);
+        var loss = DefDatabase<StatDef>.GetNamed(WillReductionUtility.LossFactorDefName);
         var recruit = AccessTools.DeclaredMethod(typeof(InteractionWorker_RecruitAttempt), nameof(InteractionWorker_RecruitAttempt.Interacted));
         var enslave = AccessTools.DeclaredMethod(typeof(InteractionWorker_EnslaveAttempt), nameof(InteractionWorker_EnslaveAttempt.Interacted));
         var originalStages = gelEffect.stages;
@@ -70,7 +70,11 @@ internal static partial class Program
                 Require(Harmony.GetPatchInfo(recruit)?.Transpilers.Any(p => p.owner == interactions.Id) == true);
                 Require(Harmony.GetPatchInfo(enslave)?.Transpilers.Any(p => p.owner == interactions.Id) != true);
                 var withoutIdeology = DirectXmlToObject.ObjectFromXml<HediffDef>(hediffXml.DocumentElement["HediffDef"], false);
+                var withoutDlc = ReadOwnerlessDef(repo);
                 DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+                Require(withoutDlc.stages.All(s => s.statFactors.Any(m => m.stat == loss)
+                    && s.statFactors.All(m => m.stat.defName != "CertaintyLossFactor")
+                    && s.statOffsets?.Any(m => m.stat.defName == "RoyalFavorValue") != true));
                 gelEffect.stages = withoutIdeology.stages;
                 gelEffect.ResolveReferences();
                 Require(gelEffect.stages.All(s => s.statFactors.All(m => m.stat.defName != "CertaintyLossFactor")
@@ -103,9 +107,19 @@ internal static partial class Program
             });
             interactions.UnpatchAll(interactions.Id);
 
+            // MayRequire 在解析 XML 时生效。切换 DLC 后同时重载催眠和无主阶段，
+            // 让监管、SSC 意志扣减和文化转化用例都使用同一组启用 Ideology 的定义。
+            SetStatic(typeof(ModsConfig), "ideologyActive", true);
+            StatDefOf.CertaintyLossFactor = GelIngestionStat("CertaintyLossFactor", 1f);
+            var suppressionOffset = GelIngestionStat("SlaveSuppressionOffset", 0f);
+            gelEffect.stages = DirectXmlToObject.ObjectFromXml<HediffDef>(hediffXml.DocumentElement["HediffDef"], false).stages;
+            temporaryOwnerless = AddGelDef(ReadOwnerlessDef(repo));
+            DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+            gelEffect.ResolveReferences();
+            Require(errors.Count == 0, string.Join('\n', errors));
+
             Check("hypnosis will and resistance use the live target stat before native clamping", () =>
             {
-                SetStatic(typeof(ModsConfig), "ideologyActive", true);
                 interactions.CreateClassProcessor(typeof(Harmony_PrisonerWillAndResistance)).Patch();
                 Require(Harmony.GetPatchInfo(enslave)?.Transpilers.Any(p => p.owner == interactions.Id) == true);
                 var warden = GelConsumer();
@@ -115,13 +129,8 @@ internal static partial class Program
                 GelMiddleDose(prisoner);
                 Near(vanillaResistanceDrop * 2f, HypnosisTestResistanceDrop(warden, prisoner));
 
-                // A separate stat source composes through the same attribute in both native workers.
-                var extra = new HediffDef
-                {
-                    defName = "WardenTestLossFactor", label = "test factor", hediffClass = typeof(Hediff),
-                    stages = new() { new HediffStage { statFactors = new() { new StatModifier { stat = loss, value = 1.25f } } } }
-                };
-                prisoner.health.AddHediff(extra);
+                AttachToggleTraining(prisoner).pawnIdentity = PawnIdentity.Slave;
+                prisoner.health.AddHediff(temporaryOwnerless);
                 prisoner.guest.will = 5f;
                 new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
                 Near(2.5f, prisoner.guest.will);
@@ -144,13 +153,53 @@ internal static partial class Program
                 Near(3.75f, prisoner.guest.will);
             });
 
+            Check("SSC will loss uses the current prisoner stage once after the ritual modifier", () =>
+            {
+                var trainer = GelConsumer();
+                var prisoner = HypnosisTestPrisoner();
+                var comp = AttachToggleTraining(prisoner);
+                comp.pawnIdentity = PawnIdentity.Slave;
+                comp.ritualPhase = 2;
+                Require(SSCHypnosisUtility.TryApply(prisoner, .8f));
+                prisoner.guest.resistance = 12f;
+                void Train(float remaining, bool ritual = false)
+                {
+                    prisoner.guest.will = 40f;
+                    WillReductionUtility.ApplyWillReductionByCorruptionBand(trainer, prisoner, .08f, ritual);
+                    Near(remaining, prisoner.guest.will);
+                    Near(12f, prisoner.guest.resistance);
+                }
+                // 固定 40 点意志和 8% 理论增量，基础扣减 10.8。三阶催眠先给 ×2.5，
+                // 一阶无主与催眠合成 ×3.125，第二阶段仪式额外乘 1.10。
+                Train(13f);
+                var progress = prisoner.health.AddHediff(temporaryOwnerless);
+                Train(6.25f);
+                Train(2.875f, ritual: true);
+                progress.Severity = .9f;
+                Near(5f, prisoner.GetStatValue(loss));
+                Train(0f);
+                prisoner.guest = new Pawn_GuestTracker(prisoner);
+                Near(5f, prisoner.GetStatValue(loss));
+                Near(1f, WillReductionUtility.GetPrisonerLossFactor(prisoner));
+            });
+
+            Check("a zero prisoner loss factor prevents SSC will loss", () =>
+            {
+                var prisoner = HypnosisTestPrisoner();
+                prisoner.health.AddHediff(new HediffDef
+                {
+                    defName = "WardenTestZeroLoss", hediffClass = typeof(Hediff),
+                    stages = new() { new HediffStage { statFactors = new() { new StatModifier { stat = loss, value = 0f } } } }
+                });
+                prisoner.guest.will = 5f;
+                WillReductionUtility.ApplyWillReductionByCorruptionBand(GelConsumer(), prisoner, .08f, false);
+                Near(5f, prisoner.guest.will);
+            });
+
             Check("hypnosis restored from legacy time affects native conversion and suppression at the current stage", () =>
             {
-                SetStatic(typeof(ModsConfig), "ideologyActive", true);
                 StatDefOf.ConversionPower = GelIngestionStat("ConversionPower", 1f);
-                StatDefOf.CertaintyLossFactor = GelIngestionStat("CertaintyLossFactor", 1f);
                 StatDefOf.Terror = GelIngestionStat("Terror", 0f);
-                var suppressionOffset = GelIngestionStat("SlaveSuppressionOffset", 0f);
                 var gameRoot = Path.GetDirectoryName(typeof(StatDef).Assembly.Location);
                 var vanillaStats = new XmlDocument();
                 vanillaStats.Load(Path.Combine(gameRoot, "Data/Ideology/Defs/StatDefs/Stats_Pawns_Social.xml"));
@@ -158,9 +207,7 @@ internal static partial class Program
                 Require(operation.Apply(vanillaStats));
                 StatDefOf.SlaveSuppressionFallRate = DirectXmlToObject.ObjectFromXml<StatDef>(
                     vanillaStats.SelectSingleNode("/Defs/StatDef[defName='SlaveSuppressionFallRate']"), false);
-                gelEffect.stages = DirectXmlToObject.ObjectFromXml<HediffDef>(hediffXml.DocumentElement["HediffDef"], false).stages;
                 DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
-                gelEffect.ResolveReferences();
 
                 var warden = GelConsumer();
                 var oldPawn = GelConsumer();
@@ -179,12 +226,9 @@ internal static partial class Program
                 AttachToggleTraining(restored).pawnIdentity = PawnIdentity.Slave;
                 SSCAbilityToggleUtility.SyncMarkers(restored);
                 Near(1f, GelWork(restored));
-                var ownerless = DefDatabase<HediffDef>.GetNamedSilentFail(Hediff_SSCOwnerlessSlave.DefName)
-                    ?? (temporaryOwnerless = AddGelDef(new HediffDef { defName = Hediff_SSCOwnerlessSlave.DefName,
-                        hediffClass = typeof(Hediff_SSCOwnerlessSlave), initialSeverity = .2f }));
-                var progress = restored.health.AddHediff(ownerless);
+                var progress = restored.health.AddHediff(temporaryOwnerless);
                 Near(1.15f, GelWork(restored));
-                Near(baselineCertainty, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
+                Near(baselineCertainty * 1.5f, InteractionWorker_ConvertIdeoAttempt.CertaintyReduction(warden, restored));
                 Require(effect.CurStage.capMods.All(m => m.capacity.defName != "Consciousness"));
                 // 原版实例信息会先检查出血资格，属性偏移行只携带格式化后的名称和值。
                 var flesh = AccessTools.Field(typeof(RaceProperties), "fleshType");
@@ -268,7 +312,7 @@ internal static partial class Program
             boundaries.UnpatchAll(boundaries.Id);
             SetStatic(typeof(ModsConfig), "ideologyActive", originalIdeology);
             gelEffect.stages = originalStages;
-            // 后续无主进度套件会注册完整四阶定义，不能留下这里只用于健康增删的临时定义。
+            // 印记分区会按自己的 DLC 组合重新载入四阶定义。
             if (temporaryOwnerless != null)
                 AccessTools.DeclaredMethod(typeof(DefDatabase<HediffDef>), "Remove").Invoke(null, new object[] { temporaryOwnerless });
             StatDefOf.NegotiationAbility = originalNegotiation;
