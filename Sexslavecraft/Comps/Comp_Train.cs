@@ -411,9 +411,9 @@ namespace SexSlaveCraft
                 };
             }
 
-            if (pawn.Faction != Faction.OfPlayer) yield break;
-
 #if SSC_RW17
+            // 我方在押者可能属于其他派系。只有发作按钮移到下方派系限制之前，
+            // 点击时 TryStartForDebug 会复查当前身份、阶段和项圈许可。
             if (SSCSlaveBreakdown.IsEligiblePawn(pawn))
             {
                 int remaining = SlaveBreakdownCooldownRemainingTicks;
@@ -432,6 +432,8 @@ namespace SexSlaveCraft
                 };
             }
 #endif
+
+            if (pawn.Faction != Faction.OfPlayer) yield break;
 
             // 第一批先提供独立调试入口；实际训练经验在下一批接入同一个增加方法。
             // 上方已要求开发模式、SSC 调试开关与玩家阵营；这里只展示已有成长的非空壳主人。

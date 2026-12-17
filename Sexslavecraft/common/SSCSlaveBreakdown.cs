@@ -20,12 +20,14 @@ namespace SexSlaveCraft
         internal static int Now => Current.Game?.tickManager?.TicksGame ?? -1;
         internal static Need_Corruption GetNeed(Pawn pawn) => pawn?.needs?.TryGetNeed<Need_Corruption>();
 
-        // IsColonistPlayerControlled 会在发作期间返回 false。直接检查归属，排除临时借调的殖民者。
-        // 这个基础检查供启动和续行共用。完整的入场条件还须检查锁链和当前阶段。
+        /// <summary>启动和续行都按当前归属判断。收押时保留下来的发作也会在下一次状态刷新时复查。</summary>
+        // IsColonistPlayerControlled 在发作期间为 false。囚犯还可能属于玩家派系，须优先检查收押方。
+        // 续行允许身份变化，旧特批请求能否继续则由 RequestStatusCurrent 单独校验。
         internal static bool IsEligibleSubject(Pawn pawn)
             => pawn?.Spawned == true && !pawn.Dead && !pawn.Discarded && !pawn.Suspended &&
-               pawn.RaceProps.Humanlike && !pawn.IsSubhuman && !pawn.IsPrisoner &&
-               ((pawn.IsColonist && pawn.HostFaction == null) || pawn.IsSlaveOfColony) &&
+               pawn.RaceProps.Humanlike && !pawn.IsSubhuman &&
+               (pawn.IsPrisoner ? pawn.IsPrisonerOfColony :
+                   (pawn.IsColonist && pawn.HostFaction == null) || pawn.IsSlaveOfColony) &&
                (SSCIdentityUtility.GetIdentity(pawn) is PawnIdentity.Unset or PawnIdentity.Slave) &&
                !SSCPersonalityRuntimeUtility.IsMutating(pawn);
 
@@ -89,8 +91,8 @@ namespace SexSlaveCraft
         {
             var runtime = SSCSlaveBreakdownGameComponent.Current;
             if (runtime == null || !CanStartFromInterval(pawn, need, runtime)) return true;
-            // 满值等待冷却到期即可再次参与检查，即便从上次发作至今没有产生新的满值跨越。
-            // 保留首跨待办专用的记录位，因此从定期入口启动时使用 TryStart 的默认来源。
+            // 入狱前已满值、冷却到期时仍满值，都可能没有新的跨越。此处直接启动，
+            // 不补发印记分化或满值待办，也不消耗首跨专用的触发标记。
             if (need.CurLevel < need.MaxLevel && !Rand.MTBEventOccurs(1.5f, GenDate.TicksPerDay, NeedIntervalTicks)) return true;
 
             object token = SSCPersonalityRuntimeUtility.Capture(pawn);
@@ -142,8 +144,15 @@ namespace SexSlaveCraft
             culprits.Clear();
             if (!SSCSlaveBreakdown.Enabled || SSCSlaveBreakdownGameComponent.Current == null) return false;
             foreach (Map map in Find.Maps)
-                foreach (Pawn pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+            {
+                MapPawns pawns = map.mapPawns;
+                foreach (Pawn pawn in pawns.SpawnedPawnsInFaction(Faction.OfPlayer))
                     if (SSCSlaveBreakdown.IsAtRisk(pawn)) culprits.Add(pawn);
+                // MapPawns 按所属派系和收押方分别登记。只补查外派系和无派系囚犯，
+                // 避免玩家派系的在押者重复显示，也无需每次查询都创建去重集合。
+                foreach (Pawn pawn in pawns.PrisonersOfColonySpawned)
+                    if (pawn.Faction != Faction.OfPlayer && SSCSlaveBreakdown.IsAtRisk(pawn)) culprits.Add(pawn);
+            }
             return AlertReport.CulpritsAre(culprits);
         }
     }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_Setting_EnableSlaveBreakdown>啟用奴性爆發</SSC_Setting_EnableSlaveBreakdown>
-  <SSC_Setting_EnableSlaveBreakdown_Desc>允許符合條件的高惡墮殖民者和殖民地奴隸陷入奴性爆發。</SSC_Setting_EnableSlaveBreakdown_Desc>
+  <SSC_Setting_EnableSlaveBreakdown_Desc>允許符合條件的高惡墮殖民者、殖民地奴隸和我方囚犯陷入奴性爆發。</SSC_Setting_EnableSlaveBreakdown_Desc>
   <SSC_SlaveBreakdown_RiskLabel>奴性爆發風險</SSC_SlaveBreakdown_RiskLabel>
   <SSC_SlaveBreakdown_RiskExplanation>以下小人的惡墮已深到奴性隨時可能沖垮理智。\n\n{0}</SSC_SlaveBreakdown_RiskExplanation>
   <SSC_SlaveBreakdown_IdentityLocked>奴性爆發期間無法手動切換身分。</SSC_SlaveBreakdown_IdentityLocked>

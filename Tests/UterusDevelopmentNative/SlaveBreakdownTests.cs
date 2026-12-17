@@ -26,9 +26,6 @@ internal static partial class Program
     private static int breakdownEnslavementAttempts;
     private static Action<Hediff_ChainOfSexSlave> onBreakdownChainAdded;
 
-    // 第二、三批仅隔离指定受方在发作后的续行准入。第四批开放正式准入时移除此边界。
-    private static Pawn breakdownPrisoner;
-
     // 宿主不生成区域网格。只替代格子到 Room 的查询，门口和游荡验证器仍使用原版逻辑。
     private static Dictionary<IntVec3, Room> breakdownRooms;
     private static Action duringBreakdownPairQuery;
@@ -59,7 +56,7 @@ internal static partial class Program
     private static bool BreakdownWanderSearch(Pawn pawn, IntVec3 root, float radius,
         Func<Pawn, IntVec3, IntVec3, bool> validator, Danger maxDanger, bool canBashDoors, ref IntVec3 __result)
     {
-        if (breakdownRooms == null || pawn != breakdownPrisoner) return true;
+        if (breakdownRooms == null || pawn.Map != breakdownMap || !pawn.IsPrisonerOfColony) return true;
         Equal(pawn.Position, root);
         Require(radius == 7f && maxDanger == Danger.Deadly && !canBashDoors);
         Require(validator == WanderRoomUtility.IsValidWanderDest);
@@ -69,20 +66,21 @@ internal static partial class Program
         return false;
     }
 
-    private static bool BreakdownPrisonerBoundary(Pawn __0, ref bool __result)
+    // 直接布置身份时也更新原版名单。派系变更前先从旧派系注销，避免警报误读旧登记。
+    private static void SetBreakdownFaction(Pawn pawn, Faction faction)
     {
-        if (__0 == null || __0 != breakdownPrisoner || !__0.IsPrisonerOfColony) return true;
-        __result = true;
-        return false;
+        pawn.Map.mapPawns.DeRegisterPawn(pawn);
+        AccessTools.Field(typeof(Thing), "factionInt").SetValue(pawn, faction);
+        pawn.Map.mapPawns.RegisterPawn(pawn);
     }
 
-    private static void SetBreakdownPrisoner(Pawn pawn)
+    private static void SetBreakdownPrisoner(Pawn pawn, Faction host = null)
     {
         pawn.guest = new Pawn_GuestTracker(pawn);
         AccessTools.Field(typeof(Pawn_GuestTracker), "guestStatusInt").SetValue(pawn.guest, GuestStatus.Prisoner);
-        AccessTools.Field(typeof(Pawn_GuestTracker), "hostFactionInt").SetValue(pawn.guest, breakdownFaction);
-        Require(pawn.IsPrisonerOfColony);
-        breakdownPrisoner = pawn;
+        AccessTools.Field(typeof(Pawn_GuestTracker), "hostFactionInt").SetValue(pawn.guest, host ?? breakdownFaction);
+        pawn.Map?.mapPawns.UpdateRegistryForPawn(pawn);
+        Require(pawn.IsPrisoner && pawn.IsPrisonerOfColony == (host == null || host == breakdownFaction));
     }
 
     private static void ArrestAfterBreakdownApproach(MentalState_SSCSlaveBreakdown __instance)
@@ -288,6 +286,8 @@ internal static partial class Program
             void Prefix(MethodBase method, string name) => boundary.Patch(method, prefix: new HarmonyMethod(typeof(Program), name));
             Prefix(AccessTools.Method(typeof(AttackTargetsCache), nameof(AttackTargetsCache.UpdateTarget)), nameof(Skip));
             Prefix(AccessTools.Method(typeof(MapPawns), "DoListChangedNotifications"), nameof(Skip));
+            // 宿主没有地图 UI，枚举开发按钮时让关系概览按未选中处理。
+            Prefix(AccessTools.PropertyGetter(typeof(Find), nameof(Find.Selector)), nameof(Skip));
             // 仅跳过服装绘制刷新，保留真实容器的穿脱通知和项圈回调。
             Prefix(AccessTools.Method(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.Notify_ApparelChanged)), nameof(Skip));
             Prefix(AccessTools.Method(typeof(Pawn), nameof(Pawn.ClearReservationsForJob)), nameof(BreakdownReservationBoundary));
@@ -317,7 +317,6 @@ internal static partial class Program
                 new[] { typeof(string), typeof(Pawn), typeof(string), typeof(bool) }), nameof(BreakdownGrammarBoundary));
             Prefix(AccessTools.Method(typeof(ColoredText), nameof(ColoredText.Resolve)), nameof(BreakdownColorBoundary));
             Prefix(AccessTools.Method(typeof(MentalState_SSCSlaveBreakdown), "CanApproach"), nameof(BreakdownTrainerBoundary));
-            Prefix(AccessTools.Method(typeof(SSCSlaveBreakdown), nameof(SSCSlaveBreakdown.IsEligibleSubject)), nameof(BreakdownPrisonerBoundary));
             Prefix(AccessTools.Method(typeof(RegionAndRoomQuery), nameof(RegionAndRoomQuery.RoomAt)), nameof(BreakdownRoomAt));
             Prefix(AccessTools.Method(typeof(RCellFinder), nameof(RCellFinder.RandomWanderDestFor)), nameof(BreakdownWanderSearch));
             Prefix(AccessTools.Method(typeof(MentalState_SSCSlaveBreakdown), "TrainerEligible"), nameof(BreakdownTrainerBoundary));
@@ -346,7 +345,6 @@ internal static partial class Program
                     breakdownFailureLetters.Clear();
                     Find.LetterStack.LettersListForReading.Clear();
                     reachableBreakdownTrainer = null;
-                    breakdownPrisoner = null;
                     breakdownRooms = null;
                     duringBreakdownPairQuery = null;
                     breakdownRollSucceeds = false;
@@ -560,8 +558,8 @@ internal static partial class Program
                 var (pawn, need) = BreakdownPawn();
                 var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
                 reachableBreakdownTrainer = trainer;
-                var state = StartWanderingBreakdown(pawn, need);
                 SetBreakdownPrisoner(pawn);
+                var state = StartWanderingBreakdown(pawn, need);
                 var letter = InstallBreakdownRequest(state, pawn, trainer, requestDef);
                 Equal(TrainingDecision.FormOwnerless, state.TrainingChoices().Single());
                 state.Decide(letter, TrainingDecision.FormBound);
@@ -569,7 +567,7 @@ internal static partial class Program
                 string path = SaveBreakdown(new SlaveBreakdownSaveFixture(pawn, SSCMod.settings) { Request = letter });
                 // 获释回到外部势力会结束整场。再从同一份在押存档验证加入我方后只撤销请求。
                 pawn.guest = new Pawn_GuestTracker(pawn);
-                AccessTools.Field(typeof(Thing), "factionInt").SetValue(pawn, null);
+                SetBreakdownFaction(pawn, null);
                 state.MentalStateTick(1);
                 Require(!pawn.InMentalState && !Find.LetterStack.LettersListForReading.Contains(letter));
                 Require(TrainingOutcomeUtility.GetSexSlaveProgress(pawn) == null);
@@ -582,6 +580,7 @@ internal static partial class Program
                 Require(restored.CanApprove(restoredLetter, TrainingDecision.FormOwnerless));
                 Action accept = restoredLetter.Choices.First().action;
                 loaded.guest = new Pawn_GuestTracker(loaded);
+                loaded.Map.mapPawns.UpdateRegistryForPawn(loaded);
                 accept();
                 Require(!restored.HasApprovedTraining && !restored.IsPendingDecision(restoredLetter));
                 restored.MentalStateTick(1);
@@ -607,6 +606,44 @@ internal static partial class Program
                     Require(loaded.IsPrisonerOfColony && !restored.HasApprovedTraining && trainer.CurJob == null);
                 }
                 finally { hook.UnpatchAll(hook.Id); }
+            });
+
+            Case("vanilla capture preserves the episode and remaining time but revokes the original approval", () =>
+            {
+                var (pawn, need) = BreakdownPawn();
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                reachableBreakdownTrainer = trainer;
+                pawn.guest = new Pawn_GuestTracker(pawn);
+                pawn.workSettings = new Pawn_WorkSettings(pawn);
+                pawn.kindDef.initialResistanceRange = pawn.kindDef.initialWillRange = new FloatRange(1f, 1f);
+                var state = StartWanderingBreakdown(pawn, need);
+                SetBreakdownTick(2000);
+                var effect = (Hediff_SSCSlaveBreakdown)pawn.health.hediffSet.GetFirstHediffOfDef(breakdownEffect);
+                int remaining = effect.Timer.ticksToDisappear;
+                var letter = InstallBreakdownRequest(state, pawn, trainer, requestDef);
+                state.Decide(letter, TrainingDecision.FormBound);
+                Require(state.HasApprovedTraining);
+
+                // 仅隔离宿主缺少的工作表、预约、动态组件和寻路缓存。由原版 SetGuestStatus
+                // 读取 recoverFromCaptured 并调用 ClearMind_NewTemp，再写入收押身份、更新地图名单。
+                var hook = new Harmony("ssc.tests.breakdown.capture");
+                try
+                {
+                    void SkipDuringCapture(Type type, string method) => hook.Patch(AccessTools.Method(type, method),
+                        prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+                    SkipDuringCapture(typeof(Pawn_WorkSettings), nameof(Pawn_WorkSettings.EnableAndInitializeIfNotAlreadyInitialized));
+                    SkipDuringCapture(typeof(Pawn), nameof(Pawn.VerifyReservations));
+                    SkipDuringCapture(typeof(PawnComponentsUtility), nameof(PawnComponentsUtility.AddAndRemoveDynamicComponents));
+                    SkipDuringCapture(typeof(ReachabilityUtility), nameof(ReachabilityUtility.ClearCacheFor));
+                    pawn.guest.SetGuestStatus(breakdownFaction, GuestStatus.Prisoner);
+                }
+                finally { hook.UnpatchAll(hook.Id); }
+                Require(pawn.IsPrisonerOfColony && pawn.Map.mapPawns.PrisonersOfColonySpawned.Contains(pawn));
+                Require(pawn.MentalState == state);
+                state.MentalStateTick(1);
+                Require(pawn.MentalState == state && !state.HasApprovedTraining && trainer.CurJob == null);
+                Equal(remaining, effect.Timer.ticksToDisappear);
+                Equal(0, pawn.TryGetComp<CompSexSlaveTraining>().SlaveBreakdownCooldownRemainingTicks);
             });
 
             Case("arrest revokes legacy approvals, started work and a claimed outcome before writing", () =>
@@ -800,8 +837,8 @@ internal static partial class Program
                     var (owner, _) = BreakdownPawn(PawnIdentity.Master);
                     Hediff_ChainOfSexSlave.AddToPawn(pawn, owner).Severity = initial;
                     reachableBreakdownTrainer = owner;
-                    var state = StartWanderingBreakdown(pawn, need);
                     if (prisoner) SetBreakdownPrisoner(pawn);
+                    var state = StartWanderingBreakdown(pawn, need);
                     var request = InstallBreakdownRequest(state, pawn, owner, requestDef);
                     string path = SaveBreakdown(new SlaveBreakdownSaveFixture(pawn, SSCMod.settings) { Request = request });
                     Find.LetterStack.LettersListForReading.Clear();
@@ -829,9 +866,7 @@ internal static partial class Program
                     Require(Math.Abs(chain.Severity - expected) < .0001f);
                     Require(!loaded.InMentalState && SSCBondUtility.GetChain(loaded) == chain &&
                         SSCBondUtility.IsBoundTo(loaded, owner));
-                    // 续行与结算已结束。检查新发作资格时必须撤掉宿主放行，第二批仍不开放囚犯入场。
-                    breakdownPrisoner = null;
-                    Equal(!prisoner && expected < .90f, SSCSlaveBreakdown.IsEligiblePawn(loaded));
+                    Equal(expected < .90f, SSCSlaveBreakdown.IsEligiblePawn(loaded));
                     Equal(1, memories.Memories.Single(thought => thought.def.defName == "SSC_BreakdownSuccess").CurStageIndex);
                     Equal(1, breakdownLetters.Count(item => item.Pawn == loaded && item.Type == "success"));
                     Require(!breakdownFailureLetters.Contains(loaded));
@@ -1024,8 +1059,8 @@ internal static partial class Program
                         pawn.apparel = new Pawn_ApparelTracker(pawn);
                         if (decision == TrainingDecision.AdvanceOwnerless)
                             pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(Hediff_SSCOwnerlessSlave.DefName)).Severity = .5f;
-                        var state = StartWanderingBreakdown(pawn, need);
                         if (prisoner) SetBreakdownPrisoner(pawn);
+                        var state = StartWanderingBreakdown(pawn, need);
                         var letter = InstallBreakdownRequest(state, pawn, trainer, requestDef);
                         if (prisoner)
                         {
@@ -1527,6 +1562,8 @@ internal static partial class Program
             Case("debug start enters the real opening without changing corruption and keeps public activity scoped", () =>
             {
                 var (pawn, need) = BreakdownPawn();
+                SetBreakdownFaction(pawn, null);
+                SetBreakdownPrisoner(pawn);
                 var (partner, _) = BreakdownPawn();
                 var (bystander, _) = BreakdownPawn();
                 var comp = pawn.TryGetComp<CompSexSlaveTraining>();
@@ -1541,7 +1578,10 @@ internal static partial class Program
                 prefs.devMode = true;
                 try
                 {
-                    Require(runtime.TryStartForDebug(pawn) && !runtime.TryStartForDebug(pawn));
+                    var commands = comp.CompGetGizmosExtra().OfType<Command_Action>().ToList();
+                    Require(!commands.Any(command => command.defaultLabel == "DEV: Mark Master"));
+                    commands.Single(command => command.defaultLabel == "SSC_SlaveBreakdown_DebugStart".Translate()).action();
+                    Require(pawn.InMentalState && !runtime.TryStartForDebug(pawn));
                     var state = (MentalState_SSCSlaveBreakdown)pawn.MentalState;
                     Equal(MentalState_SSCSlaveBreakdown.OpeningPhase.Solo, state.Phase);
                     Near(.42f, need.CurLevel);
@@ -1601,8 +1641,8 @@ internal static partial class Program
                 var (pawn, need) = BreakdownPawn(PawnIdentity.Slave);
                 var (owner, _) = BreakdownPawn(PawnIdentity.Master);
                 Hediff_ChainOfSexSlave.AddToPawn(pawn, owner).Severity = .5f;
-                var state = StartWanderingBreakdown(pawn, need);
                 SetBreakdownPrisoner(pawn);
+                var state = StartWanderingBreakdown(pawn, need);
                 reachableBreakdownTrainer = owner;
                 var position = AccessTools.Field(typeof(Thing), "positionInt");
                 position.SetValue(pawn, IntVec3.Zero);
@@ -1700,8 +1740,8 @@ internal static partial class Program
                 {
                     var (subject, need) = BreakdownPawn();
                     var (actor, _) = BreakdownPawn();
-                    var state = StartWanderingBreakdown(subject, need);
                     SetBreakdownPrisoner(subject);
+                    var state = StartWanderingBreakdown(subject, need);
                     var position = AccessTools.Field(typeof(Thing), "positionInt");
                     position.SetValue(subject, IntVec3.Zero);
                     position.SetValue(actor, IntVec3.East);
@@ -2358,6 +2398,7 @@ internal static partial class Program
                 foreach (bool succeeds in new[] { true, false })
                 {
                     var (pawn, need) = BreakdownPawn();
+                    if (succeeds) SetBreakdownPrisoner(pawn);
                     Mark(pawn, SSCImprintUtility.InitialDefName);
                     FailNextFullImprint(pawn);
                     need.SetCorruption(1f);
@@ -2478,10 +2519,66 @@ internal static partial class Program
                 Require(!runtime.HasFullRequest(free) && !alert.GetReport().active);
             });
 
+            Case("prisoner risk follows the host across factions and overlapping map lists without rolling", () =>
+            {
+                var other = new Faction { def = new FactionDef { defName = "SSC_TestOther" } };
+                var (foreign, need) = BreakdownPawn();
+                SetBreakdownFaction(foreign, other);
+                // 在外派系自由身份下实际跨越满值，验证入狱前没有提前排队。
+                need.SetCorruption(1f);
+                Require(!runtime.HasFullRequest(foreign) && !SSCSlaveBreakdown.IsAtRisk(foreign));
+                SetBreakdownPrisoner(foreign);
+                var (stateless, randomNeed) = BreakdownPawn();
+                SetBreakdownFaction(stateless, null);
+                SetBreakdownPrisoner(stateless);
+                randomNeed.RestoreCorruption(.95f, 1f);
+                var (local, localNeed) = BreakdownPawn();
+                SetBreakdownPrisoner(local);
+                localNeed.RestoreCorruption(.96f, 1f);
+                var (master, masterNeed) = BreakdownPawn(PawnIdentity.Master);
+                SetBreakdownPrisoner(master);
+                masterNeed.RestoreCorruption(1f, 1f);
+                var (captive, captiveNeed) = BreakdownPawn();
+                SetBreakdownPrisoner(captive, other);
+                captiveNeed.RestoreCorruption(1f, 1f);
+                Require(!SSCSlaveBreakdown.IsEligibleSubject(captive));
+                var registry = breakdownMap.mapPawns;
+                Require(registry.SpawnedPawnsInFaction(breakdownFaction).Contains(local) &&
+                    registry.PrisonersOfColonySpawned.Contains(local));
+                var alert = new Alert_SSCSlaveBreakdownRisk();
+                var report = alert.GetReport();
+                foreach (var pawn in new[] { foreign, stateless, local })
+                    Equal(1, report.culpritsPawns.Count(p => p == pawn));
+                Require(!report.culpritsPawns.Contains(captive) && !report.culpritsPawns.Contains(master));
+                Equal(0, breakdownRolls);
+
+                // 入狱前已满值，没有新跨越。在需求刷新时直接启动，不消耗首跨标记。
+                Require(!runtime.HasFullRequest(foreign) && foreign.MentalState == null);
+                need.NeedInterval();
+                Require(foreign.MentalState is MentalState_SSCSlaveBreakdown && !runtime.HasFullRequest(foreign));
+                Require(!foreign.TryGetComp<CompSexSlaveTraining>().SlaveBreakdownFullTriggerUsed);
+                Equal(0, breakdownRolls);
+                breakdownRollSucceeds = true;
+                randomNeed.NeedInterval();
+                Equal(1, breakdownRolls);
+                Require(stateless.MentalState is MentalState_SSCSlaveBreakdown);
+
+                // 原派系不变，待办执行前改由他方收押。警报和实际启动都必须按新归属复查。
+                localNeed.SetCorruption(1f);
+                Require(runtime.HasFullRequest(local) && alert.GetReport().culpritsPawns.Contains(local));
+                SetBreakdownPrisoner(local, other);
+                report = alert.GetReport();
+                Require(!report.culpritsPawns.Contains(local) && !report.culpritsPawns.Contains(foreign) &&
+                    !report.culpritsPawns.Contains(stateless));
+                runtime.GameComponentTick();
+                Require(local.MentalState == null && !runtime.HasFullRequest(local));
+            });
+
             Case("ownerless continuous full corruption starts once after cooldown through the same alert qualification", () =>
             {
                 SSCMod.settings.enableCorruptionDecay = false;
                 var (pawn, need) = BreakdownPawn(PawnIdentity.Slave);
+                SetBreakdownPrisoner(pawn);
                 var progress = pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(Hediff_SSCOwnerlessSlave.DefName));
                 need.SetCorruption(1f);
                 need.NeedInterval();
@@ -2558,6 +2655,7 @@ internal static partial class Program
             Case("collar blocks new breakdowns and risk but preserves imprint, active episode and cooldown", () =>
             {
                 var (pawn, need) = BreakdownPawn();
+                SetBreakdownPrisoner(pawn);
                 WearBreakdownCollar(pawn);
                 Mark(pawn, SSCImprintUtility.InitialDefName);
                 need.SetCorruption(.97f);
@@ -2850,7 +2948,6 @@ internal static partial class Program
         finally
         {
             boundary.UnpatchAll(boundary.Id);
-            breakdownPrisoner = null;
             breakdownRooms = null;
             duringBreakdownPairQuery = null;
             breakdownPawns.Clear();
