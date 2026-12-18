@@ -14,6 +14,8 @@
 
 [Recipes, effects and existing saves](PLAYER_GUIDE_EN.md#ssc-255)
 
+**During a Submission Breakdown**, daily Training pauses. Keep an eligible trainer free within 15 tiles. Bonded pawns need their own Master. Approve the **Begging for training** letter and let the trainer finish the job. If you miss it, you can try again during a later breakdown. [Cooldowns and missing letters](PLAYER_GUIDE_EN.md#ssc-breakdown-retry)
+
 <a id="ssc-254"></a>
 
 ## 2.5.4 Training, hypnosis and Corruption
@@ -145,7 +147,7 @@ The target may be a colonist, prisoner, or vanilla slave, but must pass RJW's se
 
 Trainers may take the job automatically. You can also right-click the target and order it manually.
 
-After successful ordinary Training, the target enters a cooldown of roughly nine in-game hours.
+Daily Training has a nine-hour cooldown after a daily or approved session grants its regular rewards. Missing a request does not start this cooldown.
 
 ### Self-training
 
@@ -563,8 +565,6 @@ Configure `Damage Sharing` in the Master growth panel on the Training tab. Its p
 When enabled, eligible bound sex slaves on the same map absorb most incoming damage for the Master. Higher-Corruption slaves carry more weight.
 
 Execution, surgery, EMP, and most toxic damage are not redirected.
-
-<a id="desire-infestation"></a>
 
 <a id="desire-infestation"></a>
 

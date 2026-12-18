@@ -1,6 +1,6 @@
 # 无主性奴与解绑完成索引
 
-2026-12-17，[无主阶段属性与统一意志削减](../奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)随囚犯奴性爆发扩展通过实机验收。[四阶数值](../../../Design/Archive/囚犯奴性爆发与无主性奴属性设计.md#ssc-ownerless-stats) · [调教与仪式的绑定范围](../../../Design/Archive/囚犯奴性爆发与无主性奴属性设计.md#ssc-prisoner-binding)
+2026-12-17，[无主阶段属性与统一意志削减](../奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)随囚犯奴性爆发扩展通过实机验收，已由 PR #57 合入 `main`。[四阶数值](../../../Design/Archive/囚犯奴性爆发与无主性奴属性设计.md#ssc-ownerless-stats) · [调教与仪式的绑定范围](../../../Design/Archive/囚犯奴性爆发与无主性奴属性设计.md#ssc-prisoner-binding)
 
 第 6 项及第 6.1 项已随 **SSC 2.5.3 正式版**交付。五批实施、分批实机、合并前回归与正式发布验证分别保留各自的候选和结果。
 
@@ -17,6 +17,7 @@
 
 | 主题 | 记录入口 |
 | --- | --- |
+| 无主四阶属性与囚犯调教 | [共用验收记录](../奴性爆发/囚犯奴性爆发与无主属性实施与验收.md) · [属性来源](../../../../1.7/Defs/HediffDefs/SSC_OwnerlessSlave.xml) · [意志削减](../../../../Sexslavecraft/common/WillReductionUtility.cs) · [监管互动](../../../../Sexslavecraft/ThePatches/Harmony_PrisonerWillAndResistance.cs) |
 | 2.5.5 开发版修复 | [绑定仪式转奴顺序](../README.md#ssc-binding-enslavement-order) · [无主四阶、低进度旧档与心情来源](无主性奴实施与验收.md#ssc-ownerless-native-mood) |
 | 零阶调教员指派与首次绑定（2.5.4） | [分批验收](零阶调教员指派与首次绑定验收.md#ssc-zero-stage-trainer-acceptance) |
 | 五批实现、准入和结算 | [分批实施](无主性奴实施与验收.md#ssc-ownerless-implementation-batches) |

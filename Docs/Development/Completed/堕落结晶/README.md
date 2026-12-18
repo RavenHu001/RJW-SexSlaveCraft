@@ -1,10 +1,12 @@
 # 堕落结晶 · 第 16.2 项实施索引
 
-第 1～4 步随 PR #55 合入 1.7 主线，归入 2.5.5 开发版。后续分支的实现和实测单独列出，发布归属待定。[版本核对](../../../Releases/2.5.5/2.5.5开发归并核对.md) · [七步设计归档](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages) · [独立复测](../../Verification/README.md#ssc-255-open-checks)
+第 1～4 步随 PR #55 合入 1.7 主线，归入 2.5.5 开发版。后续实现随 PR #56（`30f369f4`）合入主线，各步实测范围单独列出。[版本核对](../../../Releases/2.5.5/2.5.5开发归并核对.md) · [七步设计归档](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages) · [独立复测](../../Verification/README.md#ssc-255-open-checks)
 
 <a id="ssc-crystal-followup"></a>
 
-## 后续分支实施与验收导航
+<a id="后续分支实施与验收导航"></a>
+
+## 后续实施与验收导航
 
 | 范围 | 实施记录 | 设计依据 |
 | --- | --- | --- |

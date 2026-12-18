@@ -2,11 +2,37 @@
 
 **RimWorld 1.7 · SSC 2.5.5 development guide.** The public release is SSC 2.5.4. Its RimWorld 1.6 files remain at SSC 2.4.1. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
-[2.5.5 Books, crystals and decay](#ssc-255) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+[2.5.5 Books, crystals and decay](#ssc-255) · [Submission breakdowns](#ssc-breakdown-retry) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
 
 <a id="ssc-255"></a>
 
 ## 2.5.5 · Reading, crystals and natural decay
+
+<a id="ssc-breakdown-retry"></a>
+
+### What if I missed “Begging for training”?
+
+**You can try again during a later Submission Breakdown.** Automatic and manual daily Training pause during a breakdown. Once the pawn starts wandering, watch for the **Begging for training** letter. Approve an option before the breakdown ends and let the trainer finish the job. Ordinary RJW interactions do not grant this progression.
+
+| Cooldown | When it starts | What it affects |
+| --- | --- | --- |
+| Submission Breakdown, 24 in-game hours | When the breakdown ends, even if no Training took place | The next breakdown. If Corruption stays at 100%, the next eligible check after cooldown can trigger another breakdown. |
+| Daily Training, 9 in-game hours | When a daily or approved session grants its regular rewards | Daily Training only. Missing the letter does not start this timer. The letter and the Binding Ritual remain available during this cooldown if their other conditions are met. |
+
+**If no letter arrives**, keep an eligible trainer awake, undrafted and free to take a job within 15 tiles. Let any forced orders finish. Check access, reservations and both pawns’ permissions. A bonded pawn can only ask their own Master. Wait for the pawn to finish eating, sleeping or interacting. After a request is declined or cancelled, another request during the same breakdown must wait at least 1.5 in-game hours.
+
+### Colony prisoners and unbound progression (1.7 development build)
+
+Colony prisoners can appear in the risk alert at 95% Corruption. At 100%, eligible pawns enter a breakdown without a random roll. A breakdown normally lasts six in-game hours. They prefer to wander in their current room and can only invite someone in that room. A trainer can come from another room. An approved first session gives an unbonded prisoner 20% unbound progress. Later sessions can advance the existing unbound or bonded progression by at most one stage. Use the Binding Ritual after the breakdown to create a bond.
+
+| Unbound stage | Certainty loss (Ideology) | Prisoner will and resistance loss | Honor (Royalty) |
+| --- | ---: | ---: | ---: |
+| 1 | ×1.50 | ×1.25 | +1 |
+| 2 | ×1.75 | ×1.50 | +2 |
+| 3 | ×2.00 | ×1.75 | +3 |
+| 4 | ×2.50 | ×2.00 | +4 |
+
+The prisoner multiplier applies only while the colony holds the pawn. Warden interactions can reduce will or resistance. SSC Training reduces will only. A new stage affects the next interaction.
 
 <a id="ssc-hypnosis-book"></a>
 
@@ -284,7 +310,7 @@ After target validation fails, the WorkGiver waits 300 ticks before retrying tha
 
 A completed ordinary Training session applies a `22,500 tick` cooldown, or about nine in-game hours.
 
-The Binding Ritual does not use this cooldown.
+The Binding Ritual and [approved breakdown Training](#ssc-breakdown-retry) bypass this cooldown.
 
 ### 4.3 Resolution Order
 
@@ -868,8 +894,6 @@ It multiplies the target’s certainty:
 At 1% certainty or less, the target converts to the caster’s ideoligion and receives 50% starting certainty.
 
 The ability and grant component exist, but the current Mouth Hediff XML does not attach that grant component. It is therefore not normally acquired through gameplay.
-
-<a id="11-pna-items-and-basic-pna-launcher"></a>
 
 <a id="11-pna-items-and-basic-pna-launcher"></a>
 

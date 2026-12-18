@@ -1,6 +1,6 @@
 # RJW-SexSlaveCraft · TieJin Modify
 
-**SSC 2.5.5 开发版 · RimWorld 1.7。** 新增淫堕之书、堕落结晶加工、项链与冥想雕饰，调整自然衰减，修复绑定仪式转奴顺序和无主阶段心情。仓库 DLL 尚未覆盖全部源码。[开发说明](Docs/Releases/2.5.5/2.5.5发布说明.md#中文) · [版本状态](Docs/Releases/2.5.5/2.5.5版本验证.md)
+**SSC 2.5.5 开发版 · RimWorld 1.7。** 新增淫堕之书、堕落结晶加工、项链与冥想雕饰，调整自然衰减，修复绑定仪式转奴顺序和无主阶段心情。我方囚犯现可触发奴性爆发。[错过调教申请与冷却说明](机制详解.md#ssc-breakdown-retry)。仓库 DLL 尚未覆盖全部源码。[开发说明](Docs/Releases/2.5.5/2.5.5发布说明.md#中文) · [版本状态](Docs/Releases/2.5.5/2.5.5版本验证.md)
 
 **SSC 2.5.4 · RimWorld 1.7。** 本版加入调教和仪式适配、共用催眠、场末恶堕结算和零阶调教员指派。同一安装包为 RimWorld 1.6 保留 SSC 2.4.1。[下载 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4) · [2.5.4 版本说明](Docs/Releases/2.5.4/2.5.4发布说明.md)
 
@@ -141,7 +141,7 @@
 
 ## English overview
 
-**SSC 2.5.5 is in development for RimWorld 1.7.** It adds the Book of Depravity, crystal crafting, necklaces and meditation ornaments. It also revises natural decay and fixes ritual progression and unbound mood effects. The checked-in DLL predates the full changes. [Development notes](Docs/Releases/2.5.5/2.5.5发布说明.md#english)
+**SSC 2.5.5 is in development for RimWorld 1.7.** It adds the Book of Depravity, crystal crafting, necklaces and meditation ornaments. It also revises natural decay and fixes ritual progression and unbound mood effects. Colony prisoners can now experience Submission Breakdowns. [Missed requests and cooldowns](PLAYER_GUIDE_EN.md#ssc-breakdown-retry). The checked-in DLL predates the full changes. [Development notes](Docs/Releases/2.5.5/2.5.5发布说明.md#english)
 
 **SSC 2.5.4 is the current release for RimWorld 1.7.** It includes RJW Training and ritual compatibility, shared hypnosis, scene-end Corruption and trainer assignment for unbound stage-zero pawns. [2.5.4 release notes](Docs/Releases/2.5.4/2.5.4发布说明.md#english)
 

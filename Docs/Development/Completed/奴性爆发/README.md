@@ -1,10 +1,10 @@
 # 第 7 项奴性爆发完成索引
 
-2026-12-17，[我方囚犯的准入、风险警报、游荡邀约与特批调教](囚犯奴性爆发与无主属性实施与验收.md)已通过实机验收。[归档规则](../../../Design/Archive/囚犯奴性爆发与无主性奴属性设计.md#ssc-prisoner-breakdown)补充下方历史版本的适用范围。
+2026-12-17，[我方囚犯的准入、风险警报、游荡邀约与特批调教](囚犯奴性爆发与无主属性实施与验收.md)已通过实机验收，随 PR #57 合入 `main`（`9cc726f6`）。[归档规则](../../../Design/Archive/囚犯奴性爆发与无主性奴属性设计.md#ssc-prisoner-breakdown)补充下方历史版本的适用范围。
 
 初版归入 2.5.2 开发里程碑，后续无主分支等修订归入 2.5.3，均已随 **SSC 2.5.3 正式版**交付。先读[版本说明](../../../Releases/2.5.3/2.5.3发布说明.md)，再按下表查分批证据；正式构建与包审计见[发布归档](../../../Releases/2.5.3/2.5.3版本验证.md#ssc-253-release)。
 
-2026-11-18，1.7 机制完成分批实机验收，随 PR #47 合入 `main`（`21fa009e`）。现行准入、计时、邀约和结算以已交付设计的摘要为入口。 [现行规则](../../../Design/Archive/第7项奴性爆发开发方案.md#ssc-slave-breakdown-current-rules) · [总体规划第 7 项](../../../Design/未来内容开发规划.md#7-奴性爆发)
+2026-11-18，1.7 初版机制完成分批实机验收，随 PR #47 合入 `main`（`21fa009e`）。原发作规则见[设计摘要](../../../Design/Archive/第7项奴性爆发开发方案.md#ssc-slave-breakdown-current-rules) · [总体规划第 7 项](../../../Design/未来内容开发规划.md#7-奴性爆发)
 
 2026-11-21，默认开启、持续满值触发、无主调教分支及原版计时随第 6 项合入。 [第 6 项实施与验收](../无主性奴/README.md) · [原版计时实机验证](../../../Design/Archive/第7项奴性爆发开发方案.md#ssc-slave-breakdown-native-timers)
 
@@ -12,6 +12,7 @@
 
 | 批次 | 记录 |
 | --- | --- |
+| 囚犯扩展与无主属性 | [四批实施与验收](囚犯奴性爆发与无主属性实施与验收.md) · [错过申请与调教冷却](囚犯奴性爆发与无主属性实施与验收.md#ssc-breakdown-request-retry) · [无主性奴索引](../无主性奴/README.md) |
 | 早期开场、邀约和调教交接 | [开场与邀约实机验收](第7项奴性爆发开场与邀约实机验收.md)保留当时两类邀约的验收范围，当前游荡期只保留求用邀约。 |
 | 独立触发与健康页计时 | [独立触发与 Hediff 计时实机验收](第7项奴性爆发独立触发与Hediff计时实机验收.md)记录延时读档、中断、身份限制及退出时任务保留。 |
 | 有链发作与升阶 | [有链调教升阶实机验收](第7项奴性爆发有链调教升阶实机验收.md)记录主人附近游荡、主人请求与升阶反馈。 |
@@ -23,7 +24,7 @@
 
 | 资料 | 入口 |
 | --- | --- |
-| 现行规则与历次设计 | [已交付开发方案](../../../Design/Archive/第7项奴性爆发开发方案.md) |
+| 现行规则与历次设计 | [原发作规则](../../../Design/Archive/第7项奴性爆发开发方案.md) · [囚犯扩展与无主属性](../../../Design/Archive/囚犯奴性爆发与无主性奴属性设计.md) |
 | 中文定稿和交接 | [初版交接](../../Reference/History/第7项奴性爆发简中文案交接清单.md) · [新增条目交接](../../Reference/History/第7项奴性爆发新增简中文案交接清单.md) · [1.7 运行资源](../../../../1.7/Languages/) |
 | 触发和发作生命周期 | [准入及风险警报](../../../../Sexslavecraft/common/SSCSlaveBreakdown.cs) · [满值触发](../../../../Sexslavecraft/common/SSCSlaveBreakdownGameComponent.cs) · [精神状态](../../../../Sexslavecraft/common/MentalState_SSCSlaveBreakdown.cs) · [Hediff 计时](../../../../Sexslavecraft/Hediff/Hediff_SSCSlaveBreakdown.cs) |
 | 行为、邀约和调教 | [行为树任务](../../../../Sexslavecraft/JobGiver/JobGiver_SSCSlaveBreakdown.cs) · [邀约派发](../../../../Sexslavecraft/common/MentalState_SSCSlaveBreakdown.Invitation.cs) · [调教结算](../../../../Sexslavecraft/common/MentalState_SSCSlaveBreakdown.Training.cs) |
