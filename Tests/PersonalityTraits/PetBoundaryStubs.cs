@@ -41,7 +41,7 @@ namespace Verse
     }
     public static class GenSight { public static bool LineOfSight(object a, object b, Map map) => true; }
     public class HediffWithComps : Hediff { }
-    public class HediffCompProperties { }
+    public class HediffCompProperties { public System.Type compClass; }
     public class HediffCompProperties_Disappears : HediffCompProperties { }
     public class HediffComp_Disappears { public int ticksToDisappear; }
     public enum Danger { Deadly, Some }
