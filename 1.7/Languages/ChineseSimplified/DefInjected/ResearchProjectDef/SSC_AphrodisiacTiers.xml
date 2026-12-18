@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_RES_PNAIncense.label>PNA熏香应用</SSC_RES_PNAIncense.label>
-  <SSC_RES_PNAIncense.description>掌握将驼峰菇加入PNA并加热产雾的方法，解锁无需电力的催情香薰炉。</SSC_RES_PNAIncense.description>
+  <SSC_RES_PNAIncense.description>将驼峰菇浸在温热的原液里，淡紫色的雾气便从炉盖的孔隙间缓缓逸出，一点点充满房间。\n\n【操作指引】\n在建筑师菜单的「性奴工艺」中用5份普通PNA建造「催情香薰炉」。补入驼峰菇即可运行，无需电力。\n\n香薰炉有料就会产雾，没有独立开关。驼峰菇药效只影响同一房间内5格范围的角色。</SSC_RES_PNAIncense.description>
   <SSC_RES_PNAElectricMist.label>精密电热雾化</SSC_RES_PNAElectricMist.label>
-  <SSC_RES_PNAElectricMist.description>精确控制电加热以调节雾气范围。解锁同半径下更节省驼峰菇的电热催情雾化器，以及用普通 PNA 补料、带低档和高档的 PNA 发烟器。</SSC_RES_PNAElectricMist.description>
+  <SSC_RES_PNAElectricMist.description>电热丝让我们能把温度稳定在药液刚好起雾的那一点。调节电流，薄雾就能从床边一直铺到房间另一头。\n\n【操作指引】\n在建筑师菜单的「性奴工艺」中选择设备。两种都需供电，半径可调至5～10格，只影响同一房间。\n\n「电热催情雾化器」补入驼峰菇后施加驼峰菇药效，同等范围下比香薰炉省菇。\n「PNA 发烟器」补入普通PNA后可提高PNA负荷。建好后默认关闭，选中设备切换低档或高档。</SSC_RES_PNAElectricMist.description>
 </LanguageData>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_RES_PNAShapeControl.label>纳米催情液形态控制</SSC_RES_PNAShapeControl.label>
-  <SSC_RES_PNAShapeControl.description>利用精密约束技术控制纳米催情机械成形，使其直接承担穿透与投送。解锁纳米催情液丝鞭、脉冲枪和投射枪。</SSC_RES_PNAShapeControl.description>
+  <SSC_RES_PNAShapeControl.description>在精密约束下，分散的微械能聚成细丝，也能结成飞向远处的脉冲。命中后，它们会再次散开，沿着接触到的组织游走。\n\n【操作指引】\n将多元分析仪连接到高科技研究台。研究完成后，在精密装配台用浓缩PNA制作纳米催情液丝鞭、脉冲枪或投射枪。\n\n主攻击命中时，具有有效锁链的目标可吸收微械来修复伤势。普通目标仍可能受伤或死亡。枪身防卫性近战没有这项保护。</SSC_RES_PNAShapeControl.description>
 
 </LanguageData>

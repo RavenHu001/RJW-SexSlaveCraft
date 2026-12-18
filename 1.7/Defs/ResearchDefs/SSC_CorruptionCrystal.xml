@@ -3,7 +3,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_CorruptionCrystalProcessing</defName>
     <label>depravity crystal processing</label>
-    <description>Process depravity gel into crystals that can be stored and used to make other items.</description>
+    <description>As the depravity gel slowly dried, tiny reddish-purple crystals formed at the bottom of the dish. Even with the rough crust polished away, they still give off the gel’s familiar warmth in the palm of a hand.\n\nHow to play\nSelect an eligible SSC Sex Slave with 100% anal development. In Training, open Body and appearance and enable Depravity gel extraction. At a sculpting table, add “Make depravity crystal”. It turns 2 depravity gel into 1 crystal. Personality gel cannot be used.\n\nAt a fueled or electric smithy, craft a depravity crystal necklace to slow natural corruption and hypnosis decay. In Architect, open SexSlaveCraft and build a depravity crystal ornament to influence people meditating nearby.</description>
     <techLevel>Medieval</techLevel>
     <baseCost>800</baseCost>
     <tab>SSC_ResearchTabDef</tab>
@@ -16,7 +16,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_CorruptionCrystalActivation</defName>
     <label>depravity crystal activation</label>
-    <description>Supply power to depravity crystals to harness their influence in powered devices.</description>
+    <description>The instant current passed through the crystal, its faint pink glow flared bright enough to light the laboratory. Even several paces away, those bathed in the light felt their eyelids growing heavy.\n\nHow to play\nIn Architect, open SexSlaveCraft and build a depravity crystal lamp. Follow the magenta outline during placement. Select one lamp to see its range.\n\nThe preview includes unpowered lamps. Exposure needs a lit lamp within 5.8 tiles and clear line of sight. It raises hypnosis and corruption. Overlapping effects do not stack. SSC Masters are immune.</description>
     <techLevel>Industrial</techLevel>
     <baseCost>1200</baseCost>
     <tab>SSC_ResearchTabDef</tab>
@@ -31,7 +31,7 @@
   <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>SSC_RES_CorruptionCrystalPrecisionControl</defName>
     <label>targeted control of depravity crystals</label>
-    <description>Combine depravity crystals with Purple Aphrodisiac Nanofluid and fine-tune their effects to make targeted changes to the mind and body.</description>
+    <description>Inside a sealed pod, pulses of crystal light can be timed to the flow of fluid. By adjusting the rhythm, an operator can lull the occupant into deep sleep or slowly loosen the hold of a lifelong conviction.\n\nHow to play\nIn Architect, open SexSlaveCraft and build a depravity conversion pod. Assign an eligible character other than an SSC Master. Stasis alone needs no power or PNA.\n\nChoose to induce corruption, remove unwavering loyalty, clear will or clear resistance. Check cost and recovery time. Supply regular PNA and power, then start. All materials are spent at startup. Power loss pauses conversion. Cancellation gives no refund.</description>
     <techLevel>Spacer</techLevel>
     <baseCost>2500</baseCost>
     <tab>SSC_ResearchTabDef</tab>
@@ -51,7 +51,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_CorruptionCrystalPrecisionIntegration</defName>
     <label>precision integration of depravity crystals</label>
-    <description>Integrate depravity crystals and their control components into self-contained devices and equipment.</description>
+    <description>Thin slices of crystal fit into interlocking metal bands, with the control circuitry hidden beneath the clasp. The whole apparatus for regulating the light now fits snugly around a neck.\n\nHow to play\nAt a fabrication bench, a crafter with Crafting 8 or higher can make a depravity crystal collar. It shares a slot with the necklace. Select the wearer and open Collar controls.\n\nMaintain corruption starts on. Active hypnosis and Allow slave breakdowns start off. Inject PNA draws from the collar’s reserve of up to 3 doses. SSC Masters are immune to its hypnosis.</description>
     <techLevel>Ultra</techLevel>
     <baseCost>3500</baseCost>
     <tab>SSC_ResearchTabDef</tab>

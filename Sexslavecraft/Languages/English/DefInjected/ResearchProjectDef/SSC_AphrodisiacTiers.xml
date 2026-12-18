@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_RES_PNAIncense.label>PNA incense application</SSC_RES_PNAIncense.label>
-  <SSC_RES_PNAIncense.description>Discover how heating humpshroom mixed into PNA produces mist. Unlocks the non-electric censer.</SSC_RES_PNAIncense.description>
+  <SSC_RES_PNAIncense.description>Steep humpshrooms in warm purple fluid. Pale violet mist drifts through the holes in the lid, slowly filling the room.\n\nHow to play\nIn Architect, open SexSlaveCraft and build an aphrodisiac censer with 5 regular PNA. Fuel it with humpshrooms. No power is needed.\n\nIt emits mist while fueled and has no switch. Only people within 5 tiles in the same room get the humpshroom effect.</SSC_RES_PNAIncense.description>
   <SSC_RES_PNAElectricMist.label>precision electrothermal mist</SSC_RES_PNAElectricMist.label>
-  <SSC_RES_PNAElectricMist.description>Control electric heat to adjust mist coverage. Unlocks an electric aphrodisiac atomizer that uses less humpshroom at the same radius, and a PNA mist emitter that uses ordinary PNA and has low and high settings.</SSC_RES_PNAElectricMist.description>
+  <SSC_RES_PNAElectricMist.description>A heating coil holds the fluid at the precise temperature where mist begins to form. Adjusting the current lets us spread a fine haze from the bedside to the far end of the room.\n\nHow to play\nIn Architect, open SexSlaveCraft. Both devices need power, have an adjustable radius of 5–10 tiles and affect only their room.\n\nFor the humpshroom effect, fuel an electric aphrodisiac atomizer with humpshrooms. It uses fewer than a censer at the same radius.\nFor PNA load, fuel a PNA mist emitter with regular PNA. It starts disabled. Select low or high output to switch it on.</SSC_RES_PNAElectricMist.description>
 </LanguageData>

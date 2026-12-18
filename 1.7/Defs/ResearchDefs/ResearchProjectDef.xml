@@ -3,7 +3,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_BasicTraining</defName>
     <label>调教</label>
-    <description>研究遗留下的调教典籍，得到调教的方式。</description>
+    <description>自从欲望之种落入我们手中，梦里便多了一位老师。祂借着我们的手调教梦中的人，教我们从一声喘息里听出何时该停，又在何时只需勾一勾手指，就能让对方跪到脚边。醒来时，淫欲超凡智能传授的手法还清清楚楚地留在指尖。\n\n【操作指引】\n默认从任务「情欲的呼唤」领取「欲望之种」，交给未来的主人使用。首次取得资格会补齐「皇权」所需的研究蓝图。仅用蓝图无法取得资格。\n\n研究完成后安排首次调教。\n① 单选有资格的殖民者，在「调教→概况」设为「主人」。\n② 改选受训者，在「概况」设为「性奴」，到「日常调教」勾选「允许调教」。\n③ 打开受训者的「关系」，用头像旁的把手将主人拖入「已指派调教员」。确认主人已启用调教工作。\n\n调教员会在条件合适时自动接单。事后到「概况」查看恶堕率和冷却时间。日常调教无需绑定，也不会自动绑定。启用「文化」后，可由已指派的主人主持「契约仪式」完成首次绑定。</description>
     <baseCost>500</baseCost>
     <!-- Royalty 环境启用原版蓝图需求及生成；旧研究兼容直接沿用原版加载补齐。 -->
     <techprintCount MayRequire="Ludeon.RimWorld.Royalty">1</techprintCount>
@@ -21,7 +21,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_BodyPartTraining</defName>
     <label>部位调教</label>
-    <description>研究特定部位的调教方式，通过调教使得这些部位获得增益。\n\n生殖器调教达到100%后，可获得“纳米催情液分泌”，身体消耗营养自动积累进度，满进度产出普通PNA。完成研究本身不会直接获得分泌能力，仍需完成相应部位调教。</description>
+    <description>梦里，祂牵着我们的手，一遍遍抚过同一处肌肤。初时要用上几分力气，后来只消指尖轻轻擦过，身下的人便止不住地颤抖。照着欲望之种传来的启示分别调教各处，连从未哺乳的胸脯也能挤出奶来。\n\n【操作指引】\n在受训者的「日常调教」中选择姿势。结束后，实际锻炼的部位会积累开发进度。\n\n胸部开发达70%可永久泌乳。\n生殖器开发达100%可分泌普通纳米催情液（PNA）。生产消耗营养，进度满后产出原液。到「身体与外观」查看「生产纳米催情液」和储量。\n肛门开发达100%后，符合条件的本模组性奴可在「身体与外观」开启「堕落凝胶提取」。默认关闭。</description>
     <baseCost>800</baseCost>
     <techLevel>Neolithic</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -35,7 +35,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PNASimpleApp</defName>
     <label>PNA 简易应用</label>
-    <description>掌握把纳米催情液用于外科的初步手法，可在手术中注射纳米催情液，用于改造与调教。</description>
+    <description>紫色的原液在陶罐里静置了几日，仍有细碎的紫光在罐底游动。铁匠拿刀尖蘸了一滴，那点紫光竟顺着刃上的细纹爬了上去，拿布也擦不干净。\n\n【操作指引】\n缺少普通PNA时，先查「部位调教」的生产条件。完成本项后，可继续研究浓缩、原始武器、熏香或医美。\n\n若要排泄人格，先研究「PNA 浓缩技术」，再研究「人格排泄」。</description>
     <baseCost>800</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -50,7 +50,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PNAPrimitiveWeapons</defName>
     <label>原始纳米催情液武器</label>
-    <description>借鉴传统淬毒工艺，对熟悉的武器和箭具做简单改造，尝试将纳米催情液用于压制敌人与奴隶。通过浸覆刃部和箭头，使紫色药液均匀浸润金属表层，再借刺击或射击造成的伤口送入目标体内。这仍是低技术条件下的初步探索，效果依赖实际命中，也难以避免投送过程中造成的伤害。</description>
+    <description>猎人早就懂得在箭头上淬毒。把矛尖和箭头浸在紫色药液里，等刃口染上一层薄薄的紫光，哪怕只划开一道浅口，药液也能借着伤口钻进皮肉。\n\n【操作指引】\n在燃料或电力锻造台用普通PNA制作纳米催情液短矛、吹箭筒或轻弩。没有锻造台时，可在手工制作点做吹箭筒。\n\n成品无需另备箭矢或补液，仍会造成创伤。</description>
     <baseCost>800</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -62,7 +62,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_SexChange</defName>
     <label>变性手术（男变女）</label>
-    <description>让男人变女人（未开发，而且会包含整形手术）。</description>
+    <description>医者循着欲望之种的启示，以紫液浸润血肉，再用手中细刃引导它重新生长。待伤口长好，原本的男子便有了女子的身形与器官。\n\n【操作指引】\n研究完成后，选中符合条件的男性角色，在「健康→手术」安排「性别重置手术 (男转女)」。需医术至少5级的医生、10份普通PNA和5份药物。</description>
     <baseCost>1000</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -74,23 +74,9 @@
   </ResearchProjectDef>
 
   <ResearchProjectDef>
-    <defName>SSC_RES_Femboy</defName>
-    <label>小南梁</label>
-    <description>把男人变成小南梁（未开发）</description>
-    <baseCost>1200</baseCost>
-    <techLevel>Medieval</techLevel>
-    <tab>SSC_ResearchTabDef</tab>
-    <prerequisites>
-      <li>SSC_RES_SexChange</li>
-    </prerequisites>
-    <researchViewX>3.00</researchViewX>
-    <researchViewY>3.00</researchViewY>
-  </ResearchProjectDef>
-
-  <ResearchProjectDef>
     <defName>SSC_RES_PNAConcentration</defName>
     <label>PNA 浓缩技术</label>
-    <description>掌握把普通纳米催情液加工为浓缩品的方法。药物台的高效工艺可用5份原液制成1份，或用20份制成4份；篝火、燃料灶和电灶的粗放工艺损耗较高，需要10份原液制成1份。\n\n两种工艺的产物相同，都需要已有原液。本研究只解锁浓缩加工，不赋予身体分泌能力；普通原液可由完成生殖器调教的身体自动产出。</description>
+    <description>把一罐紫液架在炭火上，趁它将沸未沸时撤去几块炭。等水汽散尽，罐底便只剩下薄薄一层浓液。只消挑出一点，药力就抵得上原来满满一勺。\n\n【操作指引】\n在篝火、燃料灶或电灶添加「粗放浓缩紫色纳米催情液」订单。每10份普通PNA制成1份浓缩PNA。\n药物台用5份制成1份，也可用20份制成4份。\n\n两种工艺的成品相同。若缺原液，先研究「部位调教」，将生殖器开发至100%。</description>
     <baseCost>1200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -104,6 +90,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PE</defName>
     <label>人格排泄</label>
+    <description>紫液入体，人的魂魄便一点点凝成了胶。平生所学、心里惦记的人，连早已忘却的旧梦，都随那团凝胶一道离开了身体。留下的躯壳尚有呼吸，却已成了一具没有灵魂的人偶。\n\n【操作指引】\n① 在「健康→手术」安排「注射浓缩PNA诱导人格排泄」。需15份浓缩PNA和5份药物。本模组的现任主人不可接受此手术。\n② 准备达100%后，选另一名已启用「调教」工作的殖民者，右键受术者，手动下令执行人格排泄。\n③ 原身体会成为空壳。选中「人格凝胶」，在人物信息页点击「指定目标空壳」，安排植入原身体或另一具空壳。\n\n人格凝胶保存着此人的人格，请妥善保管。</description>
     <baseCost>1500</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -117,7 +104,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_SlaveSpecialization</defName>
     <label>人格编辑</label>
-    <description>解锁性奴特化培养。完成对应方向的研究后，可在人格界面选择已实装的特化；切换方向时，各方向的培养进度会分别保留。具体功能与经验来源见对应科技。</description>
+    <description>人格凝胶里最容易辨认的，是那些被反复练习过的习惯。顺着这些痕迹加以雕琢，就能把一门熟练的技艺深深刻进人格，随它一起进入新的身体。\n\n【操作指引】\n完成对应研究后，单选本模组的性奴，在「调教→特化」选择方向。普通培养无需排泄人格，切换方向会保留各自进度。猫、狗、兔、狐只能选一种终极成果。\n\n完成该方向的普通培养后，先排泄人格，再到艺创台添加对应的「性奴特化」订单。加工这份人格凝胶，将成品植入空壳即可取得终极成果。</description>
     <baseCost>1500</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -132,7 +119,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_CowTraining</defName>
     <label>奶牛化</label>
-    <description>功能：达到性奴锁链第 2 阶段且具有泌乳状态后，可选择奶牛特化。获得额外储奶能力；性行为可加速产奶，培养进度越高，加速效果越强。达到 20% 后更易受伤，移动和操作能力下降；50% 后增加美丽度。培养完成后可用人格凝胶终极化。\n\n经验：按产奶推进量增长，包括性行为催产以及 Human Cattle 模组的泌乳消耗；单纯完成性行为而没有产奶推进量不会直接增加特化经验。</description>
+    <description>乳房渐渐能容纳更多乳汁，稍受刺激便会涌出新奶。随着乳量增加，沉甸甸的负担也开始影响走路和劳作。\n\n【操作指引】\n胸部开发达70%可永久泌乳。已泌乳且性奴化达第2阶段的本模组性奴可在「调教→特化」选择「奶牛」。\n\n备足食物，到「身体与外观」检查泌乳开关。日常调教和整场绑定仪式可推进培养。实际产奶额外增加进度，包括性行为催产及《Human Cattle》消耗泌乳带来的产奶进度。\n培养达20%后更易受伤，移动和操作能力下降。达50%后美丽度提高。</description>
     <baseCost>1200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -145,8 +132,8 @@
 
   <ResearchProjectDef>
     <defName>SSC_RES_PublicUse</defName>
-    <label>公共车</label>
-    <description>功能：可选择公交车特化，默认允许并强制保持接受自愿及强制性行为。达到 20% 和 50% 时逐步提高交易价格、谈判、社交影响和说话能力；与商人交易后可能触发互动。培养完成后可用人格凝胶终极化。\n\n经验：与主人以外的角色完成性行为每次获得 5%；接受日常调教会按调教结果增长；作为谈判者与派系或商人成功交易也会增长，飞船交易不计入。</description>
+    <label>公交车</label>
+    <description>主人把这种专门调教出来、谁都能上的性奴叫作「公交车」。他们既懂得在摊前讨价还价，也知道怎样在床上讨商人欢心。买卖谈妥了，商人有时还会留下来，和他们再做上一回。\n\n【操作指引】\n在「调教→特化」选择「公交车」，默认强制开启「接受非主人自愿行为」和「接受非主人强制行为」。要自行调整，先在本模组设置中取消勾选「启用特化强制规则」，再改角色的「行为规则」。开关影响所有特化，装备限制仍生效。\n\n日常调教、整场绑定仪式及作为谈判者与派系或商人成交都能推进培养，轨道交易不计。与主人以外的人每完成一次性行为增加5个百分点。达20%和50%时，交易、谈判、社交影响和说话能力逐步提高。\n\n公交车与商人当面成交后，若相距15格以内且符合行为许可等条件，双方可能性交。派系和轨道交易不会触发。</description>
     <baseCost>1200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -161,7 +148,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_TrainerOfficer</defName>
     <label>训导官特化</label>
-    <description>功能：自由殖民者身份的性奴，绑定主人且锁链达到第 3 阶段后可选择训导官特化。选择后可主动发起自愿或强制性行为；达到 20% 后可开启个人调教员开关，代主人调教其他性奴，并获得崩溃临界值、压制和教化加成；50% 后加成进一步增强。培养完成后可用人格凝胶终极化。\n\n经验：完成一次受训或绑定仪式获得 5%；取得调教员资格并实际完成调教其他性奴获得 2.5%；主动完成双人性行为获得 1%。</description>
+    <description>跟随主人久了，有些人只需看一眼对方的神情，就知道何时该放缓语气，何时该下达命令。如今，主人也可以把教导新人的差事交给他们。\n\n【操作指引】\n① 本模组性奴须已绑定主人，锁链达第3阶段，且为自由殖民者。在「调教→特化」选择「训导官」。\n② 受训或参加整场绑定仪式按评分增加进度。主动完成双人性行为增加1个百分点。达20%后，在「概况」开启「调教员任职」。\n③ 在另一名受训者的「关系」页指派训导官，确认已启用其调教工作。每次施教完成增加2.5个百分点。\n\n选定后可按行为规则主动互动。达20%和50%时，抗压、压制和教化能力逐步提高。首次绑定仍由已指派的主人主持。</description>
     <baseCost>1200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -175,7 +162,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PetCat</defName>
     <label>宠物：猫</label>
-    <description>SSC 性奴完成调教和本项研究后可选择宠物猫特化。培养提高移动速度和狩猎隐蔽性。终极化后解锁「贴心安抚」。\n\n日常调教和完整绑定仪式可增加培养进度。闲暇时可亲昵绑定的主人，为其短暂提升心情。普通培养期间，成功亲昵增加 1 个百分点，每天最多一次。亲昵成功后，双方均已成年且年满 18 岁、自愿并获许可时，有 20% 概率触发后续互动。</description>
+    <description>轻巧的脚步让猎物难以察觉，也总能悄无声息地来到主人身边。经过漫长的一天，主人有时只需要这样一会儿安静的陪伴。\n\n【操作指引】\n选中本模组的性奴，在「调教→特化」选择「宠物猫」。日常调教和完整绑定仪式可推进培养，提高移动速度和狩猎隐蔽性。\n\n闲暇时的亲昵可短暂改善绑定主人的心情。普通培养期间，亲昵成功增加1个百分点，冷却1天。终极化后解锁「贴心安抚」。</description>
     <baseCost>1200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -189,7 +176,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_Combatant</defName>
     <label>战斗员</label>
-    <description>引导紫色纳米机械液进一步改造性奴的身体与神经系统，强化武器操控、身体防护与应激调节。需要将角色身份设为“性奴”，无需绑定主人或达到指定锁链阶段。培养进度达到 20% 时获得基础收益，50% 时进一步强化并获得常态减伤。\n\n通过正常完成日常调教和直接击杀成长。调教每次最多增加 4 个百分点，由绑定主人施教时最多增加 6 个百分点；击杀收益随目标实际体型增加，每次最多增加 3 个百分点。绑定仪式、屠宰及间接死亡不提供经验。\n\n完成培养后，可在雕刻台将人格凝胶加工为终极战斗员。植入后获得永久战斗强化，并解锁主动活化体内紫色微械的“战斗超频”。切换培养方向保留各方向进度，终极成果随人格保留。</description>
+    <description>木桩上已经布满刀痕。受训者蒙着眼睛，听见弓弦响便伏低身子，手里的刀也跟着递了出去。紫液的药力早已渗进筋骨，一招一式都快过了从前。\n\n【操作指引】\n选中本模组的性奴，在「调教→特化」选择「战斗员」，无需绑定。每次日常调教或整场绑定仪式最多增加4个百分点，绑定主人施教时最多增加6个百分点。直接击杀按目标体型最多增加3个百分点，屠宰和间接击杀不计。\n\n培养达20%开始强化战斗能力，达50%获得常态减伤。完成培养后，按「人格编辑」的步骤加工并植入终极战斗员人格凝胶，解锁「战斗超频」。</description>
     <baseCost>1200</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -203,7 +190,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PetDog</defName>
     <label>宠物：狗</label>
-    <description>SSC 性奴完成调教和本项研究后可选择宠物狗特化。培养提高动物驯服、训练成功率和种植速度。终极化后解锁「驯兽」。\n\n日常调教和完整绑定仪式可增加培养进度。训练尝试、驯服尝试和完成与动物的性行为，分别提供 0.4、0.6 和 2 个百分点的基础进度，收益随培养进度提高。闲暇时可亲昵绑定的主人，为其短暂提升心情。亲昵成功后，双方均已成年且年满 18 岁、自愿并获许可时，有 20% 概率触发后续互动。动物工作可能触发后续事件。</description>
+    <description>从耳朵的朝向到尾巴最细微的摆动，动物的心思越来越容易看懂。连最警惕的野兽，也肯停下来闻一闻伸到面前的手。\n\n【操作指引】\n研究「宠物：猫」后即可研究本项，无需先培养宠物猫。在「调教→特化」选择「宠物狗」，安排驯兽工作。\n\n每次尝试训练、驯服分别增加0.4和0.6个百分点的基础进度，与动物完成性行为增加2个百分点。收益随培养进度提高。日常调教和完整绑定仪式也计入。培养提高驯服和训练成功率，加快种植。终极化后解锁「驯兽」。</description>
     <baseCost>1500</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -217,7 +204,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PetRabbit</defName>
     <label>宠物：兔</label>
-    <description>SSC 性奴完成调教和本项研究后可选择宠物兔特化。培养提高清洁和烹饪速度。终极化后解锁「精心料理」。\n\n日常调教和完整绑定仪式可增加培养进度。每清完一堆污物增加 0.20 个百分点，每做出一份合格餐食增加 0.10 个百分点。</description>
+    <description>锅里的汤刚好沸腾，灶边的污渍已经被擦得干干净净。一双灵巧的手总能在两件家务之间，找到做完第三件的空当。\n\n【操作指引】\n在「调教→特化」选择「宠物兔」，安排清洁或烹饪。每清完一堆污物增加0.20个百分点，每做出一份合格餐食增加0.10个百分点。\n\n日常调教和完整绑定仪式也能推进培养。培养提高清洁和烹饪速度，终极化后解锁「精心料理」。</description>
     <baseCost>1800</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -231,7 +218,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PetFox</defName>
     <label>宠物：狐</label>
-    <description>SSC 性奴完成调教和本项研究后可选择宠物狐特化。培养提高科研速度、包扎速度和包扎品质。终极化后解锁「应急包扎」。\n\n日常调教和完整绑定仪式可增加培养进度。每在研究台取得 100 点科研进度，增加 0.25 个百分点。每完成一次对另一名人形伤员的包扎，增加 0.10 个百分点。</description>
+    <description>白日里能从一卷残篇里理清前人的思路，入夜又能借着一盏油灯挑净伤口里的碎刺。宠物狐那双好眼睛和一双巧手，主人在哪儿都用得上。\n\n【操作指引】\n在「调教→特化」选择「宠物狐专精」，安排研究或医生工作。在研究台每取得100点科研进度增加0.25个百分点。每为其他人形伤员包扎一次增加0.10个百分点。\n\n日常调教和完整绑定仪式也能推进培养。培养提高科研速度、包扎速度和品质，终极化后解锁「应急包扎」。</description>
     <baseCost>2000</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -245,7 +232,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_GelatinizationPartial</defName>
     <label>凝胶化（部分）</label>
-    <description>初步的凝胶化改造。</description>
+    <description>凝胶顺着筋骨慢慢长开，渐渐取代原来的血肉。待身体适应了这番变化，改造过的手臂比从前更灵巧，双腿也能跑得更快。就连刀砍棍打，也更难伤到这些新生的肢体。\n\n【操作指引】\n在「健康→手术」为尚未缺失的手臂或腿安排「半凝胶化改造手术」。需医术至少5级的医生和1份工业药品。\n\n术后查看该肢体的适应度与严重度。适应度先到100%会形成凝胶义肢，严重度先到100%会毁掉这条肢体。</description>
     <baseCost>2000</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
@@ -259,7 +246,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_GelatinizationFull</defName>
     <label>凝胶化（全身）</label>
-    <description>彻底的形态转换。</description>
+    <description>当凝胶取代最后一处血肉，整副身体便成了一个连贯的整体。要让所有部位同时适应这种变化，远比改造一条手臂困难。\n\n【操作指引】\n全身改造失败可能彻底毁掉身体。先排泄人格，妥善保管人格凝胶，让受术者保持空壳状态。无需逐一改造四肢。\n\n在「健康→手术」安排「全凝胶化手术」。需医术至少10级的医生、4份工业药品和10份浓缩PNA。术后留意适应度与严重度，适应度先达100%才能成功。</description>
     <baseCost>3000</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>

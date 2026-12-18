@@ -6,6 +6,7 @@
     <description>利用PNA侵蚀男性器官并重新塑造女性器官来将男性转化为女性。</description>
     
     <workerClass>SexSlaveCraft.Recipe_GenderChange_MtF</workerClass>
+    <researchPrerequisite>SSC_RES_SexChange</researchPrerequisite>
     <jobString>正在施行变性手术</jobString>
     
     <workAmount>4000</workAmount>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_MasterEntry_QuestName>Зов желания</SSC_MasterEntry_QuestName>
-  <SSC_MasterEntry_QuestDescription>Психический сигнал от некоего трансцендентного существа взывает к колонистам, поднимая в их мыслях волны желания. Кажется, это существо ждёт ответа.</SSC_MasterEntry_QuestDescription>
+  <SSC_MasterEntry_QuestDescription>Всех колонистов разом охватило странное волнение. В полудрёме они увидели, как из лиловой дымки к ним протянулась рука ладонью вверх. Кое-кто услышал у самого уха шёпот. «Дай мне руку. Я научу тебя играть на самых сокровенных желаниях людей».\n\nКажется, некое высшее существо ждёт ответа.\n\nКак играть\nПримите задание, и в поселении появится Семя желания. Решите, кто станет первым Хозяином, и дайте ему семя для получения этого права.</SSC_MasterEntry_QuestDescription>
   <SSC_MasterEntry_DebugRequest>Отладка: задание на семя желания</SSC_MasterEntry_DebugRequest>
   <SSC_MasterEntry_DebugRequestTip>Создать задание с 1 бесплатным семенем независимо от исследований и прошлых выдач. Незавершённое задание на получение блокирует повторное создание.</SSC_MasterEntry_DebugRequestTip>
   <SSC_MasterEntry_Unavailable>Игра или задание на получение недоступны.</SSC_MasterEntry_Unavailable>
@@ -10,5 +10,5 @@
   <SSC_MasterEntry_CreateFailed>Создать задание не удалось. Попытка повторится автоматически.</SSC_MasterEntry_CreateFailed>
   <SSC_MasterEntry_Created>Задание создано. Примите его в списке заданий.</SSC_MasterEntry_Created>
   <SSC_MasterEntry_DeliveryLetterLabel>Ответ</SSC_MasterEntry_DeliveryLetterLabel>
-  <SSC_MasterEntry_DeliveryLetterText>На базу опустилось архотехническое творение — без подписи и без каких-либо пояснений.</SSC_MasterEntry_DeliveryLetterText>
+  <SSC_MasterEntry_DeliveryLetterText>Никто не заметил, когда в поселении появилось семя, излучающее слабый лиловый свет. Стоит поднять его, и по ладони разливается тепло, словно рука из сна наконец сжала твою.\n\nКак играть\n1. Выберите свободного колониста без права стать Хозяином, метки и роли в SSC. Щёлкните по семени на земле правой кнопкой и выберите «Использовать семя желания».\n2. Получив это право, откройте «Обзор» в окне «Дрессировка» и назначьте роль «Хозяин».\n3. На вкладке SexSlaveCraft изучите «Дрессировку».\n\nЕсли метки ещё нет, семя может её дать. Персонаж с правом стать Хозяином, кроме секс-раба, получит метку «Владыка похоти». Секс-раб SSC получит метку «Раб похоти».</SSC_MasterEntry_DeliveryLetterText>
 </LanguageData>

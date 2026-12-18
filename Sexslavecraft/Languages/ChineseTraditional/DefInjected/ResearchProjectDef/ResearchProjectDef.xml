@@ -1,38 +1,37 @@
 <?xml version='1.0' encoding='utf-8'?>
 <LanguageData>
   <SSC_RES_BasicTraining.label>調教</SSC_RES_BasicTraining.label>
-  <SSC_RES_BasicTraining.description>研究遺留下的調教典籍，得到調教的方式。</SSC_RES_BasicTraining.description>
+  <SSC_RES_BasicTraining.description>自從慾望之種落入我們手中，夢裡便多了一位老師。祂借著我們的手調教夢中的人，教我們從一聲喘息裡聽出何時該停，又在何時只需勾一勾手指，就能讓對方跪到腳邊。醒來時，淫慾超凡智能傳授的手法還清清楚楚地留在指尖。\n\n【操作指引】\n預設從任務「情慾的呼喚」領取「慾望之種」，交給未來的主人使用。首次取得資格會補齊「皇權」所需的研究藍圖。僅用藍圖無法取得資格。\n\n研究完成後安排首次調教。\n① 單選有資格的殖民者，在「調教→概況」設為「主人」。\n② 改選受訓者，在「概況」設為「性奴」，到「日常調教」勾選「允許調教」。\n③ 打開受訓者的「關係」，用頭像旁的把手將主人拖入「已指派調教員」。確認主人已啟用調教工作。\n\n調教員會在條件合適時自動接單。事後到「概況」查看惡墮率和冷卻時間。日常調教無需綁定，也不會自動綁定。啟用「文化」後，可由已指派的主人主持「契約儀式」完成首次綁定。</SSC_RES_BasicTraining.description>
   <SSC_RES_BodyPartTraining.label>部位調教</SSC_RES_BodyPartTraining.label>
-  <SSC_RES_BodyPartTraining.description>研究特定部位的調教方式，透過調教使得這些部位獲得增益。\n\n生殖器調教達到100%後，可獲得「奈米催情液分泌」，身體消耗營養自動累積進度，滿進度產出普通PNA。完成研究本身不會直接獲得分泌能力，仍需完成相應部位調教。</SSC_RES_BodyPartTraining.description>
+  <SSC_RES_BodyPartTraining.description>夢裡，祂牽著我們的手，一遍遍撫過同一處肌膚。初時要用上幾分力氣，後來只消指尖輕輕擦過，身下的人便止不住地顫抖。照著慾望之種傳來的啟示分別調教各處，連從未哺乳的胸脯也能擠出奶來。\n\n【操作指引】\n在受訓者的「日常調教」中選擇姿勢。結束後，實際鍛鍊的部位會累積開發進度。\n\n胸部開發達70%可永久泌乳。\n生殖器開發達100%可分泌普通奈米催情液（PNA）。生產消耗營養，進度滿後產出原液。到「身體與外觀」查看「生產奈米催情液」和儲量。\n肛門開發達100%後，符合條件的本模組性奴可在「身體與外觀」開啟「墮落凝膠提取」。預設關閉。</SSC_RES_BodyPartTraining.description>
   <SSC_RES_PNASimpleApp.label>PNA 簡易應用</SSC_RES_PNASimpleApp.label>
-  <SSC_RES_PNASimpleApp.description>掌握把奈米催情液用於外科的初步手法，可在手術中注射奈米催情液，用於改造與調教。</SSC_RES_PNASimpleApp.description>
+  <SSC_RES_PNASimpleApp.description>紫色的原液在陶罐裡靜置了幾日，仍有細碎的紫光在罐底游動。鐵匠拿刀尖蘸了一滴，那點紫光竟順著刃上的細紋爬了上去，拿布也擦不乾淨。\n\n【操作指引】\n缺少普通PNA時，先查「部位調教」的生產條件。完成本項後，可繼續研究濃縮、原始武器、薰香或醫美。\n\n若要排洩人格，先研究「PNA 濃縮技術」，再研究「人格排洩」。</SSC_RES_PNASimpleApp.description>
   <SSC_RES_SexChange.label>變性手術（男變女）</SSC_RES_SexChange.label>
-  <SSC_RES_SexChange.description>讓男人變女人（未開發，而且會包含整形手術）。</SSC_RES_SexChange.description>
-  <SSC_RES_Femboy.label>小南梁</SSC_RES_Femboy.label>
-  <SSC_RES_Femboy.description>把男人變成小南梁（未開發）</SSC_RES_Femboy.description>
+  <SSC_RES_SexChange.description>醫者循著慾望之種的啟示，以紫液浸潤血肉，再用手中細刃引導它重新生長。待傷口長好，原本的男子便有了女子的身形與器官。\n\n【操作指引】\n研究完成後，選取符合條件的男性角色，在「健康→手術」安排「性別重置手術 (男轉女)」。需醫術至少5級的醫生、10份普通PNA和5份藥物。</SSC_RES_SexChange.description>
   <SSC_RES_PNAConcentration.label>PNA 濃縮技術</SSC_RES_PNAConcentration.label>
   <SSC_RES_PE.label>人格排洩</SSC_RES_PE.label>
+  <SSC_RES_PE.description>紫液入體，人的魂魄便一點點凝成了膠。平生所學、心裡惦記的人，連早已忘卻的舊夢，都隨那團凝膠一道離開了身體。留下的軀殼尚有呼吸，卻已成了一具沒有靈魂的人偶。\n\n【操作指引】\n① 在「健康→手術」安排「注射濃縮PNA誘導人格排洩」。需15份濃縮PNA和5份藥物。本模組的現任主人不可接受此手術。\n② 準備達100%後，選另一名已啟用「調教」工作的殖民者，在受術者身上按右鍵，手動下令執行人格排洩。\n③ 原身體會成為空殼。選取「人格凝膠」，在人物資訊頁點選「指定目標空殼」，安排植入原身體或另一具空殼。\n\n人格凝膠保存著此人的人格，請妥善保管。</SSC_RES_PE.description>
   <SSC_RES_SlaveSpecialization.label>人格編輯</SSC_RES_SlaveSpecialization.label>
-  <SSC_RES_SlaveSpecialization.description>解鎖性奴特化培養。完成對應方向的研究後，可在人格介面選擇已實裝的特化；切換方向時，各方向的培養進度會分別保留。具體功能與經驗來源見對應科技。</SSC_RES_SlaveSpecialization.description>
+  <SSC_RES_SlaveSpecialization.description>人格凝膠裡最容易辨認的，是那些被反覆練習過的習慣。順著這些痕跡加以雕琢，就能把一門熟練的技藝深深刻進人格，隨它一起進入新的身體。\n\n【操作指引】\n完成對應研究後，單選本模組的性奴，在「調教→特化」選擇方向。普通培養無需排洩人格，切換方向會保留各自進度。貓、狗、兔、狐只能選一種終極成果。\n\n完成該方向的普通培養後，先排洩人格，再到藝創台新增對應的「性奴特化」訂單。加工這份人格凝膠，將成品植入空殼即可取得終極成果。</SSC_RES_SlaveSpecialization.description>
   <SSC_RES_CowTraining.label>奶牛化</SSC_RES_CowTraining.label>
-  <SSC_RES_CowTraining.description>功能：達到性奴鎖鏈第 2 階段且具有泌乳狀態後，可選擇奶牛特化。獲得額外儲奶能力；性行為可加速產奶，培養進度越高，加速效果越強。達到 20% 後更易受傷，移動和操作能力下降；50% 後增加美麗度。培養完成後可用人格凝膠終極化。\n\n經驗：按產奶推進量增長，包括性行為催產以及 Human Cattle 模組的泌乳消耗；單純完成性行為而沒有產奶推進量不會直接增加特化經驗。</SSC_RES_CowTraining.description>
-  <SSC_RES_PublicUse.label>公共車</SSC_RES_PublicUse.label>
-  <SSC_RES_PublicUse.description>功能：可選擇公交車特化，預設允許並強制保持接受自願及強制性行為。達到 20% 和 50% 時逐步提高交易價格、談判、社交影響和說話能力；與商人交易後可能觸發互動。培養完成後可用人格凝膠終極化。\n\n經驗：與主人以外的角色完成性行為每次獲得 5%；接受日常調教會按調教結果增長；作為談判者與派系或商人成功交易也會增長，飛船交易不計入。</SSC_RES_PublicUse.description>
+  <SSC_RES_CowTraining.description>乳房漸漸能容納更多乳汁，稍受刺激便會湧出新奶。隨著乳量增加，沉甸甸的負擔也開始影響走路和勞作。\n\n【操作指引】\n胸部開發達70%可永久泌乳。已泌乳且性奴化達第2階段的本模組性奴可在「調教→特化」選擇「奶牛」。\n\n備足食物，到「身體與外觀」檢查泌乳開關。日常調教和整場綁定儀式可推進培養。實際產奶額外增加進度，包括性行為催產及《Human Cattle》消耗泌乳帶來的產奶進度。\n培養達20%後更易受傷，移動和操作能力下降。達50%後美麗度提高。</SSC_RES_CowTraining.description>
+  <SSC_RES_PublicUse.label>公交車</SSC_RES_PublicUse.label>
+  <SSC_RES_PublicUse.description>主人把這種專門調教出來、誰都能上的性奴叫作「公交車」。他們既懂得在攤前討價還價，也知道怎樣在床上討商人歡心。買賣談妥了，商人有時還會留下來，和他們再做上一回。\n\n【操作指引】\n在「調教→特化」選擇「公交車」，預設強制開啟「接受非主人自願行為」和「接受非主人強制行為」。要自行調整，先在本模組設定中取消勾選「啟用特化強制規則」，再改角色的「行為規則」。開關影響所有特化，裝備限制仍生效。\n\n日常調教、整場綁定儀式及作為談判者與派系或商人成交都能推進培養，軌道交易不計。與主人以外的人每完成一次性行為增加5個百分點。達20%和50%時，交易、談判、社交影響和說話能力逐步提高。\n\n公交車與商人當面成交後，若相距15格以內且符合行為許可等條件，雙方可能性交。派系和軌道交易不會觸發。</SSC_RES_PublicUse.description>
   <SSC_RES_TrainerOfficer.label>訓導官特化</SSC_RES_TrainerOfficer.label>
-  <SSC_RES_TrainerOfficer.description>功能：自由殖民者身分的性奴，綁定主人且鎖鏈達到第 3 階段後可選擇訓導官特化。選擇後可主動發起自願或強制性行為；達到 20% 後可開啟個人調教員開關，代主人調教其他性奴，並獲得崩潰臨界值、壓制和教化加成；50% 後加成進一步增強。培養完成後可用人格凝膠終極化。\n\n經驗：完成一次受訓或綁定儀式獲得 5%；取得調教員資格並實際完成調教其他性奴獲得 2.5%；主動完成雙人性行為獲得 1%。</SSC_RES_TrainerOfficer.description>
+  <SSC_RES_TrainerOfficer.description>跟隨主人久了，有些人只需看一眼對方的神情，就知道何時該放緩語氣，何時該下達命令。如今，主人也可以把教導新人的差事交給他們。\n\n【操作指引】\n① 本模組性奴須已綁定主人，鎖鏈達第3階段，且為自由殖民者。在「調教→特化」選擇「訓導官」。\n② 受訓或參加整場綁定儀式按評分增加進度。主動完成雙人性行為增加1個百分點。達20%後，在「概況」開啟「調教員任職」。\n③ 在另一名受訓者的「關係」頁指派訓導官，確認已啟用其調教工作。每次施教完成增加2.5個百分點。\n\n選定後可按行為規則主動互動。達20%和50%時，抗壓、壓制和教化能力逐步提高。首次綁定仍由已指派的主人主持。</SSC_RES_TrainerOfficer.description>
   <SSC_RES_PetCat.label>寵物：貓</SSC_RES_PetCat.label>
-  <SSC_RES_PetCat.description>SSC 性奴完成調教和本項研究後可選擇寵物貓特化。培養提高移動速度和狩獵隱蔽性。終極化後解鎖「貼心安撫」。\n\n日常調教和完整綁定儀式可增加培養進度。閒暇時可親暱綁定的主人，為其短暫提升心情。普通培養期間，成功親暱增加 1 個百分點，每天最多一次。親暱成功後，雙方均已成年且年滿 18 歲、自願並獲許可時，有 20% 機率觸發後續互動。</SSC_RES_PetCat.description>
+  <SSC_RES_PetCat.description>輕巧的腳步讓獵物難以察覺，也總能悄無聲息地來到主人身邊。經過漫長的一天，主人有時只需要這樣一會兒安靜的陪伴。\n\n【操作指引】\n選取本模組的性奴，在「調教→特化」選擇「寵物貓」。日常調教和完整綁定儀式可推進培養，提高移動速度和狩獵隱蔽性。\n\n閒暇時的親暱可短暫改善綁定主人的心情。普通培養期間，親暱成功增加1個百分點，冷卻1天。終極化後解鎖「貼心安撫」。</SSC_RES_PetCat.description>
   <SSC_RES_Combatant.label>戰鬥員</SSC_RES_Combatant.label>
-  <SSC_RES_Combatant.description>引導紫色奈米機械液進一步改造性奴的身體與神經系統，強化武器操控、身體防護與應激調節。需要將角色身分設為「性奴」，無需綁定主人或達到指定鎖鏈階段。培養進度達到 20% 時獲得基礎收益，50% 時進一步強化並獲得常態減傷。\n\n透過正常完成日常調教和直接擊殺成長。調教每次最多增加 4 個百分點，由綁定主人施教時最多增加 6 個百分點；擊殺收益隨目標實際體型增加，每次最多增加 3 個百分點。綁定儀式、屠宰及間接死亡不提供經驗。\n\n完成培養後，可在雕刻台將人格凝膠加工為終極戰鬥員。植入後獲得永久戰鬥強化，並解鎖主動活化體內紫色微械的「戰鬥超頻」。切換培養方向保留各方向進度，終極成果隨人格保留。</SSC_RES_Combatant.description>
+  <SSC_RES_Combatant.description>木樁上已經布滿刀痕。受訓者蒙著眼睛，聽見弓弦響便伏低身子，手裡的刀也跟著遞了出去。紫液的藥力早已滲進筋骨，一招一式都快過了從前。\n\n【操作指引】\n選取本模組的性奴，在「調教→特化」選擇「戰鬥員」，無需綁定。每次日常調教或整場綁定儀式最多增加4個百分點，綁定主人施教時最多增加6個百分點。直接擊殺按目標體型最多增加3個百分點，屠宰和間接擊殺不計。\n\n培養達20%開始強化戰鬥能力，達50%獲得常態減傷。完成培養後，按「人格編輯」的步驟加工並植入終極戰鬥員人格凝膠，解鎖「戰鬥超頻」。</SSC_RES_Combatant.description>
   <SSC_RES_PetDog.label>寵物：狗</SSC_RES_PetDog.label>
-  <SSC_RES_PetDog.description>SSC 性奴完成調教和本項研究後可選擇寵物狗特化。培養提高動物馴服、訓練成功率和種植速度。終極化後解鎖「馴獸」。\n\n日常調教和完整綁定儀式可增加培養進度。訓練嘗試、馴服嘗試和完成與動物的性行為，分別提供 0.4、0.6 和 2 個百分點的基礎進度，收益隨培養進度提高。閒暇時可親暱綁定的主人，為其短暫提升心情。親暱成功後，雙方均已成年且年滿 18 歲、自願並獲許可時，有 20% 機率觸發後續互動。動物工作可能觸發後續事件。</SSC_RES_PetDog.description>
+  <SSC_RES_PetDog.description>從耳朵的朝向到尾巴最細微的擺動，動物的心思越來越容易看懂。連最警惕的野獸，也肯停下來聞一聞伸到面前的手。\n\n【操作指引】\n研究「寵物：貓」後即可研究本項，無需先培養寵物貓。在「調教→特化」選擇「寵物狗」，安排馴獸工作。\n\n每次嘗試訓練、馴服分別增加0.4和0.6個百分點的基礎進度，與動物完成性行為增加2個百分點。收益隨培養進度提高。日常調教和完整綁定儀式也計入。培養提高馴服和訓練成功率，加快種植。終極化後解鎖「馴獸」。</SSC_RES_PetDog.description>
   <SSC_RES_PetRabbit.label>寵物：兔</SSC_RES_PetRabbit.label>
-  <SSC_RES_PetRabbit.description>SSC 性奴完成調教和本項研究後可選擇寵物兔特化。培養提高清潔和烹飪速度。終極化後解鎖「精心料理」。\n\n日常調教和完整綁定儀式可增加培養進度。每清完一堆污物增加 0.20 個百分點，每做出一份合格餐食增加 0.10 個百分點。</SSC_RES_PetRabbit.description>
+  <SSC_RES_PetRabbit.description>鍋裡的湯剛好沸騰，爐邊的汙漬已經被擦得乾乾淨淨。一雙靈巧的手總能在兩件家務之間，找到做完第三件的空當。\n\n【操作指引】\n在「調教→特化」選擇「寵物兔」，安排清潔或烹飪。每清完一堆汙物增加0.20個百分點，每做出一份合格餐食增加0.10個百分點。\n\n日常調教和完整綁定儀式也能推進培養。培養提高清潔和烹飪速度，終極化後解鎖「精心料理」。</SSC_RES_PetRabbit.description>
   <SSC_RES_GelatinizationPartial.label>凝膠化（部分）</SSC_RES_GelatinizationPartial.label>
-  <SSC_RES_GelatinizationPartial.description>初步的凝膠化改造。</SSC_RES_GelatinizationPartial.description>
+  <SSC_RES_GelatinizationPartial.description>凝膠順著筋骨慢慢長開，漸漸取代原來的血肉。待身體適應了這番變化，改造過的手臂比從前更靈巧，雙腿也能跑得更快。就連刀砍棍打，也更難傷到這些新生的肢體。\n\n【操作指引】\n在「健康→手術」為尚未缺失的手臂或腿安排「半凝膠化改造手術」。需醫術至少5級的醫生和1份工業藥品。\n\n術後查看該肢體的適應度與嚴重度。適應度先到100%會形成凝膠義肢，嚴重度先到100%會毀掉這條肢體。</SSC_RES_GelatinizationPartial.description>
   <SSC_RES_GelatinizationFull.label>凝膠化（全身）</SSC_RES_GelatinizationFull.label>
-  <SSC_RES_GelatinizationFull.description>徹底的形態轉換。</SSC_RES_GelatinizationFull.description>
-  <SSC_RES_PNAConcentration.description>掌握把普通奈米催情液加工為濃縮品的方法。藥物台的高效工藝可用5份原液製成1份，或用20份製成4份；篝火、燃料爐和電爐的粗放工藝損耗較高，需要10份原液製成1份。\n\n兩種工藝的產物相同，都需要已有原液。本研究只解鎖濃縮加工，不賦予身體分泌能力；普通原液可由完成生殖器調教的身體自動產出。</SSC_RES_PNAConcentration.description>
+  <SSC_RES_GelatinizationFull.description>當凝膠取代最後一處血肉，整副身體便成了一個連貫的整體。要讓所有部位同時適應這種變化，遠比改造一條手臂困難。\n\n【操作指引】\n全身改造失敗可能徹底毀掉身體。先排洩人格，妥善保管人格凝膠，讓受術者保持空殼狀態。無需逐一改造四肢。\n\n在「健康→手術」安排「全凝膠化手術」。需醫術至少10級的醫生、4份工業藥品和10份濃縮PNA。術後留意適應度與嚴重度，適應度先達100%才能成功。</SSC_RES_GelatinizationFull.description>
+  <SSC_RES_PNAConcentration.description>把一罐紫液架在炭火上，趁它將沸未沸時撤去幾塊炭。等水汽散盡，罐底便只剩下薄薄一層濃液。只消挑出一點，藥力就抵得上原來滿滿一勺。\n\n【操作指引】\n在篝火、燃料灶或電灶新增「粗放濃縮紫色奈米催情液」訂單。每10份普通PNA製成1份濃縮PNA。\n藥物台用5份製成1份，也可用20份製成4份。\n\n兩種工藝的成品相同。若缺原液，先研究「部位調教」，將生殖器開發至100%。</SSC_RES_PNAConcentration.description>
   <SSC_RES_PetFox.label>寵物：狐</SSC_RES_PetFox.label>
-  <SSC_RES_PetFox.description>SSC 性奴完成調教和本項研究後可選擇寵物狐特化。培養提高科研速度、包紮速度和包紮品質。終極化後解鎖「應急包紮」。\n\n日常調教和完整綁定儀式可增加培養進度。每在研究臺取得 100 點科研進度，增加 0.25 個百分點。每完成一次對另一名人形傷員的包紮，增加 0.10 個百分點。</SSC_RES_PetFox.description>
+  <SSC_RES_PetFox.description>白日裡能從一卷殘篇裡理清前人的思路，入夜又能借著一盞油燈挑淨傷口裡的碎刺。寵物狐那雙好眼睛和一雙巧手，主人在哪兒都用得上。\n\n【操作指引】\n在「調教→特化」選擇「寵物狐專精」，安排研究或醫生工作。在研究台每取得100點科研進度增加0.25個百分點。每為其他人形傷員包紮一次增加0.10個百分點。\n\n日常調教和完整綁定儀式也能推進培養。培養提高科研速度、包紮速度和品質，終極化後解鎖「應急包紮」。</SSC_RES_PetFox.description>
 </LanguageData>

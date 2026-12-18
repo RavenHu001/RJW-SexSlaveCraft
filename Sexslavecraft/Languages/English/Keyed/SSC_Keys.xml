@@ -123,7 +123,7 @@
   <SSC_ITab_SelectSpecializationNone>Set as: Unset</SSC_ITab_SelectSpecializationNone>
   <SSC_ITab_SelectSpecializationBus>Set as: Bus</SSC_ITab_SelectSpecializationBus>
   <SSC_ITab_SelectSpecializationCow>Set as: Cow</SSC_ITab_SelectSpecializationCow>
-  <SSC_ITab_SpecializationBusDisabledResearch>Public-use research not finished</SSC_ITab_SpecializationBusDisabledResearch>
+  <SSC_ITab_SpecializationBusDisabledResearch>Bus research not finished</SSC_ITab_SpecializationBusDisabledResearch>
   <SSC_ITab_SpecializationCowDisabledResearch>Cow research not finished</SSC_ITab_SpecializationCowDisabledResearch>
   <SSC_ITab_SpecializationCowDisabledDegree>Sex slave degree is below 2</SSC_ITab_SpecializationCowDisabledDegree>
   <SSC_ITab_SpecializationCowDisabledLactation>Missing permanent lactation</SSC_ITab_SpecializationCowDisabledLactation>

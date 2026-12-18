@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
-  <SSC_PSEdit_Bus_Final.label>Sex Slave Specialization (Final Public Use)</SSC_PSEdit_Bus_Final.label>
-  <SSC_PSEdit_Bus_Final.description>Further shapes personality gel with 100% Public Use specialization progress into its final state. This recipe accepts only fully specialized Public Use material and is mutually exclusive with the ordinary Public Use state.</SSC_PSEdit_Bus_Final.description>
-  <SSC_PSEdit_Bus_Final.jobString>Shaping final Public Use personality...</SSC_PSEdit_Bus_Final.jobString>
+  <SSC_PSEdit_Bus_Final.label>Sex Slave Specialization (Final Bus)</SSC_PSEdit_Bus_Final.label>
+  <SSC_PSEdit_Bus_Final.description>Further shapes personality gel with 100% Bus specialization progress into its final state. This recipe accepts only fully specialized Bus material and is mutually exclusive with the ordinary Bus state.</SSC_PSEdit_Bus_Final.description>
+  <SSC_PSEdit_Bus_Final.jobString>Shaping final Bus personality...</SSC_PSEdit_Bus_Final.jobString>
 
   <SSC_PSEdit_Cow_Final.label>Sex Slave Specialization (Final Cow)</SSC_PSEdit_Cow_Final.label>
   <SSC_PSEdit_Cow_Final.description>Further shapes personality gel with 100% Cow specialization progress into its final state. This recipe accepts only fully specialized Cow material and is mutually exclusive with the ordinary Cow state.</SSC_PSEdit_Cow_Final.description>

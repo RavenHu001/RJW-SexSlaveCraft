@@ -7,6 +7,12 @@
   <SSC_ITab_SpecializationPetDisabledConflictingFinal>Другая финальная специализация питомца не позволяет выбрать это направление</SSC_ITab_SpecializationPetDisabledConflictingFinal>
   <SSC_PetSpecialization_SelectionRejected>Нельзя выбрать специализацию питомца: {0}</SSC_PetSpecialization_SelectionRejected>
   <SSC_ITab_SpecializationPetFox>Специализация лисы</SSC_ITab_SpecializationPetFox>
+  <SSC_ITab_SpecializationPetRabbit>Питомец: кролик</SSC_ITab_SpecializationPetRabbit>
+  <SSC_ITab_SpecializationPetDog>Питомец: собака</SSC_ITab_SpecializationPetDog>
+  <SSC_ITab_SpecializationPetCat>Питомец: кошка</SSC_ITab_SpecializationPetCat>
   <SSC_ITab_SelectSpecializationPetFox>Выбрать специализацию лисы</SSC_ITab_SelectSpecializationPetFox>
+  <SSC_ITab_SelectSpecializationPetRabbit>Выбрать специализацию «Питомец: кролик»</SSC_ITab_SelectSpecializationPetRabbit>
+  <SSC_ITab_SelectSpecializationPetDog>Выбрать специализацию «Питомец: собака»</SSC_ITab_SelectSpecializationPetDog>
+  <SSC_ITab_SelectSpecializationPetCat>Выбрать специализацию «Питомец: кошка»</SSC_ITab_SelectSpecializationPetCat>
   <SSC_ITab_PetFoxFinalizationTip>Извлеките гель личности, обработайте его на столе скульптора до финальной специализации лисы и имплантируйте вновь, чтобы получить финальные бонусы и способность «Экстренная перевязка».</SSC_ITab_PetFoxFinalizationTip>
 </LanguageData>

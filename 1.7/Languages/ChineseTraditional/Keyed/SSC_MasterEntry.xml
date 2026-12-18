@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_MasterEntry_QuestName>情慾的呼喚</SSC_MasterEntry_QuestName>
-  <SSC_MasterEntry_QuestDescription>某位超凡存在的心靈訊號呼喚著殖民者，於他們的思緒中掀起陣陣情慾的浪花。 祂似乎在等待一個答覆。</SSC_MasterEntry_QuestDescription>
+  <SSC_MasterEntry_QuestDescription>一陣陌生的悸動同時掠過了殖民者的心頭。半夢半醒間，一隻手從朦朧的紫光中伸來，掌心向上。有人聽見耳畔一聲低語：「把手給我。我教你如何撥弄人心深處的慾望。」\n\n似有位超凡的存在在等待某種答覆。\n\n【操作指引】\n接受任務後，基地會收到一枚「慾望之種」。先選好第一位主人，讓這名殖民者使用種子取得資格。</SSC_MasterEntry_QuestDescription>
   <SSC_MasterEntry_DebugRequest>除錯：建立主人資格領取任務</SSC_MasterEntry_DebugRequest>
   <SSC_MasterEntry_DebugRequestTip>建立免費領取 1 枚種子的任務，不受研究和既往發放限制。已有同類未結束任務時不可重複建立。</SSC_MasterEntry_DebugRequestTip>
   <SSC_MasterEntry_Unavailable>遊戲或領取任務暫不可用。</SSC_MasterEntry_Unavailable>
@@ -10,5 +10,5 @@
   <SSC_MasterEntry_CreateFailed>任務建立失敗，稍後自動重試。</SSC_MasterEntry_CreateFailed>
   <SSC_MasterEntry_Created>領取任務已建立，請在任務列表接受。</SSC_MasterEntry_Created>
   <SSC_MasterEntry_DeliveryLetterLabel>回應</SSC_MasterEntry_DeliveryLetterLabel>
-  <SSC_MasterEntry_DeliveryLetterText>一枚超凡造物落入了基地——沒有署名，也沒留下任何說明。</SSC_MasterEntry_DeliveryLetterText>
+  <SSC_MasterEntry_DeliveryLetterText>不知何時，基地裡多了一枚泛著紫光的種子。拾起它的人只覺掌心微微一熱，彷彿夢裡那隻手終於握了上來。\n\n【操作指引】\n① 選一名無主人資格、無印記、未設本模組身分的自由殖民者。在地上的種子上按右鍵，選擇「使用慾望之種」。\n② 取得資格後，在「調教→概況」將身分設為「主人」。\n③ 在研究介面的「性奴工藝」分頁研究「調教」。\n\n無印記者還可用種子獲得印記。已有主人資格的非性奴獲得「淫慾之主」，本模組的性奴獲得「淫慾之奴」。</SSC_MasterEntry_DeliveryLetterText>
 </LanguageData>

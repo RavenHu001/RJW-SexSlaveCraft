@@ -3,7 +3,7 @@
 <Defs>
   <ResearchProjectDef>
     <defName>SSC_RES_AphrodisiacEmitter</defName><label>self-sustaining aphrodisiac mist</label>
-    <description>Use electricity to sustain semi-permanent mist production from a PNA–humpshroom mixture. Unlocks a compact emitter with adjustable radius and power demand, requiring no replenishment after construction.</description>
+    <description>Seal nanomachines and a humpshroom mixture in a recirculating chamber, and each droplet that condenses falls back onto the heating surface. With a steady current, the same little cloud of purple mist can billow out day after day.\n\nHow to play\nIn Architect, open SexSlaveCraft and build an aphrodisiac emitter with concentrated PNA and humpshrooms. It then needs only power. Select it to switch it on and set a radius of 5 to 20 tiles.\n\nThe mist gives the humpshroom effect in the same room. For PNA load, use the PNA mist emitter from precision electrothermal mist.</description>
     <techLevel>Spacer</techLevel><baseCost>3000</baseCost>
     <tab>SSC_ResearchTabDef</tab><researchViewX>3</researchViewX><researchViewY>5.5</researchViewY>
     <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>

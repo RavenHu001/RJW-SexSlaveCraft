@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_RES_PNAShapeControl.label>Aphrodisiac nanofluid shape control</SSC_RES_PNAShapeControl.label>
-  <SSC_RES_PNAShapeControl.description>Precisely constrain aphrodisiac nanites into structures that provide both penetration and delivery. Unlocks the aphrodisiac nanofluid filament whip, pulse gun and projector gun.</SSC_RES_PNAShapeControl.description>
+  <SSC_RES_PNAShapeControl.description>With precise control, scattered nanomachines can form fine filaments or travel in a tight pulse. On impact they disperse again, spreading through the tissue they touch.\n\nHow to play\nConnect a multi-analyzer to a hi-tech research bench. After research, use concentrated PNA at a fabrication bench to make an aphrodisiac nanofluid filament whip, pulse gun or projector gun.\n\nTargets with an active chain can absorb primary hits to heal injuries. Other targets may be wounded or killed. Defensive melee strikes with the gun bypass this protection.</SSC_RES_PNAShapeControl.description>
 
 </LanguageData>

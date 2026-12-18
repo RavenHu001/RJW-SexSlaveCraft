@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_RES_PNAIndustrialWeapons.label>Industrial aphrodisiac nanofluid weapons</SSC_RES_PNAIndustrialWeapons.label>
-  <SSC_RES_PNAIndustrialWeapons.description>Use industrial manufacturing to make fluid-bearing lashes, pneumatic needle guns, and PNA mist shells. Complete the vanilla IEDs research to build PNA mist traps as well.</SSC_RES_PNAIndustrialWeapons.description>
+  <SSC_RES_PNAIndustrialWeapons.description>Polymer strands carry the fluid all the way to the tip of a whip. Sealed in needles or shells, the same fluid can travel much farther, even enveloping everyone near the point of impact in purple mist.\n\nHow to play\nAt a machining table, use concentrated PNA to make an aphrodisiac nanofluid short whip, repeating needle gun or precision needle gun. They need no refills after manufacture.\n\nMake PNA mist shells for mortars at the same table. After also researching the base game’s IEDs, build PNA mist traps in the SexSlaveCraft section of Architect.</SSC_RES_PNAIndustrialWeapons.description>
 </LanguageData>

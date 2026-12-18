@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_MasterEntry_QuestName>The Call of Desire</SSC_MasterEntry_QuestName>
-  <SSC_MasterEntry_QuestDescription>A psychic signal from a transcendent being calls to the colonists, stirring waves of desire in their thoughts. It seems to be waiting for a response.</SSC_MasterEntry_QuestDescription>
+  <SSC_MasterEntry_QuestDescription>An unfamiliar thrill ran through the colony. Half asleep, the colonists saw a hand reach out of a violet haze, palm up. Some heard a whisper in their ear. “Give me your hand. I’ll teach you how to play on the desires buried deep in every heart.”\n\nSomewhere, a being far beyond human understanding seems to be waiting for an answer.\n\nHow to play\nAccept to receive a Seed of Desire at your base. Choose your first Master and have that colonist use the seed to qualify.</SSC_MasterEntry_QuestDescription>
   <SSC_MasterEntry_DebugRequest>Debug: create Seed of Desire quest</SSC_MasterEntry_DebugRequest>
   <SSC_MasterEntry_DebugRequestTip>Create a quest for 1 free seed, regardless of research or previous grants. Another unfinished claim quest blocks duplicates.</SSC_MasterEntry_DebugRequestTip>
   <SSC_MasterEntry_Unavailable>Game or claim quest unavailable.</SSC_MasterEntry_Unavailable>
@@ -10,5 +10,5 @@
   <SSC_MasterEntry_CreateFailed>Quest creation failed. Will retry automatically.</SSC_MasterEntry_CreateFailed>
   <SSC_MasterEntry_Created>Claim quest created. Accept it in the quest list.</SSC_MasterEntry_Created>
   <SSC_MasterEntry_DeliveryLetterLabel>Response</SSC_MasterEntry_DeliveryLetterLabel>
-  <SSC_MasterEntry_DeliveryLetterText>An archotech creation has landed at the base—unsigned, with no explanation left behind.</SSC_MasterEntry_DeliveryLetterText>
+  <SSC_MasterEntry_DeliveryLetterText>Nobody knows when the seed appeared at the base. It glows a faint violet. Whoever picks it up feels a little warmth in their palm, as if the hand from the dream has finally closed around theirs.\n\nHow to play\n1. Select a free colonist with no Master qualification, imprint or SSC role. Right-click the seed on the ground and choose “Use Seed of Desire”.\n2. Once they qualify, open Overview in Training and set their role to Master.\n3. Research Training in the SexSlaveCraft tab.\n\nThe seed can also grant an imprint to someone without one. A qualified character who isn’t a Sex Slave gains Lord of Lust. An SSC Sex Slave gains Servant of Lust.</SSC_MasterEntry_DeliveryLetterText>
 </LanguageData>

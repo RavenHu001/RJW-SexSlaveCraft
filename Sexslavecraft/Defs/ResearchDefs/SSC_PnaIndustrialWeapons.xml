@@ -3,7 +3,7 @@
 <Defs>
   <ResearchProjectDef>
     <defName>SSC_RES_PNAIndustrialWeapons</defName><label>工业纳米催情液武器</label>
-    <description>以工业加工制造专用载药鞭束、气动针枪和 PNA 雾气炮弹。完成原版 IED 研究后，还可以建造 PNA 雾气陷阱。</description>
+    <description>聚合物鞭束能把药液一直送到鞭梢。若把同样的药液封进细针或炮弹，还能把它送到远处，甚至让落点附近的人都笼罩在紫雾里。\n\n【操作指引】\n在机械加工台用浓缩PNA制作纳米催情液短鞭、速射针枪或精确针枪。制造时一次装药，无需补液。\n\n用迫击炮投放紫雾，需在同一工作台制作「PNA 雾气炮弹」。另行完成原版IED研究后，可在建筑师菜单的「性奴工艺」中建造「PNA 雾气陷阱」。</description>
     <baseCost>1600</baseCost><techLevel>Industrial</techLevel><tab>SSC_ResearchTabDef</tab>
     <prerequisites><li>SSC_RES_PNAPrimitiveWeapons</li><li>SSC_RES_PNAConcentration</li><li>Machining</li></prerequisites>
     <researchViewX>3</researchViewX><researchViewY>4.5</researchViewY>

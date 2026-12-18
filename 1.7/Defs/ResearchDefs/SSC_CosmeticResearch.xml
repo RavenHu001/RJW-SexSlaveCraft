@@ -4,7 +4,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PNACosmeticApplication</defName>
     <label>纳米催情液医美应用</label>
-    <description>这些微小的机器不只会挑起欲望。精确控制剂量与作用部位，也能让它们重塑肌理与五官。解锁容貌重塑手术。</description>
+    <description>这些微小的机器不只会挑起欲望。只要控制好剂量和落点，就能让它们一点点重塑肌理，修整五官。\n\n【操作指引】\n选中符合条件的成年人，在「健康→手术」安排「容貌重塑手术」。需医术至少8级的医生、10份普通PNA和3份工业或闪耀世界药品。\n\n每次成功提升一档美貌，最高为「倾国倾城」。塑貌后的不适消退后才能再次手术。</description>
     <baseCost>1500</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>SSC_ResearchTabDef</tab>

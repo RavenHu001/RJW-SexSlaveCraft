@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_RES_AphrodisiacEmitter.label>自持催情雾化</SSC_RES_AphrodisiacEmitter.label>
-  <SSC_RES_AphrodisiacEmitter.description>以电力维持PNA与驼峰菇混合物半永久性产雾。 解锁建造后无需补料、范围可调的催情发烟器。</SSC_RES_AphrodisiacEmitter.description>
+  <SSC_RES_AphrodisiacEmitter.description>把微械和驼峰菇混合物封入循环腔后，每次冷凝的液滴都能回到发热面上。只要电流稳定，这一小团紫雾就能日复一日地涌出来。\n\n【操作指引】\n在建筑师菜单的「性奴工艺」中用浓缩PNA和驼峰菇建造「催情发烟器」。建成后只耗电，无需补料。选中设备开启，半径可调至5～20格。\n\n雾气在同一房间内施加驼峰菇药效。要提高PNA负荷，改用「精密电热雾化」解锁的「PNA 发烟器」。</SSC_RES_AphrodisiacEmitter.description>
 </LanguageData>
