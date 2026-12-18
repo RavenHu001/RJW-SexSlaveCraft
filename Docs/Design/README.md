@@ -1,8 +1,8 @@
 # SSC 未来开发清单
 
-当前开发版为 SSC 2.5.5，公开基线为 SSC 2.5.4。按原需求编号列出仍待分析、设计、开发或排查的范围。部分完成的需求只登记未完部分。
+当前开发版为 SSC 2.5.6，公开基线为 SSC 2.5.4。按原需求编号列出仍待分析、设计、开发或排查的范围。部分完成的需求只登记未完部分。
 
-[2.5.5 完成索引](../Development/Completed/README.md#ssc-255-completed) · [已完成需求清单](Archive/已交付开发索引与历史更新.md#ssc-completed-requirements) · [待验收事项](../Development/Verification/README.md#当前专项) · [需求编号与开发沿革](未来内容开发规划.md) · [文档总索引](../README.md)
+[2.5.6 完成索引](../Development/Completed/README.md#ssc-256-completed) · [已完成需求清单](Archive/已交付开发索引与历史更新.md#ssc-completed-requirements) · [待验收事项](../Development/Verification/README.md#当前专项) · [需求编号与开发沿革](未来内容开发规划.md) · [文档总索引](../README.md)
 
 <a id="尚未完成的范围"></a>
 
@@ -18,7 +18,7 @@
 | 9 | [RimTalk 兼容重做](未来内容开发规划.md#9-rimtalk-兼容模块重置) | 设计对话触发与设定／角色上下文接入。 |
 | 10 | [特质拓展](未来内容开发规划.md#10-模组特质的调整与拓展) | 评估既有特质的调整及新增特质。 |
 | 13 | [堕落凝胶药效与衍生用途](未来内容开发规划.md#13-堕落凝胶承载情绪感官与记忆碎片的药品) | 贸易、配方、来源碎片、耐受／成瘾和外部事件适配待设计。 |
-| 16.2 | [堕落结晶后续用途](未来内容开发规划.md#ssc-crystal-future) | 催眠手机、睡眠催眠仪、范围广播和工业高效配方保留为候选。[七步设计归档](Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages) · [待验收](../Development/Verification/README.md#ssc-255-open-checks) |
+| 16.2 | [堕落结晶后续用途](未来内容开发规划.md#ssc-crystal-future) | 催眠手机、睡眠催眠仪、范围广播和工业高效配方保留为候选。[七步设计归档](Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages) · [待验收](../Development/Verification/README.md#ssc-256-open-checks) |
 | 16.2 | [淫堕转化舱后续研究与改造](淫堕转化舱后续研究与改造.md) | 心智重塑、躯体重塑与转化后效控制待开发。研究条件、混选与定价见[待定问题](未来内容开发规划.md#ssc-conversion-pod-expansion)。 |
 | 17 | [Equal Milking 兼容排查](未来内容开发规划.md#17-永久泌乳与-equal-milking-的兼容排查及可能修复) | 核对永久泌乳与挤奶的实际兼容，依据复现结果确定修复范围。 |
 | 18 | [特化后续](未来内容开发规划.md#18-性奴特化系统的完善调整与拓展部分实现) | 评估新增方向、阶段反馈、手动入口及专属图标。训导官首批以外的心情与社交反馈与第 4 项衔接。 |

@@ -1,6 +1,6 @@
 # 堕落结晶 · 第 16.2 项实施索引
 
-第 1～4 步随 PR #55 合入 1.7 主线，归入 2.5.5 开发版。后续实现随 PR #56（`30f369f4`）合入主线，各步实测范围单独列出。[版本核对](../../../Releases/2.5.5/2.5.5开发归并核对.md) · [七步设计归档](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages) · [独立复测](../../Verification/README.md#ssc-255-open-checks)
+第 1～4 步随 PR #55 合入 1.7 主线，归入 2.5.5 开发版。后续实现随 PR #56（`30f369f4`）合入主线，归入 2.5.6 开发版。[第 5～7 步验证](../../../Releases/2.5.6/2.5.6版本验证.md) · [第 1～4 步归并](../../../Releases/2.5.5/2.5.5开发归并核对.md) · [七步设计归档](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages) · [独立复测](../../Verification/README.md#ssc-256-open-checks)
 
 <a id="ssc-crystal-followup"></a>
 
@@ -38,6 +38,8 @@
 
 ## 工业照灯的建筑、覆盖与预览
 
+**2.5.6 最终配置。** [建筑](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystalLamp.xml)使用 40 份建材、5 钢和 1 颗结晶。与雕饰、转化舱等同列于 SexSlaveCraft 建筑分类。`8a255f1e` 将照射状态定名为「堕落辐照」，`dc71efe9` 加入 [−3 心情](../../../../1.7/Defs/HediffDefs/SSC_CorruptionCrystalLamp.xml)及四语文本。下列早期名称和用料按原候选记录。
+
 2026-12-12，维护者在 RimWorld 1.7.5028 rev893 测试首轮建筑与覆盖，反馈未发现问题。同步候选的 DLL SHA-256 前缀为 `9b73fda4c1e7`，DLL、构建记录及 16 份 XML 均已与本机安装文件核对。测试使用原版立灯占位图。
 
 - [堕落结晶活化](../../../../1.7/Defs/ResearchDefs/SSC_CorruptionCrystal.xml)解锁[照灯](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystalLamp.xml)。首轮用 1 颗结晶、20 钢和 30 W。普通照明与直射判定共用 `glowRadius`，半径 5.8 格。
@@ -62,15 +64,17 @@
 
 - [照灯](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystalLamp.xml)改用 40 份可选建材、5 钢和 1 颗结晶。基础美观 35，功耗 30 W。[底图](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp.png)的[建材遮罩](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp_m.png)只标记拱架和底座。
 - 地图照明沿用原版 `CompGlower`。照灯读取亮灯状态，通过与冥想雕饰[共用的绘制方法](../../../../Sexslavecraft/Comps/CompProperties_SSCCrystalGlow.cs)叠加[宝石泛光](../../../../1.7/Textures/Things/Building/SSC_CorruptionCrystalLamp_Glow.png)。照灯随开关即时亮灭，雕饰保留渐变。
-- 精简[照灯回归](../../../../Tests/UterusDevelopmentNative/CrystalLampTests.cs)后，隔离候选通过凝胶专项 86／86、完整原生宿主 782／782。宿主不执行图形绘制，未运行整仓发布门禁。[整图存读档](../../Verification/README.md#ssc-255-open-checks)另行核查。
+- 精简[照灯回归](../../../../Tests/UterusDevelopmentNative/CrystalLampTests.cs)后，隔离候选通过凝胶专项 86／86、完整原生宿主 782／782。宿主不执行图形绘制，未运行整仓发布门禁。[整图存读档](../../Verification/README.md#ssc-256-open-checks)另行核查。
 
 <a id="ssc-crystal-collar-runtime"></a>
 
 ## 第 7 步 · 堕落结晶项圈
 
+[制作与控制](../../../../机制详解.md#配置堕落结晶项圈)记录三个开关的默认值、注入和储备恢复。[项圈实物](../../../../1.7/Defs/ThingsDefs/SSC_CorruptionCrystalCollar.xml)保存三次储备，每次恢复需要 20,000 tick 有效穿戴时间。[穿戴状态](../../../../1.7/Defs/HediffDefs/SSC_CorruptionCrystalCollarEffect.xml)提供 +4 心情。
+
 2026-12-15，维护者在 RimWorld 1.7.5028 rev893 上完成两轮实机测试，均反馈未发现问题。[设计归档](../../../Design/Archive/堕落结晶项圈设计.md) · [穿戴倍率接入规范](../../Reference/自然衰减属性与装备倍率接入规范.md#xml-接入)
 
-- **首轮功能。** `68a5922c` 对应的隔离构建已接入极致研究、金属项圈制作、穿戴心情、三个控制开关、PNA 注入、物品图和四语文案。第 4 阶段的原生宿主通过 812/812，含凝胶与结晶专项 113/113。[PNA 专项](../../../../Tests/PnaLoad/Program.cs)当时通过 379/379。
+- **首轮功能。** `68a5922c` 对应的隔离构建已接入极致研究、金属项圈制作、穿戴心情、三个控制开关、PNA 注入、物品图和四语文案。项圈同时接入 HAR 白名单。第 4 阶段的原生宿主通过 812/812，含凝胶与结晶专项 113/113。[PNA 专项](../../../../Tests/PnaLoad/Program.cs)当时通过 379/379。
 - **穿戴效果复测。** 第二轮使用 DLL 的 SHA-256 前缀为 `9f724a437085`。两项自然衰减倍率从装备迁入[「堕落之拥」](../../../../1.7/Defs/HediffDefs/SSC_CorruptionCrystalCollarEffect.xml)。角色结算和健康栏共用[当前阶段](../../../../Sexslavecraft/Hediff/HediffStage_SSCCrystalCollar.cs)，[展示补丁](../../../../Sexslavecraft/ThePatches/Harmony_CrystalCollarDisplay.cs)仅补充主动催眠和奴性爆发许可。装备继续保存开关、注入次数和恢复进度。
 - **提交前复核。** 补充代码注释后单独构建，零警告、零错误。复核 DLL 的 SHA-256 前缀为 `3dd74e144635`。完整原生宿主 812/812 通过，含 `--corruption-gel` 专项 113/113。[项圈用例](../../../../Tests/UterusDevelopmentNative/CrystalCollarTests.cs)核对四种倍率组合、制作预览和实物显示、穿戴引用失效、产胶叠加、读档后同款项圈独立切换及免疫提示。四语、镜像和 1.6 冻结检查另行执行。
 

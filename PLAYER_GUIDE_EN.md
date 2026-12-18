@@ -1,12 +1,48 @@
 # RJW-SexSlaveCraft Complete Player Guide
 
-**RimWorld 1.7 · SSC 2.5.5 development guide.** The public release is SSC 2.5.4. Its RimWorld 1.6 files remain at SSC 2.4.1. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
+**RimWorld 1.7 · SSC 2.5.6 development guide.** The public release is SSC 2.5.4. Its RimWorld 1.6 files remain at SSC 2.4.1. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
 
-[2.5.5 Books, crystals and decay](#ssc-255) · [Submission breakdowns](#ssc-breakdown-retry) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+[2.5.6 Crystal facilities, collars and prisoners](#ssc-256) · [2.5.5 Books, crystals and decay](#ssc-255) · [Submission breakdowns](#ssc-breakdown-retry) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
 
-<a id="ssc-255"></a>
+<a id="ssc-256"></a>
 
-## 2.5.5 · Reading, crystals and natural decay
+## 2.5.6 · Crystal facilities, collars and colony prisoners
+
+Open **SexSlaveCraft** in the Architect menu for the ornament, lamp and pod. See [crystal processing](#ssc-255) for the first research step.
+
+### Planning lamp coverage
+
+Research Depravity Crystal Activation. Each 30 W lamp costs one crystal, five steel and 40 building materials. The placement outline combines installed lamps, blueprints, construction frames and the lamp under the cursor. Selecting lamps shows just their combined area. The preview includes unpowered and switched-off lamps. Actual exposure requires a lit lamp within 5.8 cells and clear line of sight.
+
+Corrupting Radiance gives −3 mood. Continuous exposure adds an average of six percentage points of hypnosis and one point of Corruption per in-game hour before decay. Overlapping lamps count once. A meditation ornament can contribute alongside a lamp. Both settle together every 200 ticks per pawn. Masters are immune.
+
+### Using the Depravity Conversion Pod (Biotech)
+
+Research Targeted Control of Depravity Crystals. Assign a pawn, have them carried in or use the right-click command. The pod accepts one occupant and excludes SSC Masters. Stasis alone costs no power or PNA and has no aftereffect on ejection. The devices tab lets you save placement adjustments for an individual or similar pawns.
+
+Once occupied, select projects and preview the outcome, materials, duration and recovery. The pod deducts **regular PNA** at startup and draws 1,500 W during treatment. Losing power pauses work until power returns.
+
+| Project | Effect | PNA |
+| --- | --- | ---: |
+| Induce depravity | Add 25, 50, 75 or 100 percentage points of Corruption, capped at 100%. Only the cheapest tier for each distinct result is available. | 5, 10, 15 or 20 |
+| Clear unwavering loyalty | Remove loyalty without changing prisoner status | 10 |
+| Clear will or resistance | Set the selected value to zero. Each can be selected independently. | 5 each |
+
+For N projects, treatment takes 2 + 4 × N in-game hours and full recovery takes 6 + 6 × N hours. All four take 18 hours followed by 30 hours of recovery. Valid projects take effect on successful release. Cancelling after startup forfeits materials and skips the projects. Both outcomes leave the original subject at 100% hypnosis. Cancelling scales recovery to work performed, with no recovery time at zero progress. Stasis pauses recovery. Further treatment must wait until recovery ends. Completion and destruction send letters. Manual cancellation is silent.
+
+### Setting up a Depravity Crystal Collar
+
+Research Precision Integration of Depravity Crystals. A crafter with skill 8 can make one at a fabrication bench from two crystals, five metal, 15 plasteel, two advanced components and 15 **concentrated PNA**. The collar uses the same slot as the necklace. It grants +2 beauty and lowers the mental break threshold by 10 percentage points. With Ideology, slave suppression offset increases by 0.20. Embrace of Depravity grants +4 mood while active. Opening the control window leaves the game running.
+
+| Control | Default | On | Off |
+| --- | --- | --- | --- |
+| Active hypnosis | Off | Stops natural hypnosis decay and adds an average of 10 percentage points per hour | Halves hypnosis decay |
+| Corruption maintenance | On | Stops natural Corruption decay. Gel production still has its work speed cost. | Halves Corruption decay |
+| Allow Submission Breakdowns | Off | Uses normal eligibility rules | Prevents new breakdowns. Current episodes continue. |
+
+Remote injection fills the wearer’s PNA load to 100% and replenishes any existing eligible PNA need. The collar starts with three charges. Only a successful injection spends one. It recovers one every eight in-game hours while Embrace of Depravity is active. Removing it or equipping it on a Master pauses recovery. Settings, charges and recovery progress stay with the item.
+
+**Immunity and adaptation.** Masters keep the equipment bonuses of necklaces and collars and are immune to their worn conditions and associated moods. SSC slaves with a Chain or an unbound progress record gain +5%, +10% or +15% global work speed by hypnosis depth. Hypnosis no longer reduces their consciousness or increases their certainty loss.
 
 <a id="ssc-breakdown-retry"></a>
 
@@ -21,9 +57,11 @@
 
 **If no letter arrives**, keep an eligible trainer awake, undrafted and free to take a job within 15 tiles. Let any forced orders finish. Check access, reservations and both pawns’ permissions. A bonded pawn can only ask their own Master. Wait for the pawn to finish eating, sleeping or interacting. After a request is declined or cancelled, another request during the same breakdown must wait at least 1.5 in-game hours.
 
-### Colony prisoners and unbound progression (1.7 development build)
+<a id="ssc-prisoner-breakdown"></a>
 
-Colony prisoners can appear in the risk alert at 95% Corruption. At 100%, eligible pawns enter a breakdown without a random roll. A breakdown normally lasts six in-game hours. They prefer to wander in their current room and can only invite someone in that room. A trainer can come from another room. An approved first session gives an unbonded prisoner 20% unbound progress. Later sessions can advance the existing unbound or bonded progression by at most one stage. Use the Binding Ritual after the breakdown to create a bond.
+### Colony prisoners and unbound progression
+
+Colony prisoners can appear in the risk alert at 95% Corruption. At 100%, eligible pawns enter a breakdown without a random roll. A breakdown normally lasts six in-game hours. Masters, stage-four slaves and wearers whose collars block breakdowns cannot start one. A change in custody invalidates requests and approvals. A pawn who remains eligible on arrest keeps the remaining time. They prefer to wander in their current room and can only invite someone in that room. A trainer can come from another room. An approved first session gives an unbonded prisoner 20% unbound progress. Later sessions can advance the existing unbound or bonded progression by at most one stage. Approved sessions do not enslave prisoners or create new bonds. Use the Binding Ritual after the breakdown to create a bond.
 
 | Unbound stage | Certainty loss (Ideology) | Prisoner will and resistance loss | Honor (Royalty) |
 | --- | ---: | ---: | ---: |
@@ -33,6 +71,10 @@ Colony prisoners can appear in the risk alert at 95% Corruption. At 100%, eligib
 | 4 | ×2.50 | ×2.00 | +4 |
 
 The prisoner multiplier applies only while the colony holds the pawn. Warden interactions can reduce will or resistance. SSC Training reduces will only. A new stage affects the next interaction.
+
+<a id="ssc-255"></a>
+
+## 2.5.5 · Reading, crystals and natural decay
 
 <a id="ssc-hypnosis-book"></a>
 
@@ -46,8 +88,8 @@ After Body-part Training, research **Depravity Crystal Processing** and order an
 
 | Item | Materials and location | Effect |
 | --- | --- | --- |
-| Depravity Crystal Necklace | 1 crystal + 5 metal at a fueled or electric smithy | +1 beauty, −5 percentage points to mental break threshold, +2 mood and half natural decay for both Corruption and hypnosis. With Ideology, slave suppression offset increases by 0.05. |
-| Depravity Crystal Ornament | 3 crystals + 50 wood, stone or metal under Furniture | Quality affects meditation focus. Eligible non-Masters meditating within 3.9 cells gain +3 mood. The gems glow while the effect is active. |
+| Depravity Crystal Necklace | 1 crystal + 5 metal at a fueled or electric smithy | Masters are immune to the worn condition. +1 beauty, −5 percentage points to mental break threshold, +2 mood and half natural decay for both Corruption and hypnosis. With Ideology, slave suppression offset increases by 0.05. |
+| Depravity Crystal Ornament | 3 crystals + 50 wood, stone or metal under SexSlaveCraft | Quality affects meditation focus. Eligible non-Masters meditating within 3.9 cells gain +3 mood. The gems glow while the effect is active. |
 
 Every 200 ticks, the meditation effect adds 0.96 percentage points of hypnosis before decay and 0.16 points of Corruption. Overlapping ornaments share one effect. Ending meditation or moving out of all coverage removes it. Check the pawn’s [natural decay rates](#62-daily-decay) to see how long hypnosis will last.
 
@@ -423,7 +465,7 @@ The opinion memory lasts 15 days and stacks up to 40 times for the same trainer.
 
 ### 6.2 Daily Decay
 
-**SSC 2.5.5 on RimWorld 1.7.** New settings default to 10% base daily Corruption decay. Existing saved values still apply. The slider spans 0–20%. Disabling decay, setting it to zero or using old scoring stops natural Corruption loss. The previous Training score no longer affects decay. Progression floors are 0%, 10%, 30%, 50% and 90%.
+**RimWorld 1.7.** Since SSC 2.5.5, new settings default to 10% base daily Corruption decay. Existing saved values still apply. The slider spans 0–20%. Disabling decay, setting it to zero or using old scoring stops natural Corruption loss. The previous Training score no longer affects decay. Progression floors are 0%, 10%, 30%, 50% and 90%.
 
 For pawns with a Corruption need, open the Health section of the information window. Both natural decay stats start at 100%. Add offsets first, then apply multipliers. Neither stat can fall below zero. The displayed percentage is rounded to one decimal place.
 
@@ -1595,7 +1637,7 @@ Legacy saves migrate once. Unbinding/rebinding retains choices. Permission chang
 
 ## 19. Apparel and Sex Reassignment
 
-**SSC 2.5.5.** Both outfits below are retired from crafting, trade, relics and random generation. Existing items retain their ordinary stats and wear restrictions. Their Corruption floors and decay modifiers have been removed. The recipes and Corruption effects below describe earlier versions.
+**Legacy apparel.** SSC 2.5.5 removed both outfits below from crafting, trade, relics and random generation. Existing items retain their ordinary stats and wear restrictions. Their Corruption floors and decay modifiers have been removed. The recipes and Corruption effects below describe earlier versions.
 
 ### 19.1 Apparel Bulletproof Suit
 
@@ -1674,7 +1716,7 @@ The operation currently does not reference `Sex Reassignment Surgery (Male to Fe
 | Ritual development points (2.4.4 / 1.7) | Off | Uses vanilla development conditions, outcome curve and reform cap; no historical backfill |
 | Allow ritual conversion into slavery | On | Disables only ritual slave conversion, not other ritual rewards |
 | Enable Corruption decay | On | Off stops natural loss; apparel floors and Chain caps remain active |
-| Base Corruption decay per day | 10% in 2.5.5, 2% in 2.5.4 | Adjustable from 0% to 20% per day in 0.5% steps |
+| Base Corruption decay per day | 10% since 2.5.5, 2% in 2.5.4 | Adjustable from 0% to 20% per day in 0.5% steps |
 | Use old scoring | Off | Switches to old score, memories, and no natural Corruption decay |
 | Spawn Seed of Desire / trigger claim quest | Action buttons | In the settings debug area; create an item or a free quest, without directly granting personal qualification |
 

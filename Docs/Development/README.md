@@ -4,13 +4,13 @@
 
 [文档总索引](../README.md) · [2.5.4 版本说明](../Releases/2.5.4/2.5.4发布说明.md) · [开发日志](开发更新记录.md)
 
-当前开发版为 **SSC 2.5.5**。从[接手顺序](#ssc-255-reading-order)进入各主题，仓库产物状态见[版本验证](../Releases/2.5.5/2.5.5版本验证.md)。
+当前开发版为 **SSC 2.5.6**。从[接手顺序](#ssc-256-reading-order)进入各主题，仓库产物状态见[版本验证](../Releases/2.5.6/2.5.6版本验证.md)。
 
 ## 按任务选择资料
 
 | 任务 | 入口与阅读顺序 |
 | --- | --- |
-| 维护现有功能 | [完成索引](Completed/README.md#ssc-255-completed) → 主题完成核对 → 实施／验收记录 → [已交付设计](../Design/Archive/README.md) |
+| 维护现有功能 | [完成索引](Completed/README.md#ssc-256-completed) → 主题完成核对 → 实施／验收记录 → [已交付设计](../Design/Archive/README.md) |
 | 设计后续开发 | [未来开发清单](../Design/README.md#当前专项规划) → 对应专项方案 → [需求编号与开发沿革](../Design/未来内容开发规划.md) |
 | 继续明确的实机核查 | [待验收](Verification/README.md#当前专项) → 对应候选与已确认范围 → 本次验证步骤 |
 | 接入能力或公共规则 | [现行开发规范](Reference/README.md) → 原载体与上下文契约 → 相关源码与必要回归 |
@@ -22,13 +22,21 @@
 
 1.7 调教管理窗口复用能力查询、提交和各功能的保存入口。概况与「身体与外观」共用窗口内的能力行，现行接入与放置规则见[个人能力开关规范](Reference/个人能力开关接入规范.md)。
 
+<a id="ssc-256-reading-order"></a>
+
+## 2.5.6 开发版接手顺序
+
+1. 从[双语说明](../Releases/2.5.6/2.5.6发布说明.md)和[归并清单](../Releases/2.5.6/2.5.6开发归并核对.md)区分 2.5.5 的结晶前四步与 2.5.6 的第 5～7 步及囚犯扩展。
+2. [完成索引](Completed/README.md#ssc-256-completed)按主题指向照灯、转化舱、项圈、催眠适应和在押状态。维护装备时先核对[保存归属](Reference/个人能力开关接入规范.md)和[持续催眠](Reference/自然衰减属性与装备倍率接入规范.md#持续催眠与合并更新)。
+3. 查[分批验证](../Releases/2.5.6/2.5.6版本验证.md)区分仓库 DLL 与 PR #57 实测候选。复测从[独立核查](Verification/README.md#ssc-256-open-checks)进入，转化舱扩展从[当前规划](../Design/淫堕转化舱后续研究与改造.md)进入。
+
 <a id="ssc-255-reading-order"></a>
 
 ## 2.5.5 开发版接手顺序
 
 1. 先看[开发说明](../Releases/2.5.5/2.5.5发布说明.md)和[归并范围](../Releases/2.5.5/2.5.5开发归并核对.md)，确认两个合并批次与此前平衡调整。
 2. 按[完成索引](Completed/README.md#ssc-255-completed)查书籍、结晶、衰减、转奴与无主修复。新增衰减来源先读[自然衰减与装备倍率规范](Reference/自然衰减属性与装备倍率接入规范.md)。
-3. [版本验证](../Releases/2.5.5/2.5.5版本验证.md)区分仓库 DLL 和本机实测候选。实际贸易、奖励、焦点及整图读档查[独立核查](Verification/README.md#ssc-255-open-checks)，PR #56 合入的照灯、转化舱、项圈和催眠适应查[结晶后续记录](Completed/堕落结晶/README.md#ssc-crystal-followup)。PR #57 的第 6、7 项扩展见[囚犯奴性爆发与无主属性](Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)。待开发内容查[当前规划](../Design/README.md#当前专项规划)。
+3. [版本验证](../Releases/2.5.5/2.5.5版本验证.md)区分仓库 DLL 和本机实测候选。实际贸易、奖励、焦点及整图读档查[独立核查](Verification/README.md#ssc-255-open-checks)。后续两批见[2.5.6 接手顺序](#ssc-256-reading-order)。待开发内容查[当前规划](../Design/README.md#当前专项规划)。
 
 <a id="ssc-254-reading-order"></a>
 

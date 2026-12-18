@@ -8,9 +8,9 @@
 
 [下载 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4) · [版本说明](Releases/2.5.4/2.5.4发布说明.md) · [正式发布验证](Releases/2.5.4/2.5.4版本验证.md#ssc-254-release) · [完成索引](Development/Completed/README.md#ssc-254-completed) · [历史版本](Releases/README.md)
 
-## 2.5.5 开发版
+## 2.5.6 开发版
 
-1.7 主线包括书籍催眠、堕落结晶、自然衰减和绑定／无主修复。按[双语说明](Releases/2.5.5/2.5.5发布说明.md) → [开发归并](Releases/2.5.5/2.5.5开发归并核对.md) → [分批验证](Releases/2.5.5/2.5.5版本验证.md)阅读。
+1.7 主线在[2.5.5 开发版](Releases/2.5.5/2.5.5发布说明.md)基础上扩展结晶科技、囚犯奴性爆发与无主属性。按[双语说明](Releases/2.5.6/2.5.6发布说明.md) → [开发归并](Releases/2.5.6/2.5.6开发归并核对.md) → [分批验证](Releases/2.5.6/2.5.6版本验证.md)阅读。
 
 PR #56 合入的照灯、转化舱首批、项圈及催眠适应见[结晶实施索引](Development/Completed/堕落结晶/README.md#ssc-crystal-followup)。第 6、7 项[囚犯奴性爆发与无主属性](Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)已通过实机验收并随 PR #57 合入主线。[转化舱扩展](Design/淫堕转化舱后续研究与改造.md)仍在[当前专项规划](Design/README.md#当前专项规划)中。
 
@@ -35,7 +35,7 @@ PR #56 合入的照灯、转化舱首批、项圈及催眠适应见[结晶实施
 ## 三条阅读路线
 
 - **新玩家**：[模组介绍](模组介绍.md) → [快速入门](../读我，玩法介绍.md) → [机制详解](../机制详解.md)。英文路线见 [English reading order](Players/README.md#english-reading-order)。
-- **接手开发**：[开发协作约定](../AGENTS.md) → [开发规范与历史参考](Development/Reference/README.md) → [2.5.5 接手顺序](Development/README.md#ssc-255-reading-order)。实施与验收见[完成记录](Development/Completed/README.md#ssc-255-completed)，独立复测见[待验收](Development/Verification/README.md)，未完需求见[当前规划](Design/README.md#当前专项规划)。
+- **接手开发**：[开发协作约定](../AGENTS.md) → [开发规范与历史参考](Development/Reference/README.md) → [2.5.6 接手顺序](Development/README.md#ssc-256-reading-order)。实施与验收见[完成记录](Development/Completed/README.md#ssc-256-completed)，独立复测见[待验收](Development/Verification/README.md)，未完需求见[当前规划](Design/README.md#当前专项规划)。
 - **维护发布流程**：[2.5.4 正式发布验证](Releases/2.5.4/2.5.4版本验证.md#ssc-254-release) → [构建与打包](Maintenance/发布与打包.md) → [测试索引](../Tests/README.md)。本次只整理文档时按[文档维护约定](Maintenance/文档维护约定.md#移动与链接检查)检查。
 
 ## 目录与状态
@@ -60,7 +60,7 @@ Docs/
       调教管理/                 窗口重做与多调教员的实施及验收
       宠物特化/                 兔家政与狐狸科研医疗的分批验收
       堕落凝胶/                 四步实现与完成核对
-      堕落结晶/                 加工、项链、雕饰与原版供给的实施索引
+      堕落结晶/                 七步结晶科技、催眠适应与分批验收
       书籍催眠/                 通用催眠入口、书籍与美术的合入及验收
       催情发烟器/               太空首版、三档机制与贴图验收
       PNA阶段维持/               地图与旅队实施及验收
