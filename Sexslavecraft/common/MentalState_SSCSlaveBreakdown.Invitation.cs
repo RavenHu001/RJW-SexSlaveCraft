@@ -59,6 +59,7 @@ namespace SexSlaveCraft
                 return false;
             Area area = pawn.playerSettings?.EffectiveAreaRestrictionInPawnCurrentMap;
             if (area != null && area.TrueCount != 0 && !area[partner.Position]) return false;
+            if (!SSCBreakdownInvitation.InInvitationRoom(pawn, partner)) return false;
             return !partner.HostileTo(pawn) && !pawn.HostileTo(partner) &&
                 (!partner.IsDesignatedHero() || RJWSettings.RPG_hero_control_AI_sex) &&
                 SSCBreakdownInvitation.IsAllowed(pawn, partner);
@@ -74,6 +75,10 @@ namespace SexSlaveCraft
                 !SSCBreakdownInvitation.HasCompatibleInteraction(partner, pawn) ||
                 !SSCPersonalityRuntimeUtility.IsCurrent(partner, personality) || !CanSeekInvitation) return false;
 
+            // 配对回调可能让受邀者移到同一大房间的远处。囚犯登记答复前复查两项空间条件，
+            // 失效时不消耗双方冷却。登记后允许绕路接近，开场前只持续复查房间。
+            if (pawn.IsPrisonerOfColony && (!pawn.Position.InHorDistOf(partner.Position, InvitationRadius) ||
+                !SSCBreakdownInvitation.InInvitationRoom(pawn, partner))) return false;
             nextInvitationAt = (long)now + InvitationInterval;
             if (!accepted)
             {
@@ -93,7 +98,7 @@ namespace SexSlaveCraft
 
         internal SSCBreakdownInvitation WaitingInvitationFor(Job job)
             => invitation is { } active && active.OwnsWait(pawn, job) &&
-                !HasApprovedTraining && CanIssueBehavior && active.ParticipantsAreCurrent(pawn) ? active : null;
+                !HasApprovedTraining && CanIssueBehavior && active.CanPrepareInRoom(pawn) ? active : null;
 
         internal void FinishInvitedUseWaitInstallation(SSCBreakdownInvitation accepted, int id)
         {
@@ -124,7 +129,11 @@ namespace SexSlaveCraft
         private void TickInvitation()
         {
             if (invitation == null) return;
-            if (!invitation.ParticipantsAreCurrent(pawn) || (HasApprovedTraining && !InvitationStarted))
+            // 房间仅限制开场前的准备。读档也按实际 Start 凭据区分，已开场仍核对原接收器。
+            bool started = InvitationStarted;
+            bool canContinue = started ? invitation.ParticipantsAreCurrent(pawn) :
+                !HasApprovedTraining && invitation.CanPrepareInRoom(pawn);
+            if (!canContinue)
             {
                 CancelInvitation();
                 return;
@@ -140,7 +149,7 @@ namespace SexSlaveCraft
             if (invitation != null && OwnsBehaviorJob(BehaviorJobOwner.CurJob) &&
                 (BehaviorJobOwner.jobs.curDriver is not JobDriver_SexBaseInitiator driver ||
                 !invitation.MatchesDirection(pawn, driver) ||
-                (InvitationStarted ? !invitation.HasReceiver(pawn) : !invitation.CanPrepareRecipient(pawn))))
+                (started ? !invitation.HasReceiver(pawn) : !invitation.CanPrepareRecipient(pawn))))
                 CancelInvitation();
         }
 
@@ -159,7 +168,7 @@ namespace SexSlaveCraft
                 }
                 if (invitation != accepted || behaviorJobId >= 0) return;
                 // 身体和许可查询可能触发同步回调，只复核参与者和这次的等待，不检查受邀方原任务。
-                if (HasApprovedTraining || !CanIssueBehavior || !accepted.ParticipantsAreCurrent(pawn) ||
+                if (HasApprovedTraining || !CanIssueBehavior || !accepted.CanPrepareInRoom(pawn) ||
                     !accepted.OwnsWait(pawn, pawn.CurJob))
                 {
                     CancelIfCurrentInvitation(accepted);
@@ -253,6 +262,22 @@ namespace SexSlaveCraft
         }
 
         internal Pawn Partner => partner;
+
+        /// <summary>按发作方当前的在押身份限制邀约。实际接单的发起者是 other，特批调教不走此限制。</summary>
+        /// <remarks>游荡验证器在门口或无房间时允许回退。这里按当前位置取同一个有效 Room，
+        /// 允许室外区域，也能在搬动、墙体改建或读档后重新判断。</remarks>
+        internal static bool InInvitationRoom(Pawn subject, Pawn other)
+        {
+            if (!subject.IsPrisonerOfColony) return true;
+            if (!subject.Spawned || other?.Spawned != true || subject.Map != other.Map) return false;
+            Map map = subject.Map;
+            Room room = subject.Position.GetRoom(map);
+            return room != null && !room.IsDoorway && other.Position.GetRoom(map) == room;
+        }
+
+        internal bool CanPrepareInRoom(Pawn subject)
+            => ParticipantsAreCurrent(subject) && InInvitationRoom(subject, partner);
+
         internal Job CreateWait(Pawn subject)
         {
             var job = JobMaker.MakeJob(WaitDef, subject);
@@ -303,7 +328,7 @@ namespace SexSlaveCraft
             => partner != null && MentalState_SSCSlaveBreakdown.CurrentFor(subject)?.InvitationFor(partner.CurJob) == this;
 
         internal bool CanDispatchInvitedUse(Pawn subject)
-            => ParticipantsAreCurrent(subject) && subject.Awake() && partner.Awake() &&
+            => CanPrepareInRoom(subject) && subject.Awake() && partner.Awake() &&
                 !partner.IsFighting() && !subject.HostileTo(partner) && !partner.HostileTo(subject) &&
                 partner.jobs != null && OwnsWait(subject, subject.CurJob) && CanPerformInvitedUse(subject);
 
@@ -317,11 +342,13 @@ namespace SexSlaveCraft
         private bool MayPrepare(Pawn subject)
             => !partner.IsFighting() && partner.Awake() &&
                 CanPerformInvitedUse(subject) &&
-                ParticipantsAreCurrent(subject) && CanPrepareRecipient(subject);
+                CanPrepareInRoom(subject) && CanPrepareRecipient(subject);
 
+        // 配对由 RJW 查询，返回后再确认双方没有在回调中分开。
         internal bool CanStartScene(MentalState_SSCSlaveBreakdown state, Pawn subject, JobDriver_SexBaseInitiator driver)
             => state.CanIssueBehavior && !state.HasApprovedTraining && MatchesDirection(subject, driver) &&
-                ParticipantsAreCurrent(subject) && HasReceiver(subject) && HasCompatibleInteraction(partner, subject);
+                CanPrepareInRoom(subject) && HasReceiver(subject) && HasCompatibleInteraction(partner, subject) &&
+                InInvitationRoom(subject, partner);
 
         internal void RunNativeStep(MentalState_SSCSlaveBreakdown state, Pawn subject, JobDriver_SexBaseInitiator driver, Action original,
             bool requiresReceiver)

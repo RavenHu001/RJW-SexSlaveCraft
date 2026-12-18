@@ -25,6 +25,7 @@ internal static partial class Program
             var market = DefDatabase<StatDef>.GetNamed("MarketValue");
             var chainDef = SSCDefOf.ChainOfSexSlave;
             var previousMarket = StatDefOf.MarketValue;
+            var previousFavor = StatDefOf.RoyalFavorValue;
             var previousWorkerClass = market.workerClass;
             var workerField = AccessTools.Field(typeof(StatDef), "workerInt");
             var previousWorker = workerField.GetValue(market);
@@ -35,6 +36,7 @@ internal static partial class Program
             {
                 // 保留原版实际人物估价、StatPart 与交易读取，只固定其余人物品质和偏移。
                 StatDefOf.MarketValue = market;
+                StatDefOf.RoyalFavorValue = DefDatabase<StatDef>.GetNamed("RoyalFavorValue");
                 market.workerClass = typeof(StatWorker_MarketValue);
                 market.parts = new List<StatPart> { stagePart };
                 workerField.SetValue(market, null);
@@ -53,7 +55,10 @@ internal static partial class Program
                 chainDef.stages = sourceChainDef.stages;
 
                 var pawn = ImprintPawn(PawnIdentity.Slave);
-                pawn.def.statBases = new List<StatModifier> { new() { stat = market, value = 1000f } };
+                // 设种族基础荣誉为 5，验证偏移独立于人类基础值和市值倍率。
+                pawn.def.statBases = new List<StatModifier> { new() { stat = market, value = 1000f },
+                    new() { stat = StatDefOf.RoyalFavorValue, value = 5f } };
+                float HonorPrice() => TradeUtility.GetPricePlayerSell(pawn, 1f, 1f, 0f, 0f, 0f, 0f, TradeCurrency.Favor);
                 var trade = new Tradeable();
                 trade.AddThing(pawn, Transactor.Trader);
 
@@ -63,14 +68,20 @@ internal static partial class Program
                     Near(expected, trade.BaseMarketValue);
                 }
 
+                Near(5f, HonorPrice());
                 var ownerless = (Hediff_SSCOwnerlessSlave)pawn.health.AddHediff(
                     DefDatabase<HediffDef>.GetNamed(Hediff_SSCOwnerlessSlave.DefName));
+                ownerless.Severity = .05f;
+                Equal(0, Hediff_SSCOwnerlessSlave.GetActiveStage(pawn));
+                Near(6f, HonorPrice());
                 ownerless.Severity = .9f;
                 VerifyValue(2000f);
+                Near(9f, HonorPrice());
 
                 var master = ImprintPawn(PawnIdentity.Master);
                 Require(SSCBondUtility.BindNewWithProgress(master, pawn, ownerless, ownerless.Severity, () => true, out var chain));
                 VerifyValue(500f);
+                Near(5f, HonorPrice());
 
                 chain.Severity = MathF.BitDecrement(.1f);
                 Near(1000f, pawn.MarketValue);
@@ -83,6 +94,7 @@ internal static partial class Program
                 market.workerClass = previousWorkerClass;
                 workerField.SetValue(market, previousWorker);
                 StatDefOf.MarketValue = previousMarket;
+                StatDefOf.RoyalFavorValue = previousFavor;
             }
         });
     }

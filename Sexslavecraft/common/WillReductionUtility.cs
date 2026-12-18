@@ -10,6 +10,26 @@ namespace SexSlaveCraft
 {
     public static class WillReductionUtility
     {
+#if SSC_RW17
+        internal const string LossFactorDefName = "SSC_PrisonerWillAndResistanceLossFactor";
+
+        /// <summary>原版监管与 SSC 调教共用目标的最终削减倍率。只有我方囚犯适用。</summary>
+        /// <remarks>
+        /// 无主阶段与催眠的乘数已经由原版 Stat 合成。角色离开囚犯身份后仍可能带有这些
+        /// Hediff，因此每次扣减时都检查当前身份。零倍率有效，缺失或异常值保持原削减量。
+        /// </remarks>
+        internal static float GetPrisonerLossFactor(Pawn pawn)
+        {
+            if (pawn?.IsPrisonerOfColony != true) return 1f;
+            var stat = DefDatabase<StatDef>.GetNamedSilentFail(LossFactorDefName);
+            if (stat == null) return 1f;
+            float factor = pawn.GetStatValue(stat);
+            return float.IsFinite(factor) && factor >= 0f ? factor : 1f;
+        }
+#endif
+
+        /// <summary>日常、爆发特批和仪式调教只削减意志，抵抗由原版监管互动处理。</summary>
+        /// <remarks><paramref name="corruptionGain"/> 取评分给出的理论恶堕增量，即使需求已满也能按本次评分判档。</remarks>
         public static void ApplyWillReductionByCorruptionBand(Pawn master, Pawn slave, float corruptionGain, bool isRitual)
         {
             if (slave?.guest == null || slave.IsSlave) return;
@@ -29,6 +49,11 @@ namespace SexSlaveCraft
                 reduction *= GetRitualStageMultiplier(slave);
             }
 
+#if SSC_RW17
+            // 先结算本场普通收益，再由调用方提交成形或升阶。这里按扣减时的阶段乘一次，
+            // 最后再按剩余意志裁剪，避免倍率小于 1 时提前裁剪造成少扣。
+            reduction *= GetPrisonerLossFactor(slave);
+#endif
             reduction = Mathf.Min(reduction, currentWill);
             if (reduction <= 0f) return;
 

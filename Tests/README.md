@@ -1,5 +1,13 @@
 # 测试说明索引
 
+2026-12-17，[囚犯发作准入与风险警报](UterusDevelopmentNative/README.md#ssc-prisoner-admission-b4)移除临时准入，新增 2 项默认 Core，核对原版收押续行、警报去重与已满值入狱。印记专项 129／129、完整原生宿主 821／821 通过。维护者已确认[四批整合候选](../Docs/Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)实机测试未发现问题。
+
+2026-12-17，[囚犯游荡与邀约](UterusDevelopmentNative/README.md#ssc-prisoner-room-b3)新增 3 项默认 Core，覆盖原版游荡选址接入、同房间邀约、换房撤销与跨房间特批批准。印记专项 127／127、完整原生宿主 819／819 通过。第四批已用正式准入复跑。
+
+2026-12-17，[囚犯特批请求与结算](UterusDevelopmentNative/README.md#ssc-prisoner-request-b2)新增 2 项默认 Core，扩展爆发和仪式用例。提交前复查修正了派发前再次被捕时的兼容处理顺序，印记专项 124／124、完整原生宿主 816／816 通过。本批宿主临时放行在押续行，第四批已移除该放行。
+
+2026-12-17，[无主阶段属性与统一意志削减](UterusDevelopmentNative/README.md#ssc-ownerless-stats-b1)新增 2 项默认 Core，扩展监管、催眠与交易用例。1.7.5041 rev1065 隔离候选的完整原生宿主 814／814 通过，含凝胶专项 115／115 和印记专项 122／122。未执行整仓或发布门禁。
+
 2026-12-15，[转化舱与结晶项圈回归精简](UterusDevelopmentNative/README.md#ssc-crystal-test-trim)保留原有用例，减少重复取样和逐 tick 等待。精简前后凝胶专项 112／112、印记专项 122／122、完整原生宿主 811／811 均通过。两项专项已计入完整宿主。
 
 2026-12-13，转化舱[第 6 步出舱信件](../Docs/Design/Archive/淫堕转化舱设计.md#ssc-pod-checks)在 1.7.5028 rev893 隔离构建通过。[项目回归](UterusDevelopmentNative/ConversionProjectTests.cs)加载原版正面信父定义，在投递时核对目标、信件类别和结果。覆盖受阻读档后重试、部分或全部项目失效、主动中止、拆除与损毁。凝胶专项 101／101，完整原生宿主 797／797（含专项）。测试模拟落点与原版拆图。维护者另行实测完成信与中断信，功能未发现问题。实测后调整的四语标题、正文与催眠标签仅做语言资源检查。未运行整仓发布门禁。

@@ -3,7 +3,7 @@
   <StatDef>
     <defName>SSC_PrisonerWillAndResistanceLossFactor</defName>
     <label>prisoner will and resistance loss factor</label>
-    <description>Multiplies how much will or resistance this prisoner loses during a warden interaction.</description>
+    <description>Multiplies the will or resistance colony prisoners lose during warden interactions and the will they lose during daily SSC training, approved breakdown training, and ritual training.</description>
     <category>PawnSocial</category>
     <defaultBaseValue>1</defaultBaseValue>
     <hideAtValue>1</hideAtValue>

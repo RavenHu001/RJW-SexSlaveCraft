@@ -12,7 +12,7 @@
 
 1.7 主线包括书籍催眠、堕落结晶、自然衰减和绑定／无主修复。按[双语说明](Releases/2.5.5/2.5.5发布说明.md) → [开发归并](Releases/2.5.5/2.5.5开发归并核对.md) → [分批验证](Releases/2.5.5/2.5.5版本验证.md)阅读。
 
-第 16.2 项后续分支的照灯、转化舱首批、项圈及催眠适应见[结晶实施索引](Development/Completed/堕落结晶/README.md#ssc-crystal-followup)。尚待开发的[转化舱扩展](Design/淫堕转化舱后续研究与改造.md)和[囚犯奴性爆发](Design/囚犯奴性爆发与无主性奴属性设计.md)从[当前专项规划](Design/README.md#当前专项规划)进入。
+第 16.2 项后续分支的照灯、转化舱首批、项圈及催眠适应见[结晶实施索引](Development/Completed/堕落结晶/README.md#ssc-crystal-followup)。第 6、7 项[囚犯奴性爆发与无主属性](Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)已通过实机验收。[转化舱扩展](Design/淫堕转化舱后续研究与改造.md)仍在[当前专项规划](Design/README.md#当前专项规划)中。
 
 ## 按用途选择入口
 

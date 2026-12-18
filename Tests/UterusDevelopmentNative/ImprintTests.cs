@@ -11,7 +11,8 @@ internal static partial class Program
     // 按初始／主人／性奴顺序定位生产定义；预期倍率由效果用例给出，不从生产阶段反推。
     private static readonly string[] imprintNames = { SSCImprintUtility.InitialDefName, SSCImprintUtility.MasterDefName, SSCImprintUtility.SlaveDefName };
     private static ThingDef imprintSeed;
-    // 只控制本专项的Biotech资源准入边界，不改变生产模块的DLC判断算法。
+    // 仅在读取无主四阶定义时模拟 Royalty，其他资源沿用原有依赖环境。
+    private static bool loadingOwnerlessWithRoyalty;
     private static bool imprintBiotech = true;
 
     /// <summary>准备最小原生上下文、加载生产印记XML并安装必要边界，再执行五组真实入口用例。</summary>
@@ -32,7 +33,7 @@ internal static partial class Program
             ImprintBoundaryDef("SSC_Hediff_" + pet + suffix, typeof(Hediff));
         AccessTools.Field(typeof(TickManager), "gameStartAbsTick").SetValue(Current.Game.tickManager, 1);
         harmony.Patch(AccessTools.Method(typeof(ModLister), "AllModsActiveNoSuffix", new[] { typeof(IEnumerable<string>) }),
-            prefix: new HarmonyMethod(typeof(Program), nameof(ImprintBiotechActive)));
+            prefix: new HarmonyMethod(typeof(Program), nameof(ImprintDlcActive)));
         // 属性夹具提供中性基础值，实际Hediff偏移与乘算继续经过游戏StatWorker。
         foreach (string name in new[] { "LifespanFactor", "PsychicSensitivity", "GlobalLearningFactor", "LearningRateFactor", "Vulnerability" })
             if (DefDatabase<StatDef>.GetNamedSilentFail(name) == null)
@@ -180,11 +181,17 @@ internal static partial class Program
     /// <summary>将环境年龄速率固定为1，不替换原版进位过程或生产印记停龄判断。</summary>
     private static bool ImprintAgeRate(ref float __result) { __result = 1; return false; }
 
-    /// <summary>仅接管Biotech这一个Mod依赖查询；其他依赖仍走原版，不复制XML条件过滤算法。</summary>
-    private static bool ImprintBiotechActive(object[] __args, ref bool __result)
+    /// <summary>提供本分区的 DLC 开关，XML 条件过滤由原版完成。</summary>
+    private static bool ImprintDlcActive(object[] __args, ref bool __result)
     {
         var mods = ((IEnumerable<string>)__args[0]).ToArray();
-        if (mods.Length != 1 || !string.Equals(mods[0], "Ludeon.RimWorld.Biotech", StringComparison.OrdinalIgnoreCase)) return true;
+        if (mods.Length != 1) return true;
+        if (loadingOwnerlessWithRoyalty && string.Equals(mods[0], "Ludeon.RimWorld.Royalty", StringComparison.OrdinalIgnoreCase))
+        {
+            __result = true;
+            return false;
+        }
+        if (!string.Equals(mods[0], "Ludeon.RimWorld.Biotech", StringComparison.OrdinalIgnoreCase)) return true;
         __result = imprintBiotech; return false;
     }
 

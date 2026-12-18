@@ -238,7 +238,7 @@ namespace SexSlaveCraft
                 return JobMaker.MakeJob(JobDefOf.Wait_Wander, 150);
             Job job = JobMaker.MakeJob(JobDefOf.GotoWander, cell);
             job.locomotionUrgency = LocomotionUrgency.Walk;
-            // 路段到期后重新检查聚集点、房间及 Home，关闭或拆除的点不会被长期缓存。
+            // 路段到期重新选址，搬动后的囚犯也按新位置查询房间。
             job.expiryInterval = 450;
             job.checkOverrideOnExpire = true;
             return job;
@@ -246,6 +246,13 @@ namespace SexSlaveCraft
 
         internal static IntVec3 FindDestination(Pawn pawn)
         {
+            // 只借用原版囚犯的选址与兜底。保留本节点派发的任务，供特批接管和发作结束清理。
+            // 先于主人和居住区分流，转化室等监牢外地点同样从当前格出发。
+            // 7 格是常规搜索半径。危险度沿用 Humanlike.xml 囚犯节点，兜底范围由原版决定。
+            if (pawn.IsPrisonerOfColony)
+                return RCellFinder.RandomWanderDestFor(pawn, pawn.Position, 7f,
+                    WanderRoomUtility.IsValidWanderDest, PawnUtility.ResolveMaxDanger(pawn, Danger.Deadly));
+
             Map map = pawn.Map;
             Area home = map.areaManager.Home;
             Area allowed = pawn.playerSettings?.EffectiveAreaRestrictionInPawnCurrentMap;

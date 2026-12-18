@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_PrisonerWillAndResistanceLossFactor.label>prisoner will and resistance loss factor</SSC_PrisonerWillAndResistanceLossFactor.label>
-  <SSC_PrisonerWillAndResistanceLossFactor.description>Multiplies how much will or resistance this prisoner loses during a warden interaction.</SSC_PrisonerWillAndResistanceLossFactor.description>
+  <SSC_PrisonerWillAndResistanceLossFactor.description>Multiplies the will or resistance colony prisoners lose during warden interactions and the will they lose during daily SSC training, approved breakdown training, and ritual training.</SSC_PrisonerWillAndResistanceLossFactor.description>
 </LanguageData>
