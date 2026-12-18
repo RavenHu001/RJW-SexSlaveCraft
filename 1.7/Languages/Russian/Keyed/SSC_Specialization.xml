@@ -3,7 +3,22 @@
   <SSC_ITab_PetCatFinalizationTip>Извлеките гель личности, обработайте его на столе скульптора до финальной специализации кошки и имплантируйте вновь, чтобы получить финальные бонусы и способность «Ласковое утешение».</SSC_ITab_PetCatFinalizationTip>
   <SSC_ITab_PetDogFinalizationTip>Извлеките гель личности, обработайте его на столе скульптора до финальной специализации собаки и имплантируйте вновь, чтобы получить финальные бонусы и способность «Дрессировка».</SSC_ITab_PetDogFinalizationTip>
   <SSC_ITab_PetRabbitFinalizationTip>Извлеките гель личности, обработайте его на столе скульптора до финальной специализации кролика и имплантируйте вновь, чтобы получить финальные бонусы и способность «Тщательная готовка».</SSC_ITab_PetRabbitFinalizationTip>
+  <SSC_ITab_SpecializationPetDisabledResearch>Завершите исследование для выбранного питомца</SSC_ITab_SpecializationPetDisabledResearch>
+  <SSC_ITab_SpecializationPetDisabledMissingRequirements>Не выполнены условия специализации питомца</SSC_ITab_SpecializationPetDisabledMissingRequirements>
+  <SSC_ITab_RabbitReproductionMode>Режим размножения кролика: {0}</SSC_ITab_RabbitReproductionMode>
+  <SSC_ITab_RabbitReproductionOffspring>Обычное потомство</SSC_ITab_RabbitReproductionOffspring>
+  <SSC_ITab_RabbitReproductionClone>Клонирование</SSC_ITab_RabbitReproductionClone>
+  <SSC_ITab_SelectRabbitReproductionOffspring>Обычное потомство — роды проходят как обычно</SSC_ITab_SelectRabbitReproductionOffspring>
+  <SSC_ITab_SelectRabbitReproductionClone>Клонирование — при родах по возможности появляется клон кролика</SSC_ITab_SelectRabbitReproductionClone>
+  <SSC_Message_PetSpecializationUnlocked>У {0} начинает закрепляться специализация «{1}».</SSC_Message_PetSpecializationUnlocked>
+  <SSC_PetAffectionGizmoLabel>Проявить нежность к хозяину</SSC_PetAffectionGizmoLabel>
   <SSC_PetAffectionGizmoDesc>Подойти к хозяину {0} и проявлять нежность рядом с ним в течение двух секунд, ненадолго улучшая его настроение. После завершения взаимодействия начинается суточная перезарядка.</SSC_PetAffectionGizmoDesc>
+  <SSC_PetAffectionNoMaster>Нет хозяина, к которому можно проявить нежность</SSC_PetAffectionNoMaster>
+  <SSC_PetAffectionNotPet>Только персонажи со специализацией питомца могут проявлять нежность к хозяину</SSC_PetAffectionNotPet>
+  <SSC_PetAffectionCooldown>Снова проявить нежность можно через {0}</SSC_PetAffectionCooldown>
+  <SSC_Message_PetAffection>{0} проявляет нежность к хозяину {1}.</SSC_Message_PetAffection>
+  <SSC_Message_RabbitCloneBirth>У {0} родился клон кролика {1}.</SSC_Message_RabbitCloneBirth>
+  <SSC_Message_DogAnimalInteractionTriggered>{0} начинает взаимодействовать с животным {1}.</SSC_Message_DogAnimalInteractionTriggered>
   <SSC_ITab_SpecializationPetDisabledConflictingFinal>Другая финальная специализация питомца не позволяет выбрать это направление</SSC_ITab_SpecializationPetDisabledConflictingFinal>
   <SSC_PetSpecialization_SelectionRejected>Нельзя выбрать специализацию питомца: {0}</SSC_PetSpecialization_SelectionRejected>
   <SSC_ITab_SpecializationPetFox>Специализация лисы</SSC_ITab_SpecializationPetFox>
