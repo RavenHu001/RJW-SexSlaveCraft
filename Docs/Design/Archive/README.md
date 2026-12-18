@@ -2,13 +2,13 @@
 
 第 55 项的[科技树与任务新手引导简中定稿](../../Development/Reference/History/科技树与任务新手引导简中定稿.md)保留了 32 条更新前后的文案及来源。[四语实施与核对](../../Development/Completed/新手引导/科技树与任务四语引导.md)
 
-[2.5.6 正式版](../../Development/Completed/README.md#ssc-256-completed)包含 PR #56 结晶第 5～7 步和 PR #57 囚犯与无主扩展。
+[2.5.6 正式版](../../Development/Completed/README.md#ssc-256-completed)包含 2.5.5 开发里程碑、PR #56 结晶第 5～7 步、PR #57 囚犯与无主扩展及四语新手引导。
 
 2026-12-17，第 6、7 项的[囚犯奴性爆发与无主性奴属性设计](囚犯奴性爆发与无主性奴属性设计.md)通过实机验收并归档，随 PR #57 合入 `main`。[四批实施与验收](../../Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)
 
 2026-12-16，第 16.2 项的[堕落结晶七步设计](堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages)、[转化舱首批](淫堕转化舱设计.md)与[极致项圈](堕落结晶项圈设计.md)已归档。按[实施索引](../../Development/Completed/堕落结晶/README.md)查阅 PR #55 和 PR #56 的分批记录。转化舱的[三项扩展研究](../淫堕转化舱后续研究与改造.md)及[其他候选用途](../未来内容开发规划.md#ssc-crystal-future)继续留在当前规划。
 
-2.5.5 开发版的[书籍催眠首批设计](书籍催眠首批开发规划.md)已归档。已合入的范围见[开发版完成索引](../../Development/Completed/README.md#ssc-255-completed)。
+随 2.5.6 发布的 2.5.5 开发里程碑中，[书籍催眠首批设计](书籍催眠首批开发规划.md)已归档。分批实施与验收见[开发里程碑完成索引](../../Development/Completed/README.md#ssc-255-completed)。
 
 2.5.4 的已实现设计包括 [RJW 绑定仪式适配](绑定仪式RJW行为与动画部位适配规划.md)、[共用催眠](共用催眠效果设计.md)和[非调教恶堕结算](非调教恶堕来源统一结算设计.md)。实施和原候选验收见[2.5.4 完成索引](../../Development/Completed/README.md#ssc-254-completed)。
 
