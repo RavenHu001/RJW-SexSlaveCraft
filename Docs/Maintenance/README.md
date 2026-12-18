@@ -1,10 +1,10 @@
 # 开发维护入口
 
-1.7 主线已登记 **SSC 2.5.6 开发版**，从[分批验证与产物状态](../Releases/2.5.6/2.5.6版本验证.md)核对源码和现有 DLL 的差异。
+**SSC 2.5.6 于 2026-12-18 正式发布。** 52 套回归、6072/6072 项及两项资源检查通过。 [下载 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6) · [正式发布归档](../Releases/2.5.6/2.5.6版本验证.md#ssc-256-release)
 
 **SSC 2.5.4 于 2026-11-29 正式发布。** 完整门禁通过 52 套、6014/6014 项。 [下载 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4) · [发布归档](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)
 
-维护基线为 SSC 2.5.4 正式版，1.6／Common 保留 SSC 2.4.1。
+维护基线为 SSC 2.5.6 正式版，1.6／Common 保留 SSC 2.4.1。
 
 [文档总索引](../README.md) · [开发资料](../Development/README.md) · [发布索引](../Releases/README.md) · [文档维护约定](文档维护约定.md)
 

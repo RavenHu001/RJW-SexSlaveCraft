@@ -1,6 +1,6 @@
 # SSC 未来开发清单
 
-当前开发版为 SSC 2.5.6，公开基线为 SSC 2.5.4。按原需求编号列出仍待分析、设计、开发或排查的范围。部分完成的需求只登记未完部分。
+当前正式版为 SSC 2.5.6。按原需求编号列出仍待分析、设计、开发或排查的范围。部分完成的需求只登记未完部分。
 
 [2.5.6 完成索引](../Development/Completed/README.md#ssc-256-completed) · [已完成需求清单](Archive/已交付开发索引与历史更新.md#ssc-completed-requirements) · [待验收事项](../Development/Verification/README.md#当前专项) · [需求编号与开发沿革](未来内容开发规划.md) · [文档总索引](../README.md)
 

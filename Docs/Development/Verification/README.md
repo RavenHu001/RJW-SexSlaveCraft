@@ -2,7 +2,7 @@
 
 2.5.4 的调教适配、催眠、场末结算和零阶指派的分批验收已登记。其余兼容或逐语显示的核查按本页原范围跟踪。[版本验证](../../Releases/2.5.4/2.5.4版本验证.md)
 
-当前基线为 **SSC 2.5.4 正式版**。本页继续跟踪各专项尚未独立确认的范围。[正式发布归档](../../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)
+当前基线为 **SSC 2.5.6 正式版**。本页继续跟踪各专项尚未独立确认的范围。[正式发布归档](../../Releases/2.5.6/2.5.6版本验证.md#ssc-256-release)
 
 [开发入口](../README.md) · [完成索引](../Completed/README.md#ssc-256-completed) · [当前规划](../../Design/README.md#当前专项规划) · [测试说明](../../../Tests/README.md)
 
@@ -26,7 +26,7 @@
 
 <a id="ssc-256-open-checks"></a>
 
-### 2.5.6 开发版核查范围
+### 2.5.6 正式版核查范围
 
 - [科技树与任务四语引导](../Completed/新手引导/科技树与任务四语引导.md#ssc-onboarding-checks)排版实测未发现问题。手术研究前置和移除旧研究后的存档加载、排队研究恢复尚无单独实测记录。
 - [俄文特化文件](../../../1.7/Languages/Russian/Keyed/SSC_Specialization.xml)已补齐余下 15 键，与[英文同名文件](../../../1.7/Languages/English/Keyed/SSC_Specialization.xml)及简繁中文的键名、占位符一致。[静态核对已通过](../../Releases/2.5.6/2.5.6版本验证.md#ssc-256-onboarding)，俄文界面显示尚无单独实测记录。
@@ -41,7 +41,7 @@
 
 <a id="ssc-255-open-checks"></a>
 
-表首保留第 16.2 项的三组核查。贸易与任务、冥想雕饰来自[2.5.5 开发版](../../Releases/2.5.5/2.5.5版本验证.md)，照灯来自[2.5.6 开发版](../Completed/堕落结晶/README.md#ssc-crystal-lamp-runtime)。
+表首保留第 16.2 项的三组核查。贸易与任务、冥想雕饰来自[2.5.5 开发版](../../Releases/2.5.5/2.5.5版本验证.md)，照灯来自[2.5.6 正式版](../Completed/堕落结晶/README.md#ssc-crystal-lamp-runtime)。
 
 | 事项 | 已完成范围 | 尚未独立确认的范围 | 依据 |
 | --- | --- | --- | --- |
