@@ -1,6 +1,6 @@
 # RJW-SexSlaveCraft · TieJin Modify
 
-**SSC 2.5.6 开发版 · RimWorld 1.7。** 堕落结晶新增照灯、转化舱和项圈，主人免疫与催眠适应同步接入。我方囚犯可触发奴性爆发，无主四阶增加属性修正。仓库 DLL 尚未包含囚犯扩展。[开发说明](Docs/Releases/2.5.6/2.5.6发布说明.md#中文) · [错过申请与冷却](机制详解.md#ssc-breakdown-retry) · [版本状态](Docs/Releases/2.5.6/2.5.6版本验证.md) · [2.5.5 开发记录](Docs/Releases/2.5.5/2.5.5发布说明.md#中文)
+**SSC 2.5.6 开发版 · RimWorld 1.7。** 30 项研究与初始任务新增四语操作指引。堕落结晶新增照灯、转化舱和项圈，主人免疫与催眠适应同步接入。我方囚犯可触发奴性爆发，无主四阶增加属性修正。仓库 DLL 尚未包含囚犯扩展。[开发说明](Docs/Releases/2.5.6/2.5.6发布说明.md#中文) · [错过申请与冷却](机制详解.md#ssc-breakdown-retry) · [版本状态](Docs/Releases/2.5.6/2.5.6版本验证.md) · [2.5.5 开发记录](Docs/Releases/2.5.5/2.5.5发布说明.md#中文)
 
 **SSC 2.5.4 · RimWorld 1.7。** 本版加入调教和仪式适配、共用催眠、场末恶堕结算和零阶调教员指派。同一安装包为 RimWorld 1.6 保留 SSC 2.4.1。[下载 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4) · [2.5.4 版本说明](Docs/Releases/2.5.4/2.5.4发布说明.md)
 
@@ -141,7 +141,7 @@
 
 ## English overview
 
-**SSC 2.5.6 is in development for RimWorld 1.7.** This milestone adds crystal lamps, conversion pods, collars, hypnosis adaptation, prisoner breakdowns and unbound stage bonuses. The checked-in DLL predates the prisoner changes. [Development notes](Docs/Releases/2.5.6/2.5.6发布说明.md#english) · [Missed requests](PLAYER_GUIDE_EN.md#ssc-breakdown-retry) · [2.5.5 notes](Docs/Releases/2.5.5/2.5.5发布说明.md#english)
+**SSC 2.5.6 is in development for RimWorld 1.7.** Research descriptions and the first quest now include step-by-step guidance in four languages. This milestone adds crystal lamps, conversion pods, collars, hypnosis adaptation, prisoner breakdowns and unbound stage bonuses. The checked-in DLL predates the prisoner changes. [Development notes](Docs/Releases/2.5.6/2.5.6发布说明.md#english) · [Missed requests](PLAYER_GUIDE_EN.md#ssc-breakdown-retry) · [2.5.5 notes](Docs/Releases/2.5.5/2.5.5发布说明.md#english)
 
 **SSC 2.5.4 is the current release for RimWorld 1.7.** It includes RJW Training and ritual compatibility, shared hypnosis, scene-end Corruption and trainer assignment for unbound stage-zero pawns. [2.5.4 release notes](Docs/Releases/2.5.4/2.5.4发布说明.md#english)
 

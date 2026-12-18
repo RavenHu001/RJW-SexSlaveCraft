@@ -28,7 +28,7 @@
 
 ### 2.5.6 开发版核查范围
 
-- [科技树与任务四语引导](../Completed/科技树与任务四语引导.md#ssc-onboarding-checks)排版实测未发现问题。手术研究前置和移除旧研究后的存档加载尚无单独实测记录。
+- [科技树与任务四语引导](../Completed/新手引导/科技树与任务四语引导.md#ssc-onboarding-checks)排版实测未发现问题。手术研究前置和移除旧研究后的存档加载、排队研究恢复尚无单独实测记录。
 - [俄文特化文件](../../../1.7/Languages/Russian/Keyed/SSC_Specialization.xml)已补齐余下 15 键，与[英文同名文件](../../../1.7/Languages/English/Keyed/SSC_Specialization.xml)及简繁中文的键名、占位符一致。[静态核对已通过](../../Releases/2.5.6/2.5.6版本验证.md#ssc-256-onboarding)，俄文界面显示尚无单独实测记录。
 
 - 照灯已验收的部分与待查的整图读档见下表。转化舱末批四语文案通过资源检查，实机反馈按[各批记录](../Completed/堕落结晶/淫堕转化舱首批实施与验收.md)阅读，未登记四语逐一显示确认。

@@ -15,20 +15,20 @@
 | 部位调教研究 | `SSC_RES_BodyPartTraining` | 实际完成相应部位调教才取得分泌能力，完成研究本身不会直接开始产出 |
 | PNA浓缩技术 | `SSC_RES_PNAConcentration` | 原液来源、两种加工效率与相同产物，研究只解锁浓缩，不赋予身体分泌能力 |
 
-本次与[未来规划第46项](../../Design/未来内容开发规划.md#46-pna-产出方式的文案引导已实现并验收246)对应。第44项增产特化、第45项生产设施仍待设计，不写入现有获取说明；也不把性交传入药效当成物品产出路线。
+本次与[未来规划第46项](../../../Design/未来内容开发规划.md#46-pna-产出方式的文案引导已实现并验收246)对应。第44项增产特化、第45项生产设施仍待设计，不写入现有获取说明；也不把性交传入药效当成物品产出路线。
 
 ## 2. 机制核对与四语资源
 
-- [生殖器调教定义](../../../1.7/Defs/HediffDefs/HediffOfTrain.xml)满阶段授予 `SSC_Purple_HyperLactation`；原液基础进度每天20%，满进度10份，从零积累约5天。
-- [生产组件](../../../Sexslavecraft/Hediff/HediffComp_ProducePAN.cs)按现有饱食需求支付营养，不足以支付时暂停积累；现有健康状态及角色信息栏可查看普通产出进度。地图中产物放在角色附近，远行队中进入库存。文案不承诺新增停产诊断或收集按钮。
-- [药物台配方](../../../1.7/Defs/RecipeDefs/RecipeDef_PNA_PLUS.xml)为5→1、20→4；[粗放配方](../../../1.7/Defs/RecipeDefs/RecipeDef_PNA_Rough.xml)为10→1，篝火／燃料灶／电灶使用，均要求原PNA浓缩研究，产物相同。
+- [生殖器调教定义](../../../../1.7/Defs/HediffDefs/HediffOfTrain.xml)满阶段授予 `SSC_Purple_HyperLactation`；原液基础进度每天20%，满进度10份，从零积累约5天。
+- [生产组件](../../../../Sexslavecraft/Hediff/HediffComp_ProducePAN.cs)按现有饱食需求支付营养，不足以支付时暂停积累；现有健康状态及角色信息栏可查看普通产出进度。地图中产物放在角色附近，远行队中进入库存。文案不承诺新增停产诊断或收集按钮。
+- [药物台配方](../../../../1.7/Defs/RecipeDefs/RecipeDef_PNA_PLUS.xml)为5→1、20→4；[粗放配方](../../../../1.7/Defs/RecipeDefs/RecipeDef_PNA_Rough.xml)为10→1，篝火／燃料灶／电灶使用，均要求原PNA浓缩研究，产物相同。
 
 四语共16条描述。简中使用现有基础Def描述；繁中、英语、俄语沿原DefInjected键写入，键名为对应ID加 `.description`，无新增格式参数。
 
 | 文件类别 | 简中来源 | 其他三语来源 |
 | --- | --- | --- |
-| 物品 | [Nanofluid.xml](../../../1.7/Defs/ThingsDefs/Nanofluid.xml) | 各语言 `DefInjected/ThingDef/Nanofluid.xml` |
-| 研究 | [ResearchProjectDef.xml](../../../1.7/Defs/ResearchDefs/ResearchProjectDef.xml) | 各语言 `DefInjected/ResearchProjectDef/ResearchProjectDef.xml` |
+| 物品 | [Nanofluid.xml](../../../../1.7/Defs/ThingsDefs/Nanofluid.xml) | 各语言 `DefInjected/ThingDef/Nanofluid.xml` |
+| 研究 | [ResearchProjectDef.xml](../../../../1.7/Defs/ResearchDefs/ResearchProjectDef.xml) | 各语言 `DefInjected/ResearchProjectDef/ResearchProjectDef.xml` |
 
 运行资源共8份XML，现有语言镜像6份逐字节同步。Def镜像为部分集合，这两份基础Def没有现成源码镜像，不新增镜像文件；未创建额外简中覆盖文件。所有描述保留原有核心设定／药效说明，并增加独立操作段落；浓缩品不再仅以减压工艺描述，以兼容已有粗放路线。
 

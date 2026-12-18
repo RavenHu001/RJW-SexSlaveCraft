@@ -1,6 +1,6 @@
 # 已交付设计与历史方案
 
-第 55 项的[科技树与任务新手引导简中定稿](科技树与任务新手引导简中定稿.md)保留了 32 条更新前后的文案及来源。[四语实施与核对](../../Development/Completed/科技树与任务四语引导.md)
+第 55 项的[科技树与任务新手引导简中定稿](../../Development/Reference/History/科技树与任务新手引导简中定稿.md)保留了 32 条更新前后的文案及来源。[四语实施与核对](../../Development/Completed/新手引导/科技树与任务四语引导.md)
 
 [2.5.6 开发版](../../Development/Completed/README.md#ssc-256-completed)包含 PR #56 结晶第 5～7 步和 PR #57 囚犯与无主扩展。
 
