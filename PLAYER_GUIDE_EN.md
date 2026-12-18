@@ -8,6 +8,8 @@
 
 ## 2.5.6 · Crystal facilities, collars and colony prisoners
 
+**Your first Master.** Select a free colonist with no Master qualification, imprint or SSC role. Right-click the Seed of Desire on the ground and choose **Use Seed of Desire**. In **Training → Overview**, set the role to **Master**. Open the **SexSlaveCraft** research tab and research **Training**. The first quest, delivery letter and all 30 research descriptions include a **How to play** section.
+
 Open **SexSlaveCraft** in the Architect menu for the ornament, lamp and pod. See [crystal processing](#ssc-255) for the first research step.
 
 ### Planning lamp coverage
@@ -131,7 +133,7 @@ Select one pawn and click **Training** to open the movable window. It follows si
 
 Drag a candidate's handle into the assigned roster to add them. Drag an assigned trainer back to remove only that assignment. Use the card to locate a trainer or enable their Training work. Existing single-trainer assignments migrate when a save loads. Daily Training allows one active job per trainee, even when several trainers can take it.
 
-Automatic work and manual orders respect the same reservation. In-progress assignments can recover on load. An empty Binding Ritual host slot checks the actual Master and then eligible roster members. Shared beds check the pawn’s own bed, the Master’s bed, then eligible trainers’ beds. Self-training and Public Use apply their own priority rules. [Full scope](Docs/Releases/2.5.0/2.5.0发布说明.md#english)
+Automatic work and manual orders respect the same reservation. In-progress assignments can recover on load. An empty Binding Ritual host slot checks the actual Master and then eligible roster members. Shared beds check the pawn’s own bed, the Master’s bed, then eligible trainers’ beds. Self-training and Bus apply their own priority rules. [Full scope](Docs/Releases/2.5.0/2.5.0发布说明.md#english)
 
 [2.4.9: emitters and PNA maintenance ](#ssc-249)
 
@@ -160,7 +162,7 @@ SexSlaveCraft, abbreviated SSC below, is built around this progression loop:
 1. Set a humanlike pawn’s `Pawn Identity` to `Master` or `Sex Slave`.
 2. Use ordinary `Training` to raise Corruption, opinion, and body-part experience while reducing Will.
 3. Use the `Binding Ritual` to establish the master–slave bond, deepen the `Sex Slave Chain` health stage, and attempt slave conversion.
-4. Choose `Public Use`, `Cow`, `Training Officer`, `Pet Cat`, `Pet Dog`, `Combatant`, `Broodmother` or the Pet Rabbit and Pet Fox paths in RimWorld 1.7 in 2.4.10.
+4. Choose `Bus`, `Cow`, `Training Officer`, `Pet Cat`, `Pet Dog`, `Combatant`, `Broodmother` or the Pet Rabbit and Pet Fox paths in RimWorld 1.7 in 2.4.10.
 5. Use `Personality Excretion` to store a personality in `Personality Gel`, implant it into a Hollow, or edit it into a final specialization.
 6. Use `Semi-gelatinization Surgery` and `Full Gelatinization Surgery` for high-risk body transformation.
 
@@ -192,7 +194,7 @@ At startup, SSC injects its Training component, Training tab, and related surger
 - Pet route: complete Cat/Dog research → ordinary training → gel processing and implantation → Gentle Comfort or Animal Training.
 - Combatant route: ordinary Training and direct kills → gel finalization → Combat Overdrive.
 - General route: `Training` → `Body-part Training` → `Personality Excretion` → semi/full gelatinization.
-- Social and trade route: `Personality Editing` → `Public Use` → `Public Use Specialization` → extract at 100% → edit into `Final Public Use Specialization` gel → implant.
+- Social and trade route: `Personality Editing` → `Bus` → `Bus Specialization` → extract at 100% → edit into `Final Bus Specialization` gel → implant.
 - Milk route: raise Breasts to 70% → gain `Permanent Lactation Phase` → research `Milking Specialization` → `Cow Specialization` → edit into `Final Cow Specialization` gel.
 - Training Officer route: research `Training Officer Specialization` → maintain a valid Master bond and Chain stage 3 as a free colonist Sex Slave → select Training Officer → reach 20% and turn on `Is a trainer` → complete training and shape final personality gel.
 
@@ -288,7 +290,7 @@ Enabling it immediately runs an RJW receiver-eligibility check. A failed check d
 
 ### 3.3 Behavior Restrictions
 
-Seven individual permissions replace Allow Others: the original six behavior rules plus independent self-training permission, introduced in 2.3.5 and retained in 2.4.0; see section 18.6. Public Use affects two reception defaults/overrides. An effective Training Officer forces permission for initiating consensual or forced sex as soon as the direction is selected; the 20% threshold governs trainer duty only. An active final record continues to apply after switching directions, while an invalid record is suspended. Global controls and source priority still apply. Specialization changes do not rewrite saved personal choices.
+Seven individual permissions replace Allow Others: the original six behavior rules plus independent self-training permission, introduced in 2.3.5 and retained in 2.4.0; see section 18.6. Bus affects two reception defaults/overrides. An effective Training Officer forces permission for initiating consensual or forced sex as soon as the direction is selected; the 20% threshold governs trainer duty only. An active final record continues to apply after switching directions, while an invalid record is suspended. Global controls and source priority still apply. Specialization changes do not rewrite saved personal choices.
 
 ### 3.4 Assigned Pose
 
@@ -361,7 +363,7 @@ After a successful scene:
 1. RJW resolves the sex act normally.
 2. SSC calculates the Training score.
 3. Corruption increases.
-4. If Public Use is active, its ordinary Hediff severity may also increase.
+4. If Bus is active, its ordinary Hediff severity may also increase.
 5. Will is reduced for eligible prisoners or colonists.
 6. `Sex Slave Bridle` and `Sex Slave Chain` stage logic runs.
 7. Mood and opinion memories are applied.
@@ -1137,28 +1139,28 @@ The emitter starts off at a default radius of five cells. Set its radius up to t
 
 At radius `r`, Low draws `100 + 4 × r²` W and High draws twice that. At five cells, Low uses one ordinary PNA per game day and High uses 12. Fuel consumption scales by `(r / 5)²`. Both exposure sources respect Master immunity and grant activation to pawns with a valid bond. Ordinary targets can develop their first addiction upon reaching full load. Existing PNA need satisfaction and addiction severity retain their values when exposed.
 
-## 12. Public Use Specialization
+## 12. Bus Specialization
 
 ### 12.1 Unlock and Selection
 
-Complete `Public Use`. Selecting it:
+Complete `Bus`. Selecting it:
 
 - applies its two reception defaults after binding, with forced allowances while specialization overrides are enabled;
-- applies the ordinary Public Use Hediff;
+- applies the ordinary Bus Hediff;
 - restores saved specialization progress, with a minimum displayed Hediff severity of 1%;
-- advances only while the active specialization type remains Public Use.
+- advances only while the active specialization type remains Bus.
 
-The Training tab’s internal option is named `Bus`, but the official player-facing term is `Public Use Specialization`.
+At the art bench, look for the recipe `Sex Slave Specialization (Final Bus)`.
 
 ### 12.2 Progress Sources
 
 - Completing any RJW act with someone other than the master: specialization progress `+5%`.
 - Completed daily Training or a full Binding Ritual: shared score-based base specialization progress; the former half-Corruption daily increment no longer applies.
-- Trade with a pawn trader: ordinary Public Use Hediff gains roughly `10% + calculated Corruption gain`.
-- Trade with a faction settlement: ordinary Public Use Hediff `+10%`.
+- Trade with a pawn trader: ordinary Bus Hediff gains roughly `10% + calculated Corruption gain`.
+- Trade with a faction settlement: ordinary Bus Hediff `+10%`.
 - Orbital trade ship: no effect.
 
-Progress accounting is separate from interaction permission. Public Use does not remove the actual bond or grant owner permission to third parties.
+Progress accounting is separate from interaction permission. Bus does not remove the actual bond or grant owner permission to third parties.
 
 Base Training progress and trade rewards now update the saved component progress and synchronize the ordinary Hediff. Final recipes check the saved progress.
 
@@ -1172,7 +1174,7 @@ Base Training progress and trade rewards now update the saved component progress
 
 ### 12.4 Post-trade Event
 
-This event runs only when the Public Use pawn personally negotiates a successful trade with an actual exchange. Cancelled or empty trades do not trigger it.
+This event runs only when the Bus pawn personally negotiates a successful trade with an actual exchange. Cancelled or empty trades do not trigger it.
 
 After trading with a pawn trader:
 
@@ -1247,16 +1249,16 @@ Becoming a Final Cow does not automatically apply `Full Gelatinization Complete`
 
 ## 14. Final Specializations and Personality Gel
 
-An ordinary Public Use or Cow specialization at 99.9% does not upgrade directly on the same pawn. Finalization uses Personality Gel:
+An ordinary Bus or Cow specialization at 99.9% does not upgrade directly on the same pawn. Finalization uses Personality Gel:
 
 1. Perform Personality Excretion on the specialized pawn. The gel stores specialization type, progress, and specialization Hediff tags.
-2. At an art bench, use the corresponding personality-edit recipe for `Final Public Use Specialization` or `Final Cow Specialization`.
+2. At an art bench, use the corresponding personality-edit recipe for `Final Bus Specialization` or `Final Cow Specialization`.
 3. Each recipe has 3,500 work.
 4. The gel must contain at least 99.9% saved progress and the matching ordinary specialization tag.
 5. The recipe consumes the original gel and creates an edited gel of the same grade.
 6. Assign that edited gel to a Hollow and implant it.
 
-Ordinary and final Hediffs in the same specialization family are mutually exclusive. Public Use and Cow are separate families and their Hediffs can coexist, but the Training tab records only one active specialization type at a time.
+Ordinary and final Hediffs in the same specialization family are mutually exclusive. Bus and Cow are separate families and their Hediffs can coexist, but the Training tab records only one active specialization type at a time.
 
 ## 15. Personality Excretion and Implantation
 
@@ -1317,7 +1319,7 @@ The gel stores:
 - ordinary traits and their degrees, including traits temporarily suppressed by genes; new gels exclude gene-granted traits;
 - direct social relations;
 - childhood and adulthood backstories;
-- ordinary and final Public Use/Cow tags.
+- ordinary and final Bus/Cow tags.
 
 It does not store the receiving body’s appearance, age, body parts, or genes.
 
@@ -1355,7 +1357,7 @@ The procedure lasts 600 ticks. The Hollow waits while retaining posture and slee
 Implantation:
 
 - removes the Hollow and PE markers;
-- clears the receiving body’s previous Corruption, Sex Slave trait, Chain, and Public Use/Cow states;
+- clears the receiving body’s previous Corruption, Sex Slave trait, Chain, and Bus/Cow states;
 - restores name, Corruption, backstories, highest-ever Corruption, and specialization data, then rebuilds the Sex Slave trait from that maximum;
 - replaces the receiving body's ordinary personality traits with the gel's snapshot, preserves that body's genes and their traits, and reapplies suppression according to those genes;
 - reconstructs the Chain master;
@@ -1629,7 +1631,7 @@ With restrictions enabled, only pawns with an actual owner bond are affected. Id
 | Forced reception from non-owners | Deny |
 | Training from non-owners | Deny |
 
-Self-training and ordinary solo activity use separate permissions; new pawns and saves without the self-training field default to allowing it. Ordinary pair jobs check both initiation and reception; Training and rituals use the separate Training rule. Equipment overrides take priority over enabled specialization overrides, then saved choices. Public Use defaults and forces its two reception permissions, without opening initiation or Training. Protective apparel denies forced reception from non-owners. Overrides never overwrite saved choices.
+Self-training and ordinary solo activity use separate permissions; new pawns and saves without the self-training field default to allowing it. Ordinary pair jobs check both initiation and reception; Training and rituals use the separate Training rule. Equipment overrides take priority over enabled specialization overrides, then saved choices. Bus defaults and forces its two reception permissions, without opening initiation or Training. Protective apparel denies forced reception from non-owners. Overrides never overwrite saved choices.
 
 The Training ITab expands a right-side rule panel. Its entry is disabled when inactive; forced entries display effective values and are locked. Defaults have their own mod-settings window; editing them leaves existing pawns intact, while batch application requires confirmation.
 
@@ -1695,9 +1697,7 @@ On success:
 
 Pawns with mood needs also receive a surgery memory lasting 15 days, with a base mood effect of −10 and a one-stack limit. Version 2.2.13 fixes its duplicate definition name. If the definition is missing, SSC retains the diagnostic and skips memory addition. Memories missed in the past are not granted retroactively.
 
-The operation currently does not reference `Sex Reassignment Surgery (Male to Female)` as a research prerequisite, so that research node does not actually lock it.
-
-`Femboy Conversion` exists as a research node but is not implemented as a complete gameplay system.
+Complete **Sex Reassignment Surgery (Male to Female)** after **Basic PNA Applications** to unlock the operation.
 
 ## 20. Settings
 
@@ -1844,11 +1844,11 @@ This section records the audited code behavior and known limitations.
 1. **Fine Training is not implemented.** The body-part detection, sensitivity, reward, and progress methods in `FineTrainingUtility` still return placeholders. The Training tab fields are reserved only.
 2. **Binding Ritual genital compatibility is fixed at the worst bracket.** The ritual calls a size-difference method that currently returns `0`, producing `-20%`. Ordinary Training size scoring works separately.
 3. **Erotic Word has no normal acquisition path.** The ability and grant component exist, but the Mouth Hediff XML does not attach the component.
-4. **Several research nodes are technology-tree placeholders.** `Femboy Conversion` still lacks a complete matching system. Basic PNA Application is a prerequisite for later PNA research, and the obsolete launcher research has been removed from 1.7. Version 2.3.7 implements ordinary Cat/Dog training, pet exclusivity, gel finalization, final active abilities and visible affection; the adult consensual follow-up is implemented and awaits in-game acceptance. The 1.7 development build adds Pet Rabbit housekeeping and Pet Fox research and medical specialization, both with gel finalization. `Combatant` supports ordinary training, experience, gel finalization, and the final Combat Overdrive ability. `Personality Editing` acts as the parent node for specialization research.
+4. **Specialization research.** Personality Editing opens the specialization branches. Broodmother also requires PNA internal organ reshaping.
 5. **The old Basic PNA Launcher is removed from 1.7.** Its dedicated recipe and research are also removed without save migration; frozen 1.6 content is unchanged.
-6. **Sex Reassignment Surgery is not research-locked.** Its operation exists without a `researchPrerequisite`. The duplicate definition for its surgery memory was fixed in 2.2.13; the current independent memory definition is not a remaining duplicate-load issue.
+6. **Surgery research.** Male-to-female surgery requires its own research project.
 7. **Personality trait transfer and the gel UI have been fixed.** The maintainer has confirmed this round of fixes is effective. Ordinary personality traits are now restored from the gel snapshot while preserving the receiving body's genes and their traits. Legacy entries are restored as personality traits because their source was not recorded; new gels save only traits without a gene source. The Sex Slave trait is still rebuilt separately from restored highest-ever Corruption. See the [fix record (Chinese)](Docs/Development/Completed/人格普通特质迁移修复.md) for details.
-8. **Public Use progress now uses the saved component.** Version 2.3.6 routes daily base Training progress through the shared component entry; trade rewards also update component progress and synchronize the ordinary Hediff. Final recipes continue to check saved progress.
+8. **Bus progress now uses the saved component.** Version 2.3.6 routes daily base Training progress through the shared component entry; trade rewards also update component progress and synchronize the ordinary Hediff. Final recipes continue to check saved progress.
 9. **Ordinary specialization progress is saved separately for each direction.** Switching directions or selecting None pauses the previous path and removes inactive ordinary states. Returning restores that direction's own progress rather than carrying another path's progress across. Final achievements remain subject to their own continuing eligibility rules.
 10. **Final Cow does not cause full gelatinization.** Old notes mention this linkage, but current Defs and C# do not add the completed state.
 11. **Apparel decay multipliers run in the opposite direction from their descriptions.** Values 1.1 and 1.5 are multiplied into decay and therefore accelerate it. Their 30%/100% floors activate only after that pawn has historically reached the matching value.
@@ -1859,6 +1859,8 @@ This section records the audited code behavior and known limitations.
 -->
 
 <a id="ssc-2410"></a>
+<a id="ssc-research-table"></a>
+
 ## 23. Research Tree
 
 **2.4.10 adds Rabbit and Fox and revises Cat and Dog passives.** [Download 2.4.10 revision](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.4.10-r2)
@@ -1875,26 +1877,36 @@ Ordinary affection automatically discovers the actual bound master within about 
 
 | Research | Cost | Prerequisite | Current gameplay function |
 |---|---:|---|---|
-| Training | 500 | No research prerequisite; requires a techprint with Royalty | Training tab features and WorkGiver |
+| Training | 500 | Techprint with Royalty, otherwise none | Training tab features and WorkGiver |
 | Body-part Training | 800 | Training | Six body-part experience tracks |
-| Basic PNA Application | 800 | Training | Prerequisite for primitive weapons, concentration and later PNA research |
-| Sex Reassignment Surgery (Male to Female) | 1,000 | Basic PNA Application | Node does not actually lock the operation |
-| Femboy Conversion | 1,200 | Sex Reassignment Surgery | Not fully implemented |
-| PNA Cosmetic Application (2.4.4, 1.7) | 1,500 | Basic PNA Application, Sterile Materials | Cosmetic surgery, Medical 8; not required for the cultural ritual |
-| Primitive PNA Weapons (2.4.3, 1.7) | 800 | Basic PNA Application | Short spear, blowpipe and light crossbow; no concentration requirement |
-| Industrial PNA Weapons (2.4.3, 1.7) | 1,600 | Primitive PNA Weapons, PNA Concentration, Machining | Short whip, repeating needle gun and precision needle rifle |
-| PNA Shape Control (2.4.3, 1.7) | 3,000 | Industrial PNA Weapons, Fabrication; high-tech bench + multi-analyzer | Silk whip, pulse gun and projector gun; fabrication bench |
-| PNA Concentration Technology | 1,200 | Basic PNA Application | Converts normal PNA to PNA Plus |
+| Basic PNA Applications | 800 | Training | Prerequisite for primitive weapons, concentration and later PNA research |
+| Primitive aphrodisiac nanofluid weapons | 800 | Basic PNA Applications | Short spear, blowpipe and light crossbow; no concentration requirement |
+| Sex Reassignment Surgery (Male to Female) | 1,000 | Basic PNA Applications | Unlocks male-to-female surgery |
+| PNA Concentration Technology | 1,200 | Basic PNA Applications | Converts normal PNA to PNA Plus |
 | Personality Excretion | 1,500 | PNA Concentration Technology | Preparation operation and gel extraction |
 | Personality Editing | 1,500 | Body-part Training, Personality Excretion | Parent node for specialization research |
 | Milking Specialization | 1,200 | Personality Editing | Cow Specialization and Final Cow recipe |
-| Public Use | 1,200 | Personality Editing | Public Use Specialization and final recipe |
+| Bus | 1,200 | Personality Editing | Bus Specialization and final recipe |
+| Training Officer Specialization | 1,200 | Personality Editing | Training Officer progression and gel finalization |
 | Pet: Cat | 1,200 | Personality Editing | Ordinary training, shared experience, affection progress, gel finalization and Gentle Comfort; completion tooltip |
 | Combatant | 1,200 | Personality Editing | Ordinary training, experience, gel finalization, and final Combat Overdrive implemented |
 | Pet: Dog | 1,500 | Pet: Cat | Ordinary training, shared and animal-related experience, work events, gel finalization and both Animal Training branches |
-| Pet: Rabbit | 1,800 | Pet: Dog | 1.7 development build. Housekeeping progress, cleaning and cooking bonuses, and gel finalization |
+| Pet: Rabbit | 1,800 | Pet: Dog | Housekeeping progress, cleaning and cooking bonuses, and gel finalization |
+| Pet: Fox | 2,000 | Personality Editing | Research and medical specialization with gel finalization |
 | Partial Gelatinization | 2,000 | Personality Excretion | Semi-gelatinization Surgery |
 | Full-body Gelatinization | 3,000 | Partial Gelatinization | Full Gelatinization Surgery |
+| self-sustaining aphrodisiac mist | 3,000 | Fabrication, PNA Concentration Technology, precision electrothermal mist + high-tech bench and multi-analyzer | Self-sustaining mist emitter |
+| PNA incense application | 600 | Basic PNA Applications | Incense and basic mist production |
+| precision electrothermal mist | 1,200 | PNA incense application, Electricity | Electric mist production |
+| depravity crystal processing | 800 | Body-part Training | Crystals, necklaces and meditation ornaments |
+| depravity crystal activation | 1,200 | depravity crystal processing, Electricity | Depravity Crystal Lamp |
+| targeted control of depravity crystals | 2,500 | depravity crystal activation, Cryptosleep casket + high-tech bench and multi-analyzer | Conversion Pod (requires Biotech) |
+| precision integration of depravity crystals | 3,500 | depravity crystal processing, Advanced fabrication + high-tech bench and multi-analyzer | Depravity Crystal Collar |
+| PNA cosmetic application | 1,500 | Basic PNA Applications, Sterile materials | Cosmetic surgery, Medical 8; not required for the cultural ritual |
+| Broodmother | 1,200 | Personality Editing, PNA internal organ reshaping | Broodmother specialization |
+| Industrial aphrodisiac nanofluid weapons | 1,600 | Primitive aphrodisiac nanofluid weapons, PNA Concentration Technology, Machining | Short whip, repeating needle gun and precision needle rifle |
+| Aphrodisiac nanofluid shape control | 3,000 | Industrial aphrodisiac nanofluid weapons, Fabrication + high-tech bench and multi-analyzer | Silk whip, pulse gun and projector gun; fabrication bench |
+| PNA internal organ reshaping | 2,000 | Body-part Training, PNA Concentration Technology | Uterus development and access to Broodmother research |
 
 ## 24. Troubleshooting
 
@@ -1976,7 +1988,7 @@ Combatant training guides purple nanofluid to reshape the body and nervous syste
 
 **Selection and progress.** Complete Combatant research and set the pawn's SSC identity to Sex Slave on the Training tab. No bound master or chain stage is required; vanilla slave status alone does not qualify. Switching specializations preserves each path's progress, and selecting None pauses ordinary training. Ordinary bonuses are removed when switching away or selecting None; returning restores the saved progress and its bonuses. Final bonuses survive specialization changes, unbinding and chain regression.
 
-**Display.** Combatant health labels use lavender, with a brighter final state. Training Officers use teal, or muted gray-green when the final state is disabled. Final Public Use and Cow names appear once each. Combat Overdrive has a dedicated female-silhouette icon with a ringed leather collar and violet neural accents.
+**Display.** Combatant health labels use lavender, with a brighter final state. Training Officers use teal, or muted gray-green when the final state is disabled. Final Bus and Cow names appear once each. Combat Overdrive has a dedicated female-silhouette icon with a ringed leather collar and violet neural accents.
 
 **Passive bonuses.** Each stage uses its complete set of bonuses below. Final bonuses replace ordinary bonuses.
 

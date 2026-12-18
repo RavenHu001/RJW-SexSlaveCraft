@@ -8,6 +8,8 @@
 
 ## 2.5.6 · Crystal facilities, collars and prisoners
 
+**Your first Master.** Select a free colonist with no Master qualification, imprint or SSC role. Right-click the Seed of Desire on the ground and choose **Use Seed of Desire**. In **Training → Overview**, set the role to **Master**. Open the **SexSlaveCraft** research tab and research **Training**. The first quest, delivery letter and all 30 research descriptions include a **How to play** section.
+
 - Open **SexSlaveCraft** in Architect. Preview the lamp’s coverage before building. With Biotech, the conversion pod offers free stasis and four optional treatments. Check the PNA cost and recovery time before starting.
 - A new crystal collar maintains Corruption and blocks new breakdowns. Enable active hypnosis or allow breakdowns separately. Remote PNA injection uses the collar’s own charges.
 - Colony prisoners now appear in the risk alert. Approved sessions can start unbound progression. A new bond requires a Binding Ritual.
@@ -82,7 +84,7 @@ SexSlaveCraft (SSC) is built around this progression:
 1. Designate Masters and sex slaves.
 2. Use ordinary Training to raise Corruption and develop body parts.
 3. Perform the Binding Ritual to establish a bond and advance the `Sex Slave Chain` health stage.
-4. Choose Public Use, Cow, Training Officer, Pet Cat, Pet Dog, Combatant, Broodmother or the Pet Rabbit and Pet Fox paths in RimWorld 1.7 in 2.4.10.
+4. Choose Bus, Cow, Training Officer, Pet Cat, Pet Dog, Combatant, Broodmother or the Pet Rabbit and Pet Fox paths in RimWorld 1.7 in 2.4.10.
 5. Extract a pawn's personality into Personality Gel, edit it, or implant it into a Hollow.
 6. Attempt Semi-gelatinization or Full Gelatinization.
 
@@ -178,7 +180,7 @@ Ordinary Training can:
 - create mood memories;
 - reduce a prisoner or colonist's will;
 - develop the body part associated with the selected act;
-- contribute to Public Use or Cow systems.
+- contribute to Bus or Cow systems.
 
 Training quality is mainly affected by:
 
@@ -343,11 +345,11 @@ When Cow Specialization is active, completed sex scenes accelerate milk producti
 - Research **Industrial aphrodisiac nanofluid weapons**, then make **PNA mist shells** at a machining table and load them into a mortar. Research vanilla **IEDs** as well to build **PNA mist traps**. Both instantly add **25 percentage points** of PNA load to eligible targets reached by the burst within five cells. The burst deals zero physical damage.
 - Research **Precision electrothermal mist**, then build the **PNA mist emitter** under **Misc**, connect it to power and refuel it with **ordinary PNA**. Set the radius (5–10 cells) and mode independently. In the same room, Low settles toward a natural equilibrium and sustained exposure on High can reach 100%. After leaving the area or switching the device off, existing load wears off normally. [Full rules and operating costs](PLAYER_GUIDE_EN.md#ssc-pna-mist)
 
-## 8. Public Use Specialization
+## 8. Bus Specialization
 
-Complete `Public Use` research, then select `Bus` in the Training tab.
+Complete `Bus` research, then select `Bus` in the Training tab.
 
-Public Use Specialization:
+Bus Specialization:
 
 - applies its two reception defaults after binding and forces them when profile overrides are enabled; initiation and Training remain separate;
 - gains progress from sex with someone other than the owner;
@@ -360,9 +362,9 @@ After a pawn-to-pawn trade, the negotiator may:
 - be raped by the trader;
 - be released without sex.
 
-Higher Corruption makes the consensual outcome more likely, reaching 100% at 20% Corruption. The Public Use pawn must personally negotiate a successful trade with an actual exchange; cancelled or empty trades and orbital trade ships do not trigger this mechanic. Both pawns must be available, within 15 cells on the same map, and pass the relevant RJW and reachability checks.
+Higher Corruption makes the consensual outcome more likely, reaching 100% at 20% Corruption. The Bus pawn must personally negotiate a successful trade with an actual exchange; cancelled or empty trades and orbital trade ships do not trigger this mechanic. Both pawns must be available, within 15 cells on the same map, and pass the relevant RJW and reachability checks.
 
-Reaching 100% does not directly create `Final Public Use Specialization`. Use the Personality Gel workflow described below.
+Reaching 100% does not directly create `Final Bus Specialization`. Use the Personality Gel workflow described below.
 
 ## 9. Cow Specialization
 
@@ -399,7 +401,7 @@ Combatant training uses purple nanofluid to reshape the body and nervous system 
 
 Check health conditions for specific attributes. Overdrive lasts 1 in-game hour and has a 4-hour cooldown starting on activation. Undrafting does not end an active buff. Final achievements transfer with the personality; active Overdrive and the old ability's cooldown do not.
 
-Combatant health labels use lavender, with a brighter final state. Training Officers use teal, or muted gray-green when the final state is disabled. Final Public Use and Cow names appear once each. Combat Overdrive has a dedicated female-silhouette icon with a ringed leather collar and violet neural accents.
+Combatant health labels use lavender, with a brighter final state. Training Officers use teal, or muted gray-green when the final state is disabled. Final Bus and Cow names appear once each. Combat Overdrive has a dedicated female-silhouette icon with a ringed leather collar and violet neural accents.
 
 See the [full Combatant reference](PLAYER_GUIDE_EN.md#how-does-combatant-progress) for formulas and attributes.
 
@@ -433,7 +435,7 @@ After successful affection, ordinary and effective final Cats/Dogs may initiate 
 
 ## 10. Final Specializations
 
-Public Use, Cow and Combatant follow the same finalization workflow:
+Bus, Cow and Combatant follow the same finalization workflow:
 
 1. complete ordinary training in the chosen specialization;
 2. perform Personality Excretion on that pawn;
@@ -485,7 +487,7 @@ Personality Gel stores the source pawn's:
 - ordinary personality traits and their degrees, including ordinary traits temporarily suppressed by genes;
 - current Corruption, historical maximum Corruption, and bound Master;
 - highest-ever Corruption and its derived Sex Slave trait milestone;
-- Public Use or Cow data.
+- Bus or Cow data.
 
 It stores personality rather than flesh. It does not copy the receiving body's appearance, age, genes, or body parts.
 
@@ -607,7 +609,7 @@ A pawn with Sex Slave Chain:
 - permanently loses vanilla disabled-work and slave work-speed penalties once historical maximum Corruption exceeds zero;
 - gains increasingly positive rape memories at high Corruption.
 
-There are seven individual permissions: the original six initiation, reception and Training rules, plus separate self-training permission. Default consensual initiation is owner-only; Public Use opens only its two reception rules. Actual owner initiation is immediately allowed by the unified policy. See the [2.3.1 notes](Docs/Releases/2.3.1/2.3.1发布说明.md).
+There are seven individual permissions: the original six initiation, reception and Training rules, plus separate self-training permission. Default consensual initiation is owner-only; Bus opens only its two reception rules. Actual owner initiation is immediately allowed by the unified policy. See the [2.3.1 notes](Docs/Releases/2.3.1/2.3.1发布说明.md).
 
 At more than 0.1% Corruption, an SSC Sex Slave may share an ordinary multi-person bed with the bonded Master and active Assigned Trainer. For a vanilla slave, assign the Master or trainer first, then the slave. Vanilla lovers/spouses remain unaffected; medical rest and deathrest take priority.
 
@@ -679,7 +681,6 @@ Scheduled Training remains part of SSC. Use each Sex Slave's Training tab to sel
 The following entries exist as research, defs, or placeholder code but do not currently form complete gameplay systems:
 
 - Fine Training and sensitivity discovery;
-- Femboy Conversion;
 - high-tier PNA weapon;
 - automatic granting of `Erotic Word`;
 - Genital Size Compatibility in the Binding Ritual.
@@ -687,9 +688,9 @@ The following entries exist as research, defs, or placeholder code but do not cu
 Also note:
 
 - Version 2.4.1 gates the launcher behind `Basic PNA Launcher`, retaining its research prerequisites; this was confirmed working in game;
-- Sex Reassignment Surgery is not gated by its SSC research;
+- Complete Sex Reassignment Surgery (Male to Female) before scheduling the operation.
 - Final Cow Specialization does not automatically grant Full Gelatinization Complete;
-- Public Use trade and daily Training rewards now share saved specialization progress;
+- Bus trade and daily Training rewards now share saved specialization progress;
 - Bestow Bliss is implemented and accepted in all four batches in version 2.4.1; see the [completion audit](Docs/Development/Completed/主人欲望侵染完成核对.md). New Master active abilities and multi-trainer restructuring remain planned. The accepted PNA milestone is included in the 2.4.1 package.
 
 -->
