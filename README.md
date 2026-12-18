@@ -1,8 +1,8 @@
 # RJW-SexSlaveCraft · TieJin Modify
 
-**SSC 2.5.6 开发版 · RimWorld 1.7。** 30 项研究与初始任务新增四语操作指引。堕落结晶新增照灯、转化舱和项圈，主人免疫与催眠适应同步接入。我方囚犯可触发奴性爆发，无主四阶增加属性修正。仓库 DLL 尚未包含囚犯扩展。[开发说明](Docs/Releases/2.5.6/2.5.6发布说明.md#中文) · [错过申请与冷却](机制详解.md#ssc-breakdown-retry) · [版本状态](Docs/Releases/2.5.6/2.5.6版本验证.md) · [2.5.5 开发记录](Docs/Releases/2.5.5/2.5.5发布说明.md#中文)
+**SSC 2.5.6 正式版 · RimWorld 1.7。** 30 项研究与初始任务新增四语操作指引。堕落结晶新增照灯、转化舱和项圈，主人免疫与催眠适应同步接入。我方囚犯可触发奴性爆发，无主四阶增加属性修正。[发布说明](Docs/Releases/2.5.6/2.5.6发布说明.md#中文) · [错过申请与冷却](机制详解.md#ssc-breakdown-retry) · [版本状态](Docs/Releases/2.5.6/2.5.6版本验证.md) · [2.5.5 开发记录](Docs/Releases/2.5.5/2.5.5发布说明.md#中文)
 
-**SSC 2.5.4 · RimWorld 1.7。** 本版加入调教和仪式适配、共用催眠、场末恶堕结算和零阶调教员指派。同一安装包为 RimWorld 1.6 保留 SSC 2.4.1。[下载 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4) · [2.5.4 版本说明](Docs/Releases/2.5.4/2.5.4发布说明.md)
+[下载 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6) · 本包包含 2.5.5 的书籍、结晶加工与衰减调整。RimWorld 1.6 保留 SSC 2.4.1。
 
 **2.5.3 于 2026-11-21 正式发布。** 完整门禁通过 52 套、6007/6007 项。 无主性奴、解绑及累积的恶堕／文化更新面向 RimWorld 1.7。[下载 2.5.3](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.3) · [版本说明](Docs/Releases/2.5.3/2.5.3发布说明.md) · [正式发布归档](Docs/Releases/2.5.3/2.5.3版本验证.md#ssc-253-release)
 
@@ -128,7 +128,7 @@
 | 用途 | 阅读顺序 |
 | --- | --- |
 | 了解与游玩 | [模组介绍](Docs/模组介绍.md) → [玩家阅读入口](Docs/Players/README.md) → 快速入门 → 完整机制 |
-| 查看版本变化 | [2.5.6 开发说明](Docs/Releases/2.5.6/2.5.6发布说明.md) → [开发归并](Docs/Releases/2.5.6/2.5.6开发归并核对.md) → [分批验证](Docs/Releases/2.5.6/2.5.6版本验证.md) · [2.5.4 正式发布归档](Docs/Releases/2.5.4/2.5.4版本验证.md#ssc-254-release) |
+| 查看版本变化 | [2.5.6 发布说明](Docs/Releases/2.5.6/2.5.6发布说明.md) → [开发归并](Docs/Releases/2.5.6/2.5.6开发归并核对.md) → [分批验证](Docs/Releases/2.5.6/2.5.6版本验证.md) · [2.5.6 正式发布归档](Docs/Releases/2.5.6/2.5.6版本验证.md#ssc-256-release) |
 | 接手开发 | [开发协作约定](AGENTS.md) → [开发资料入口](Docs/Development/README.md) → [已交付记录](Docs/Development/Completed/README.md) → [专项待验收](Docs/Development/Verification/README.md) → [当前规划](Docs/Design/README.md) |
 | 新增个人能力开关 | 先读[现行接入规范](Docs/Development/Reference/个人能力开关接入规范.md)，复用能力注册、原载体后端、状态查询与上下文提交；UI 行及跨 ITab 复用边界见规范 |
 | 编译、测试、打包 | [维护入口](Docs/Maintenance/README.md) → [测试说明](Tests/README.md) → [发布与打包](Docs/Maintenance/发布与打包.md) |
@@ -141,9 +141,9 @@
 
 ## English overview
 
-**SSC 2.5.6 is in development for RimWorld 1.7.** Research descriptions and the first quest now include step-by-step guidance in four languages. This milestone adds crystal lamps, conversion pods, collars, hypnosis adaptation, prisoner breakdowns and unbound stage bonuses. The checked-in DLL predates the prisoner changes. [Development notes](Docs/Releases/2.5.6/2.5.6发布说明.md#english) · [Missed requests](PLAYER_GUIDE_EN.md#ssc-breakdown-retry) · [2.5.5 notes](Docs/Releases/2.5.5/2.5.5发布说明.md#english)
+**SSC 2.5.6 is available for RimWorld 1.7.** Research descriptions and the first quest now include step-by-step guidance in four languages. This milestone adds crystal lamps, conversion pods, collars, hypnosis adaptation, prisoner breakdowns and unbound stage bonuses. [Release notes](Docs/Releases/2.5.6/2.5.6发布说明.md#english) · [Missed requests](PLAYER_GUIDE_EN.md#ssc-breakdown-retry) · [2.5.5 notes](Docs/Releases/2.5.5/2.5.5发布说明.md#english)
 
-**SSC 2.5.4 is the current release for RimWorld 1.7.** It includes RJW Training and ritual compatibility, shared hypnosis, scene-end Corruption and trainer assignment for unbound stage-zero pawns. [2.5.4 release notes](Docs/Releases/2.5.4/2.5.4发布说明.md#english)
+[Download 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6) · Includes the books, crystal crafting and decay changes from 2.5.5, plus SSC 2.4.1 for RimWorld 1.6.
 
 **SSC 2.5.3 for RimWorld 1.7.** It adds formal unbound-slave progression, binding and release, personality-gel timer recovery, culture integration and downed Training fixes. [2.5.3 notes](Docs/Releases/2.5.3/2.5.3发布说明.md#english)
 

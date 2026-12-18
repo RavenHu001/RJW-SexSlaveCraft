@@ -7,13 +7,13 @@
 		<li>1.7</li>
 	</supportedVersions>
 	<packageId>rjw.sexslavecraft.TieJinVer</packageId>
-    <description>SexSlaveCraft 2.5.4 (TieJin Modify)
-绑定仪式按角色可用部位选择 RJW 动作，日常调教支持动作回退、征召保护和 Facial Animation 表情。
-堕落凝胶接入三档淫堕催眠。四类恶堕收益在实际场次结束后结算，零阶未绑定性奴可指派符合资格的调教员。
+    <description>SexSlaveCraft 2.5.6 (TieJin Modify)
+新增淫堕之书、堕落结晶加工、项链、冥想雕饰、照灯、项圈及转化舱（需要 Biotech）。
+研究与初始任务提供四语操作指引。我方囚犯可触发奴性爆发，无主阶段增加属性修正。
 新内容面向 RimWorld 1.7。1.6 使用 SSC 2.4.1。Harmony 和 RJW 先于 SSC，文化与仪式需要 Ideology。
 
-Binding Rituals choose RJW interactions that match available body parts. Daily Training supports action fallback, draft safeguards and Facial Animation.
-Depravity Gel applies shared three-stage hypnosis. Four sources grant Corruption at the end of a scene, and eligible trainers can be assigned to unbound stage-zero slaves.
+Read the Book of Depravity and craft crystals for necklaces, ornaments, lamps, collars and the Conversion Pod (Biotech).
+Research and the first quest include instructions in four languages. Submission Breakdowns now include colony prisoners. Unbound stages affect pawn stats.
 New content targets RimWorld 1.7. The 1.6 component uses SSC 2.4.1. Load Harmony and RJW before SSC. Culture and rituals require Ideology.
 
 [AI 辅助生成 / Partly AI-assisted]</description>

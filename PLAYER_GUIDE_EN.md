@@ -1,6 +1,6 @@
 # RJW-SexSlaveCraft Complete Player Guide
 
-**RimWorld 1.7 · SSC 2.5.6 development guide.** The public release is SSC 2.5.4. Its RimWorld 1.6 files remain at SSC 2.4.1. [Download 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4)
+**RimWorld 1.7 · SSC 2.5.6.** This release includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6)
 
 [2.5.6 Crystal facilities, collars and prisoners](#ssc-256) · [2.5.5 Books, crystals and decay](#ssc-255) · [Submission breakdowns](#ssc-breakdown-retry) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
 
