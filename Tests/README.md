@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-17，[囚犯奴性爆发与无主属性回归精简](UterusDevelopmentNative/README.md#ssc-prisoner-test-trim)隔离各用例的地图名单和健康计时，减少重复读档、批准和结算。精简前后完整原生宿主均通过 821／821，含印记专项 129／129 和凝胶专项 115／115。分组与计数不变。
+
 2026-12-17，[囚犯发作准入与风险警报](UterusDevelopmentNative/README.md#ssc-prisoner-admission-b4)移除临时准入，新增 2 项默认 Core，核对原版收押续行、警报去重与已满值入狱。印记专项 129／129、完整原生宿主 821／821 通过。维护者已确认[四批整合候选](../Docs/Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)实机测试未发现问题。
 
 2026-12-17，[囚犯游荡与邀约](UterusDevelopmentNative/README.md#ssc-prisoner-room-b3)新增 3 项默认 Core，覆盖原版游荡选址接入、同房间邀约、换房撤销与跨房间特批批准。印记专项 127／127、完整原生宿主 819／819 通过。第四批已用正式准入复跑。

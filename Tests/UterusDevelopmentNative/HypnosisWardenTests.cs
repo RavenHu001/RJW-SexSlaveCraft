@@ -131,9 +131,13 @@ internal static partial class Program
 
                 AttachToggleTraining(prisoner).pawnIdentity = PawnIdentity.Slave;
                 prisoner.health.AddHediff(temporaryOwnerless);
-                prisoner.guest.will = 5f;
-                new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
-                Near(2.5f, prisoner.guest.will);
+                void CheckWill(float remaining)
+                {
+                    prisoner.guest.will = 5f;
+                    new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
+                    Near(remaining, prisoner.guest.will);
+                }
+                CheckWill(2.5f);
 
                 prisoner.guest.resistance = vanillaResistanceDrop * 1.5f;
                 new InteractionWorker_RecruitAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
@@ -142,15 +146,11 @@ internal static partial class Program
                 Near(vanillaResistanceDrop * 2.5f, record.resistanceReduction);
 
                 SSCCorruptionGelEffectUtility.Find(prisoner).Severity = .35f;
-                prisoner.guest.will = 5f;
-                new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
-                Near(3.125f, prisoner.guest.will);
+                CheckWill(3.125f);
 
                 prisoner.health.RemoveHediff(SSCCorruptionGelEffectUtility.Find(prisoner));
                 Near(vanillaResistanceDrop * 1.25f, HypnosisTestResistanceDrop(warden, prisoner));
-                prisoner.guest.will = 5f;
-                new InteractionWorker_EnslaveAttempt().Interacted(warden, prisoner, new(), out _, out _, out _, out _);
-                Near(3.75f, prisoner.guest.will);
+                CheckWill(3.75f);
             });
 
             Check("SSC will loss uses the current prisoner stage once after the ritual modifier", () =>
@@ -167,7 +167,6 @@ internal static partial class Program
                     prisoner.guest.will = 40f;
                     WillReductionUtility.ApplyWillReductionByCorruptionBand(trainer, prisoner, .08f, ritual);
                     Near(remaining, prisoner.guest.will);
-                    Near(12f, prisoner.guest.resistance);
                 }
                 // 固定 40 点意志和 8% 理论增量，基础扣减 10.8。三阶催眠先给 ×2.5，
                 // 一阶无主与催眠合成 ×3.125，第二阶段仪式额外乘 1.10。
@@ -176,8 +175,8 @@ internal static partial class Program
                 Train(6.25f);
                 Train(2.875f, ritual: true);
                 progress.Severity = .9f;
-                Near(5f, prisoner.GetStatValue(loss));
                 Train(0f);
+                Near(12f, prisoner.guest.resistance);
                 prisoner.guest = new Pawn_GuestTracker(prisoner);
                 Near(5f, prisoner.GetStatValue(loss));
                 Near(1f, WillReductionUtility.GetPrisonerLossFactor(prisoner));
