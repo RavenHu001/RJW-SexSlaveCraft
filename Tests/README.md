@@ -1,10 +1,10 @@
 # 测试说明索引
 
-2026-12-17，[囚犯发作准入与风险警报](UterusDevelopmentNative/README.md#ssc-prisoner-admission-b4)移除临时准入，新增 2 项默认 Core，核对原版收押续行、警报去重与已满值入狱。印记专项 129／129、完整原生宿主 821／821 通过。整图实机核对待完成。
+2026-12-17，[囚犯发作准入与风险警报](UterusDevelopmentNative/README.md#ssc-prisoner-admission-b4)移除临时准入，新增 2 项默认 Core，核对原版收押续行、警报去重与已满值入狱。印记专项 129／129、完整原生宿主 821／821 通过。维护者已确认[四批整合候选](../Docs/Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)实机测试未发现问题。
 
-2026-12-17，[囚犯游荡与邀约](UterusDevelopmentNative/README.md#ssc-prisoner-room-b3)新增 3 项默认 Core，覆盖原版游荡选址接入、同房间邀约、换房撤销与跨房间特批批准。印记专项 127／127、完整原生宿主 819／819 通过。真实地图寻路与正式准入待第四批联调。
+2026-12-17，[囚犯游荡与邀约](UterusDevelopmentNative/README.md#ssc-prisoner-room-b3)新增 3 项默认 Core，覆盖原版游荡选址接入、同房间邀约、换房撤销与跨房间特批批准。印记专项 127／127、完整原生宿主 819／819 通过。第四批已用正式准入复跑。
 
-2026-12-17，[囚犯特批请求与结算](UterusDevelopmentNative/README.md#ssc-prisoner-request-b2)新增 2 项默认 Core，扩展爆发和仪式用例。提交前复查修正了派发前再次被捕时的兼容处理顺序，印记专项 124／124、完整原生宿主 816／816 通过。在押续行准入由宿主临时放行，正式发作待第四批联调。
+2026-12-17，[囚犯特批请求与结算](UterusDevelopmentNative/README.md#ssc-prisoner-request-b2)新增 2 项默认 Core，扩展爆发和仪式用例。提交前复查修正了派发前再次被捕时的兼容处理顺序，印记专项 124／124、完整原生宿主 816／816 通过。本批宿主临时放行在押续行，第四批已移除该放行。
 
 2026-12-17，[无主阶段属性与统一意志削减](UterusDevelopmentNative/README.md#ssc-ownerless-stats-b1)新增 2 项默认 Core，扩展监管、催眠与交易用例。1.7.5041 rev1065 隔离候选的完整原生宿主 814／814 通过，含凝胶专项 115／115 和印记专项 122／122。未执行整仓或发布门禁。
 
