@@ -31,7 +31,9 @@ internal static partial class Program
         package.InjectIntoDefs(true);
         Require(package.loadErrors.Count == 0, string.Join("; ", package.loadErrors));
         Require(package.injections.Values.All(entry => entry.injected));
-        return XDocument.Load(path).Root.Elements().ToDictionary(entry => entry.Name.LocalName, entry => entry.Value);
+        // 原版注入器会展开文案中的换行转义。仅解码 XML 期望值，仍逐字核对实际注入结果。
+        return XDocument.Load(path).Root.Elements()
+            .ToDictionary(entry => entry.Name.LocalName, entry => entry.Value.Replace("\\n", "\n"));
     }
 
     /// <summary>同一批真实 Def 连续切换四语再回到简中，验证名称、正文、五个阶段与实际健康悬停。</summary>
