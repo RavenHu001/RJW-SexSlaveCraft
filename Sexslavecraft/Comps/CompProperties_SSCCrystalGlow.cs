@@ -15,7 +15,12 @@ namespace SexSlaveCraft
         // 单独的白色泛光图，Alpha 表示各处的发光强度。建材遮罩 _m 只供底图使用。
         public GraphicData glowGraphic;
         private Mesh glowMesh;
-        private static MaterialPropertyBlock glowProperties;
+
+        [StaticConstructorOnStartup]
+        private static class GlowResources
+        {
+            internal static readonly MaterialPropertyBlock Properties = new();
+        }
 
         /// <param name="parent">提供绘制中心及偏移方向，建材颜色不参与泛光。</param>
         /// <param name="brightness">调用方计算的亮度比例。1 表示使用 XML 配置的原始强度。</param>
@@ -30,7 +35,7 @@ namespace SexSlaveCraft
             Material material = graphic.MatSingle;
             Color color = material.color;
             color.a *= brightness;
-            glowProperties ??= new MaterialPropertyBlock();
+            var glowProperties = GlowResources.Properties;
             glowProperties.SetColor(ShaderPropertyIDs.Color, color);
 
             Vector3 center = parent.TrueCenter() + graphic.DrawOffset(parent.Rotation);

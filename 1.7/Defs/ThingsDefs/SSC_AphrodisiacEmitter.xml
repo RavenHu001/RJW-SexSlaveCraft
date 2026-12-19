@@ -21,6 +21,7 @@
     <designationCategory>SSC_Architect</designationCategory>
     <uiOrder>20</uiOrder>
     <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsMisc</li></thingCategories>
     <statBases><MaxHitPoints>200</MaxHitPoints><WorkToBuild>10000</WorkToBuild><Mass>20</Mass><Flammability>0.5</Flammability></statBases>
     <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
     <costList><Steel>80</Steel><Plasteel>40</Plasteel><ComponentIndustrial>4</ComponentIndustrial><ComponentSpacer>2</ComponentSpacer><Purple_Aphrodisiac_Nanofluid_Plus>10</Purple_Aphrodisiac_Nanofluid_Plus><HumpShroom>10</HumpShroom></costList>

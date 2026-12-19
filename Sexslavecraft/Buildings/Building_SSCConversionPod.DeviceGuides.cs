@@ -17,7 +17,6 @@ namespace SexSlaveCraft
 
         // 两处锚点都保存在本次取图的 UV 空间，随人物图失效。
         private DeviceGuide visorGuide, coverGuide;
-        private static MaterialPropertyBlock deviceProperties;
         private SSCConversionPodDeviceSettings deviceSettings;
         private PodDeviceOwner deviceOwner;
         private int deviceRevision;
@@ -289,7 +288,7 @@ namespace SexSlaveCraft
             if (deviceEdit != null && !deviceEdit.Current) deviceEdit.End();
             var layout = deviceEdit?.Draft ?? savedDevices;
             if (layout.Visor.Hidden && layout.Cover.Hidden) return;
-            deviceProperties ??= new MaterialPropertyBlock();
+            var deviceProperties = PodDrawResources.Devices;
             Draw(visorGuide, layout.Visor, pod.Visor, pod.VisorGlow);
             Draw(coverGuide, layout.Cover, pod.Cover, pod.CoverGlow);
 

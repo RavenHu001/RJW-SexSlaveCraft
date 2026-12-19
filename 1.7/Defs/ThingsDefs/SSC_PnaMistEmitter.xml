@@ -23,6 +23,7 @@
     <designationCategory>SSC_Architect</designationCategory>
     <uiOrder>40</uiOrder>
     <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsMisc</li></thingCategories>
     <statBases>
       <MaxHitPoints>180</MaxHitPoints>
       <WorkToBuild>6000</WorkToBuild>

@@ -102,7 +102,15 @@ namespace SexSlaveCraft
 
         private const int GlowFadeInTicks = 20;
         private const int GlowFadeOutTicks = 30;
-        private static MaterialPropertyBlock effectProperties;
+
+        // 主线程预建。各层独立保留属性块，避免人物或装置的贴图变换影响泛光。
+        [StaticConstructorOnStartup]
+        private static class PodDrawResources
+        {
+            internal static readonly MaterialPropertyBlock Effects = new();
+            internal static readonly MaterialPropertyBlock Devices = new();
+            internal static readonly MaterialPropertyBlock Occupant = new();
+        }
 
         // 每座舱只记最近一次切换的起点和目标。过渡不写存档，读档时等电网恢复后
         // 直接采用首次计时的供电状态，避免把已运行的疗程当作新启动。
@@ -193,7 +201,7 @@ namespace SexSlaveCraft
         // DrawMesh 提交时复制属性块。每次完整覆盖颜色，气泡和渐变泛光均不修改共享材质。
         private static void DrawTintedPlane(Matrix4x4 matrix, Material material, Color tint)
         {
-            effectProperties ??= new MaterialPropertyBlock();
+            var effectProperties = PodDrawResources.Effects;
             effectProperties.SetColor(ShaderPropertyIDs.Color, tint);
             Graphics.DrawMesh(MeshPool.plane10, matrix, material, 0, null, 0, effectProperties);
         }
