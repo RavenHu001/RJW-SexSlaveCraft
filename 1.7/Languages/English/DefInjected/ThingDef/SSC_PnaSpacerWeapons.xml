@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_Weapon_PnaSilkWhip.label>aphrodisiac nanofluid filament whip</SSC_Weapon_PnaSilkWhip.label>
-  <SSC_Weapon_PnaSilkWhip.description>A short whip that constrains aphrodisiac nanofluid into fine filaments. Contact releases the swarm with minimal trauma; valid chained targets absorb it harmlessly for activation and limited repair.</SSC_Weapon_PnaSilkWhip.description>
+  <SSC_Weapon_PnaSilkWhip.description>A short whip that constrains aphrodisiac nanofluid into fine filaments. Contact releases the swarm with minimal trauma. Desire beasts and targets with an active Chain absorb it harmlessly for activation and limited repair.</SSC_Weapon_PnaSilkWhip.description>
   <SSC_Weapon_PnaPulseGun.label>aphrodisiac nanofluid pulse gun</SSC_Weapon_PnaPulseGun.label>
   <SSC_Weapon_PnaPulseGun.description>A dedicated weapon firing three-pulse bursts of aphrodisiac nanofluid constrained into fine needle swarms. Suited to close and medium ranges. The needles disperse upon entering flesh.</SSC_Weapon_PnaPulseGun.description>
   <SSC_Weapon_PnaProjectorGun.label>aphrodisiac nanofluid projector gun</SSC_Weapon_PnaProjectorGun.label>

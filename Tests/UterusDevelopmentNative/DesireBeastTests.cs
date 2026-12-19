@@ -20,8 +20,6 @@ internal static partial class Program
         return false;
     }
 
-    private static void LoseShapeContact() => skillContactAllowed = false;
-
     // 原版 XML、Harmony 目标签名和控制器归属。宿主不运行地图寻路或绘制操作界面。
     private static void DesireBeastTests(string repo)
     {
@@ -403,13 +401,18 @@ internal static partial class Program
                 Require(mark.CurStageIndex == 4 && mark.Severity == 1f);
             });
 
-            (Pawn animal, Hediff_DesireBeast mark) Enhanced(float size, float severity)
+            void SetAnimalSize(Pawn animal, float size)
             {
-                var (animal, mark) = Marked();
                 animal.ageTracker = new Pawn_AgeTracker(animal);
                 animal.RaceProps.baseBodySize = size;
                 animal.RaceProps.lifeStageAges = new() { new LifeStageAge { def = new LifeStageDef { bodySizeFactor = 1 } } };
                 AccessTools.Field(typeof(Pawn_AgeTracker), "cachedLifeStageIndex").SetValue(animal.ageTracker, 0);
+            }
+
+            (Pawn animal, Hediff_DesireBeast mark) Enhanced(float size, float severity)
+            {
+                var (animal, mark) = Marked();
+                SetAnimalSize(animal, size);
                 mark.Severity = severity;
                 return (animal, mark);
             }
@@ -794,23 +797,13 @@ internal static partial class Program
                 Require(owner.abilities.GetAbility(skill).CooldownTicksRemaining == 300000);
             });
 
-            Check("塑造欲兽：健康回调改变接触条件时撤销本次改造且不扣冷却", () =>
+            Pawn PnaMember(Intelligence intelligence)
             {
-                var method = AccessTools.Method(typeof(Hediff_DesireBeast), nameof(Hediff_DesireBeast.PostAdd));
-                patches.Patch(method, postfix: new HarmonyMethod(typeof(Program), nameof(LoseShapeContact)));
-                try
-                {
-                    var target = Member();
-                    var owner = Caster(40);
-                    var ability = Prepare(owner, target);
-                    skillContactAllowed = true;
-                    Require(!ability.Activate(target, default) && !skillContactAllowed);
-                    Require(!ability.OnCooldown && FindOn(target) == null && target.drafter == null);
-                    skillContactAllowed = true;
-                    Require(!ability.Activate(target, default), "A rejected warmup cannot be replayed.");
-                }
-                finally { patches.Unpatch(method, HarmonyPatchType.Postfix, patches.Id); }
-            });
+                var pawn = Member(intelligence);
+                if (intelligence == Intelligence.Animal) SetAnimalSize(pawn, 1f);
+                return pawn;
+            }
+            DesireBeastPnaTests(repo, patches, Stat, PnaMember, () => Caster(40), Prepare);
         }
         finally
         {

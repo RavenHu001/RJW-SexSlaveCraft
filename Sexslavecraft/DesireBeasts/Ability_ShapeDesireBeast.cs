@@ -125,26 +125,38 @@ namespace SexSlaveCraft
 
             applying = true;
             driver.Ready = false;
+            Hediff_DesireBeast mark = null;
             try
             {
-                var mark = HediffMaker.MakeHediff(DesireBeastDefOf.SSC_Hediff_DesireBeast, animal);
+                mark = HediffMaker.MakeHediff(DesireBeastDefOf.SSC_Hediff_DesireBeast, animal) as Hediff_DesireBeast;
+                if (mark == null) return false;
+                // 必须在 AddHediff 前持有本实例。原版可能已经插入列表并建立控制器，
+                // 随后的 PostAdd 或任一外部健康通知仍可能抛异常，未必能执行到复核。
+                mark.BeginApplication();
                 animal.health.AddHediff(mark);
                 if (!Current || OnCooldown || Owner.RemainingShapeTicks > 0 || !CanCommit(driver, animal, mark))
-                {
-                    // 可能被其他补丁阻止、移除或替换。只撤销本次仍附着的实例，连同 SSC 补建的控制器。
-                    if (animal.health?.hediffSet.hediffs.Contains(mark) == true) animal.health.RemoveHediff(mark);
                     return false;
-                }
 
-                // 先确立人格时钟，再交给原版 PreActivate 同步按钮并通知装备。
-                // XML 限定为固定冷却，不会为同一次施放独立抽取两份随机时间。
+                // 人格时钟和正式改造在同一提交点确定，中间没有外部回调。随后由原版
+                // PreActivate 启动相同的固定冷却并通知装备，最后才触发会修改需求的 PNA 协调。
+                // 此后即使健康补丁抛异常也保留改造和两份冷却，不能再回滚已清除的依赖。
                 Owner.SetShapeCooldown(def.cooldownTicksRange.min);
-                return base.Activate(target, dest);
+                mark.CommitApplication();
+                bool activated = base.Activate(target, dest);
+                mark.RefreshPna();
+                return activated;
             }
             finally
             {
-                applying = false;
-                targetsInProgress.Remove(animal);
+                // 普通拒绝和异常退出共用清理。移除期间仍持有两把重入锁，避免清理回调再次施放。
+                // 若第三方移除补丁也抛异常，单独记录清理失败，不覆盖首个异常或遗留施放锁。
+                try { mark?.RollbackIfPending(animal); }
+                catch (System.Exception error) { Log.Error($"[SSC] Failed to roll back desire beast on {animal.thingIDNumber}: {error}"); }
+                finally
+                {
+                    applying = false;
+                    targetsInProgress.Remove(animal);
+                }
             }
         }
     }

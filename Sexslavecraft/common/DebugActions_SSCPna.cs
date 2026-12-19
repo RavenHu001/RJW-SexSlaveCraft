@@ -38,7 +38,7 @@ namespace SexSlaveCraft
 
         private static void Add(float dose)
         {
-            // 只负责读取选中角色、传入剂量；负荷、依赖与锁链分流由核心决定。
+            // 只负责读取选中角色、传入剂量；负荷、依赖与活化分流由核心决定。
             Pawn pawn = Selected();
             if (pawn == null) return;
             SSCPnaExposureResult result = SSCPnaExposureUtility.ApplyExposure(pawn, dose, SSCPnaExposureSource.Debug);

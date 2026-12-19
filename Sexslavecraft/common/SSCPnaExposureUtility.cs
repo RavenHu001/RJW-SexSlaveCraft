@@ -13,7 +13,7 @@ namespace SexSlaveCraft
     /// <summary>真实正暴露和钳制后的增量分开；依赖只由成功的满值正输入建立。</summary>
     public struct SSCPnaExposureResult
     {
-        // Accepted 表示处理成功；Rooted 表示最终按有效锁链保护分流。
+        // Accepted 表示处理成功；Rooted 表示最终走活化分支，不能据此推断存在锁链或绑定主人。
         public bool Accepted;
         // 暴露合法，但本次剂量尚不足以建立发烟器负荷记录，由来源保留剂量余额。
         public bool Deferred;
@@ -22,7 +22,7 @@ namespace SexSlaveCraft
         public float RequestedDose;
         public float AddedLoad;
         public float FinalLoad;
-        // 满值不等于首次依赖；重复满值及有链满值都可能不创建新依赖。
+        // 满值不等于首次依赖；重复满值及免瘾身体都可能不创建新依赖。
         public bool IsFull;
         public bool AddictionCreated;
     }
@@ -32,7 +32,7 @@ namespace SexSlaveCraft
     {
         // 首次入账留出高于 0.5% 清除阈值的余量，确保下一次小剂量能写入现有记录。
         internal const float MinimumMistStartDose = .0075f;
-        // 保留既有 DefName 以兼容存档；普通与性奴形态共用一份身体负荷。
+        // 保留既有 DefName 以兼容存档；普通与活化形态共用一份身体负荷。
         public const string LoadDefName = "Hediff_PNA_Debuff";
         public const string RootedLoadDefName = "SSC_Hediff_PnaRootedLoad";
         public const string AddictionDefName = "PNA_Addiction";
@@ -76,9 +76,9 @@ namespace SexSlaveCraft
         public static Hediff GetAddiction(Pawn pawn)
             => pawn?.health?.hediffSet?.hediffs.FirstOrDefault(h => IsAddictionDef(h?.def));
 
-        /// <summary>主人、实际有链身体、正式无主一阶以上共用依赖与需求保护。</summary>
+        /// <summary>主人、具备活化资格的身体、正式无主一阶以上共用依赖与需求保护。</summary>
         /// <remarks>
-        /// 无主阶段仍允许身体承载普通负荷。负荷形态、武器吸收与锁链阶段维持继续按各自的实际绑定条件判断。
+        /// 无主阶段本身仅免瘾，仍承载普通负荷。自动维持活化阶段另查真实锁链。
         /// </remarks>
         internal static bool HasAddictionImmunity(Pawn pawn)
         {
@@ -102,13 +102,21 @@ namespace SexSlaveCraft
 
         public static float GetLoad(Pawn pawn) => SSCPnaMath.GetLoad(GetBodyRecord(pawn)?.Severity ?? 0f);
 
-        /// <summary>零阶段有效链仍保护；失去目标引用的残链不被推断成绑定，查询不修复关系。</summary>
+        /// <summary>
+        /// PNA 身体活化资格。任一有效锁链（含零阶段）或已提交的欲兽化均可提供，
+        /// 供负荷分流、武器吸收、鞭击协同和观察者偏好共用。查询只读，不证明实际绑定或产出能力。
+        /// </summary>
         public static bool IsRooted(Pawn pawn)
         {
             if (pawn?.health?.hediffSet == null) return false;
             // 重复链中的第一个可能是无效残留；任一真实有效引用即可保持原绑定保护。
             foreach (Hediff hediff in pawn.health.hediffSet.hediffs)
             {
+#if SSC_RW17
+                // 直接复用本轮遍历。不能按征召权判断，放生或离图的欲兽仍保留身体适应。
+                if (hediff is Hediff_DesireBeast beast && beast.IsActiveOn(pawn))
+                    return true;
+#endif
                 var chain = hediff as Hediff_ChainOfSexSlave;
                 Pawn master = chain?.LinkedPawn;
                 if (master != null && !master.Destroyed && !master.Discarded) return true;
@@ -138,12 +146,12 @@ namespace SexSlaveCraft
                 source < SSCPnaExposureSource.Debug || source > SSCPnaExposureSource.CrystalCollar) return result;
             result.RequestedDose = dose;
 
-            // 2. 先协调普通／性奴形态并结算已累计的有效健康时间，再处理本次剂量。
+            // 2. 先协调普通／活化形态并结算已累计的有效健康时间，再处理本次剂量。
             // 不用全局 tick 追补暂停时间，也不让新剂量承担输入前那段清除。
             if (!Continue()) { result.Accepted = false; return result; }
             RefreshBodyState(pawn);
             if (!Continue()) { result.Accepted = false; return result; }
-            // 主人先清理遗留受药状态，再拒绝新输入；免疫优先于有效链分流。
+            // 主人先清理遗留受药状态，再拒绝新输入；免疫优先于活化分流。
             if (!IsValidTarget(pawn) || SSCIdentityUtility.IsMaster(pawn)) return result;
             result.Accepted = true;
             Hediff record = GetBodyRecord(pawn);
@@ -180,7 +188,7 @@ namespace SexSlaveCraft
             }
             else record.Severity = after;
 
-            // 4. 严重度写入可能触发健康通知，重新确认载体仍存在且链分流一致。
+            // 4. 严重度写入可能触发健康通知，重新确认载体仍存在且活化资格与负荷形态一致。
             if (!Continue()) { result.Accepted = false; return result; }
             RefreshBodyState(pawn);
             if (!Continue()) { result.Accepted = false; return result; }
@@ -315,14 +323,14 @@ namespace SexSlaveCraft
         private static float NormalizeDependency(float value)
             => SSCPnaMath.IsFinite(value) ? System.Math.Max(0f, System.Math.Min(1f, value)) : 0f;
 
-        /// <summary>先清理主人身上的药效或免瘾身体的依赖，再按有效链协调普通与扎根负荷。</summary>
+        /// <summary>先清理主人身上的药效或免瘾身体的依赖，再按当前身体资格协调普通与活化负荷。</summary>
         public static void RefreshBodyState(Pawn pawn, bool forceRefresh = false)
         {
             // 同一身体的健康通知可能同步回到此方法；重入调用由外层协调处理。
             if (Scribe.mode != LoadSaveMode.Inactive || pawn?.health?.hediffSet == null || !protecting.Add(pawn)) return;
             try
             {
-                // 健康通知可能改身份、绑定或无主阶段。有限重评估保证外层能处理重入期间的新状态。
+                // 健康通知可能改身份、绑定、欲兽化或无主阶段。有限重评估保证外层能处理重入期间的新状态。
                 for (int attempt = 0; attempt < 3; attempt++)
                 {
                     // 废弃旧枪械强化：读档、直接协调及健康入口都在这里清理，不折算成负荷。
