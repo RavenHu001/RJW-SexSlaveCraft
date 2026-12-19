@@ -7,4 +7,6 @@
   <SSC_DesireBeast_Already>This animal is already a desire beast.</SSC_DesireBeast_Already>
   <SSC_DesireBeast_NoPath>Cannot reach this animal.</SSC_DesireBeast_NoPath>
   <SSC_DesireBeast_Preview>Permanent change. Estimated time: {0} days. Cooldown on success: {1}.</SSC_DesireBeast_Preview>
+  <SSC_DesireBeast_SizeFactor>Body size multiplier: ×{0}</SSC_DesireBeast_SizeFactor>
+  <SSC_DesireBeast_TrainingFloor>Minimum trainability: {0}</SSC_DesireBeast_TrainingFloor>
 </LanguageData>

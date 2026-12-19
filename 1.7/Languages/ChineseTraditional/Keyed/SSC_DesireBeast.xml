@@ -7,4 +7,6 @@
   <SSC_DesireBeast_Already>這隻動物已經是欲獸。</SSC_DesireBeast_Already>
   <SSC_DesireBeast_NoPath>無法走到這隻動物身邊。</SSC_DesireBeast_NoPath>
   <SSC_DesireBeast_Preview>永久改造，預計 {0} 天完成。成功後冷卻 {1}。</SSC_DesireBeast_Preview>
+  <SSC_DesireBeast_SizeFactor>體型強化係數：×{0}</SSC_DesireBeast_SizeFactor>
+  <SSC_DesireBeast_TrainingFloor>可訓練度保底：{0}</SSC_DesireBeast_TrainingFloor>
 </LanguageData>

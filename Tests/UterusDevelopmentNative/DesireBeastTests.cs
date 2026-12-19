@@ -35,6 +35,10 @@ internal static partial class Program
         var previousDef = DesireBeastDefOf.SSC_Hediff_DesireBeast;
         var previousSkill = DesireBeastDefOf.SSC_ShapeDesireBeast;
         var previousMaster = SSCDefOf.SSC_Hediff_MasterProgression;
+        var previousCombat = (StatDefOf.ArmorRating_Sharp, StatDefOf.ArmorRating_Blunt, StatDefOf.ArmorRating_Heat,
+            StatDefOf.MeleeDamageFactor, StatDefOf.IncomingDamageFactor);
+        var oldCold = DefDatabase<StatDef>.GetNamedSilentFail("ComfyTemperatureMin");
+        bool oldColdCache = oldCold?.cacheable ?? false;
         var startTick = Find.TickManager.TicksGame;
         var previousContact = skillContactAllowed;
         var previousSkillPawns = skillPawns.ToArray();
@@ -51,6 +55,31 @@ internal static partial class Program
             maps.SetValue(game, new List<Map> { map });
             currentMap.SetValue(game, (sbyte)0);
             map.pawnDestinationReservationManager = new PawnDestinationReservationManager();
+            // 独立宿主不加载完整 Core 和 RJW 数据库。只提供真实阶段 XML 所引用的目标，
+            // 仍由 DirectXmlCrossRefLoader 解析引用，属性读取走游戏的 HediffStatsUtility。
+            StatDef Stat(string name)
+            {
+                var stat = DefDatabase<StatDef>.GetNamedSilentFail(name);
+                if (stat == null) DefDatabase<StatDef>.Add(stat = new StatDef { defName = name });
+                return stat;
+            }
+            StatDefOf.ArmorRating_Sharp = Stat("ArmorRating_Sharp");
+            StatDefOf.ArmorRating_Blunt = Stat("ArmorRating_Blunt");
+            StatDefOf.ArmorRating_Heat = Stat("ArmorRating_Heat");
+            StatDefOf.MeleeDamageFactor = Stat("MeleeDamageFactor");
+            StatDefOf.IncomingDamageFactor = Stat("IncomingDamageFactor");
+            foreach (string name in new[] { "InjuryHealingFactor", "SexFrequency", "ComfyTemperatureMin",
+                         "ComfyTemperatureMax", "ToxicResistance", "Wildness" }) Stat(name);
+            // 模拟 Core 在加载 Def 时即声明舒适温度可缓存。测试必须在首次查询前设置，
+            // 否则 StatWorker 没有建立短期缓存，验证跨档清理会得到假阳性。
+            Stat("ComfyTemperatureMin").cacheable = true;
+            foreach (string name in new[] { "Consciousness", "Moving", "Manipulation", "Sight", "Hearing",
+                         "Breathing", "BloodPumping", "BloodFiltration", "Metabolism", "Eating" })
+                if (DefDatabase<PawnCapacityDef>.GetNamedSilentFail(name) == null)
+                    DefDatabase<PawnCapacityDef>.Add(new PawnCapacityDef { defName = name });
+            foreach (var (name, rank) in new[] { ("None", 0), ("Intermediate", 20), ("Advanced", 30) })
+                if (DefDatabase<TrainabilityDef>.GetNamedSilentFail(name) == null)
+                    DefDatabase<TrainabilityDef>.Add(new TrainabilityDef { defName = name, intelligenceOrder = rank });
             T Read<T>(string folder) where T : Def
             {
                 var doc = new XmlDocument();
@@ -374,6 +403,225 @@ internal static partial class Program
                 Require(mark.CurStageIndex == 4 && mark.Severity == 1f);
             });
 
+            (Pawn animal, Hediff_DesireBeast mark) Enhanced(float size, float severity)
+            {
+                var (animal, mark) = Marked();
+                animal.ageTracker = new Pawn_AgeTracker(animal);
+                animal.RaceProps.baseBodySize = size;
+                animal.RaceProps.lifeStageAges = new() { new LifeStageAge { def = new LifeStageDef { bodySizeFactor = 1 } } };
+                AccessTools.Field(typeof(Pawn_AgeTracker), "cachedLifeStageIndex").SetValue(animal.ageTracker, 0);
+                mark.Severity = severity;
+                return (animal, mark);
+            }
+            float Offset(Hediff h, StatDef stat) =>
+                HediffStatsUtility.GetStatOffsetForSeverity(stat, h.CurStage, h.pawn, h.Severity);
+            float Multiplier(Hediff h, StatDef stat) =>
+                HediffStatsUtility.GetStatFactorForSeverity(stat, h.CurStage, h.pawn, h.Severity);
+
+            Check("欲兽进度：最后一个未满浮点值不提前显示完全共生", () =>
+            {
+                // 按真实体型和 XML 计算最后一次未完成更新。默认体型 1.66 对应 263241.0198 ticks。
+                var (_, h) = Enhanced(1.66f, beast.initialSeverity);
+                h.Advance((int)Math.Floor(growth.Days(1.66f) * GenDate.TicksPerDay), 1.66f);
+                Require(h.Severity == MathF.BitDecrement(1f) && h.CurStageIndex == 3);
+                Require(h.SeverityLabel == 99.9d.ToString() + "%", $"severity={h.Severity:R}, label={h.SeverityLabel}");
+                h.Advance(1, 1.66f);
+                Require(h.Severity == 1f && h.CurStageIndex == 4 && h.SeverityLabel == "100%");
+            });
+
+            Check("欲兽强化：同档个体独立，满级幼兽随实际体型变化，三甲同值且不重复缩放", () =>
+            {
+                var (animal, large) = Enhanced(5f, 1f);
+                var (_, small) = Enhanced(1f, 1f);
+                var first = small.CurStage;
+                Near(1f, Offset(small, StatDefOf.ArmorRating_Sharp));
+                Near(1.75f, Multiplier(large, StatDefOf.MeleeDamageFactor));
+                Near(.7f, Multiplier(large, StatDefOf.IncomingDamageFactor));
+                Require(first == small.CurStage && large.CurStage != first);
+                foreach (var stat in new[] { StatDefOf.ArmorRating_Sharp, StatDefOf.ArmorRating_Blunt, StatDefOf.ArmorRating_Heat })
+                {
+                    Near(1.5f, Offset(large, stat));
+                    Near(1f, Offset(small, stat));
+                    Near(0f, beast.stages[4].statOffsets.GetStatOffsetFromList(stat));
+                }
+                // 成年基础体型始终是 5。成长已经结束，战斗阶段仍要响应生命阶段变化。
+                var life = animal.ageTracker.CurLifeStage;
+                var original = large.CurStage;
+                var offsets = original.statOffsets.ToArray();
+                var factors = original.statFactors.ToArray();
+                life.bodySizeFactor = .05f;
+                Near(.5f, Offset(large, StatDefOf.ArmorRating_Sharp));
+                Near(1.25f, Multiplier(large, StatDefOf.MeleeDamageFactor));
+                Near(.90f, Multiplier(large, StatDefOf.IncomingDamageFactor));
+                Require(ReferenceEquals(original, large.CurStage), "Only size changed, stage should be reused.");
+                life.bodySizeFactor = .8f;
+                Near(1.375f, Offset(large, StatDefOf.ArmorRating_Sharp));
+                life.bodySizeFactor = 1000f;
+                Near(1.5f, Offset(large, StatDefOf.ArmorRating_Sharp));
+                Near(1.75f, Multiplier(large, StatDefOf.MeleeDamageFactor));
+                Near(.70f, Multiplier(large, StatDefOf.IncomingDamageFactor));
+                Require(offsets.Length == original.statOffsets.Count && factors.Length == original.statFactors.Count &&
+                    offsets.Zip(original.statOffsets, ReferenceEquals).All(same => same) &&
+                    factors.Zip(original.statFactors, ReferenceEquals).All(same => same));
+                var loaded = FindOn(Load(Save(animal), Enhanced(1, .01f).animal));
+                Near(1f, Offset(loaded, StatDefOf.ArmorRating_Sharp));
+            });
+
+            Check("欲兽强化：原版属性结算应用护甲上限和野性下限，缩小后解除封顶", () =>
+            {
+                var (animal, _) = Enhanced(5f, 1f);
+                var armor = StatDefOf.ArmorRating_Sharp;
+                var wild = Stat("Wildness");
+                var previous = (armor.maxValue, wild.minValue);
+                try
+                {
+                    // 宿主只补齐 Core 的上下限，实际加成和最终截断全部经原版 StatWorker。
+                    armor.maxValue = 2f;
+                    wild.minValue = 0f;
+                    animal.def.statBases = new() { new StatModifier { stat = armor, value = .8f },
+                        new StatModifier { stat = wild, value = .75f } };
+                    Near(2.3f, armor.Worker.GetValueUnfinalized(StatRequest.For(animal)));
+                    Near(2f, animal.GetStatValue(armor));
+                    Near(0f, animal.GetStatValue(wild));
+                    animal.ageTracker.CurLifeStage.bodySizeFactor = .2f;
+                    Near(1.8f, animal.GetStatValue(armor));
+                }
+                finally { (armor.maxValue, wild.minValue) = previous; }
+            });
+
+            Check("欲兽强化：跨档与移除都在同一刻清掉已缓存的舒适温度", () =>
+            {
+                var (animal, h) = Enhanced(1f, 1f);
+                var cold = Stat("ComfyTemperatureMin");
+                var previous = cold.minValue;
+                // 完整游戏在初始化 StatDef 时另行调用 SetCacheability。独立宿主只读部分 XML，
+                // 这里用隔离的原版 Worker 建立真实缓存，退出后恢复共享 Worker 及其原有内容。
+                var workerField = AccessTools.Field(typeof(StatDef), "workerInt");
+                var previousWorker = workerField.GetValue(cold);
+                try
+                {
+                    workerField.SetValue(cold, null);
+                    cold.Worker.SetCacheability(false);
+                    cold.minValue = -2000f;
+                    var basis = new StatModifier { stat = cold, value = -20f };
+                    animal.def.statBases = new() { basis };
+                    float ReadCold() => animal.GetStatValue(cold, cacheStaleAfterTicks: 600);
+                    Near(-50f, ReadCold());
+                    basis.value = -15f;
+                    Near(-50f, ReadCold()); // 先确认真的命中缓存。
+                    h.Severity = .25f;
+                    Near(-20f, ReadCold());
+                    animal.health.RemoveHediff(h);
+                    Near(-15f, ReadCold());
+                }
+                finally { workerField.SetValue(cold, previousWorker); cold.minValue = previous; }
+            });
+
+            Check("欲兽强化：跨档替换固定修正，改造不改变原版移动速度倍率", () =>
+            {
+                var (_, mark) = Enhanced(5f, .7499f);
+                Near(-.4f, Offset(mark, Stat("Wildness")));
+                Require(mark.DebugAdvanceStage() && mark.Severity == .75f);
+                Near(.75f, Offset(mark, StatDefOf.ArmorRating_Blunt));
+                Near(-.6f, Offset(mark, Stat("Wildness")));
+                Require(mark.DebugAdvanceStage() && !mark.DebugAdvanceStage() && mark.Severity == 1f);
+                Near(.25f, mark.CapMods.Single(m => m.capacity.defName == "Moving").offset);
+                Near(.20f, mark.CapMods.Single(m => m.capacity.defName == "Consciousness").offset);
+                Require(mark.CapMods.Count == 10 && mark.CurStage.statFactors.All(x => x.stat.defName != "MoveSpeed"));
+                Near(.5f, mark.CurStage.totalBleedFactor);
+                Near(.6f, mark.CurStage.painFactor);
+                Near(-30f, Offset(mark, Stat("ComfyTemperatureMin")));
+                Near(30f, Offset(mark, Stat("ComfyTemperatureMax")));
+                Near(.6f, Offset(mark, Stat("ToxicResistance")));
+                Near(2f, Multiplier(mark, Stat("InjuryHealingFactor")));
+                Near(3f, Multiplier(mark, Stat("SexFrequency")));
+            });
+
+            Check("欲兽强化：外部同名属性只合并一次，拒绝承伤降到零的配置", () =>
+            {
+                var stage = new HediffStage_DesireBeast { armorOffset = .5f, meleeDamageBonus = .5f,
+                    statOffsets = new() { new StatModifier { stat = StatDefOf.ArmorRating_Sharp, value = .1f } },
+                    statFactors = new() { new StatModifier { stat = StatDefOf.MeleeDamageFactor, value = 2f } } };
+                var instance = new HediffStage_DesireBeast.Instance(stage);
+                var result = instance.Stage;
+                // 在两种体型之间往返，验证加值和倍率始终从外部 XML 的原始基值重新计算。
+                instance.Update(1.5f);
+                instance.Update(.5f);
+                Near(.35f, result.statOffsets.Single(x => x.stat == StatDefOf.ArmorRating_Sharp).value);
+                Near(2.5f, result.statFactors.Single(x => x.stat == StatDefOf.MeleeDamageFactor).value);
+                instance.Update(1.5f);
+                Near(.85f, result.statOffsets.Single(x => x.stat == StatDefOf.ArmorRating_Sharp).value);
+                Near(3.5f, result.statFactors.Single(x => x.stat == StatDefOf.MeleeDamageFactor).value);
+                Near(.1f, stage.statOffsets.Single().value);
+                Near(2f, stage.statFactors.Single().value);
+                stage.incomingDamageReduction = .7f;
+                Require(stage.Error(1.5f) == "incomingDamageReduction");
+            });
+
+            Check("欲兽训练：原版查询保底，野化仍保留，移除恢复且不降低外部高等级", () =>
+            {
+                patches.CreateClassProcessor(typeof(DesireBeastTrainability)).Patch();
+                var (animal, mark) = Enhanced(1f, .49f);
+                var original = animal.RaceProps.trainability = DefDatabase<TrainabilityDef>.GetNamed("None");
+                Require(TrainableUtility.GetTrainability(animal) == original);
+                mark.Severity = .50f;
+                Require(TrainableUtility.GetTrainability(animal).defName == "Intermediate");
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(animal, null);
+                mark.Severity = 1f;
+                Require(TrainableUtility.GetTrainability(animal).defName == "Advanced" && animal.RaceProps.trainability == original);
+                animal.RaceProps.trainability = new TrainabilityDef { intelligenceOrder = 50 };
+                Require(TrainableUtility.GetTrainability(animal).intelligenceOrder == 50);
+                animal.RaceProps.trainability = original;
+                animal.health.RemoveHediff(mark);
+                Require(TrainableUtility.GetTrainability(animal) == original);
+            });
+
+            Check("欲兽印记：实际绘制调用各替换一次，双名册限定、名称留白及满值换色", () =>
+            {
+                void Hook(Type patch, Type owner, string method, string replacement)
+                {
+                    patches.CreateClassProcessor(patch).Patch();
+                    var il = PatchProcessor.GetCurrentInstructions(AccessTools.Method(owner, method));
+                    Require(il.Count(i => i.Calls(AccessTools.Method(patch, replacement))) == 1);
+                }
+                Hook(typeof(DesireBeastMapMark), typeof(PawnUIOverlay), nameof(PawnUIOverlay.DrawPawnGUIOverlay), "DrawMarkAndCheckName");
+                Hook(typeof(DesireBeastTableMark), typeof(PawnColumnWorker_Label), nameof(PawnColumnWorker_Label.DoCell), "DrawLabel");
+                var (a, mark) = Marked();
+                Require(DesireBeastTableMark.MarkFor(a, Bare<PawnTable_Animals>()) == mark);
+                Require(DesireBeastTableMark.MarkFor(a, Bare<PawnTable>()) == null);
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(a, null);
+                Require(DesireBeastTableMark.MarkFor(a, Bare<PawnTable_Wildlife>()) == mark);
+                Require(DesireBeastTableMark.MarkFor(Member(), Bare<PawnTable_Animals>()) == null);
+                var area = new UnityEngine.Rect(20, 2, 80, 24);
+                var icon = DesireBeastTableMark.ReserveIcon(ref area);
+                Require(icon.x == 20 && icon.xMax < area.x && area.xMax == 100);
+                var early = DesireBeastMark.Tint(.99999f, .5f);
+                var full = DesireBeastMark.Tint(1f, .5f);
+                Require(early.r != full.r && early.a == full.a && full.a == .5f);
+            });
+
+            Check("欲兽地图：有姓名时居左，无姓名或野化时仍能在原名称行显示，关闭显示时隐藏", () =>
+            {
+                var (animal, mark) = Marked();
+                var named = AnimalNameDisplayMode.TameNamed;
+                Require(named.ShouldDisplayAnimalName(animal) && DesireBeastMapMark.MarkFor(named, animal) == mark);
+                animal.Name = null;
+                Require(!named.ShouldDisplayAnimalName(animal) && DesireBeastMapMark.MarkFor(named, animal) == mark);
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(animal, null);
+                Require(!AnimalNameDisplayMode.TameAll.ShouldDisplayAnimalName(animal));
+                Require(DesireBeastMapMark.MarkFor(AnimalNameDisplayMode.TameAll, animal) == mark);
+                Require(DesireBeastMapMark.MarkFor(AnimalNameDisplayMode.None, animal) == null);
+                Require(DesireBeastMapMark.MarkFor(named, Member()) == null);
+                // 坐标使用姓名栏上沿中点。左侧符号要避开文字两侧的原版背景内边距。
+                var row = new UnityEngine.Vector2(200, 240);
+                var anonymous = DesireBeastMapMark.Placement(row, 0f, false);
+                var shortName = DesireBeastMapMark.Placement(row, 20f, false);
+                var longName = DesireBeastMapMark.Placement(row, 120f, true);
+                Require(anonymous.center.x == row.x && anonymous.center.y == row.y + 6f);
+                Require(shortName.center.y == anonymous.center.y && shortName.xMax < row.x - 10f - 4f);
+                Require(longName.center.y == row.y + 8f && longName.xMax < row.x - 60f - 6f);
+            });
+
             Pawn Caster(int experience, int legacyTicks = 0)
             {
                 var pawn = Member(Intelligence.Humanlike);
@@ -571,6 +819,10 @@ internal static partial class Program
             skillContactAllowed = previousContact;
             AccessTools.Field(typeof(TickManager), "ticksGameInt").SetValue(Find.TickManager, startTick);
             SSCDefOf.SSC_Hediff_MasterProgression = previousMaster;
+            var coldDef = DefDatabase<StatDef>.GetNamedSilentFail("ComfyTemperatureMin");
+            if (coldDef != null) coldDef.cacheable = oldColdCache;
+            (StatDefOf.ArmorRating_Sharp, StatDefOf.ArmorRating_Blunt, StatDefOf.ArmorRating_Heat,
+                StatDefOf.MeleeDamageFactor, StatDefOf.IncomingDamageFactor) = previousCombat;
             DesireBeastDefOf.SSC_ShapeDesireBeast = previousSkill;
             patches.UnpatchAll(patches.Id);
             DesireBeastDefOf.SSC_Hediff_DesireBeast = previousDef;

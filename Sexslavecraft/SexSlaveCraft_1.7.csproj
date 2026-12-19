@@ -32,6 +32,10 @@
     <Compile Include="DesireBeasts/DesireBeastControl.cs" />
     <Compile Include="DesireBeasts/Hediff_DesireBeast.cs" />
     <Compile Include="DesireBeasts/DesireBeastGrowth.cs" />
+    <Compile Include="DesireBeasts/DesireBeastEnhancement.cs" />
+    <Compile Include="DesireBeasts/HediffStage_DesireBeast.cs" />
+    <Compile Include="DesireBeasts/DesireBeastTrainability.cs" />
+    <Compile Include="DesireBeasts/DesireBeastMark.cs" />
     <Compile Include="DesireBeasts/DesireBeastMaster.cs" />
     <Compile Include="DesireBeasts/Ability_ShapeDesireBeast.cs" />
     <Compile Include="DesireBeasts/DesireBeastControlUtility.cs" />

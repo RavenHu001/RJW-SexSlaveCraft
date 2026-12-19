@@ -44,6 +44,7 @@ namespace SexSlaveCraft
         public override void PostAdd(DamageInfo? dinfo)
         {
             base.PostAdd(dinfo);
+            ClearStageStats();
             DesireBeastControlUtility.EnsureController(this);
         }
 
@@ -63,10 +64,11 @@ namespace SexSlaveCraft
             Orders.Clear();
         }
 
-        // // 不能先调用 Invalidate 清空任务编号。Release 需要用这些编号识别仍须撤销的工作。
+        // 不能先调用 Invalidate 清空任务编号。Release 需要用这些编号识别仍须撤销的工作。
         public override void PostRemoved()
         {
             base.PostRemoved();
+            ClearStageStats();
             Revision++;
             DesireBeastControlUtility.Release(this);
         }

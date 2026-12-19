@@ -16,9 +16,42 @@ namespace SexSlaveCraft
         public SimpleCurve sizeCurve;
         public float baseDays, exponent, minDays, maxDays;
 
+        // 一个扩展属于一个 HediffDef。在实际附着时才读取完成交叉引用的 XML，
+        // 取所有档的并集，确保降档或移除时连仅在旧档出现的属性也能失效。
+        [Unsaved(false)] private StatDef[] cachedStats;
+
+        internal void ClearStageStats(HediffDef def, Pawn pawn)
+        {
+            if (def.stages == null) return;
+            cachedStats ??= CollectCacheableStats(def);
+            foreach (var stat in cachedStats) stat.Worker.ClearCacheForThing(pawn);
+        }
+
+        // 同一项常在四档反复出现，也可能同时有加值和倍率。每次通知只清理该动物一次。
+        // Core 的三甲与攻防倍率不缓存，体型变化时由 CurStage 直接给出实时值。
+        private static StatDef[] CollectCacheableStats(HediffDef def)
+        {
+            var unique = new HashSet<StatDef>();
+            foreach (var stage in def.stages)
+            {
+                Collect(stage?.statOffsets);
+                Collect(stage?.statFactors);
+            }
+            var result = new StatDef[unique.Count];
+            unique.CopyTo(result);
+            return result;
+
+            void Collect(List<StatModifier> modifiers)
+            {
+                if (modifiers == null) return;
+                foreach (var mod in modifiers)
+                    if (mod.stat?.cacheable == true) unique.Add(mod.stat);
+            }
+        }
+
         internal static bool Positive(float value) => float.IsFinite(value) && value > 0f;
 
-        // // 幼兽按成年基础体型保底，长大超过基础值时采用实际体型。
+        // 幼兽按成年基础体型保底，长大超过基础值时采用实际体型。
         // 非正值和 NaN 回退为 1，正无穷由末点上限截断，保证极端模组动物也能完成成长。
         internal float GrowthSize(float current, float adult)
         {
@@ -65,7 +98,7 @@ namespace SexSlaveCraft
             if (!Valid) Log.Error("[SSC] " + error);
         }
 
-        // // 与当前已合并的主人定义比较，第三阶段的实际经验由主人 Def 决定，不在这里重复写死。
+        // 与当前已合并的主人定义比较，第三阶段的实际经验由主人 Def 决定，不在这里重复写死。
         internal static string Error(HediffDef beast, AbilityDef skill, HediffDef master)
         {
             if (beast?.stages?.Count != 5 || beast.maxSeverity != 1f ||
@@ -79,11 +112,20 @@ namespace SexSlaveCraft
             var growth = beast.GetModExtension<DesireBeastGrowth>();
             if (growth == null) return "Missing SSC_Hediff_DesireBeast.DesireBeastGrowth.";
             foreach (string error in growth.ConfigErrors()) return "SSC_Hediff_DesireBeast: " + error;
+            float maximum = 0f;
+            foreach (var point in growth.sizeCurve) maximum = Math.Max(maximum, point.y);
+            for (int i = 0; i < beast.stages.Count; i++)
+            {
+                if (beast.stages[i] is not HediffStage_DesireBeast stage)
+                    return $"SSC_Hediff_DesireBeast.stages[{i}] must use HediffStage_DesireBeast.";
+                string field = stage.Error(maximum);
+                if (field != null) return $"SSC_Hediff_DesireBeast.stages[{i}].{field} is invalid at size factor {maximum}.";
+            }
             if (skill?.verbProperties == null || !DesireBeastGrowth.Positive(skill.verbProperties.warmupTime) ||
                 skill.cooldownTicksRange.min <= 0 || skill.cooldownTicksRange.min != skill.cooldownTicksRange.max)
                 return "SSC_ShapeDesireBeast requires positive warmupTime and a fixed positive cooldownTicksRange.";
-            int stage = skill.GetModExtension<DesireBeastUnlock>()?.masterStage ?? 0;
-            if (stage <= 0 || master?.stages == null || stage > master.stages.Count)
+            int unlockStage = skill.GetModExtension<DesireBeastUnlock>()?.masterStage ?? 0;
+            if (unlockStage <= 0 || master?.stages == null || unlockStage > master.stages.Count)
                 return "SSC_ShapeDesireBeast.masterStage must identify an SSC_Hediff_MasterProgression stage.";
             return null;
         }
@@ -103,11 +145,32 @@ namespace SexSlaveCraft
         private double perTick;
         private DesireBeastGrowth growth;
 
-        // 向下截取到千分位，避免未进入完全共生时健康页提前显示 100%。
-        public override string SeverityLabel => Severity >= 1f ? "100%" : Math.Floor(Severity * 1000d + 0.0001d) / 10d + "%";
+        // 补偿 float 在 0.01 等整千分位附近的表示误差。紧邻 1 的前一个 float 也在补偿范围内，
+        // 故未满时将显示值限制到 999‰。只读一次实际进度，不改写成长余量和原版跨档判定。
+        public override string SeverityLabel
+        {
+            get
+            {
+                float value = Severity;
+                if (value >= 1f) return "100%";
+                double tenths = Math.Min(999d, Math.Floor(value * 1000d + 0.0001d));
+                return tenths / 10d + "%";
+            }
+        }
 
         // 消费外部重复添加，不让原版叠加严重度。
         public override bool TryMergeWith(Hediff other) => other?.def == def;
+
+        // 开发模式按实际 XML 门槛逐档推进。手工设置精确进度时丢弃此前积累的浮点尾差，
+        // 仍走原版 Severity setter，以便与自然跨档触发同一套健康通知和缓存刷新。
+        internal bool DebugAdvanceStage()
+        {
+            int next = CurStageIndex + 1;
+            if (!DesireBeastSettings.Valid || next >= def.stages.Count) return false;
+            remainder = 0d;
+            Severity = def.stages[next].minSeverity;
+            return true;
+        }
 
         /// <summary>
         /// 只消费健康系统传入的 delta，不按绝对时钟追补。商队和地图交接共用同一份余量，

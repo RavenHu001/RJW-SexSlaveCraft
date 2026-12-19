@@ -191,25 +191,31 @@ namespace SexSlaveCraft
     internal static class DebugActions_DesireBeast
     {
         [DebugAction("SSC", "Desire beast + 欲兽化", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void Add() => Change(true);
+        private static void Add() => ChangeSelected((p, mark) =>
+        {
+            if (mark != null || !Owned(p)) return false;
+            p.health.AddHediff(DesireBeastDefOf.SSC_Hediff_DesireBeast);
+            return FindOn(p) != null;
+        });
 
         [DebugAction("SSC", "Desire beast - 移除欲兽化", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void Remove() => Change(false);
+        private static void Remove() => ChangeSelected((p, mark) =>
+        {
+            if (mark == null) return false;
+            p.health.RemoveHediff(mark);
+            return true;
+        });
 
-        private static void Change(bool add)
+        // 实机对照幼兽与成年个体时可以多选。只操作已经改造的身体，满级时保持原样。
+        [DebugAction("SSC", "Desire beast > 欲兽化推进一阶段", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void NextStage() => ChangeSelected((_, mark) => mark?.DebugAdvanceStage() == true);
+
+        private static void ChangeSelected(System.Func<Pawn, Hediff_DesireBeast, bool> change)
         {
             int count = 0;
             // 健康回调可能改变当前选择，先复制名单。移除时不要求仍属我方，便于清理放生测试。
             foreach (Pawn p in Find.Selector.SelectedPawns.ToArray())
-            {
-                var mark = FindOn(p);
-                if (add && mark == null && Owned(p))
-                    p.health.AddHediff(DesireBeastDefOf.SSC_Hediff_DesireBeast);
-                else if (!add && mark != null)
-                    p.health.RemoveHediff(mark);
-                else continue;
-                count++;
-            }
+                if (change(p, FindOn(p))) count++;
             Messages.Message("SSC_DesireBeast_Changed".Translate(count), MessageTypeDefOf.NeutralEvent, false);
         }
     }
