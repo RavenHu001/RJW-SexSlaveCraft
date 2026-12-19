@@ -2,4 +2,9 @@
 <LanguageData>
   <SSC_DesireBeast_Unavailable>Cannot draft now. Check the animal’s health, mental state, ropes and caravan duties.</SSC_DesireBeast_Unavailable>
   <SSC_DesireBeast_Changed>Changed desire beast status for {0} animals. Select colony animals to test.</SSC_DesireBeast_Changed>
+  <SSC_DesireBeast_Caster>This master cannot shape a desire beast right now.</SSC_DesireBeast_Caster>
+  <SSC_DesireBeast_Target>Choose a tame, organic colony animal. Wild animals, temporary guests and borrowed animals are ineligible.</SSC_DesireBeast_Target>
+  <SSC_DesireBeast_Already>This animal is already a desire beast.</SSC_DesireBeast_Already>
+  <SSC_DesireBeast_NoPath>Cannot reach this animal.</SSC_DesireBeast_NoPath>
+  <SSC_DesireBeast_Preview>Permanent change. Estimated time: {0} days. Cooldown on success: {1}.</SSC_DesireBeast_Preview>
 </LanguageData>

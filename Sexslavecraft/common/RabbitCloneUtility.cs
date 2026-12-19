@@ -516,7 +516,9 @@ namespace SexSlaveCraft
                 def.defName == HediffComp_SSCConversionRecovery.DefName ||
                 def.hediffClass == typeof(Hediff_SSCApparelEffect) ||
                 def.defName == Hediff_SSCSlaveBreakdown.DefName ||
-                def.defName == Hediff_SSCSlaveBreakdownCooldown.DefName) return false;
+                def.defName == Hediff_SSCSlaveBreakdownCooldown.DefName ||
+                // 欲兽化绑定被施放的动物。复制来源会绕过主人冷却，并把原身体的进度带给克隆。
+                def.defName == "SSC_Hediff_DesireBeast") return false;
 #endif
             if (SSCPnaExposureUtility.IsBodyStateDef(def) ||
                 SSCAbilityToggleUtility.IsMarkerDef(def) ||

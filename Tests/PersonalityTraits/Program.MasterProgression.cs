@@ -66,8 +66,24 @@ internal static partial class Program
             Pawn source = Body("Source"); var comp = MasterTraining(source, PawnIdentity.Master, false);
             Assert(SSCMasterProgressionUtility.RestoreRecord(source, 40), "Source record must exist.");
             comp.pawnIdentity = PawnIdentity.Unset;
+#if SSC_RW17
+            SSCMasterProgressionUtility.GetRecord(source).pausedShapeTicks = 180000;
+#endif
             var gel = Excrete(source); Pawn host = Body("Host"); MasterTraining(host, PawnIdentity.Master, false);
+#if SSC_RW17
+            var processed = Gel();
+            processed.CopyFrom(gel);
+            Scribe.mode = LoadSaveMode.Saving; processed.PostExposeData();
+            var loaded = Gel(); Scribe.mode = LoadSaveMode.LoadingVars; loaded.PostExposeData();
+            Scribe.mode = LoadSaveMode.PostLoadInit; loaded.PostExposeData(); Scribe.mode = LoadSaveMode.Inactive;
+            Assert(loaded.pausedShapeTicks == 180000, "Processing and loading must preserve paused cooldown.");
+            gel = loaded;
+#endif
             Assert(ExcretionUtility.InheritEverything(host, gel), "Inactive source insertion must succeed.");
+#if SSC_RW17
+            Assert(SSCMasterProgressionUtility.GetRecord(host).pausedShapeTicks == 180000,
+                "The recipient must resume the source personality's remaining cooldown.");
+#endif
             Assert(SSCMasterProgressionUtility.GetExperience(host) == 40 && !SSCMasterProgressionUtility.GetRecord(host).IsActive &&
                 !SSCMasterProgressionUtility.GetRecord(host).Visible,
                 "Growth follows personality independently of its active role.");

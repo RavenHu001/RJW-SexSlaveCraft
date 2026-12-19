@@ -16,6 +16,10 @@ namespace SexSlaveCraft
     [HarmonyPatch(typeof(FloatMenuMakerMap), nameof(FloatMenuMakerMap.GetOptions))]
     internal static class DesireBeastOrders
     {
+        /// <summary>
+        /// 菜单生成时捕获原地图、征召状态和改造实例。Revision 防止状态离开后又恢复时重放旧授权。
+        /// 没有改造记录的原版单位只按自身权限参与，不从混选队伍继承 SSC 控制权。
+        /// </summary>
         internal readonly struct Selection
         {
             internal readonly Pawn Actor;
@@ -43,6 +47,7 @@ namespace SexSlaveCraft
         {
             private Dictionary<Pawn, Selection> others;
             internal readonly Selection First;
+            // 只有整张原版名单都依赖 SSC 时才保存该引用。混选不能套用纯动物名单的快速筛选。
             internal List<Pawn> ExclusiveRoster;
             internal bool Single => others == null;
             internal Group(Selection first) => First = first;
@@ -61,11 +66,14 @@ namespace SexSlaveCraft
             }
         }
 
+        // 原版提供器会在不同调用层查询同一份名单。仅在当前线程的菜单构造或提交期间开放，
+        // 不跨帧持有全局选择。延迟执行的菜单选项自行捕获 Group，在点击时重新进入作用域。
         [ThreadStatic] private static Group active;
         internal static bool CheckingCommand => active != null;
         internal static bool OnlyBeasts(FloatMenuContext context)
             => active?.ExclusiveRoster != null && active.ExclusiveRoster == context.allSelectedPawns;
 
+        /// <summary>确认名单没有人类及其他可独立下令的单位后，才允许跳过不适用的工作提供器。</summary>
         internal static void NoteRoster(List<Pawn> roster)
         {
             if (active == null) return;
@@ -84,6 +92,7 @@ namespace SexSlaveCraft
             return active != null && active.TryGet(pawn, out s);
         }
 
+        /// <summary>支持嵌套命令。using 或 Harmony Finalizer 会在异常和提前返回时恢复外层名单。</summary>
         internal readonly struct Scope : IDisposable
         {
             private readonly Group previous;
@@ -103,6 +112,10 @@ namespace SexSlaveCraft
             if (pawn.CurJob == job || pawn.jobs.jobQueue.Contains(job)) s.Mark.Orders.Remember(job);
         }
 
+        /// <summary>
+        /// 原版 GetOptions 的入口。先保存外层状态，再从本次实际选中名单收集合格动物。
+        /// 对纯殖民者菜单不分配 Group，原有的提供器和优先级继续生效。
+        /// </summary>
         internal static void Prefix(List<Pawn> selectedPawns, out Group __state)
         {
             __state = active;
@@ -121,6 +134,7 @@ namespace SexSlaveCraft
             }
         }
 
+        /// <summary>只包装可执行选项的回调。原版负责禁用原因、默认选项和是否自动执行。</summary>
         internal static void Postfix(List<FloatMenuOption> __result, FloatMenuContext context)
         {
             var team = active;
@@ -154,6 +168,8 @@ namespace SexSlaveCraft
         [HarmonyPostfix]
         internal static void RestoreParticipants(FloatMenuContext __instance, List<Pawn> __state)
         {
+            // 构造器刚过滤掉不能下令的单位。原选择快照只保留原版通过者和本次补入者，
+            // 逆序删除可保持选择顺序，避免改变原版 FirstSelectedPawn 所代表的角色。
             if (__state == null) return;
             for (int i = __state.Count - 1; i >= 0; --i)
                 if (!DesireBeastOrders.Participates(__state[i]) && !__instance.allSelectedPawns.Contains(__state[i]))
@@ -167,6 +183,7 @@ namespace SexSlaveCraft
     [HarmonyPatch(typeof(FloatMenuContext))]
     internal static class DesireBeastMenuProviders
     {
+        // 移动、攻击由原版自行区分征召与多选。SSC 搬运提供器也有独立的 SelectedPawnValid。
         private static bool NativeFilter(FloatMenuOptionProvider provider) =>
             provider is FloatMenuOptionProvider_DraftedMove or FloatMenuOptionProvider_DraftedAttack
                 or FloatMenuOptionProvider_SSCDesireBeast;
@@ -174,6 +191,7 @@ namespace SexSlaveCraft
         private static bool BedOrder(FloatMenuOptionProvider provider) =>
             provider is FloatMenuOptionProvider_RescuePawn or FloatMenuOptionProvider_CapturePawn;
 
+        // 救援和俘虏只绕过因动物缺乏操作能力产生的成员过滤；目标、床位和实际任务仍由原版决定。
         private static bool Eligible(Pawn pawn, FloatMenuContext context, FloatMenuOptionProvider provider)
         {
             if (!DesireBeastOrders.Participates(pawn)) return provider.SelectedPawnValid(pawn, context);
@@ -199,6 +217,7 @@ namespace SexSlaveCraft
             return false;
         }
 
+        // 一些原版提供器只取第一个合格成员。这里与 ValidSelectedPawns 保持相同的规则和顺序。
         [HarmonyPrefix, HarmonyPatch(nameof(FloatMenuContext.FirstSelectedPawn), MethodType.Getter)]
         private static bool First(FloatMenuContext __instance, ref Pawn __result)
         {
@@ -215,6 +234,7 @@ namespace SexSlaveCraft
     [HarmonyPatch(typeof(FloatMenuUtility))]
     internal static class DesireBeastAttack
     {
+        // 普通动物可能没有装备跟踪器。跳过远程尝试后原版仍能选择近战分支。
         [HarmonyPrefix, HarmonyPatch(nameof(FloatMenuUtility.UseRangedAttack))]
         private static bool Ranged(Pawn pawn, ref bool __result)
         {
@@ -223,6 +243,7 @@ namespace SexSlaveCraft
             return false;
         }
 
+        // 不忽略武器、敌对性和路径要求。只对仍然有效的已征召成员放宽玩家控制资格。
         [HarmonyPrefix, HarmonyPatch(nameof(FloatMenuUtility.GetMeleeAttackAction))]
         private static bool Melee(Pawn pawn, ref bool ignoreControlled, ref string failStr, ref Action __result)
         {
@@ -238,6 +259,7 @@ namespace SexSlaveCraft
         }
     }
 
+    // 成功接单后再记录 Job 编号，预览和被拒绝的任务不进入存档。
     [HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.TryTakeOrderedJob))]
     internal static class DesireBeastOrderedJob
     {
@@ -251,12 +273,14 @@ namespace SexSlaveCraft
     [HarmonyPatch(typeof(MultiPawnGotoController))]
     internal static class DesireBeastGroupMove
     {
+        // 拖动可能持续多帧。按原版控制器弱引用保存捕获名单，取消时立即清除，不能沿用到下一次拖动。
         private static readonly ConditionalWeakTable<MultiPawnGotoController, DesireBeastOrders.Group>
             pending = new();
 
         [HarmonyPrefix, HarmonyPatch(nameof(MultiPawnGotoController.AddPawn))]
         internal static bool Capture(MultiPawnGotoController __instance, Pawn pawn)
         {
+            // 拖动可能从 Selector 直接开始。没有菜单快照时只补需要 SSC 授权的动物。
             if (!DesireBeastOrders.TryCaptured(pawn, out var s))
             {
                 if (!pawn.RaceProps.Animal || DesireBeastControlUtility.ExternalControl(pawn)) return true;
@@ -273,6 +297,7 @@ namespace SexSlaveCraft
         private static void Recheck(MultiPawnGotoController __instance, List<Pawn> ___pawns, List<IntVec3> ___dests,
             out DesireBeastOrders.Scope __state)
         {
+            // 原版按相同下标关联成员与目标格。作废单个目标而不删列表，其他人的队形与顺序保持不变。
             pending.TryGetValue(__instance, out var group);
             __state = new DesireBeastOrders.Scope(group);
             if (group == null) return;
@@ -306,6 +331,7 @@ namespace SexSlaveCraft
             var team = new DesireBeastOrders.Group(s);
             var giver = clickedThing is Corpse ? DesireBeastDefOf.HaulCorpses : DesireBeastDefOf.HaulGeneral;
             if (!giver.directOrderable || !(giver.Worker is WorkGiver_Scanner scanner)) return null;
+            // 预览和点击分别调用一次。点击时储区、预约、数量和可达性都可能变化，不能提交预览生成的旧 Job。
             Job TryHaul()
             {
                 if (!s.Valid || !clickedThing.Spawned || clickedThing.Map != context.map ||
@@ -321,6 +347,7 @@ namespace SexSlaveCraft
                 return scanner.JobOnThing(s.Actor, clickedThing, forced: true);
             }
 
+            // 在原版搬运扫描器查询期间临时开放围栏通行。失败原因沿用原版菜单格式。
             JobFailReason.Clear();
             Job preview = null;
             DesireBeastOrders.DuringCommand(team, () => preview = TryHaul());

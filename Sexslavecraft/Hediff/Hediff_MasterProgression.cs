@@ -4,8 +4,15 @@ using Verse;
 namespace SexSlaveCraft
 {
     /// <summary>原生严重度保存累计经验；四阶段只提供主人自身加成，不保存绑定关系。</summary>
-    public sealed class Hediff_MasterProgression : Hediff
+    public sealed partial class Hediff_MasterProgression : Hediff
     {
+#if SSC_RW17
+        // 人格快照只携带暂停的剩余量。在任时的截止 Tick 和原版能力同步由
+        // DesireBeastMaster.cs 负责，旧版和不加载原版能力的测试宿主不引入游戏 UI 依赖。
+        internal int pausedShapeTicks;
+        internal void RefreshMasterAbilities() => SyncShapeAbility();
+        partial void SyncShapeAbility();
+#endif
         // 不改共享 Def 阶段；暂停时返回独立中性阶段，保留真实经验和阶段索引。
         private static readonly HediffStage InactiveStage = new HediffStage();
 

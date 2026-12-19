@@ -24,6 +24,7 @@ namespace SexSlaveCraft
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.DrawExtraSelectionOverlays))]
     internal static class DesireBeastPath
     {
+        // 仅在地图选中时补原版跳过的动物；已被识别为玩家控制单位时沿用游戏绘制，避免双线。
         internal static bool ShouldDraw(Pawn pawn) => pawn.RaceProps.Animal && !pawn.IsPlayerControlled &&
             FindOn(pawn) != null && Available(pawn);
 
@@ -36,12 +37,17 @@ namespace SexSlaveCraft
         }
     }
 
+    /// <summary>
+    /// Animal_PreMain 插入点的待命条件。XML 优先级低于 VEF 的能力与战斗分支。
+    /// 征召后没有待执行命令时由原版 JobGiver_Orders 待命，解除征召即回到动物自主行为。
+    /// </summary>
     public sealed class ThinkNode_ConditionalDesireBeastDrafted : ThinkNode_Conditional
     {
         protected override bool Satisfied(Pawn pawn) => pawn.Drafted &&
             FindOn(pawn) != null && Available(pawn);
     }
 
+    // 在原版 setter 改变任务和队列之前更新代次。对同一状态重复赋值不应使已打开的菜单失效。
     [HarmonyPatch(typeof(Pawn_DraftController), nameof(Pawn_DraftController.Drafted), MethodType.Setter)]
     internal static class DesireBeastDraftChanged
     {
@@ -51,6 +57,8 @@ namespace SexSlaveCraft
         }
     }
 
+    // 围栏通行有三个入口，包括征召、菜单查询或下单中的临时授权、已接单的持续工作。
+    // 这里只放宽符合条件的围栏限制，墙体、门和目标可达性仍由原版路径系统判断。
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.FenceBlocked), MethodType.Getter)]
     internal static class DesireBeastFence
     {
@@ -69,6 +77,7 @@ namespace SexSlaveCraft
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
     internal static class DesireBeastDraftGizmo
     {
+        // 等其他模组添加完按钮再检查。没有改造的 Pawn 直接返回原枚举，避免为所有单位分配迭代器。
         [HarmonyPriority(Priority.Last)]
         private static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result, Pawn __instance)
         {
@@ -78,6 +87,7 @@ namespace SexSlaveCraft
             return WithDraft(__result, mark);
         }
 
+        /// <summary>先完整转交外部按钮。通过快捷键或教程标签识别已有征召，跨语言也能避免重复切换。</summary>
         private static IEnumerable<Gizmo> WithDraft(IEnumerable<Gizmo> original, Hediff_DesireBeast mark)
         {
             Pawn pawn = mark.pawn;
@@ -92,6 +102,7 @@ namespace SexSlaveCraft
             // 原版迭代器在第一个按钮之后读取 equipment.Primary。只取征召按钮，避免访问空装备栏。
             var controller = pawn.drafter;
             if (!(DraftGizmos(controller).FirstOrDefault() is Command_Toggle command)) yield break;
+            // 保留原按钮的切换行为和音效。点击时重新核对捕获的标记与控制器，但仍允许解除征召。
             var toggle = command.toggleAction;
             command.toggleAction = () =>
             {
@@ -111,6 +122,7 @@ namespace SexSlaveCraft
             if (attack != null) yield return attack;
         }
 
+        // 缓存原版入口的委托；GetGizmos 是绘制热路径，不要逐帧解析反射方法。
         private static readonly System.Func<Pawn_DraftController, IEnumerable<Gizmo>> DraftGizmos =
             AccessTools.MethodDelegate<System.Func<Pawn_DraftController, IEnumerable<Gizmo>>>(
                 AccessTools.Method(typeof(Pawn_DraftController), "GetGizmos"));
@@ -137,6 +149,10 @@ namespace SexSlaveCraft
                 Bind(__instance, play.mapUI.selector.SelectedObjectsListForReading);
         }
 
+        /// <summary>
+        /// 仅在玩家点击原版近战命令时捕获本次选择。代表按钮可能来自殖民者，
+        /// 所以不能用按钮的创建者推断谁能参与。外部本来可控的成员由原版处理。
+        /// </summary>
         internal static void Bind(Command_Target command, List<object> selected)
         {
             if (command.action == null || !melee.TryGetValue(command.action, out _)) return;
@@ -152,6 +168,7 @@ namespace SexSlaveCraft
             if (group != null) Wrap(command, group);
         }
 
+        // 目标确认晚于按钮点击。包装原回调以恢复当时的候选成员，Admit 再逐个校验当前资格。
         private static void Wrap(Command_Target command, DesireBeastOrders.Group group)
         {
             var execute = command.action;
@@ -161,6 +178,7 @@ namespace SexSlaveCraft
             };
         }
 
+        // 仅影响当前近战回调实际捕获的成员，不在全局放宽 Pawn 的原版控制身份。
         [HarmonyPostfix, HarmonyPatch(typeof(PawnAttackGizmoUtility), "CanOrderPlayerPawn")]
         private static void Admit(Pawn pawn, ref bool __result)
         {
@@ -169,6 +187,7 @@ namespace SexSlaveCraft
         }
     }
 
+    /// <summary>开发者测试入口。直接变更选中动物的身体记录，不模拟主人施放、预热或冷却。</summary>
     internal static class DebugActions_DesireBeast
     {
         [DebugAction("SSC", "Desire beast + 欲兽化", allowedGameStates = AllowedGameStates.PlayingOnMap)]
@@ -180,6 +199,7 @@ namespace SexSlaveCraft
         private static void Change(bool add)
         {
             int count = 0;
+            // 健康回调可能改变当前选择，先复制名单。移除时不要求仍属我方，便于清理放生测试。
             foreach (Pawn p in Find.Selector.SelectedPawns.ToArray())
             {
                 var mark = FindOn(p);

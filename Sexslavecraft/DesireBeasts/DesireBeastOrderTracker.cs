@@ -10,23 +10,28 @@ namespace SexSlaveCraft
     // 与原型共用 sscExtraOrders，按原版 Job.loadID 识别本次提交的任务。
     internal sealed class DesireBeastOrderTracker
     {
+        // 没有指令的欲兽不分配列表。只存编号，避免保存第二份 Job 或长期持有对象池中的对象。
         private List<int> ids;
         internal void ExposeData() => Scribe_Collections.Look(ref ids, "sscExtraOrders", LookMode.Value);
         internal void Clear() => ids?.Clear();
         internal bool Contains(Job job) => job != null && ids?.Contains(job.loadID) == true;
 
+        /// <summary>同一任务可能经过嵌套命令入口。编号去重后，同一份预约只需要清理一次。</summary>
         internal void Remember(Job job)
         {
             ids ??= new List<int>(2);
             if (!ids.Contains(job.loadID)) ids.Add(job.loadID);
         }
 
+        // 原版移动、近战可由其他征召来源独立维持。手动工作属于 SSC 的额外授权，需另行撤销。
         private static bool SharedCombat(Job job) => job.def == JobDefOf.Goto || job.def == JobDefOf.AttackMelee;
 
+        /// <summary>原版或其他模组提交的任务没有本模块编号，即使是玩家强制下达也不能据此取消。</summary>
         internal bool Revoked(Pawn pawn, Job job) => Contains(job) &&
             !(SharedCombat(job) && DesireBeastControlUtility.ExternalControl(pawn)) &&
             !DesireBeastControlUtility.Available(pawn);
 
+        /// <summary>周期核对正在执行和排队的原版任务，倒序剔除结束、合并或被替代的编号。</summary>
         internal void Maintain(Pawn pawn)
         {
             if (ids == null || ids.Count == 0) return;
@@ -43,6 +48,7 @@ namespace SexSlaveCraft
             if (ids.Count > 0 && !DesireBeastControlUtility.Available(pawn)) Cancel(pawn);
         }
 
+        /// <summary>仍在队列里的工作交给原版 RemoveAll 释放预约，保留其他来源的任务及其顺序。</summary>
         internal void CancelQueued(Pawn pawn)
         {
             if (ids == null || ids.Count == 0) return;
@@ -51,6 +57,7 @@ namespace SexSlaveCraft
                 !(external && SharedCombat(job)) && ids.Remove(job.loadID));
         }
 
+        // // 先处理后续任务，再结束当前任务，防止 EndCurrentJob 立即选中另一条已撤权命令。
         internal void Cancel(Pawn pawn)
         {
             if (ids == null || ids.Count == 0 || pawn.jobs == null) return;
@@ -61,6 +68,7 @@ namespace SexSlaveCraft
             Clear();
         }
 
+        /// <summary>仅用于已经出队但未被 StartJob 接收的任务。此时由拦截者负责清预约并归还对象池。</summary>
         internal void Release(Pawn pawn, Job job)
         {
             ids.Remove(job.loadID);
@@ -77,6 +85,7 @@ namespace SexSlaveCraft
     {
         private static void Prefix(Pawn pawn, JobIssueParams jobParams)
         {
+            // 所有 Pawn 都会访问此节点。先排除忽略队列、空队列和非动物，避免常规 AI 查询健康列表。
             if (jobParams.ignoreQueue || pawn.jobs.jobQueue.Count == 0 || !pawn.RaceProps.Animal) return;
             var orders = DesireBeastControlUtility.FindOn(pawn)?.Orders;
             if (orders?.HasOrders == true && !DesireBeastControlUtility.Available(pawn))
@@ -90,6 +99,7 @@ namespace SexSlaveCraft
     {
         private static bool Prefix(Pawn ___pawn, Job newJob, bool fromQueue)
         {
+            // 第二次校验只针对强制排队工作。出队前后可能插入牵引等事件，不能依赖较早的检查结果。
             if (!fromQueue || newJob?.playerForced != true || !___pawn.RaceProps.Animal) return true;
             var orders = DesireBeastControlUtility.FindOn(___pawn)?.Orders;
             if (orders?.Revoked(___pawn, newJob) != true) return true;

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- 第一批只通过开发者入口附加，保留后续成长用的严重度。 -->
   <HediffDef>
     <defName>SSC_Hediff_DesireBeast</defName>
     <label>欲兽化</label>
@@ -9,7 +8,32 @@
     <isBad>false</isBad>
     <tendable>false</tendable>
     <everCurableByItem>false</everCurableByItem>
+    <duplicationAllowed>false</duplicationAllowed>
     <initialSeverity>0.01</initialSeverity>
     <maxSeverity>1</maxSeverity>
+    <stages>
+      <li><minSeverity>0</minSeverity><label>侵入</label></li>
+      <li><minSeverity>0.25</minSeverity><label>适应</label></li>
+      <li><minSeverity>0.5</minSeverity><label>重构</label></li>
+      <li><minSeverity>0.75</minSeverity><label>进化</label></li>
+      <li><minSeverity>1</minSeverity><label>完全共生</label></li>
+    </stages>
+    <modExtensions>
+      <li Class="SexSlaveCraft.DesireBeastGrowth">
+        <baseDays>3</baseDays>
+        <exponent>0.75</exponent>
+        <minDays>0.5</minDays>
+        <maxDays>10</maxDays>
+        <!-- 成长只取末点体型上限，强化使用整条曲线。 -->
+        <sizeCurve>
+          <points>
+            <li>(0.25, 0.5)</li>
+            <li>(0.5, 0.75)</li>
+            <li>(1, 1)</li>
+            <li>(5, 1.5)</li>
+          </points>
+        </sizeCurve>
+      </li>
+    </modExtensions>
   </HediffDef>
 </Defs>

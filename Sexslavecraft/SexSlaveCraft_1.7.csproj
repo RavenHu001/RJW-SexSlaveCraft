@@ -31,6 +31,9 @@
     <Compile Include="ThePatches/SSCPatchRegistration.cs" />
     <Compile Include="DesireBeasts/DesireBeastControl.cs" />
     <Compile Include="DesireBeasts/Hediff_DesireBeast.cs" />
+    <Compile Include="DesireBeasts/DesireBeastGrowth.cs" />
+    <Compile Include="DesireBeasts/DesireBeastMaster.cs" />
+    <Compile Include="DesireBeasts/Ability_ShapeDesireBeast.cs" />
     <Compile Include="DesireBeasts/DesireBeastControlUtility.cs" />
     <Compile Include="DesireBeasts/DesireBeastOrderTracker.cs" />
     <Compile Include="DesireBeasts/DesireBeastOrders.cs" />

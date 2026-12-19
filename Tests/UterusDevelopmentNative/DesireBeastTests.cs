@@ -9,6 +9,19 @@ using static SexSlaveCraft.DesireBeastControlUtility;
 
 internal static partial class Program
 {
+    private static float shapeAimFactor;
+
+    private static bool SimulateAimedWarmup(Verb_CastAbility __instance, LocalTargetInfo castTarg, ref bool __result)
+    {
+        if (__instance is not Verb_ShapeDesireBeast) return true;
+        int ticks = (__instance.WarmupTime * shapeAimFactor).SecondsToTicks();
+        __instance.ability.pawn.stances.SetStance(new Stance_Warmup(ticks, castTarg, __instance));
+        __result = true;
+        return false;
+    }
+
+    private static void LoseShapeContact() => skillContactAllowed = false;
+
     // 原版 XML、Harmony 目标签名和控制器归属。宿主不运行地图寻路或绘制操作界面。
     private static void DesireBeastTests(string repo)
     {
@@ -20,10 +33,16 @@ internal static partial class Program
         var currentMap = AccessTools.Field(typeof(Game), "currentMapIndex");
         var previousIndex = currentMap.GetValue(game);
         var previousDef = DesireBeastDefOf.SSC_Hediff_DesireBeast;
+        var previousSkill = DesireBeastDefOf.SSC_ShapeDesireBeast;
+        var previousMaster = SSCDefOf.SSC_Hediff_MasterProgression;
+        var startTick = Find.TickManager.TicksGame;
+        var previousContact = skillContactAllowed;
+        var previousSkillPawns = skillPawns.ToArray();
         var patches = new Harmony("ssc.tests.desirebeasts");
         try
         {
             game.World = Bare<World>();
+            game.World.worldPawns = new WorldPawns();
             game.questManager = new QuestManager();
             game.World.factionManager = new FactionManager();
             var colony = new Faction { def = new FactionDef { defName = "DesireBeastColony", isPlayer = true } };
@@ -301,9 +320,258 @@ internal static partial class Program
                 mark.PostRemoved();
                 Require(!selection.Valid && !DesireBeastPath.ShouldDraw(pawn));
             });
+
+            errors.Clear();
+            var beast = Read<HediffDef>("HediffDefs");
+            var masterXml = new XmlDocument();
+            masterXml.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/SSC_MasterProgression.xml"));
+            // 只解析成长阶段阈值，独立宿主不加载所有身体能力与训练属性。
+            foreach (XmlNode node in masterXml.SelectNodes("//capMods|//statOffsets|//statFactors|//makeImmuneTo").Cast<XmlNode>().ToList())
+                node.ParentNode.RemoveChild(node);
+            var master = DirectXmlToObject.ObjectFromXml<HediffDef>(masterXml.SelectSingleNode("/Defs/HediffDef"), false);
+            var jobDef = Read<JobDef>("JobDefs");
+            DefDatabase<JobDef>.Add(jobDef);
+            DefDatabase<HediffDef>.Add(beast);
+            DefDatabase<HediffDef>.Add(master);
+            patches.Patch(typeof(BaseContent).TypeInitializer, prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+            var skill = Read<AbilityDef>("AbilityDefs");
+            DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
+            Require(errors.Count == 0, string.Join('\n', errors));
+            SSCDefOf.SSC_Hediff_MasterProgression = master;
+            DesireBeastDefOf.SSC_Hediff_DesireBeast = beast;
+            DesireBeastDefOf.SSC_ShapeDesireBeast = skill;
+            var growth = beast.GetModExtension<DesireBeastGrowth>();
+            var clock = AccessTools.Field(typeof(TickManager), "ticksGameInt");
+            patches.Patch(AccessTools.PropertyGetter(typeof(Thing), nameof(Thing.MapHeld)), prefix: new HarmonyMethod(typeof(Program), nameof(SkillMapHeld)));
+            patches.Patch(AccessTools.Method(typeof(ReachabilityImmediate), nameof(ReachabilityImmediate.CanReachImmediate),
+                new[] { typeof(IntVec3), typeof(LocalTargetInfo), typeof(Map), typeof(PathEndMode), typeof(Pawn) }),
+                prefix: new HarmonyMethod(typeof(Program), nameof(SkillTouch)));
+
+            Check("欲兽成长：实际 XML、幼兽保底、异常体型上限、进度存读与最后一刻跨档", () =>
+            {
+                Require(DesireBeastSettings.Valid && skill.jobDef == jobDef && !jobDef.abilityCasting);
+                Near(5f, growth.GrowthSize(.5f, 5f));
+                Near(1f, growth.GrowthSize(float.NaN, -1));
+                Near(5f, growth.GrowthSize(float.PositiveInfinity, 1));
+                var animal = Member();
+                var mark = (Hediff_DesireBeast)HediffMaker.MakeHediff(beast, animal);
+                animal.health.hediffSet.hediffs.Add(mark);
+                animal.ageTracker = new Pawn_AgeTracker(animal);
+                animal.RaceProps.baseBodySize = 1;
+                animal.RaceProps.lifeStageAges = new() { new LifeStageAge { def = new LifeStageDef { bodySizeFactor = 1 } } };
+                AccessTools.Field(typeof(Pawn_AgeTracker), "cachedLifeStageIndex").SetValue(animal.ageTracker, 0);
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(animal, null);
+                mark.TickInterval(1);
+                Require(mark.Severity > .01f && !Owned(animal));
+                for (int i = 1; i < 90000; i++) mark.Advance(1, 1);
+                Near(.505f, mark.Severity);
+                Require(mark.CurStageIndex == 2 && mark.TryMergeWith(HediffMaker.MakeHediff(beast, animal)));
+                mark = FindOn(Load(Save(animal), Member()));
+                Near(.505f, mark.Severity);
+                mark.Advance(299999, 5);
+                Require(mark.CurStageIndex == 3 && mark.Severity < 1f);
+                mark.Advance(1, 5);
+                Require(mark.CurStageIndex == 4 && mark.Severity == 1f);
+            });
+
+            Pawn Caster(int experience, int legacyTicks = 0)
+            {
+                var pawn = Member(Intelligence.Humanlike);
+                pawn.abilities = new Pawn_AbilityTracker(pawn);
+                pawn.stances = new Pawn_StanceTracker(pawn);
+                skillPawns.Add(pawn);
+                AttachToggleTraining(pawn).pawnIdentity = PawnIdentity.Master;
+                // 模拟第二批初版读档。能力自带冷却，成长记录还没有截止时刻，运行期关联尚未建立。
+                if (legacyTicks > 0)
+                {
+                    pawn.abilities.GainAbility(skill);
+                    pawn.abilities.GetAbility(skill).StartCooldown(legacyTicks);
+                }
+                var record = (Hediff_MasterProgression)HediffMaker.MakeHediff(master, pawn);
+                record.Severity = experience;
+                pawn.health.hediffSet.hediffs.Add(record);
+                SSCMasterProgressionUtility.RefreshActivation(pawn);
+                return pawn;
+            }
+
+            Ability_ShapeDesireBeast Prepare(Pawn pawn, Pawn animal)
+            {
+                skillPawns.Add(animal);
+                var ability = (Ability_ShapeDesireBeast)pawn.abilities.GetAbility(skill);
+                var job = ability.GetJob(animal, LocalTargetInfo.Invalid);
+                pawn.jobs.curJob = job;
+                pawn.jobs.curDriver = new JobDriver_ShapeDesireBeast { job = job, pawn = pawn, Ready = true };
+                return ability;
+            }
+
+            Check("塑造欲兽：旧档主人与升阶、接触中断、原目标复核和两人竞争只扣一次", () =>
+            {
+                var a = Caster(39);
+                Require(a.abilities.GetAbility(skill) == null);
+                SSCMasterProgressionUtility.GetRecord(a).Severity = 40;
+                var animal = Member();
+                var first = Prepare(a, animal);
+                var second = Prepare(Caster(40), animal);
+                Require(first.verb is Verb_ShapeDesireBeast && first.CanApplyOn(new LocalTargetInfo(animal)));
+                skillContactAllowed = false;
+                Require(!first.Activate(animal, default) && !first.OnCooldown && FindOn(animal) == null);
+                skillContactAllowed = true;
+                Require(!first.Activate(Member(), default) && !first.OnCooldown);
+                Require(first.Activate(animal, default) && first.CooldownTicksRemaining == 300000);
+                Require(!second.Activate(animal, default) && !second.OnCooldown);
+                Near(.01f, FindOn(animal).Severity);
+            });
+
+            Check("塑造欲兽：离任暂停、旧请求撤权、剩余冷却随成长快照复制和复任", () =>
+            {
+                var a = Caster(40);
+                var target = Member();
+                var old = Prepare(a, target);
+                a.jobs.jobQueue.EnqueueLast(a.CurJob);
+                a.jobs.curJob = null;
+                a.jobs.curDriver = null;
+                var identity = a.TryGetComp<CompSexSlaveTraining>();
+                void Role(PawnIdentity role)
+                {
+                    identity.pawnIdentity = role;
+                    SSCMasterProgressionUtility.NotifyIdentityChanged(a, false);
+                }
+                Role(PawnIdentity.Unset);
+                Require(a.jobs.jobQueue.Count == 0);
+                Role(PawnIdentity.Master);
+                Require(!old.Activate(target, default) && FindOn(target) == null);
+                var current = a.abilities.GetAbility(skill);
+                Require(current != old);
+                current.StartCooldown(300000);
+                clock.SetValue(Find.TickManager, startTick + 120000);
+                Role(PawnIdentity.Unset);
+                Role(PawnIdentity.Unset);
+                Require(a.abilities.GetAbility(skill) == null);
+                var snapshot = new CompPersonalityStore();
+                snapshot.CaptureMasterProgression(a);
+                var copy = new CompPersonalityStore();
+                copy.CopyMasterProgressionSnapshot(snapshot);
+                Require(copy.pausedShapeTicks == 180000 && copy.masterGrowthPoints == 40);
+                clock.SetValue(Find.TickManager, startTick + 600000);
+                Role(PawnIdentity.Master);
+                Role(PawnIdentity.Master);
+                Require(a.abilities.GetAbility(skill).CooldownTicksRemaining == 180000);
+            });
+
+            Check("塑造欲兽：快慢瞄准都按 XML 预热，进度条与原版暂停时间一致", () =>
+            {
+                // 只隔离原版的绘制、瞄准属性和眩晕。返回一个已经按瞄准倍率缩放的真实预热姿态。
+                var method = AccessTools.Method(typeof(Verb_CastAbility), nameof(Verb_CastAbility.TryStartCastOn),
+                    new[] { typeof(LocalTargetInfo), typeof(LocalTargetInfo), typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
+                patches.Patch(method, prefix: new HarmonyMethod(typeof(Program), nameof(SimulateAimedWarmup)));
+                try
+                {
+                    foreach (float factor in new[] { .5f, 1.25f })
+                    {
+                        shapeAimFactor = factor;
+                        var target = Member();
+                        var ability = Prepare(Caster(40), target);
+                        var driver = (JobDriver_ShapeDesireBeast)ability.pawn.jobs.curDriver;
+                        driver.Ready = false;
+                        skillContactAllowed = true;
+                        Require(ability.verb.TryStartCastOn(target, LocalTargetInfo.Invalid));
+                        Require(driver.Ready);
+                        Require(ability.verb.WarmupTicksLeft == skill.verbProperties.warmupTime.SecondsToTicks(),
+                            $"aim factor {factor}, actual {ability.verb.WarmupTicksLeft}");
+                        Near(0f, ability.verb.WarmupProgress);
+                        Require(!ability.OnCooldown && FindOn(target) == null);
+                    }
+                }
+                finally { patches.Unpatch(method, HarmonyPatchType.Prefix, patches.Id); }
+            });
+
+            Check("塑造欲兽：能力独立重建、存读成长记录和重复同步都保留剩余冷却", () =>
+            {
+                var owner = Caster(40);
+                var animal = Member();
+                var old = Prepare(owner, animal);
+                skillContactAllowed = true;
+                Require(old.Activate(animal, default));
+                owner.jobs.curJob = null;
+                owner.jobs.curDriver = null;
+                int now = Find.TickManager.TicksGame;
+                clock.SetValue(Find.TickManager, now + 120000);
+                owner.abilities.RemoveAbility(skill);
+                SSCMasterProgressionUtility.RefreshActivation(owner);
+                var rebuilt = owner.abilities.GetAbility(skill);
+                Require(rebuilt != null && old != rebuilt && rebuilt.CooldownTicksRemaining == 180000 && !rebuilt.CanCast,
+                    "The replacement ability must keep the remaining three days.");
+                var body = Member(Intelligence.Humanlike);
+                body.abilities = new Pawn_AbilityTracker(body);
+                AttachToggleTraining(body).pawnIdentity = PawnIdentity.Master;
+                Load(Save(owner), body);
+                clock.SetValue(Find.TickManager, now + 120001);
+                SSCMasterProgressionUtility.RefreshActivation(body);
+                SSCMasterProgressionUtility.RefreshActivation(body);
+                Require(body.abilities.GetAbility(skill).CooldownTicksRemaining == 179999);
+
+                var legacy = Caster(40, legacyTicks: 72000);
+                legacy.abilities.RemoveAbility(skill);
+                SSCMasterProgressionUtility.RefreshActivation(legacy);
+                Require(legacy.abilities.GetAbility(skill).CooldownTicksRemaining == 72000);
+            });
+
+            Check("塑造欲兽：外部直接替换成长记录后旧实例失效，新实例可以提交", () =>
+            {
+                var owner = Caster(40);
+                var animal = Member();
+                var old = Prepare(owner, animal);
+                var before = SSCMasterProgressionUtility.GetRecord(owner);
+                owner.jobs.jobQueue.EnqueueLast(owner.CurJob);
+                owner.jobs.curJob = null;
+                owner.jobs.curDriver = null;
+                // 有些编辑器直接删列表，只发健康通知，不调用原记录的 PostRemoved。
+                owner.health.hediffSet.hediffs.Remove(before);
+                owner.health.Notify_HediffChanged(before);
+                var replacement = (Hediff_MasterProgression)HediffMaker.MakeHediff(master, owner);
+                replacement.Severity = 40;
+                owner.health.AddHediff(replacement);
+                SSCMasterProgressionUtility.RefreshActivation(owner);
+                var current = Prepare(owner, animal);
+                Require(current != old && current.Owner == replacement && owner.jobs.jobQueue.Count == 0);
+                skillContactAllowed = true;
+                Require(!old.CanCast && !old.Activate(animal, default) && current.Activate(animal, default));
+                owner.jobs.curJob = null;
+                owner.jobs.curDriver = null;
+                // 同一人格再次替换记录时，已经开始的冷却也要跟过去。
+                owner.health.hediffSet.hediffs.Remove(replacement);
+                owner.health.Notify_HediffChanged(replacement);
+                owner.health.AddHediff(before);
+                SSCMasterProgressionUtility.RefreshActivation(owner);
+                Require(owner.abilities.GetAbility(skill).CooldownTicksRemaining == 300000);
+            });
+
+            Check("塑造欲兽：健康回调改变接触条件时撤销本次改造且不扣冷却", () =>
+            {
+                var method = AccessTools.Method(typeof(Hediff_DesireBeast), nameof(Hediff_DesireBeast.PostAdd));
+                patches.Patch(method, postfix: new HarmonyMethod(typeof(Program), nameof(LoseShapeContact)));
+                try
+                {
+                    var target = Member();
+                    var owner = Caster(40);
+                    var ability = Prepare(owner, target);
+                    skillContactAllowed = true;
+                    Require(!ability.Activate(target, default) && !skillContactAllowed);
+                    Require(!ability.OnCooldown && FindOn(target) == null && target.drafter == null);
+                    skillContactAllowed = true;
+                    Require(!ability.Activate(target, default), "A rejected warmup cannot be replayed.");
+                }
+                finally { patches.Unpatch(method, HarmonyPatchType.Postfix, patches.Id); }
+            });
         }
         finally
         {
+            skillPawns.Clear();
+            skillPawns.UnionWith(previousSkillPawns);
+            skillContactAllowed = previousContact;
+            AccessTools.Field(typeof(TickManager), "ticksGameInt").SetValue(Find.TickManager, startTick);
+            SSCDefOf.SSC_Hediff_MasterProgression = previousMaster;
+            DesireBeastDefOf.SSC_ShapeDesireBeast = previousSkill;
             patches.UnpatchAll(patches.Id);
             DesireBeastDefOf.SSC_Hediff_DesireBeast = previousDef;
             maps.SetValue(game, previousMaps);

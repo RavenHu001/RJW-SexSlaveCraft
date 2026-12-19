@@ -2,4 +2,9 @@
 <LanguageData>
   <SSC_DesireBeast_Unavailable>Призыв недоступен. Проверьте здоровье и психическое состояние животного, привязь и участие в караване.</SSC_DesireBeast_Unavailable>
   <SSC_DesireBeast_Changed>Изменён статус зверя желания у животных: {0}. Для проверки выберите животных колонии.</SSC_DesireBeast_Changed>
+  <SSC_DesireBeast_Caster>Сейчас хозяин не может создать зверя желания.</SSC_DesireBeast_Caster>
+  <SSC_DesireBeast_Target>Выберите приручённое животное колонии из плоти и крови. Диких, одолженных или временно принятых животных выбрать нельзя.</SSC_DesireBeast_Target>
+  <SSC_DesireBeast_Already>Это животное уже стало зверем желания.</SSC_DesireBeast_Already>
+  <SSC_DesireBeast_NoPath>Нельзя подойти к этому животному.</SSC_DesireBeast_NoPath>
+  <SSC_DesireBeast_Preview>Изменение навсегда. Срок в днях: около {0}. Перезарядка при успехе: {1}.</SSC_DesireBeast_Preview>
 </LanguageData>

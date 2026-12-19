@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>SSC_Job_ShapeDesireBeast</defName>
+    <driverClass>SexSlaveCraft.JobDriver_ShapeDesireBeast</driverClass>
+    <reportString>正在将 TargetA 塑造为欲兽。</reportString>
+    <abilityCasting>false</abilityCasting>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+</Defs>
