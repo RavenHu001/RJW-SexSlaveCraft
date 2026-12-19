@@ -29,6 +29,11 @@
     <!-- 调教管理第一批仅接1.7：原标签开窗、只读概况及地图单选同步。 -->
     <Compile Include="ThePatches/Harmony_TrainingManagementTab.cs" />
     <Compile Include="ThePatches/SSCPatchRegistration.cs" />
+    <Compile Include="DesireBeasts/DesireBeastControl.cs" />
+    <Compile Include="DesireBeasts/Hediff_DesireBeast.cs" />
+    <Compile Include="DesireBeasts/DesireBeastControlUtility.cs" />
+    <Compile Include="DesireBeasts/DesireBeastOrderTracker.cs" />
+    <Compile Include="DesireBeasts/DesireBeastOrders.cs" />
     <Compile Include="common/SSCSceneHookAvailability.cs" />
     <Compile Include="UI/Dialog_SSCTrainingManagement.cs" />
     <Compile Include="UI/SSCTrainingWindowTheme.cs" />

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_DesireBeast_Unavailable>Призыв недоступен. Проверьте здоровье и психическое состояние животного, привязь и участие в караване.</SSC_DesireBeast_Unavailable>
+  <SSC_DesireBeast_Changed>Изменён статус зверя желания у животных: {0}. Для проверки выберите животных колонии.</SSC_DesireBeast_Changed>
+</LanguageData>

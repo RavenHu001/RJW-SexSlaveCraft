@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 第一批只通过开发者入口附加，保留后续成长用的严重度。 -->
+  <HediffDef>
+    <defName>SSC_Hediff_DesireBeast</defName>
+    <label>欲兽化</label>
+    <description>这只动物已成为欲兽。归属我方时，可以征召它并直接下达命令。</description>
+    <hediffClass>SexSlaveCraft.Hediff_DesireBeast</hediffClass>
+    <isBad>false</isBad>
+    <tendable>false</tendable>
+    <everCurableByItem>false</everCurableByItem>
+    <initialSeverity>0.01</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+  </HediffDef>
+</Defs>

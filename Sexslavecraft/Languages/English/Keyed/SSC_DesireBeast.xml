@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_DesireBeast_Unavailable>Cannot draft now. Check the animal’s health, mental state, ropes and caravan duties.</SSC_DesireBeast_Unavailable>
+  <SSC_DesireBeast_Changed>Changed desire beast status for {0} animals. Select colony animals to test.</SSC_DesireBeast_Changed>
+</LanguageData>

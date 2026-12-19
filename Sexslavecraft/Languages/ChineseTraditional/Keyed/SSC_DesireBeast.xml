@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_DesireBeast_Unavailable>目前無法徵召。請檢查動物的身體、精神狀態以及牽引和商隊安排。</SSC_DesireBeast_Unavailable>
+  <SSC_DesireBeast_Changed>已變更 {0} 隻動物的欲獸化狀態。請選取我方動物進行測試。</SSC_DesireBeast_Changed>
+</LanguageData>

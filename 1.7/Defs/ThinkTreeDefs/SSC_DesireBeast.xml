@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 原版队列、牵引、Lord 和 VEF 的 110/100 分支均优先。 -->
+  <ThinkTreeDef>
+    <defName>SSC_DesireBeastOrders</defName>
+    <insertTag>Animal_PreMain</insertTag>
+    <insertPriority>90</insertPriority>
+    <thinkRoot Class="SexSlaveCraft.ThinkNode_ConditionalDesireBeastDrafted">
+      <subNodes>
+        <li Class="ThinkNode_Tagger">
+          <tagToGive>DraftedOrder</tagToGive>
+          <subNodes>
+            <li Class="JobGiver_MoveToStandable" />
+            <li Class="JobGiver_Orders" />
+          </subNodes>
+        </li>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+</Defs>
