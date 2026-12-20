@@ -110,6 +110,8 @@ internal static partial class Program
             DefDatabase<JobDef>.Add(new JobDef { defName = "GettingQuickie", driverClass = typeof(rjw.JobDriver_SexBaseRecieverQuickie) });
             DefDatabase<JobDef>.Add(new JobDef { defName = "GettinRaped", driverClass = typeof(rjw.JobDriver_SexBaseRecieverRaped) });
             DefDatabase<JobDef>.Add(new JobDef { defName = "RJW_Mate", driverClass = typeof(rjw.JobDriver_Mating) });
+            // 真实接收任务必须在 xxx 静态初始化前登记，空 Def 会与宿主未加载的 PredatorHunt 误匹配。
+            DefDatabase<JobDef>.Add(new JobDef { defName = "GettinLoved", driverClass = typeof(rjw.JobDriver_SexBaseRecieverLoved) });
             bootstrap = false;
             // 第 4 批新增真实属性引用；宿主只提供正常基础值，能力、装备等修正不参与阶段专项。
             LoadStageStatReferences(game);

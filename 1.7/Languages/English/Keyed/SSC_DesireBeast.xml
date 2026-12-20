@@ -3,6 +3,9 @@
   <SSC_DesireBeast_Mate>Mate with {0}</SSC_DesireBeast_Mate>
   <SSC_DesireBeast_MateSettings>Enable the RJW right-click menu and animal interactions</SSC_DesireBeast_MateSettings>
   <SSC_DesireBeast_MateReady>These animals cannot mate right now</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_HumanSettings>Enable the RJW right-click menu and human–animal interactions</SSC_DesireBeast_HumanSettings>
+  <SSC_DesireBeast_HumanUnavailable>The target must be able to wake up and free from forced interactions. Both must meet RJW requirements.</SSC_DesireBeast_HumanUnavailable>
+  <SSC_DesireBeast_HumanReady>Interaction unavailable. Select the target and position again.</SSC_DesireBeast_HumanReady>
   <SSC_DesireBeast_MateReach>Target unreachable</SSC_DesireBeast_MateReach>
   <SSC_DesireBeast_Unavailable>Cannot draft now. Check the animal’s health, mental state, ropes and caravan duties.</SSC_DesireBeast_Unavailable>
   <SSC_DesireBeast_Changed>Changed desire beast status for {0} animals. Select colony animals to test.</SSC_DesireBeast_Changed>

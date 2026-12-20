@@ -3,6 +3,7 @@ using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using rjw;
+using rjw.Modules.Attraction;
 using rjw.Modules.Interactions;
 using rjw.RMB;
 using SexSlaveCraft;
@@ -31,6 +32,16 @@ internal static partial class Program
     // 不加载整套种族、地图或图形。保留真正的 RJW 选项生成、HaveSex、创建 Job、分类和缓存，
     // 仅隔离部位评分、原版预约提示与执行寻路的边界，以便观察实际传入的定义及派单结果。
     private static int beastResolves;
+
+    // 上一版用高于门槛的固定分数掩盖了实机灰菜单。这里监测人际评分调用并返回零，
+    // 确保手动菜单不依赖该值。RJW 姿势解析的测试边界独立，不影响实际派单和驱动。
+    private static int beastAttractionChecks;
+    private static bool BeastInterest(ref float __result)
+    {
+        beastAttractionChecks++;
+        __result = 0f;
+        return false;
+    }
     // 保留实际 Start 和 SelectSextype，只把依赖完整种族与偏好库的加权选择换成可观察的结果。
     // 刻意返回不同于手选的定义，防止把 SSC 恢复缓存误测成 RJW 自动选取。
     private static int beastChoices;
@@ -71,6 +82,15 @@ internal static partial class Program
 
     // 无图形宿主没有可寻路地图。校验实际调用参数，并用指定目标模拟不可达。
     private static Pawn unreachableBeast;
+    // 宿主没有完整的意识能力计算环境。只替代 CanBeAwake，保留原版 Awake 对当前
+    // 驱动 asleep 字段的读取，以便区分健康上无法清醒与正常睡眠。
+    private static PawnCapacitiesHandler unableToWake;
+    private static bool BeastWakeCapacity(PawnCapacitiesHandler __instance, ref bool __result)
+    {
+        __result = __instance != unableToWake;
+        return false;
+    }
+
     private static int beastReachChecks;
     // 模拟第三方给予的控制资格。只替换本例受令者的两个查询，围栏状态仍取自
     // 原版 TraverseParms.For 和 SSC 的 FenceBlocked 补丁，不在替身里判断指令作用域。
@@ -167,7 +187,8 @@ internal static partial class Program
         var defs = SexUtility.SexInteractions;
         var original = defs.ToArray();
         var wear = RJWPreferenceSettings.sex_wear;
-        var settings = (RJWSettings.RMB_enabled, RJWSettings.animal_on_animal_enabled, RJWSettings.DevMode);
+        var settings = (RJWSettings.RMB_enabled, RJWSettings.animal_on_animal_enabled, RJWSettings.DevMode,
+            RJWSettings.bestiality_enabled);
         var language = LanguageDatabase.activeLanguage;
         var previousKeys = language.keyedReplacements;
         var hooks = new List<(System.Reflection.MethodInfo method, HarmonyMethod hook)>();
@@ -188,6 +209,22 @@ internal static partial class Program
             return (actor, target, mark);
         }
 
+        (Pawn actor, Pawn target, Hediff_DesireBeast mark) HumanPair()
+        {
+            var (actor, target, mark) = Pair();
+            target.RaceProps.intelligence = Intelligence.Humanlike;
+            target.Name = new NameSingle("Adult");
+            target.relations = new Pawn_RelationsTracker(target);
+            target.apparel = new Pawn_ApparelTracker(target);
+            target.ageTracker.CurLifeStage.defName = "TestAdult";
+            target.ageTracker.CurLifeStage.developmentalStage = DevelopmentalStage.Adult;
+            target.GetRJWPawnData().RaceSupportDef.adultAge = 18;
+            var ticks = AccessTools.Field(typeof(Pawn_AgeTracker), "ageBiologicalTicksInt");
+            ticks.SetValue(target.ageTracker, 22L * GenDate.TicksPerYear);
+            ticks.SetValue(actor.ageTracker, 3L * GenDate.TicksPerYear);
+            return (actor, target, mark);
+        }
+
         try
         {
             // 外层选项走真实翻译器。仅临时加载本功能的键，外部空菜单消息用可辨识的模板
@@ -205,6 +242,8 @@ internal static partial class Program
             beastFallback = animalOnly;
             Prefix(typeof(SexInteractionHelper), nameof(SexInteractionHelper.ChooseInteraction), nameof(ChooseBeastPose));
             Prefix(typeof(SexInteraction), nameof(SexInteraction.AddToPlayLog), nameof(Skip));
+            // 接收驱动在场时 Start 还会结算冥想专注。宿主未加载相关 Def，只隔离这项无关副作用。
+            Prefix(typeof(JobDriver_SexBaseInitiator), nameof(JobDriver_SexBaseInitiator.NymphSucc), nameof(Skip));
             Prefix(typeof(SexInteractionHelper), nameof(SexInteractionHelper.ResolveInteraction), nameof(ResolveBeastPose));
             Prefix(typeof(FloatMenuUtility), nameof(FloatMenuUtility.DecoratePrioritizedTask), nameof(BeastDecorate));
             // 全量宿主已有跳过图形消息的前缀。先捕获这个重载的参数，再阻止实际绘制。
@@ -223,8 +262,339 @@ internal static partial class Program
             Prefix(typeof(JobDriver), "SetupToils", nameof(Skip));
             Prefix(typeof(GenTypes), nameof(GenTypes.GetTypeInAnyAssembly), nameof(BeastSaveType));
             patches.CreateClassProcessor(typeof(SSCRestrictionSceneSaveHook)).Patch();
+            // 让取消命令经过生产 Cleanup 补丁，避免手工清空缓存掩盖漏接生命周期的问题。
+            patches.CreateClassProcessor(typeof(SSCRestrictionJobCleanupHook)).Patch();
+            patches.CreateClassProcessor(typeof(DesireBeastQueuedMatingCleanup)).Patch();
             DefDatabase<InteractionDef>.Add(reverse);
             DefDatabase<InteractionDef>.Add(animalOnly);
+
+            // 用可辨识的模板确认直接取 RJW 的两条入口翻译，避免绑定某个外部汉化包。
+            foreach (string key in new[] { "RJW_RMB_Sex", "RJW_RMB_Sex_Reverse" })
+                language.keyedReplacements[key] = new() { key = key, value = key + " {0}" };
+            // 完整宿主的技能测试已安装恒真的 SkillAwake。专项优先返回本例的能力状态，
+            // 结束后由 hooks 只卸载本组前缀，保留其他测试的环境。
+            Prefix(typeof(PawnCapacitiesHandler), "get_CanBeAwake", nameof(BeastWakeCapacity), priority: Priority.First);
+            Prefix(typeof(AttractionUtility), nameof(AttractionUtility.Evaluate), nameof(BeastInterest),
+                new[] { typeof(Pawn), typeof(Pawn), typeof(AttractionPurpose) });
+            RJWSettings.bestiality_enabled = true;
+
+            Check("欲兽人形菜单：独立设置、年龄和阵营，不阻塞原有动物入口", () =>
+            {
+                var (actor, target, _) = HumanPair();
+                var s = new DesireBeastOrders.Selection(actor);
+                Require(target.relations.OpinionOf(actor) == 0);
+                RJWSettings.animal_on_animal_enabled = false;
+                try
+                {
+                    var entries = DesireBeastMatingMenu.Options(s, target).ToList();
+                    Require(entries.Count == 2 && entries.All(x => x.action != null) &&
+                        entries[0].Label.StartsWith("RJW_RMB_Sex ") && entries[1].Label.StartsWith("RJW_RMB_Sex_Reverse "));
+                    RJWSettings.bestiality_enabled = false;
+                    Require(DesireBeastMating.Query(s, target) == (MenuState.Disabled, "SSC_DesireBeast_HumanSettings"));
+                }
+                finally { RJWSettings.animal_on_animal_enabled = RJWSettings.bestiality_enabled = true; }
+                var ticks = AccessTools.Field(typeof(Pawn_AgeTracker), "ageBiologicalTicksInt");
+                ticks.SetValue(target.ageTracker, 18L * GenDate.TicksPerYear - 1);
+                Require(!DesireBeastMatingMenu.Options(s, target).Any());
+                ticks.SetValue(target.ageTracker, 18L * GenDate.TicksPerYear);
+                Require(DesireBeastMating.CanPair(s, target));
+                var visitors = new Faction { def = new FactionDef { defName = "HumanVisitors" } };
+                var relation = new FactionRelation { other = actor.Faction, kind = FactionRelationKind.Neutral };
+                AccessTools.Field(typeof(Faction), "relations").SetValue(visitors, new List<FactionRelation> { relation });
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(target, visitors);
+                Require(DesireBeastMating.Query(s, target).State == MenuState.Available);
+                // 原版可能把未参战的我方放牧动物视作无威胁对象，阵营敌意仍须单独生效。
+                relation.kind = FactionRelationKind.Hostile;
+                Require(target.Faction.HostileTo(actor.Faction) && !DesireBeastMating.CanPair(s, target));
+                relation.kind = FactionRelationKind.Neutral;
+                target.kindDef.hostileToAll = true;
+                Require(target.HostileTo(actor) && !DesireBeastMating.CanPair(s, target));
+            });
+
+            Check("欲兽人形菜单：只解析混合普通互动，正逆方向都给欲兽派发原生任务", () =>
+            {
+                var count = defs.Count;
+                defs.Add(Pose(SexInteractionTag.Consensual));
+                defs.Add(Pose(SexInteractionTag.Bestiality, SexInteractionTag.Necrophilia));
+                try
+                {
+                    foreach (bool reversed in new[] { false, true })
+                    {
+                        var (actor, target, mark) = HumanPair();
+                        beastResolves = beastChoices = 0;
+                        var option = DesireBeastMatingMenu.NativeOptions(new(actor), target, reversed).Single();
+                        Require(beastResolves == 1 && actor.CurJob == null);
+                        option.action();
+                        var driver = (JobDriver_Mating)actor.jobs.curDriver;
+                        var props = actor.GetRMBSexPropsCache();
+                        Require(driver?.Partner == target && driver.job.def == xxx.animalMate && mark.Orders.Contains(driver.job));
+                        Require(target.CurJob == null && props?.dictionaryKey == (reversed ? reverse : normal) && !props.isRape);
+                        Require(Patch_JobDriver_Sex_ProtectChainOfSexSlave.NextToil_Prefix(driver));
+                        // 抵达后接收端已切换成 RJW 的 GettinLoved，此时不能把当前配对误判成被别人占用。
+                        target.jobs.curJob = new Job(xxx.gettin_loved, actor);
+                        var receiver = (JobDriver_SexBaseRecieverLoved)target.CurJob.MakeDriver(target);
+                        target.jobs.curDriver = receiver;
+                        receiver.parteners.Add(actor);
+                        Require(receiver.Partner == actor && !target.HostileTo(actor));
+                        Require(Patch_JobDriver_Sex_ProtectChainOfSexSlave.Start_Prefix(driver));
+                        driver.Start();
+                        Require(driver.Sexprops == props && props.isRevese == reversed && beastResolves == 1 && beastChoices == 0);
+                        Require(receiver.Sexprops?.dictionaryKey == props.dictionaryKey);
+                    }
+                }
+                finally { defs.RemoveRange(count, defs.Count - count); }
+            });
+
+            Check("欲兽人形菜单：拒单或途中取消后，下一次自主配种只使用实际目标", () =>
+            {
+                foreach (bool refuse in new[] { false, true })
+                {
+                    var (actor, human, mark) = HumanPair();
+                    rejectBeastOrder = refuse;
+                    try { DesireBeastMatingMenu.NativeOptions(new(actor), human, false).Single().action(); }
+                    finally { rejectBeastOrder = false; }
+                    if (!refuse)
+                    {
+                        var trip = (JobDriver_Mating)actor.jobs.curDriver;
+                        Require(actor.GetRMBSexPropsCache()?.partner == human);
+                        trip.ended = true;
+                        trip.Cleanup(JobCondition.InterruptForced);
+                        actor.jobs.curDriver = null;
+                        actor.jobs.curJob = null;
+                    }
+                    Require(actor.CurJob == null && actor.GetRMBSexPropsCache() == null);
+
+                    // 不先运行周期维护。下一项工作可能在结束旧工作时同步选出，必须让
+                    // RJW 真正执行 Start 和自动选择，不能只看 SSC 能否识别双方。
+                    var later = animal();
+                    PrepareMatureAnimal(later);
+                    actor.jobs.curJob = new Job(xxx.animalMate, later);
+                    var next = (JobDriver_Mating)actor.CurJob.MakeDriver(actor);
+                    actor.jobs.curDriver = next;
+                    beastChoices = 0;
+                    Require(!mark.Orders.Contains(next.job) &&
+                        Patch_JobDriver_Sex_ProtectChainOfSexSlave.NextToil_Prefix(next) &&
+                        Patch_JobDriver_Sex_ProtectChainOfSexSlave.Start_Prefix(next));
+                    next.Start();
+                    Require(beastChoices == 1 && next.Sexprops?.partner == later && next.Sexprops.dictionaryKey == animalOnly);
+                }
+            });
+
+            Check("欲兽人形菜单：改派时旧任务清理不动新选择，已开始的任务不清外部缓存", () =>
+            {
+                var (actor, first, _) = HumanPair();
+                var second = HumanPair().target;
+                DesireBeastMatingMenu.NativeOptions(new(actor), first, false).Single().action();
+                var old = (JobDriver_Mating)actor.jobs.curDriver;
+                // HaveSex 先写新缓存才中断旧任务。宿主隔离了 EndCurrentJob，在原版接单
+                // 前还原此顺序，此时尚未登记第二条指令，单凭当前任务编号会误删新选择。
+                beastOnOrder = () =>
+                {
+                    Require(actor.GetRMBSexPropsCache()?.partner == second);
+                    old.ended = true;
+                    old.Cleanup(JobCondition.InterruptForced);
+                };
+                try { DesireBeastMatingMenu.NativeOptions(new(actor), second, true).Single().action(); }
+                finally { beastOnOrder = null; }
+                var current = (JobDriver_Mating)actor.jobs.curDriver;
+                var selected = actor.GetRMBSexPropsCache();
+                Require(selected?.dictionaryKey == reverse && current.Partner == second);
+                Require(Patch_JobDriver_Sex_ProtectChainOfSexSlave.Start_Prefix(current));
+                current.Start();
+                Require(current.Sexprops == selected && actor.GetRMBSexPropsCache() == null);
+                var external = new SexProps(actor, second) { interaction = new SexInteraction(reverse) };
+                actor.GetRJWPawnData().SexProps = external;
+                current.ended = true;
+                current.Cleanup(JobCondition.InterruptForced);
+                Require(actor.GetRMBSexPropsCache() == external);
+            });
+
+            Check("欲兽人形菜单：排队撤单立即释放选择，正常出队和旧任务迟到清理不误删", () =>
+            {
+                var (actor, target, mark) = HumanPair();
+                var option = DesireBeastMatingMenu.NativeOptions(new(actor), target, false).Single();
+                var queue = actor.jobs.jobQueue;
+                queueBeastOrder = true;
+                try
+                {
+                    option.action();
+                    Require(queue.Count == 1 && actor.GetRMBSexPropsCache()?.partner == target);
+                    queue.Clear(actor, canReturnToPool: true);
+                    Require(actor.GetRMBSexPropsCache() == null);
+
+                    // 同一菜单回调可再次执行，此时目标、姿势和解析结果都相同，仍以各自
+                    // 的原生任务编号区分。旧排队任务被删不能破坏随后正常出队的选择。
+                    option.action();
+                    var old = queuedBeastOrder;
+                    option.action();
+                    var latest = actor.GetRMBSexPropsCache();
+                    Require(latest?.partner == target && old != queuedBeastOrder);
+                    queue.RemoveAll(actor, job => job == old);
+                    Require(queue.Count == 1 && queue.Dequeue().job == queuedBeastOrder &&
+                        actor.GetRMBSexPropsCache() == latest);
+                    actor.jobs.curJob = queuedBeastOrder;
+                    mark.Orders.Maintain(actor);
+                    Require(actor.GetRMBSexPropsCache() == latest);
+                    mark.Invalidate();
+                    Require(actor.GetRMBSexPropsCache() == null);
+                }
+                finally { queueBeastOrder = false; queuedBeastOrder = null; }
+            });
+
+            Check("欲兽人形菜单：普通任务与零吸引力不阻止展开、派单和抵达前的许可复查", () =>
+            {
+                // 对应实机的 Quickie 以及 RJW 能复用的普通接收任务。SSC 在菜单期间不能
+                // 中断目标工作，或因目标已有搭档在出发后再次拦截同一条命令。
+                foreach (var current in new[] { xxx.quick_sex, xxx.gettin_loved })
+                {
+                    var (actor, target, _) = HumanPair();
+                    var s = new DesireBeastOrders.Selection(actor);
+                    var previous = target.jobs.curJob = new Job(current, HumanPair().target);
+                    target.jobs.curDriver = previous.MakeDriver(target);
+                    beastAttractionChecks = beastResolves = 0;
+                    var entries = DesireBeastMatingMenu.Options(s, target).ToList();
+                    Require(entries.Count == 2 && entries.All(x => !x.Disabled) && beastResolves == 0);
+                    // 不加载图形窗口，借助无匹配的结果走实际 Open 路径。
+                    noBeastPoses = true;
+                    try { entries[0].action(); }
+                    finally { noBeastPoses = false; }
+                    Require(beastResolves == 1 && actor.CurJob == null);
+                    DesireBeastMatingMenu.NativeOptions(s, target, false).Single().action();
+                    var driver = (JobDriver_Mating)actor.jobs.curDriver;
+                    Require(driver?.Partner == target && actor.GetRMBSexPropsCache()?.dictionaryKey == normal);
+                    Require(Patch_JobDriver_Sex_ProtectChainOfSexSlave.NextToil_Prefix(driver));
+                    Require(target.CurJob == previous && beastAttractionChecks == 0);
+                }
+            });
+
+            Check("欲兽人形菜单：非敌对精神状态不排除目标，敌意和受令欲兽失控仍使旧菜单失效", () =>
+            {
+                // 仅模拟状态切换，避开完整游戏的信件、Lord 通知和 AI 排程。InMentalState、
+                // ForceHostileTo、原选择复查和派单后的步骤守卫仍走正式实现。
+                var state = AccessTools.Field(typeof(MentalStateHandler), "curStateInt");
+                var (actor, target, _) = HumanPair();
+                var s = new DesireBeastOrders.Selection(actor);
+                var option = DesireBeastMatingMenu.NativeOptions(s, target, true).Single();
+                var wandering = new MentalState_WanderSad { pawn = target, def = new MentalStateDef() };
+                state.SetValue(target.mindState.mentalStateHandler, wandering);
+                Require(target.InMentalState && !target.HostileTo(actor));
+                var entries = DesireBeastMatingMenu.Options(s, target).ToList();
+                Require(entries.Count == 2 && entries.All(entry => !entry.Disabled));
+                option.action();
+                var driver = (JobDriver_Mating)actor.jobs.curDriver;
+                Require(driver?.Partner == target && actor.GetRMBSexPropsCache()?.dictionaryKey == reverse);
+
+                // 另一次在正常状态下接单，途中才出现精神状态。不能只放宽菜单却在抵达时拒绝，
+                // 也不能通过替目标结束精神状态来让测试通过。
+                var trip = HumanPair();
+                DesireBeastMatingMenu.NativeOptions(new(trip.actor), trip.target, false).Single().action();
+                var onRoute = (JobDriver_Mating)trip.actor.jobs.curDriver;
+                var later = new MentalState_WanderSad { pawn = trip.target, def = new MentalStateDef() };
+                state.SetValue(trip.target.mindState.mentalStateHandler, later);
+                Require(Patch_JobDriver_Sex_ProtectChainOfSexSlave.NextToil_Prefix(onRoute));
+                Require(trip.target.MentalState == later && target.MentalState == wandering);
+
+                // 狂暴会由原版 ForceHostileTo 产生个体敌意。再将同一目标恢复正常，
+                // 单独验证欲兽自身失控会撤销选择，不能借已经展开的姿势选项下令。
+                var stale = HumanPair();
+                var selection = new DesireBeastOrders.Selection(stale.actor);
+                var submit = DesireBeastMatingMenu.NativeOptions(selection, stale.target, false).Single();
+                state.SetValue(stale.target.mindState.mentalStateHandler,
+                    new MentalState_Berserk { pawn = stale.target, def = new MentalStateDef() });
+                Require(stale.target.HostileTo(stale.actor) && !DesireBeastMatingMenu.Options(selection, stale.target).Any());
+                submit.action();
+                Require(stale.actor.CurJob == null && stale.actor.GetRMBSexPropsCache() == null);
+                state.SetValue(stale.target.mindState.mentalStateHandler, null);
+                Require(DesireBeastMating.Query(selection, stale.target).State == MenuState.Available);
+                state.SetValue(stale.actor.mindState.mentalStateHandler,
+                    new MentalState_WanderSad { pawn = stale.actor, def = new MentalStateDef() });
+                Require(!selection.Valid && !DesireBeastMatingMenu.Options(selection, stale.target).Any());
+                submit.action();
+                Require(stale.actor.CurJob == null && stale.actor.GetRMBSexPropsCache() == null);
+            });
+
+            Check("欲兽人形菜单：目标睡眠时可派单，途中入睡可继续，SSC 不替目标唤醒或换工作", () =>
+            {
+                // 原版 Awake 同时读取工作与驱动。分别模拟右键时已经睡着、选择姿势
+                // 前入睡和接单后入睡。这里只运行至开场守卫，实际唤醒属于 RJW 的 Toil。
+                foreach (var sleepAt in new[] { "preview", "submit", "approach" })
+                {
+                    var (actor, target, _) = HumanPair();
+                    var s = new DesireBeastOrders.Selection(actor);
+                    var rest = target.jobs.curJob = new Job(new JobDef { driverClass = typeof(JobDriver_LayDown) });
+                    var sleeper = target.jobs.curDriver = rest.MakeDriver(target);
+                    sleeper.asleep = sleepAt == "preview";
+                    Require(target.Awake() == !sleeper.asleep);
+                    var entries = DesireBeastMatingMenu.Options(s, target).ToList();
+                    Require(entries.Count == 2 && entries.All(entry => !entry.Disabled));
+                    var option = DesireBeastMatingMenu.NativeOptions(s, target, true).Single();
+                    if (sleepAt == "submit") sleeper.asleep = true;
+                    option.action();
+                    var driver = actor.jobs.curDriver as JobDriver_Mating;
+                    Require(driver?.Partner == target && actor.GetRMBSexPropsCache()?.dictionaryKey == reverse);
+                    if (sleepAt == "approach") sleeper.asleep = true;
+                    Require(!target.Awake() && Patch_JobDriver_Sex_ProtectChainOfSexSlave.NextToil_Prefix(driver));
+                    Require(Patch_JobDriver_Sex_ProtectChainOfSexSlave.Start_Prefix(driver));
+                    Require(target.CurJob == rest && target.jobs.curDriver == sleeper && sleeper.asleep);
+                }
+            });
+
+            Check("欲兽人形菜单：目标状态或普通互动许可失效时旧选项不写入 RJW 缓存", () =>
+            {
+                var (actor, target, _) = HumanPair();
+                var s = new DesireBeastOrders.Selection(actor);
+                var option = DesireBeastMatingMenu.NativeOptions(s, target, true).Single();
+                unableToWake = target.health.capacities;
+                try
+                {
+                    Require(DesireBeastMating.Query(s, target) == (MenuState.Disabled, "SSC_DesireBeast_HumanUnavailable"));
+                    option.action();
+                    Require(actor.CurJob == null && actor.GetRMBSexPropsCache() == null);
+                }
+                finally { unableToWake = null; }
+                target.jobs.curJob = new Job(xxx.quick_sex, actor);
+                target.jobs.curDriver = new JobDriver_SexBaseRecieverRaped();
+                option.action();
+                Require(actor.CurJob == null && actor.GetRMBSexPropsCache() == null);
+                target.jobs.curJob = null;
+                target.jobs.curDriver = null;
+                Require(DesireBeastMating.Query(s, target).State == MenuState.Available);
+
+                // 临时绑定但没有个人许可配置，真实策略应拒绝。将许可变化放到子菜单打开后，
+                // 确认放宽目标范围没有让旧选项绕过最终校验。
+                var settingsBefore = SSCMod.settings;
+                var chainBefore = SSCDefOf.ChainOfSexSlave;
+                try
+                {
+                    SSCMod.settings = new SSCSettings { enableSexSlaveProtectionRules = true };
+                    SSCDefOf.ChainOfSexSlave ??= new HediffDef { defName = "Hediff_ChainOfSexSlave" };
+                    target.health.hediffSet.hediffs.Add(new Hediff_ChainOfSexSlave
+                        { def = SSCDefOf.ChainOfSexSlave, pawn = target, target = HumanPair().target, comps = new() });
+                    const string denied = "SSC_Restrictions_CommandRejected";
+                    language.keyedReplacements[denied] = new() { key = denied, value = denied };
+                    Require(DesireBeastMating.Query(s, target) == (MenuState.Disabled, denied));
+                    option.action();
+                    Require(actor.CurJob == null && actor.GetRMBSexPropsCache() == null);
+                }
+                finally
+                {
+                    SSCDefOf.ChainOfSexSlave = chainBefore;
+                    SSCMod.settings = settingsBefore;
+                }
+            });
+
+            Check("欲兽人形菜单：途中读档丢失选择时在接收任务前拒绝，不拦截自主任务", () =>
+            {
+                var (actor, target, mark) = HumanPair();
+                DesireBeastMatingMenu.NativeOptions(new(actor), target, true).Single().action();
+                var restored = ReloadBeastOrder(actor, target, mark);
+                Require(actor.GetRMBSexPropsCache() == null && mark.Orders.Contains(restored.job));
+                Require(!Patch_JobDriver_Sex_ProtectChainOfSexSlave.NextToil_Prefix(restored));
+                Require(target.CurJob == null && restored.Sexprops == null);
+                mark.Orders.Clear();
+                Require(SSCRestrictionJobContext.TryCreate(restored, out var request) &&
+                    !DesireBeastMating.InvalidHumanOrder(restored, request));
+            });
 
             Check("欲兽配种：双入口共享路径预检，失效时隐藏或仅显示一个禁用原因", () =>
             {
@@ -641,7 +1011,8 @@ internal static partial class Program
             defs.AddRange(original);
             beastFallback = null;
             RJWPreferenceSettings.sex_wear = wear;
-            (RJWSettings.RMB_enabled, RJWSettings.animal_on_animal_enabled, RJWSettings.DevMode) = settings;
+            (RJWSettings.RMB_enabled, RJWSettings.animal_on_animal_enabled, RJWSettings.DevMode,
+                RJWSettings.bestiality_enabled) = settings;
         }
     }
 }

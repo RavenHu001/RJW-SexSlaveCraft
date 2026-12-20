@@ -3,6 +3,9 @@
   <SSC_DesireBeast_Mate>與{0}配種</SSC_DesireBeast_Mate>
   <SSC_DesireBeast_MateSettings>請開啟 RJW 右鍵選單和動物間互動</SSC_DesireBeast_MateSettings>
   <SSC_DesireBeast_MateReady>雙方目前不符合配種條件</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_HumanSettings>請開啟 RJW 右鍵選單和人獸互動</SSC_DesireBeast_HumanSettings>
+  <SSC_DesireBeast_HumanUnavailable>目標須能被喚醒且未處於強制互動中，雙方須符合 RJW 的互動條件</SSC_DesireBeast_HumanUnavailable>
+  <SSC_DesireBeast_HumanReady>雙方目前無法互動，請重新選擇目標和姿勢</SSC_DesireBeast_HumanReady>
   <SSC_DesireBeast_MateReach>目標無法抵達</SSC_DesireBeast_MateReach>
   <SSC_DesireBeast_Unavailable>目前無法徵召。請檢查動物的身體、精神狀態以及牽引和商隊安排。</SSC_DesireBeast_Unavailable>
   <SSC_DesireBeast_Changed>已變更 {0} 隻動物的欲獸化狀態。請選取我方動物進行測試。</SSC_DesireBeast_Changed>
