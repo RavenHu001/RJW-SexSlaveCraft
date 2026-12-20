@@ -42,7 +42,6 @@ namespace SexSlaveCraft
             if (clickedThing is Pawn || !clickedThing.def.EverHaulable || !clickedThing.Spawned) return null;
             var s = Selected(context.FirstSelectedPawn);
             if (!s.Valid || s.WasDrafted || s.Mark == null) return null;
-            var team = new DesireBeastOrders.Group(s);
             var giver = clickedThing is Corpse ? DesireBeastDefOf.HaulCorpses : DesireBeastDefOf.HaulGeneral;
             if (!giver.directOrderable || !(giver.Worker is WorkGiver_Scanner scanner)) return null;
             // 预览和点击分别调用一次。点击时储区、预约、数量和可达性都可能变化，不能提交预览生成的旧 Job。
@@ -63,23 +62,36 @@ namespace SexSlaveCraft
 
             // 在原版搬运扫描器查询期间临时开放围栏通行。失败原因沿用原版菜单格式。
             JobFailReason.Clear();
-            Job preview = null;
-            DesireBeastOrders.DuringCommand(team, () => preview = TryHaul());
+            Job preview;
+            using (new DesireBeastOrders.Scope(s)) preview = TryHaul();
             if (preview == null)
             {
                 if (!JobFailReason.HaveReason) return null;
                 var failure = "CannotGenericWork".Translate(giver.verb, clickedThing.Label).CapitalizeFirst();
                 return new FloatMenuOption(failure + ": " + JobFailReason.Reason.CapitalizeFirst(), null);
             }
-            var label = "PrioritizeGeneric".Translate(scanner.PostProcessedGerund(preview), clickedThing.Label).CapitalizeFirst();
+            string gerund = PreviewGerund(s.Actor, scanner, preview);
+            var label = "PrioritizeGeneric".Translate(gerund, clickedThing.Label).CapitalizeFirst();
             return FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption(label, () =>
-                DesireBeastOrders.DuringCommand(team, () =>
-                {
-                    Job job = TryHaul();
-                    if (job == null || job.count <= 0) return;
-                    job.workGiverDef = giver;
-                    s.Actor.jobs.TryTakeOrderedJobPrioritizedWork(job, scanner, context.ClickedCell);
-                })), s.Actor, clickedThing);
+            {
+                using var scope = new DesireBeastOrders.Scope(s);
+                Job job = TryHaul();
+                if (job == null || job.count <= 0) return;
+                job.workGiverDef = giver;
+                s.Actor.jobs.TryTakeOrderedJobPrioritizedWork(job, scanner, context.ClickedCell);
+            }), s.Actor, clickedThing);
+        }
+
+        // 原版搬运扫描器会从对象池取出 Job 来描述储区和数量。菜单只需要工作名，
+        // 立即取出字符串并归还临时实例，点击时不能再引用它（同一对象可能已被复用）。
+        // 若第三方扫描器返回了受令者已有的任务，仍由原版任务跟踪器负责其生命周期。
+        internal static string PreviewGerund(Pawn actor, WorkGiver_Scanner scanner, Job preview)
+        {
+            try { return scanner.PostProcessedGerund(preview); }
+            finally
+            {
+                if (!DesireBeastOrders.Accepted(actor, preview)) JobMaker.ReturnToPool(preview);
+            }
         }
     }
 }

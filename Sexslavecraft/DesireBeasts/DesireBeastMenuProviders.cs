@@ -39,8 +39,14 @@ namespace SexSlaveCraft
             provider is FloatMenuOptionProvider_DraftedMove or FloatMenuOptionProvider_DraftedAttack
                 or FloatMenuOptionProvider_SSCDesireBeast;
 
+        // 原版普通救援排除了我方奴隶。送回奴隶床有独立入口，按 IsSlaveOfColony
+        // 判定目标，与 SSC 人格身份无关。预览和点击都由原版按 GuestStatus.Slave
+        // 查床，最终仍派发 Rescue。这里只补入受令者，保留原版无床提示和送床流程。
+        // 三个入口都允许单选下的征召与未征召操作。不要按菜单优先级放行整类命令，
+        // 同优先级的 OfferHelp 等还涉及入队等额外行为。
         private static bool BedOrder(FloatMenuOptionProvider provider) =>
-            provider is FloatMenuOptionProvider_RescuePawn or FloatMenuOptionProvider_CapturePawn;
+            provider is FloatMenuOptionProvider_RescuePawn or FloatMenuOptionProvider_ReturnSlaveToBed
+                or FloatMenuOptionProvider_CapturePawn;
 
         // 救援和俘虏只绕过因动物缺乏操作能力产生的成员过滤；目标、床位和实际任务仍由原版决定。
         private static bool Eligible(Pawn pawn, FloatMenuContext context, FloatMenuOptionProvider provider)

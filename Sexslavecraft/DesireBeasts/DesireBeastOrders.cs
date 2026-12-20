@@ -45,6 +45,11 @@ namespace SexSlaveCraft
                 return mark != null;
             }
 
+            // 只用于判断能否复用同一次选择的单人组。即使是同一只动物，切换征召、
+            // 换图或更换改造记录后也不能借用外层名单。实际下令仍由 Valid 复核。
+            internal bool SameSelection(Selection other) => Actor == other.Actor && Mark == other.Mark &&
+                revision == other.revision && map == other.map && WasDrafted == other.WasDrafted;
+
             // 菜单回调、拖动松开及目标确认只能复查原快照，不能调用 TryCapture 重取权限。
             internal bool Valid => Actor != null && map == Find.CurrentMap && Actor.Drafted == WasDrafted && Actor.Map == map &&
                 (Mark != null ? Mark.pawn == Actor && Mark.Revision == revision && DesireBeastControlUtility.CanOrder(Mark, map)
@@ -106,6 +111,14 @@ namespace SexSlaveCraft
         {
             private readonly Group previous;
             internal Scope(Group group) { previous = active; active = group; }
+            // 原版单选菜单通常已有名单，预览和提交中的路径复查都可以复用。
+            // 外部模组接管菜单或子菜单延迟点击时，只为本次捕获的受令者临时补齐名单。
+            internal Scope(Selection selection)
+            {
+                previous = active;
+                if (previous?.Single != true || !previous.First.SameSelection(selection))
+                    active = new Group(selection);
+            }
             public void Dispose() => active = previous;
         }
 
@@ -114,11 +127,15 @@ namespace SexSlaveCraft
             using (new Scope(group)) action();
         }
 
+        // 按对象确认任务已交给原版。菜单预览也用这个判断，避免回收仍在执行或排队的实例。
+        internal static bool Accepted(Pawn pawn, Job job) =>
+            pawn.CurJob == job || pawn.jobs.jobQueue.Contains(job);
+
         internal static void TrackOrder(Pawn pawn, Job job)
         {
             if (job == null || !TryCaptured(pawn, out var s) || s.Mark == null) return;
             // 原版可能把重复命令视为成功而没有接单。只记录实际进入工作栏或队列的实例。
-            if (pawn.CurJob == job || pawn.jobs.jobQueue.Contains(job)) s.Mark.Orders.Remember(job);
+            if (Accepted(pawn, job)) s.Mark.Orders.Remember(job);
         }
 
         /// <summary>

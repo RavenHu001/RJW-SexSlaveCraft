@@ -34,11 +34,12 @@ namespace SexSlaveCraft
         // 已改造动物沿用原来的指挥条件。当前属于玩家也可能只是任务托管，不能直接开放命令。
         internal static bool Owned(Pawn p) => ColonyAnimal(p) && !p.IsQuestLodger();
 
-        // 这里只判断受令者能否接受玩家指挥。倒地、牵引等状态也会使已捕获的命令失效。
+        // 组建远行队和独立撤离走不同的 Lord。原版 ExitMap 等任务仍可能允许征召，
+        // 因此在共同入口显式让路，旧菜单、排队任务和执行中的 SSC 命令也沿用这个判断。
         // RJW 配种目标不接收 SSC 指令，不能用这组条件决定其能否参与互动。
         internal static bool Available(Pawn p) => Owned(p) && !p.Downed && !p.InMentalState &&
             !p.Deathresting && !p.IsBurning() && p.roping?.IsRoped != true &&
-            !p.IsFormingCaravan() && (p.GetLord()?.AllowsDrafting(p) ?? true);
+            !p.IsFormingCaravan() && !PawnUtility.IsExitingMap(p) && (p.GetLord()?.AllowsDrafting(p) ?? true);
 
         /// <summary>
         /// 只在创建新命令时取当前标记。把查找和菜单准入放在一起，避免先查标记再按同一个 Def 扫第二遍。

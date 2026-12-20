@@ -64,12 +64,12 @@ namespace SexSlaveCraft
             return options;
         }
 
-        // 点击子菜单时外层命令作用域已经结束。只给实际点击的选项创建单人组，并在复查
-        // 路径前进入通用作用域，保留围栏通行和接单追踪。拒绝、正常返回及原生回调抛错时
+        // 最终点击时作用域还要覆盖 RJW 原生回调，保证实际接单能进入通用追踪。
+        // 路径复查复用这份名单。拒绝、正常返回及原生回调抛错时
         // 都由 Dispose 恢复先前的名单。SSC 不重试派单，也不接管 RJW 的缓存或队列。
         private static void Submit(DesireBeastOrders.Selection s, Pawn target, Action dispatch)
         {
-            using var scope = new DesireBeastOrders.Scope(new DesireBeastOrders.Group(s));
+            using var scope = new DesireBeastOrders.Scope(s);
             if (Recheck(s, target)) dispatch();
         }
 

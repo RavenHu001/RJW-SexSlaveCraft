@@ -11,6 +11,37 @@ internal static partial class Program
 {
     private static float shapeAimFactor;
 
+    // 保留原版送回奴隶床菜单、目标筛选、无床禁用和 Job 创建。宿主没有有效的
+    // 房间、寻路和教学界面，只给明确按奴隶身份查床的请求返回当前测试床位。
+    private static Building_Bed beastSlaveBed;
+    private static bool FindBeastSlaveBed(GuestStatus? guestStatus, ref Building_Bed __result)
+    {
+        Require(guestStatus == GuestStatus.Slave);
+        __result = beastSlaveBed;
+        return false;
+    }
+
+    private static bool QueueBeastRescue(Pawn ___pawn, Job job, ref bool __result)
+    {
+        job.playerForced = true;
+        ___pawn.jobs.jobQueue.EnqueueLast(job);
+        __result = true;
+        return false;
+    }
+
+    // 保留原版 EndCurrentJob 的预约清理和丢下携带物的决定。无图形宿主没有落点
+    // 网格及下一轮 AI，故只隔离最后的地图放置与重新找工作。
+    private static Thing beastDropRequest;
+    private static bool RecordBeastDrop(Thing __0, ThingPlaceMode __3, ref bool __result)
+    {
+        Require(__3 == ThingPlaceMode.Near);
+        beastDropRequest = __0;
+        // 无地图时只确认向原版请求放下的对象，不伪造一个已经生成在地图上的物品。
+        __result = false;
+        return false;
+    }
+    private static void StopAfterBeastCleanup(ref bool startNewJob) => startNewJob = false;
+
     // 模拟其他模组已把年龄推进速度减半。只在兼容性用例内安装，并先于 SSC 执行。
     private static void HalfAgingRate(ref float __result) => __result *= .5f;
 
@@ -283,7 +314,9 @@ internal static partial class Program
                             Expect(new FloatMenuOptionProvider_DraftedAttack(), drafted);
                             Expect(new FloatMenuOptionProvider_SSCDesireBeast(), !drafted);
                             Expect(new FloatMenuOptionProvider_RescuePawn(), true);
+                            Expect(new FloatMenuOptionProvider_ReturnSlaveToBed(), true);
                             Expect(new FloatMenuOptionProvider_CapturePawn(), true);
+                            Expect(new FloatMenuOptionProvider_OfferHelp(), false);
                             Expect(new FloatMenuOptionProvider_WorkGivers(), false);
                             if (drafted) Require(!FloatMenuUtility.UseRangedAttack(pawn));
                         });
@@ -314,6 +347,80 @@ internal static partial class Program
                 mark.PostAdd(null);
                 return (a, mark);
             }
+            Check("欲兽救援：原版奴隶床入口按身份和床位筛选，撤权后旧菜单与排队任务失效", () =>
+            {
+                var (actor, mark) = Marked();
+                var target = Member(Intelligence.Humanlike);
+                target.guest = new Pawn_GuestTracker(target);
+                var context = Bare<FloatMenuContext>();
+                context.map = map;
+                context.allSelectedPawns = new() { actor };
+                var provider = new FloatMenuOptionProvider_ReturnSlaveToBed();
+                var previous = FloatMenuMakerMap.currentProvider;
+                var rescue = JobDefOf.Rescue;
+                var boundary = new Harmony("ssc.tests.desirebeasts.slavebed");
+                FloatMenuOption Preview()
+                {
+                    // 像原版那样在构造时筛选成员，点击则发生在构造作用域结束之后。
+                    DesireBeastOrders.Prefix(context.allSelectedPawns, out var outer);
+                    try
+                    {
+                        FloatMenuMakerMap.currentProvider = provider;
+                        DesireBeastOrders.NoteRoster(context.allSelectedPawns);
+                        if (context.FirstSelectedPawn != actor) return null;
+                        var entries = provider.GetOptionsFor(target, context).ToList();
+                        DesireBeastOrders.Postfix(entries, context);
+                        return entries.SingleOrDefault();
+                    }
+                    finally
+                    {
+                        FloatMenuMakerMap.currentProvider = previous;
+                        DesireBeastOrders.Finalizer(outer);
+                    }
+                }
+                try
+                {
+                    JobDefOf.Rescue ??= new JobDef { defName = "Rescue", driverClass = typeof(JobDriver_TakeToBed) };
+                    boundary.Patch(AccessTools.Method(typeof(RestUtility), nameof(RestUtility.FindBedFor),
+                        new[] { typeof(Pawn), typeof(Pawn), typeof(bool), typeof(bool), typeof(GuestStatus?) }),
+                        prefix: new HarmonyMethod(typeof(Program), nameof(FindBeastSlaveBed)));
+                    boundary.Patch(AccessTools.Method(typeof(FloatMenuUtility), nameof(FloatMenuUtility.DecoratePrioritizedTask)),
+                        prefix: new HarmonyMethod(typeof(Program), nameof(BeastDecorate)));
+                    boundary.Patch(AccessTools.Method(typeof(PlayerKnowledgeDatabase), nameof(PlayerKnowledgeDatabase.KnowledgeDemonstrated)),
+                        prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+                    boundary.Patch(AccessTools.Method(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.TryTakeOrderedJob)),
+                        prefix: new HarmonyMethod(typeof(Program), nameof(QueueBeastRescue)));
+                    var health = AccessTools.Field(typeof(Pawn_HealthTracker), "healthState");
+                    health.SetValue(target.health, PawnHealthState.Down);
+                    Require(Preview() == null); // 普通殖民者不重复显示奴隶入口。
+                    AccessTools.Field(typeof(Pawn_GuestTracker), "guestStatusInt").SetValue(target.guest, GuestStatus.Slave);
+                    health.SetValue(target.health, PawnHealthState.Mobile);
+                    Require(Preview() == null);
+                    health.SetValue(target.health, PawnHealthState.Down);
+                    Require(Preview() is { Disabled: true });
+                    beastSlaveBed = Bare<Building_Bed>();
+                    var stale = Preview();
+                    actor.drafter.Drafted = true;
+                    stale.action();
+                    Require(actor.jobs.jobQueue.Count == 0);
+                    var order = Preview();
+                    // 点击时应重新查床，即使预览时的那张床已经不可用。
+                    beastSlaveBed = Bare<Building_Bed>();
+                    order.action();
+                    var job = actor.jobs.jobQueue[0].job;
+                    Require(job.def == JobDefOf.Rescue && job.targetA.Pawn == target &&
+                        job.targetB.Thing == beastSlaveBed && mark.Orders.Contains(job));
+                    actor.roping = Bare<Pawn_RopeTracker>();
+                    mark.Orders.Maintain(actor);
+                    Require(actor.jobs.jobQueue.Count == 0 && !mark.Orders.HasOrders && target.IsSlaveOfColony);
+                }
+                finally
+                {
+                    boundary.UnpatchAll(boundary.Id);
+                    JobDefOf.Rescue = rescue;
+                    beastSlaveBed = null;
+                }
+            });
             DesireBeastPoseTests(repo, patches, Marked, () => Member());
             var canOrder = AccessTools.MethodDelegate<Func<Pawn, bool>>(
                 AccessTools.Method(typeof(PawnAttackGizmoUtility), "CanOrderPlayerPawn"));
@@ -422,6 +529,66 @@ internal static partial class Program
                 a.drafter.Drafted = true;
                 option.action();
                 Require(accepted == 1);
+            });
+            Check("欲兽搬运：只回收临时预览，执行中和排队中的任务保留", () =>
+            {
+                var (actor, _) = Marked();
+                var scanner = new WorkGiver_HaulGeneral { def = new WorkGiverDef { gerund = "hauling" } };
+                var def = new JobDef { defName = "HaulToCell" };
+                var preview = JobMaker.MakeJob(def);
+                string Describe(Job job) => FloatMenuOptionProvider_SSCDesireBeast.PreviewGerund(actor, scanner, job);
+                Require(Describe(preview) == scanner.def.gerund && preview.def == null);
+                // 池可立即复用刚才的对象。业务上按目前持有者决定能否归还，不能靠上次编号。
+                var running = actor.jobs.curJob = JobMaker.MakeJob(def);
+                var queued = JobMaker.MakeJob(def);
+                actor.jobs.jobQueue.EnqueueLast(queued);
+                Describe(running);
+                Describe(queued);
+                Require(running.def == def && queued.def == def && running != queued);
+            });
+            Check("欲兽搬运：中途撤权通过原版清理预约并请求放下物品或角色", () =>
+            {
+                // 完整宿主中 CarryTracker 的薄包装可能已内联，拦截实际的容器放置入口。
+                var drop = AccessTools.Method(typeof(ThingOwner), nameof(ThingOwner.TryDrop),
+                    new[] { typeof(Thing), typeof(IntVec3), typeof(Map), typeof(ThingPlaceMode),
+                        typeof(Thing).MakeByRefType(), typeof(Action<Thing, int>), typeof(Predicate<IntVec3>), typeof(bool) });
+                var end = AccessTools.Method(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.EndCurrentJob));
+                var record = new HarmonyMethod(typeof(Program), nameof(RecordBeastDrop));
+                var stop = new HarmonyMethod(typeof(Program), nameof(StopAfterBeastCleanup));
+                patches.Patch(drop, prefix: record);
+                patches.Patch(end, prefix: stop);
+                try
+                {
+                    // 救援和俘虏共用 TakeToBed。这里核对中断时的共同清理路径，
+                    // 不在宿主模拟收押、床位选择或重新分配身份。
+                    var item = new Thing { def = Bare<ThingDef>() };
+                    item.def.category = ThingCategory.Item;
+                    foreach (Thing carried in new Thing[] { item, Member() })
+                    {
+                        var (actor, mark) = Marked();
+                        actor.stances = new Pawn_StanceTracker(actor);
+                        actor.carryTracker = new Pawn_CarryTracker(actor);
+                        actor.carryTracker.innerContainer.InnerListForReading.Add(carried);
+                        var job = actor.jobs.curJob = JobMaker.MakeJob(new JobDef
+                            { defName = carried is Pawn ? "Rescue" : "HaulToCell" }, carried);
+                        job.playerForced = true;
+                        mark.Orders.Remember(job);
+                        var reservations = map.reservationManager.ReservationsReadOnly;
+                        var claim = new ReservationManager.Reservation(actor, job, 1, -1, carried, null);
+                        reservations.Add(claim);
+                        beastDropRequest = null;
+                        actor.roping = Bare<Pawn_RopeTracker>();
+                        Maintain(mark);
+                        Require(!mark.Orders.HasOrders && actor.CurJob == null && !reservations.Contains(claim));
+                        Require(beastDropRequest == carried);
+                    }
+                }
+                finally
+                {
+                    patches.Unpatch(drop, record.method);
+                    patches.Unpatch(end, stop.method);
+                    beastDropRequest = null;
+                }
             });
             Check("欲兽被牵引后在原版出队前撤销手动工作，保留非 SSC 工作", () =>
             {

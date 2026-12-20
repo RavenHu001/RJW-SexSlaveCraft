@@ -72,11 +72,30 @@ internal static partial class Program
     // 无图形宿主没有可寻路地图。校验实际调用参数，并用指定目标模拟不可达。
     private static Pawn unreachableBeast;
     private static int beastReachChecks;
-    private static bool BeastReach(LocalTargetInfo __1, PathEndMode __2, Danger __3, ref bool __result)
+    // 模拟第三方给予的控制资格。只替换本例受令者的两个查询，围栏状态仍取自
+    // 原版 TraverseParms.For 和 SSC 的 FenceBlocked 补丁，不在替身里判断指令作用域。
+    private static Pawn externalBeast;
+    private static bool externalManipulation;
+    private static bool ExternalOrder(Pawn __instance, ref bool __result)
+    {
+        if (__instance != externalBeast) return true;
+        __result = true;
+        return false;
+    }
+
+    private static bool ExternalManipulation(PawnCapacitiesHandler __instance, PawnCapacityDef __0, ref bool __result)
+    {
+        if (externalBeast == null || __instance != externalBeast.health.capacities ||
+            __0 != PawnCapacityDefOf.Manipulation) return true;
+        __result = externalManipulation;
+        return false;
+    }
+
+    private static bool BeastReach(Pawn __0, LocalTargetInfo __1, PathEndMode __2, Danger __3, ref bool __result)
     {
         Require(__2 == PathEndMode.ClosestTouch && __3 == Danger.Deadly);
         beastReachChecks++;
-        __result = __1.Thing != unreachableBeast;
+        __result = __1.Thing != unreachableBeast && (__0 != externalBeast || !TraverseParms.For(__0).fenceBlocked);
         return false;
     }
 
@@ -237,6 +256,50 @@ internal static partial class Program
                 Require(actor.CurJob == null && actor.GetRMBSexPropsCache() == null);
             });
 
+            Check("欲兽配种：外部可控围栏动物从预览到提交均可跨栏，关闭菜单后恢复", () =>
+            {
+                Prefix(typeof(Pawn), "get_CanTakeOrder", nameof(ExternalOrder));
+                Prefix(typeof(PawnCapacitiesHandler), nameof(PawnCapacitiesHandler.CapableOf), nameof(ExternalManipulation));
+                // 有操作能力时 SSC 让出整个外层菜单。缺少操作能力时仅为救援和俘虏
+                // 补上下文，配种按钮展开时也已脱离外层。两条路径都要实际经过菜单补丁。
+                foreach (bool capable in new[] { false, true })
+                {
+                    var (actor, target, mark) = Pair();
+                    target.Name = new NameSingle("Ibex");
+                    externalBeast = actor;
+                    externalManipulation = capable;
+                    try
+                    {
+                        Require(actor.CanTakeOrder && actor.FenceBlocked);
+                        var context = Bare<FloatMenuContext>();
+                        context.map = actor.Map;
+                        context.allSelectedPawns = new List<Pawn> { actor };
+                        var provider = new FloatMenuOptionProvider_SSCDesireBeast();
+                        List<FloatMenuOption> entries;
+                        DesireBeastOrders.Prefix(context.allSelectedPawns, out var old);
+                        try
+                        {
+                            Require(provider.SelectedPawnValid(actor, context));
+                            entries = provider.GetOptionsFor(target, context).ToList();
+                            DesireBeastOrders.Postfix(entries, context);
+                        }
+                        finally { DesireBeastOrders.Finalizer(old); }
+                        Require(entries.Count == 2 && actor.FenceBlocked);
+                        // 让 RJW 返回空列表，验证实际抵达姿势解析而无需创建图形窗口。
+                        beastResolves = 0;
+                        noBeastPoses = true;
+                        entries[0].action();
+                        Require(beastResolves > 0 && actor.FenceBlocked);
+                        noBeastPoses = false;
+                        var option = DesireBeastMatingMenu.NativeOptions(new(actor), target, true).Single();
+                        option.action();
+                        Require(actor.CurJob?.def == xxx.animalMate && mark.Orders.Contains(actor.CurJob));
+                        Require(!DesireBeastOrders.CheckingCommand);
+                    }
+                    finally { externalBeast = null; noBeastPoses = false; }
+                }
+            });
+
             Check("欲兽配种：展开时分别解析正逆方向，空列表提示不派单", () =>
             {
                 var (actor, target, _) = Pair();
@@ -375,6 +438,19 @@ internal static partial class Program
                 var lord = Bare<Lord>();
                 AccessTools.Field(typeof(Pawn), "lord").SetValue(target, lord);
                 var current = AccessTools.Field(typeof(Lord), "curJob");
+                // 与组建商队不同，独立撤离的 Lord 默认仍允许征召。先打开菜单，再
+                // 令受令者撤离，旧选择和新下令都应失效。相同状态放在目标身上则仍可选。
+                var slot = AccessTools.Field(typeof(Pawn), "lord");
+                current.SetValue(lord, Bare<LordJob_ExitMapBest>());
+                Require(PawnUtility.IsExitingMap(target) &&
+                    DesireBeastMating.Query(selection, target).State == MenuState.Available);
+                slot.SetValue(target, null);
+                slot.SetValue(actor, lord);
+                Require(PawnUtility.IsExitingMap(actor) && !actor.IsFormingCaravan());
+                Require(!DesireBeastControlUtility.Available(actor) && !selection.Valid &&
+                    !DesireBeastOrders.Selection.TryCapture(actor, out _));
+                slot.SetValue(actor, null);
+                slot.SetValue(target, lord);
                 current.SetValue(lord, Bare<LordJob_FormAndSendCaravan>());
                 target.roping = Bare<Pawn_RopeTracker>();
                 Require(target.IsFormingCaravan() && target.roping.IsRoped &&

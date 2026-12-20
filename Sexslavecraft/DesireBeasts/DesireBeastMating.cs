@@ -25,7 +25,10 @@ namespace SexSlaveCraft
                 return (MenuState.Disabled, "SSC_DesireBeast_MateReady");
 
             // 对齐 RMB_Menu 的路径预检。旧任务可能仍占用预约，留给 RJW 在切换任务时处理。
-            // 放在最后，隐藏或已禁用的入口无需寻路。两个方向共用本次查询结果。
+            // 外部可征召动物可能没有外层名单，或者显示菜单后名单已经释放。三次检查
+            // 都在这里用原选择临时放行围栏，墙、禁行门等仍由原版寻路判断。作用域
+            // 随 Query 返回即释放，不能跨 Options 的 yield 延伸到其他动物或菜单。
+            using var scope = new DesireBeastOrders.Scope(s);
             if (!s.Actor.CanReach(target, PathEndMode.ClosestTouch, Danger.Deadly))
                 return (MenuState.Disabled, "SSC_DesireBeast_MateReach");
             return (MenuState.Available, null);
