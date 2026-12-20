@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+<title>催情香薰炉 · 铜胎莲瓣盖</title>
+<defs>
+  <linearGradient id="bronze">
+    <stop stop-color="#88603d"/><stop offset=".28" stop-color="#cea467"/><stop offset=".58" stop-color="#b48951"/><stop offset="1" stop-color="#785033"/>
+  </linearGradient>
+  <radialGradient id="belly" cx=".35" cy=".36" r=".64">
+    <stop stop-color="#c99d63"/><stop offset=".63" stop-color="#976b41"/><stop offset="1" stop-color="#65432e"/>
+  </radialGradient>
+  <radialGradient id="capMetal" cx=".38" cy=".18" r=".81">
+    <stop stop-color="#e0ba7e"/><stop offset=".52" stop-color="#c69a5e"/><stop offset=".91" stop-color="#96683e"/><stop offset="1" stop-color="#815734"/>
+  </radialGradient>
+  <path id="ear" fill-rule="evenodd" d="M72 100 C51 100 44 75 26 81 C6 87 20 151 64 160 L67 148 C42 142 28 113 31 96 Q47 112 68 116 Z"/>
+  <path id="leg" d="M68 168 Q66 183 59 197 C56 204 63 209 73 209 Q81 209 85 201 L96 183 Z"/>
+  <path id="toe" d="M111 188 Q120 202 115 215 C110 227 146 227 141 215 Q136 202 145 188 Z"/>
+  <path id="bowl" d="M58 113 C48 150 55 201 128 201 S208 150 198 113 Z"/>
+  <path id="lip" d="M52 109 C52 91 86 78 128 78 S204 91 204 109 V120 C204 138 170 151 128 151 S52 138 52 120 Z"/>
+  <path id="dome" d="M58 108 C58 86 84 57 128 57 S198 86 198 108 C198 123 166 135 128 135 S58 123 58 108Z"/>
+  <path id="bud" d="M109 67 C109 63 119 61 119 55 C111 46 122 39 128 30 C134 39 145 46 137 55 C137 61 147 63 147 67 C147 77 109 77 109 67Z"/>
+  <clipPath id="earClip"><use xlink:href="#ear"/></clipPath>
+  <clipPath id="legClip"><use xlink:href="#leg"/></clipPath>
+  <clipPath id="bowlClip"><use xlink:href="#bowl"/></clipPath>
+  <clipPath id="lipClip"><use xlink:href="#lip"/></clipPath>
+  <clipPath id="domeClip"><use xlink:href="#dome"/></clipPath>
+  <clipPath id="budClip"><use xlink:href="#bud"/></clipPath>
+  <g id="side"><use xlink:href="#ear"/><use xlink:href="#leg"/></g>
+  <g id="casting">
+    <use xlink:href="#leg" fill="#90643e"/>
+    <g clip-path="url(#legClip)">
+      <path d="M59 201 Q72 207 77 197 L83 178 L101 182 L90 215 H53Z" fill="#583b2a"/>
+      <path d="M62 184 L72 187 L66 201 L60 199Z" fill="#bf9157"/>
+      <path d="M57 170 Q65 191 87 200 L98 179Z" fill="#473023"/>
+    </g>
+    <use xlink:href="#ear" fill="#92663f"/>
+    <g clip-path="url(#earClip)">
+      <path d="M16 97 C23 71 46 104 65 104 L74 98 L30 70Z" fill="#deba7d"/>
+      <path d="M28 93 C24 122 47 150 67 154 L75 140 L40 92Z" fill="#57402e"/>
+      <path d="M19 99 Q21 134 55 153 Q26 132 23 99Z" fill="#c09054"/>
+    </g>
+    <g clip-path="url(#earClip)">
+      <path d="M63 84 C50 95 46 113 50 130 Q56 145 69 145 L75 90Z" fill="#503423" opacity=".64"/>
+    </g>
+  </g>
+  <!-- Each opening cuts into the cover. The dark ceiling sits above the inset lining. -->
+  <path id="lotus" d="M128 86 C124 92 115 101 115 110 C115 124 141 124 141 110 C141 101 132 92 128 86Z"/>
+  <path id="petal" d="M105 82 C93 87 83 96 83 105 C83 116 102 120 104 108 C106 100 102 94 105 82Z"/>
+  <path id="end" d="M86 75 C73 82 65 94 66 101 C67 106 73 109 74 104 C76 93 79 84 86 75Z"/>
+  <g id="vents">
+    <use xlink:href="#petal" fill="#332125"/>
+    <path d="M101 93 C93 99 88 104 87 110 C90 115 100 116 101 108Z" fill="#845680"/>
+    <path d="M89 111 Q96 108 101 103 L101 108 Q100 116 89 111Z" fill="#bc89bb"/>
+    <use xlink:href="#end" fill="#372528"/>
+    <path d="M76 90 Q66 103 72 104Z" fill="#915f85"/>
+  </g>
+</defs>
+<g id="outline" fill="#100e0e" stroke="#100e0e" stroke-width="12">
+  <use xlink:href="#side"/><use xlink:href="#side" transform="translate(256) scale(-1 1)"/>
+  <use xlink:href="#toe"/><use xlink:href="#bowl"/><use xlink:href="#lip"/><use xlink:href="#dome"/><use xlink:href="#bud"/>
+</g>
+<g id="feet-and-handles">
+  <use xlink:href="#casting"/><use xlink:href="#casting" transform="translate(256) scale(-1 1)"/>
+  <use xlink:href="#toe" fill="url(#bronze)"/>
+  <path d="M115.6 213 Q128 218 140.4 213 L142 195 H114Z" fill="#69462c"/>
+  <path d="M116 207 Q128 211 140 207 L142 196 H114Z" fill="#433024"/>
+</g>
+<g id="vessel" clip-path="url(#bowlClip)">
+  <use xlink:href="#bowl" fill="url(#belly)"/>
+  <path d="M50 120 C50 142 85 157 128 157 S206 142 206 120 V100 H50Z" fill="#503525"/>
+  <path d="M54 137 C65 184 183 206 200 143 Q194 208 125 209 Q50 206 54 137Z" fill="#5d3f2c" opacity=".74"/>
+</g>
+<g id="flange" clip-path="url(#lipClip)">
+  <use xlink:href="#lip" fill="url(#bronze)"/>
+  <ellipse cx="128" cy="108" rx="76" ry="32" fill="#e3bb7d"/>
+  <path d="M52 109 C52 127 86 140 128 140 S204 127 204 109" stroke="#754d2f" fill="none" stroke-width="2.6"/>
+  <path d="M56 108 C56 89 81 72 128 72 S200 89 200 108 C200 124 168 137 128 137 S56 124 56 108Z" fill="#5b3a27"/>
+</g>
+<g id="pierced-cover" clip-path="url(#domeClip)">
+  <use xlink:href="#dome" fill="url(#capMetal)"/>
+  <path d="M55 101 C70 67 101 58 130 60 C93 64 78 77 64 100 Q59 109 55 105Z" fill="#f4d099" opacity=".64"/>
+  <use xlink:href="#vents"/><use xlink:href="#vents" transform="translate(256) scale(-1 1)"/>
+  <use xlink:href="#lotus" fill="#332125"/>
+  <path d="M128 96 Q108 117 128 118 Q148 117 128 96Z" fill="#875582"/>
+  <path d="M118 110 Q127 113 137 107 C141 120 119 122 118 110Z" fill="#bd8ec0"/>
+  <ellipse cx="128" cy="68" rx="21" ry="9" fill="#785035"/>
+</g>
+<g id="finial" clip-path="url(#budClip)">
+  <use xlink:href="#bud" fill="url(#bronze)"/>
+  <path d="M116 59 Q128 65 140 59 L144 44 Q137 61 113 51Z" fill="#65442c"/>
+  <path d="M128 31 Q122 48 124 53 L112 46Z" fill="#f2ce8b"/>
+  <path d="M108 66 C114 73 142 73 148 66 V78 H108Z" fill="#92653c"/>
+</g>
+</svg>

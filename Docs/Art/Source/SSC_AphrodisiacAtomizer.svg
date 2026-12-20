@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256" stroke-linejoin="round" stroke-linecap="round">
+<title>电热催情雾化器 · 第二稿 B · 清晰度调整 C 方案</title>
+<defs>
+ <linearGradient id="casing" x2="0" y2="1">
+  <stop stop-color="#54555a"/><stop offset=".74" stop-color="#47484d"/><stop offset="1" stop-color="#393a40"/>
+ </linearGradient>
+ <linearGradient id="steel" x2="0" y2="1">
+  <stop stop-color="#7b7c81"/><stop offset="1" stop-color="#696a6e"/>
+ </linearGradient>
+ <linearGradient id="element">
+  <stop stop-color="#7f3924"/><stop offset=".5" stop-color="#c88644"/><stop offset="1" stop-color="#803626"/>
+ </linearGradient>
+ <path id="case" d="M69 19 H187 L196 28 V226 L189 233 H67 L60 226 V28Z"/>
+ <clipPath id="housing"><use xlink:href="#case"/></clipPath>
+ <rect id="glass" x="79" y="96" width="98" height="43" rx="5"/>
+ <clipPath id="glassMask"><use xlink:href="#glass"/></clipPath>
+ <linearGradient id="liquid" x2="0" y2="1"><stop stop-color="#b889c7"/><stop offset="1" stop-color="#89539e"/></linearGradient>
+ <path id="slot" d="M78 0 H178 V15 H78Z"/>
+ <g id="heat">
+   <use xlink:href="#slot" y="2" fill="#49494c"/>
+   <use xlink:href="#slot" fill="#2a2729"/>
+   <path d="M80 3 H176 V14 H80Z" fill="url(#element)"/>
+ </g>
+ <g id="inlet">
+
+  <path d="M0 199 V215" stroke="#29292d" stroke-width="9"/>
+ </g>
+</defs>
+<use xlink:href="#case" fill="#09090a" stroke="#09090a" stroke-width="18"/>
+<g id="body" clip-path="url(#housing)">
+ <use xlink:href="#case" fill="url(#casing)"/>
+ <path d="M60 72 H68 V223 L60 230Z" fill="#696a6e"/>
+ <path d="M196 72 H188 V223 L196 230Z" fill="#34353a"/>
+ <path d="M60 226 L68 221 H188 L196 226 V235 H60Z" fill="#2c2d31"/>
+ <path d="M60 75 H196 V85 H60Z" fill="#2f3035"/>
+ <path d="M60 19 H196 V73 L188 81 H68 L60 73Z" fill="url(#steel)"/>
+ <path d="M69 19 H187 L183 24 H73 L66 31 V70 L60 73 V28Z" fill="#929397"/>
+ <path d="M187 19 L196 28 V73 L189 70 V31 L183 24Z" fill="#55565b"/>
+ <path d="M60 73 H196 L188 81 H68Z" fill="#86878b"/>
+</g>
+<g id="vent">
+ <path d="M82 34 H174 L179 39 V53 L174 58 H82 L77 53 V39Z" fill="#86878a"/>
+ <path d="M82 31 H174 L179 36 V50 L174 55 H82 L77 50 V36Z" fill="#303136"/>
+ <path d="M77 46 H179 V50 L174 55 H82 L77 50Z" fill="#414247"/>
+ <path d="M77 39 H179 V42 H77Z" fill="#6d6e72"/>
+ <path d="M77 39 H179" fill="none" stroke="#737478" stroke-width="1.5"/>
+
+</g>
+<g id="chamber">
+ <rect x="73" y="92" width="110" height="55" rx="8" fill="#535458"/>
+ <rect x="73" y="90" width="110" height="55" rx="8" fill="#232328"/>
+ <g clip-path="url(#glassMask)">
+  <use xlink:href="#glass" fill="#50345f"/>
+  <path d="M76 109 C108 123 144 101 181 110 V141 H76Z" fill="url(#liquid)"/>
+  <path d="M76 109 C108 123 144 101 181 110" fill="none" stroke="#c89bd2" stroke-width="3.5"/>
+  <path d="M87 95 H99 V132 H87Z" fill="#efcef4" opacity=".17"/>
+  <path d="M79 136 H177 V140 H79Z" fill="#502f58" opacity=".45"/>
+ </g>
+</g>
+<g id="heater">
+ <use xlink:href="#heat" y="153"/><use xlink:href="#heat" y="173"/>
+</g>
+<g id="intake">
+ <use xlink:href="#inlet" x="84"/><use xlink:href="#inlet" x="102"/><use xlink:href="#inlet" x="120"/><use xlink:href="#inlet" x="136"/><use xlink:href="#inlet" x="154"/><use xlink:href="#inlet" x="172"/>
+</g>
+</svg>

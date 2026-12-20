@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256" stroke-linejoin="round" stroke-linecap="round">
+<title>催情发烟器 · 第一稿 · 环形出雾口</title>
+<defs>
+ <linearGradient id="shell">
+  <stop stop-color="#85888b"/><stop offset=".18" stop-color="#c7c8c6"/><stop offset=".41" stop-color="#e0e0dc"/><stop offset=".74" stop-color="#c2c3c4"/><stop offset="1" stop-color="#767a80"/>
+ </linearGradient>
+ <linearGradient id="deck" x1=".25" y1="0" x2=".67" y2="1">
+  <stop stop-color="#efeee9"/><stop offset="1" stop-color="#c8c9c9"/>
+ </linearGradient>
+ <linearGradient id="rail">
+  <stop stop-color="#23303c"/><stop offset=".37" stop-color="#455c6c"/><stop offset=".72" stop-color="#374b5a"/><stop offset="1" stop-color="#202c37"/>
+ </linearGradient>
+ <radialGradient id="crystal" cx=".43" cy=".57" r=".57">
+  <stop stop-color="#d5acec"/><stop offset=".48" stop-color="#b585d2"/><stop offset=".82" stop-color="#8757a7"/><stop offset="1" stop-color="#563c6a"/>
+ </radialGradient>
+ <path id="base" d="M33 158 C33 135 75 116 128 116 S223 135 223 158 V178 C223 202 181 222 128 222 S33 202 33 178Z"/>
+ <path id="brace" d="M76 69 C66 92 36 106 30 140 Q28 152 32 168 L41 189 Q44 196 52 199 L71 205 Q78 207 82 199 L89 184 Q90 181 87 176 C72 154 68 131 82 109 L98 86Z"/>
+ <path id="body" d="M73 69 H183 L194 148 C194 170 166 190 128 190 S62 170 62 148Z"/>
+ <path id="vessel" d="M88 86 C88 107 77 121 77 141 C77 161 97 175 128 175 S179 161 179 141 C179 121 168 107 168 86Z"/>
+ <path id="crown" d="M58 65 C58 47 89 33 128 33 S198 47 198 65 V79 C198 97 167 111 128 111 S58 97 58 79Z"/>
+ <clipPath id="ventClip"><ellipse cx="128" cy="65" rx="55" ry="23"/></clipPath>
+ <clipPath id="baseClip"><use xlink:href="#base"/></clipPath>
+ <clipPath id="bodyClip"><use xlink:href="#body"/></clipPath>
+ <clipPath id="podClip"><use xlink:href="#vessel"/></clipPath>
+ <clipPath id="crownClip"><use xlink:href="#crown"/></clipPath>
+ <clipPath id="braceClip"><use xlink:href="#brace"/></clipPath>
+ <g id="side-armor" clip-path="url(#braceClip)">
+  <use xlink:href="#brace" fill="#354957"/>
+  <path d="M25 144 C37 174 44 190 76 197 Q80 197 84 191 L94 177 L101 66 H33Z" fill="#b1b4b8"/>
+  <path d="M26 146 C41 159 57 160 71 160 L92 179 L104 62 H22Z" fill="#c9cbcb"/>
+  <path d="M25 139 C35 113 55 98 74 82 C53 110 43 133 43 162 L31 157Z" fill="#e2e2de"/>
+  <path d="M23 145 C40 159 55 160 73 160 L88 179 Q52 175 23 154Z" fill="#b1b4b8"/>
+  <path d="M79 77 L93 88 C58 133 65 151 90 181 L74 185 C45 153 54 122 79 77Z" fill="#f0f0ec"/>
+  <path d="M94 82 C68 117 56 138 88 179 L99 169 L100 84Z" fill="#9da3a8"/>
+  <path d="M43 125 Q49 112 60 103 Q64 101 62 106 C55 117 53 131 51 137 L44 144 Q37 141 43 125Z" fill="#415563"/>
+ </g>
+</defs>
+<!-- Backplate and braces share a single outer keyline. -->
+<g id="outline" stroke="#090a0d" stroke-width="15" fill="#090a0d">
+ <use xlink:href="#base"/><use xlink:href="#body"/>
+ <use xlink:href="#brace"/><use xlink:href="#brace" transform="translate(256) scale(-1 1)"/>
+ <use xlink:href="#crown"/>
+</g>
+<g id="plinth" clip-path="url(#baseClip)">
+ <use xlink:href="#base" fill="url(#rail)"/>
+ <path d="M30 170 C30 195 74 213 128 213 S226 195 226 170 V229 H30Z" fill="#202c38"/>
+ <ellipse cx="128" cy="162" rx="96" ry="43" fill="url(#shell)"/>
+ <ellipse cx="128" cy="155" rx="94" ry="42" fill="url(#deck)"/>
+ <ellipse cx="128" cy="153" rx="77" ry="39" fill="#252e39"/>
+</g>
+<g id="inner-casing" clip-path="url(#bodyClip)">
+ <use xlink:href="#body" fill="url(#rail)"/>
+ <ellipse cx="128" cy="144" rx="57" ry="36" fill="#191e2b"/>
+ <path d="M61 72 H195 V163 Q179 144 164 96 H91 Q75 144 61 163Z" fill="#222d3b"/>
+</g>
+<g id="sealed-chamber" clip-path="url(#podClip)">
+ <use xlink:href="#vessel" fill="url(#crystal)"/>
+ <path d="M74 142 C83 172 167 171 182 139 L181 178 H74Z" fill="#6c4489"/>
+ <path d="M93 96 H106 C101 119 97 128 100 150 Q92 148 88 142 C86 127 93 113 93 96Z" fill="#e9c3fa" opacity=".78"/>
+ <path d="M71 94 Q128 121 185 94 V108 C157 126 99 126 71 108Z" fill="#533962" opacity=".7"/>
+</g>
+<g id="shoulders">
+ <use xlink:href="#side-armor"/>
+ <use xlink:href="#side-armor" transform="translate(256) scale(-1 1)"/>
+</g>
+<g id="upper-ring" clip-path="url(#crownClip)">
+ <use xlink:href="#crown" fill="url(#shell)"/>
+ <path d="M56 69 C56 87 88 102 128 102 S200 87 200 69 V116 H56Z" fill="url(#rail)"/>
+ <ellipse cx="128" cy="65" rx="70" ry="32" fill="url(#deck)"/>
+ <ellipse cx="128" cy="65" rx="55" ry="23" fill="#26323e"/>
+ <g clip-path="url(#ventClip)">
+ <ellipse cx="128" cy="69" rx="51" ry="18" fill="#141d26"/>
+ <path d="M124 39 H132 V57 H124Z M70 78 L106 65 L111 72 L74 86Z M186 78 L150 65 L145 72 L182 86Z" fill="#526674"/>
+ </g>
+ <path d="M98 63 C98 55 111 49 128 49 S158 55 158 63 V69 C158 77 145 82 128 82 S98 77 98 69Z" fill="#5b6872"/>
+ <ellipse cx="128" cy="63" rx="30" ry="13" fill="#b5bcc0"/>
+ <ellipse cx="128" cy="61.5" rx="26" ry="10.5" fill="#d7dbda"/>
+</g>
+</svg>
