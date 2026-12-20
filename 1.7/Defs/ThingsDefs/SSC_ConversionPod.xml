@@ -13,6 +13,8 @@
     <passability>Impassable</passability>
     <canOverlapZones>false</canOverlapZones>
     <fillPercent>0.5</fillPercent>
+    <!-- 保留舱体不可通行、可越过射击的半掩体效果。 -->
+    <disableImpassableShotOverConfigError>true</disableImpassableShotOverConfigError>
     <castEdgeShadows>true</castEdgeShadows>
     <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
     <!-- 两种原版入舱任务均以正面的交互格为终点。手动弹出也从此格向附近寻找空位。 -->

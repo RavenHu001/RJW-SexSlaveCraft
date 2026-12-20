@@ -82,6 +82,10 @@ namespace SexSlaveCraft
             float normalized = NormalizeExperience(record.Severity);
             if (record.Severity != normalized) record.Severity = normalized;
             pawn.health.Notify_HediffChanged(record);
+#if SSC_RW17
+            // 健康通知可以重入并替换记录。仅当原记录仍在任时，才由它核对能力、队列和冷却。
+            if (GetRecord(pawn) == record) record.RefreshMasterAbilities();
+#endif
         }
 
         /// <summary>提取、植入清理及新克隆清除全部旧记录，并封住后续旧档误补。</summary>

@@ -6,7 +6,7 @@ using Verse;
 
 namespace SexSlaveCraft
 {
-    /// <summary>读取主人当前器官的 RJW 产液能力，冻结为单次侵染剂量；不计算实际体液转移。</summary>
+    /// <summary>欢愉恩赐和欲兽共用的产量换算。供给资格由调用方检查，产液能力与实际转移量分开。</summary>
     public static class SSCMasterInfestationFluidUtility
     {
         public const float MinimumFluid = 7.5f;
@@ -16,21 +16,26 @@ namespace SexSlaveCraft
         private static bool warnedReadFailure;
 
         /// <summary>只对总量补下限；在器官读取和每次累加前饱和，巨大输入不参与加法。</summary>
-        public static float CaptureDose(Pawn source)
+        public static float CaptureDose(Pawn source) => CaptureDose(source, null);
+
+        // 欲兽已经按 RJW 的规则定位了当前身体部位，沿用该部位上的全部产液器官。
+        // 即使 RJW 缓存尚未刷新，也能计入新器官。主人原有调用仍使用 RJW 返回的列表。
+        internal static float CaptureDose(Pawn source, BodyPartRecord livePart)
         {
             float total = 0f;
             try
             {
                 var health = source?.health?.hediffSet;
                 if (health == null) return MinimumDose;
-                var organs = source.GetGenitalsList();
+                var organs = livePart == null ? source.GetGenitalsList() : health.hediffs;
                 if (organs == null) return MinimumDose;
                 var seen = new HashSet<Hediff>();
                 foreach (Hediff organ in organs)
                 {
                     // RJW 缓存可能重复或遗留旧器官；只认仍附着在本身体的有效产液器官。
-                    if (organ == null || !seen.Add(organ) || organ.pawn != source || organ.Part == null ||
-                        !health.hediffs.Contains(organ) || health.PartIsMissing(organ.Part)) continue;
+                    if (organ == null || organ.pawn != source || organ.Part == null ||
+                        (livePart != null ? organ.Part != livePart : !health.hediffs.Contains(organ)) ||
+                        !seen.Add(organ) || health.PartIsMissing(organ.Part)) continue;
                     try
                     {
                         var part = organ as ISexPartHediff;

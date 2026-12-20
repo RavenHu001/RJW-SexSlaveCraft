@@ -90,8 +90,8 @@ namespace SexSlaveCraft
         }
 
 #if SSC_RW17
-        /// <summary>检查自动回退是否选到了本次双方的有效动作，并同步接收任务所用的方向标记。</summary>
-        internal static bool TryPrepareAutomaticTrainingAct(SexProps sexProps, Pawn initiator, Pawn partner)
+        /// <summary>核对调教自动选择或欲兽手选的解析结果，同步接收任务所用的方向标记。此处不选择或替换动作。</summary>
+        internal static bool TryPrepareResolvedAct(SexProps sexProps, Pawn initiator, Pawn partner)
         {
             // SelectSextype 即使找不到候选，也会返回 SexProps。直接检查缓存，避免 getter 再次解析。
             if (sexProps?.dictionaryKey == null || sexProps.isReceiver || sexProps.pawn != initiator || sexProps.partner != partner)

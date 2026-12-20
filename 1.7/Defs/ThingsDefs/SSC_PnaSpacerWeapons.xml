@@ -4,7 +4,7 @@
   <ThingDef ParentName="BaseMeleeWeapon_Sharp_Quality">
     <defName>SSC_Weapon_PnaSilkWhip</defName>
     <label>纳米催情液丝鞭</label>
-    <description>以精密约束将纳米催情液形成纤丝的短鞭。接触后释放集群，以极小创伤完成投送，并可无伤活化、修复有效锁链目标。</description>
+    <description>以精密约束将纳米催情液形成纤丝的短鞭。接触后释放集群，以极小创伤完成投送。欲兽和带有有效锁链的目标能无伤吸收微械，获得活化并修复伤势。</description>
     <techLevel>Spacer</techLevel>
     <possessionCount>1</possessionCount>
     <graphicData>

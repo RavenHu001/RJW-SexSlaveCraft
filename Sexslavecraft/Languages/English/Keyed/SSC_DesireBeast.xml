@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_DesireBeast_Mate>Mate with {0}</SSC_DesireBeast_Mate>
+  <SSC_DesireBeast_MateSettings>Enable the RJW right-click menu and animal interactions</SSC_DesireBeast_MateSettings>
+  <SSC_DesireBeast_MateReady>These animals cannot mate right now</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_MateReach>Target unreachable</SSC_DesireBeast_MateReach>
+  <SSC_DesireBeast_Unavailable>Cannot draft now. Check the animal’s health, mental state, ropes and caravan duties.</SSC_DesireBeast_Unavailable>
+  <SSC_DesireBeast_Changed>Changed desire beast status for {0} animals. Select colony animals to test.</SSC_DesireBeast_Changed>
+  <SSC_DesireBeast_Caster>This master cannot shape a desire beast right now.</SSC_DesireBeast_Caster>
+  <SSC_DesireBeast_Target>Choose a tame, organic colony animal. Wild animals, temporary guests and borrowed animals are ineligible.</SSC_DesireBeast_Target>
+  <SSC_DesireBeast_Already>This animal is already a desire beast.</SSC_DesireBeast_Already>
+  <SSC_DesireBeast_NoPath>Cannot reach this animal.</SSC_DesireBeast_NoPath>
+  <SSC_DesireBeast_Preview>Permanent change. Estimated time: {0} days. Cooldown on success: {1}.</SSC_DesireBeast_Preview>
+  <SSC_DesireBeast_SizeFactor>Body size multiplier: ×{0}</SSC_DesireBeast_SizeFactor>
+  <SSC_DesireBeast_TrainingFloor>Minimum trainability: {0}</SSC_DesireBeast_TrainingFloor>
+  <SSC_DesireBeast_AdultAgingRate>Biological aging rate in adulthood: {0}</SSC_DesireBeast_AdultAgingRate>
+  <SSC_DesireBeast_MateForward>Mate with {0}</SSC_DesireBeast_MateForward>
+  <SSC_DesireBeast_MateReverse>Reverse mate with {0}</SSC_DesireBeast_MateReverse>
+</LanguageData>

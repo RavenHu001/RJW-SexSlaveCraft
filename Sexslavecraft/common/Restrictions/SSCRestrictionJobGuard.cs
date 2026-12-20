@@ -175,6 +175,13 @@ namespace SexSlaveCraft
 #endif
             if (CanReuseStartedPermission(driver, request)) return true;
 #if SSC_RW17
+            // 在 RJW 创建接收任务前检查欲兽指挥权及人形目标准入。已开始的场景继续按凭据收尾。
+            if (driver is JobDriver_Mating mating && DesireBeastMating.OrderRejection(mating) is string rejectionKey)
+            {
+                allowed = false;
+                Reject(driver, request, rejectionKey.Translate());
+                return true;
+            }
             // 在途任务也可能来自读档或绕过常规派发的调用。准备检查继续用现有拒绝清理，防止遗留等待任务。
             if (!CanStartWithInstalledHooks(driver))
             {

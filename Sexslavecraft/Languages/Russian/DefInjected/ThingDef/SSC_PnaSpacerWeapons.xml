@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_Weapon_PnaSilkWhip.label>нитевидная плеть с наножидкостью</SSC_Weapon_PnaSilkWhip.label>
-  <SSC_Weapon_PnaSilkWhip.description>Короткая плеть, формирующая тонкие нити из возбуждающей наножидкости. При контакте рой высвобождается с минимальной травмой; цели с действующей цепью безвредно поглощают его для активации и небольшого восстановления.</SSC_Weapon_PnaSilkWhip.description>
+  <SSC_Weapon_PnaSilkWhip.description>Короткая плеть, формирующая тонкие нити из возбуждающей наножидкости. При контакте рой высвобождается с минимальной травмой. Звери желания и цели с действующей цепью безвредно поглощают его для активации и небольшого восстановления.</SSC_Weapon_PnaSilkWhip.description>
   <SSC_Weapon_PnaPulseGun.label>импульсный проектор наножидкости</SSC_Weapon_PnaPulseGun.label>
   <SSC_Weapon_PnaPulseGun.description>Специализированное оружие, выпускающее возбуждающую наножидкость трёхимпульсными очередями в виде тонких игольчатых роёв. Подходит для ближней и средней дистанции. В теле иглы быстро распадаются.</SSC_Weapon_PnaPulseGun.description>
   <SSC_Weapon_PnaProjectorGun.label>дальнобойный проектор наножидкости</SSC_Weapon_PnaProjectorGun.label>

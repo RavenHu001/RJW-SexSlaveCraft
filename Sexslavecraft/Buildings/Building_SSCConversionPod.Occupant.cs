@@ -26,7 +26,6 @@ namespace SexSlaveCraft
         // 全部舱共享显示时钟和人物专用属性块，不持有地图或人物引用，也不写入存档。
         // 与气泡、泛光分开，防止 _Color 与 _MainTex_ST 在复用属性块时影响其他图层。
         private static OccupantClock occupantClock;
-        private static MaterialPropertyBlock occupantProperties;
 
         // 缓存只随地图中的建筑存活，不写入存档。纹理、材质和裁切网格由本舱独占。
         // 各舱玻璃轮廓相同，但不同取景与体型对应不同交点和 UV，网格须与取图一起失效。
@@ -124,7 +123,7 @@ namespace SexSlaveCraft
             {
                 // 休眠、运行与断电共用同一段运动。只更改本次人物绘制，不触碰肖像和角色状态。
                 double seconds = occupantClock.Advance(Time.frameCount, Time.unscaledDeltaTime, Find.TickManager.Paused);
-                properties = occupantProperties ??= new MaterialPropertyBlock();
+                properties = PodDrawResources.Occupant;
                 var st = occupantMotion.TextureST(seconds);
                 sampleOffset = st.w;
                 properties.SetVector("_MainTex_ST", st);

@@ -444,6 +444,9 @@ namespace SexSlaveCraft
                         return false;
                     }
 #if SSC_RW17
+                    // 仍在本次人格写入作用域内。退出后才恢复能力，避免宿主旧冷却覆盖来源。
+                    if (SSCMasterProgressionUtility.GetRecord(consumer) is { } growth)
+                        growth.pausedShapeTicks = System.Math.Max(0, data.pausedShapeTicks);
                     if (hasSavedChain)
                     {
                         if (!SameRecipient() || SSCBondUtility.GetChain(consumer) != null) return false;

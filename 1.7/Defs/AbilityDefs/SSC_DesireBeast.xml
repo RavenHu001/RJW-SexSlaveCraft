@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <AbilityDef>
+    <defName>SSC_ShapeDesireBeast</defName>
+    <label>塑造欲兽</label>
+    <description>将动物塑造为欲兽，赋予其强健的体魄、过人的智慧与旺盛的性欲。即便是最为凶猛的野兽，也会听从主人的号令。\n\n需要接触目标。改造后即可征召并直接指挥。体型越大，成长所需的时间越长，获得的强化也越显著。</description>
+    <abilityClass>SexSlaveCraft.Ability_ShapeDesireBeast</abilityClass>
+    <iconPath>UI/Icons/Abilities/SSC_ShapeDesireBeast</iconPath>
+    <jobDef>SSC_Job_ShapeDesireBeast</jobDef>
+    <targetRequired>true</targetRequired>
+    <canUseAoeToGetTargets>false</canUseAoeToGetTargets>
+    <hostile>false</hostile>
+    <showPsycastEffects>false</showPsycastEffects>
+    <stunTargetWhileCasting>true</stunTargetWhileCasting>
+    <showCastingProgressBar>true</showCastingProgressBar>
+    <casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+    <showWhenDrafted>true</showWhenDrafted>
+    <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+    <cooldownTicksRange>300000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>SexSlaveCraft.Verb_ShapeDesireBeast</verbClass>
+      <warmupTime>3</warmupTime>
+      <range>0</range>
+      <requireLineOfSight>false</requireLineOfSight>
+      <targetParams>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetHumans>false</canTargetHumans>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>false</canTargetMechs>
+        <neverTargetIncapacitated>false</neverTargetIncapacitated>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>false</canTargetLocations>
+      </targetParams>
+    </verbProperties>
+    <modExtensions>
+      <li Class="SexSlaveCraft.DesireBeastUnlock"><masterStage>3</masterStage></li>
+    </modExtensions>
+  </AbilityDef>
+</Defs>

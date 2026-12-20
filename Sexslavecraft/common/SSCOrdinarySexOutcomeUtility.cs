@@ -79,6 +79,7 @@ namespace SexSlaveCraft
 #if SSC_RW17
             private readonly SSCUterusDevelopmentGrowthUtility.Plan uterusPlan;
             private readonly SSCStomachDevelopmentGrowthUtility.Plan stomachPlan;
+            private readonly DesireBeastPnaSupplyUtility.Supply beast;
 #endif
             private readonly SSCDesireInfestationFeedbackUtility.Plan feedbackPlan;
             private readonly Func<bool> partsCurrent;
@@ -90,6 +91,12 @@ namespace SexSlaveCraft
                 producer = allowProducer && SSCPnaSourceUtility.IsPnaProducer(source);
                 // 与其他完成前快照一起冻结剂量；原结算及第一方向回调改写器官不能改变本次输入。
                 if (infestation) infestationDose = SSCPnaSexSupplyUtility.CaptureInfestationDose(source);
+#if SSC_RW17
+                // 只有 RJW 普通完成适配器允许产出者供给。原版 Lovin 共用此类，但传入 false。
+                // 捕获两端各自的身体与产量，不依赖姿势、参与部位快照或是否成功受精。
+                if (allowProducer && !infestation)
+                    beast = DesireBeastPnaSupplyUtility.Capture(source);
+#endif
                 need = target?.needs?.TryGetNeed<Need_Corruption>();
                 // 反馈先冻结当前 C/O；后续评分查询、RJW 新记忆及本场侵染增量不重判本档。
                 if (infestation) feedbackPlan = SSCDesireInfestationFeedbackUtility.Capture(source, target, need);
@@ -144,6 +151,11 @@ namespace SexSlaveCraft
                     // 无研究、无可靠部位或开发已满均不取消反馈；原版 Lovin 也走同一独立分量。
                     if (StrongCurrent() && feedbackPlan != null) feedbackPlan.Apply(StrongCurrent);
                 }
+#if SSC_RW17
+                // 选定欲兽后，失去原标记或器官只取消该方向。不能因回调换身体再发一次固定剂量。
+                else if (beast != null)
+                    SSCPnaSexSupplyUtility.ApplyFromBeast(source, target, beast, contextCurrent);
+#endif
                 else if (producer && SSCPnaSourceUtility.IsPnaProducer(source))
                     SSCPnaSexSupplyUtility.ApplyFromProducer(source, target,
                         () => contextCurrent() && SSCPnaSourceUtility.IsPnaProducer(source));

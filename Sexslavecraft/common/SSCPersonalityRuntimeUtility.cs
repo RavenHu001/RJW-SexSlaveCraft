@@ -48,6 +48,8 @@ namespace SexSlaveCraft
             }
             if (changed)
             {
+                // 进出空壳都可能不经过身份设置。进入时停表撤权，离开后重新检查在任和阶段。
+                SSCMasterProgressionUtility.GetRecord(pawn)?.RefreshMasterAbilities();
                 MapComponent_SSCMeditationDecorations.RefreshEligibility(pawn);
                 MapComponent_SSCCrystalLamps.RefreshEligibility(pawn);
             }
@@ -67,6 +69,8 @@ namespace SexSlaveCraft
             scope = new MutationScope(pawn, state.Token);
             state.Mutation = scope;
 #if SSC_RW17
+            // 先占用作用域，再暂停前任冷却和清理其命令。此时不能按身体上尚未更新的身份重新授权。
+            SSCMasterProgressionUtility.GetRecord(pawn)?.RefreshMasterAbilities();
             // 读档后发作可能还没重新捕获运行期凭据，立即失效以免认领换入后的人格。
             Building_SSCConversionPod.RevokeFor(pawn);
             MentalState_SSCSlaveBreakdown.CurrentFor(pawn)?.InvalidatePersonality();
@@ -100,6 +104,8 @@ namespace SexSlaveCraft
                 if (!ReferenceEquals(state.Mutation, this)) return;
                 state.Mutation = null;
 #if SSC_RW17
+                // 植入期间可能已换掉整份成长记录。释放后重新查询，只给最终人格恢复相应的剩余冷却。
+                SSCMasterProgressionUtility.GetRecord(pawn)?.RefreshMasterAbilities();
                 SSCRomanceLifecycle.Notify(pawn);
                 // 全部人格写入结束后，按最终身份／空壳状态恢复当前身体的有效档位。
                 SSCOrgasmSensitivityUtility.NotifyStateChanged(pawn);

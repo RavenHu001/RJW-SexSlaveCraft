@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_DesireBeast_Mate>与{0}配种</SSC_DesireBeast_Mate>
+  <SSC_DesireBeast_MateSettings>请开启 RJW 右键菜单和动物间互动</SSC_DesireBeast_MateSettings>
+  <SSC_DesireBeast_MateReady>双方当前不满足配种条件</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_MateReach>目标不可达</SSC_DesireBeast_MateReach>
+  <SSC_DesireBeast_Unavailable>当前无法征召。请检查动物的身体、精神状态以及牵引和商队安排。</SSC_DesireBeast_Unavailable>
+  <SSC_DesireBeast_Changed>已更改 {0} 只动物的欲兽化状态。请选中我方动物进行测试。</SSC_DesireBeast_Changed>
+  <SSC_DesireBeast_Caster>主人当前无法施放塑造欲兽。</SSC_DesireBeast_Caster>
+  <SSC_DesireBeast_Target>请选择我方长期拥有的肉体动物。不能改造野生、托管或借用的动物。</SSC_DesireBeast_Target>
+  <SSC_DesireBeast_Already>这只动物已经是欲兽。</SSC_DesireBeast_Already>
+  <SSC_DesireBeast_NoPath>无法走到这只动物身边。</SSC_DesireBeast_NoPath>
+  <SSC_DesireBeast_Preview>永久改造，预计 {0} 天完成。成功后冷却 {1}。</SSC_DesireBeast_Preview>
+  <SSC_DesireBeast_SizeFactor>体型强化系数：×{0}</SSC_DesireBeast_SizeFactor>
+  <SSC_DesireBeast_TrainingFloor>可训练度保底：{0}</SSC_DesireBeast_TrainingFloor>
+  <SSC_DesireBeast_AdultAgingRate>成年后生理衰老速度：{0}</SSC_DesireBeast_AdultAgingRate>
+  <SSC_DesireBeast_MateForward>与{0}配种</SSC_DesireBeast_MateForward>
+  <SSC_DesireBeast_MateReverse>与{0}逆配种</SSC_DesireBeast_MateReverse>
+</LanguageData>

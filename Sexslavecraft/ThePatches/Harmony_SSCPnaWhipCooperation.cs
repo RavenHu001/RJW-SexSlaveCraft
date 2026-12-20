@@ -23,7 +23,7 @@ namespace SexSlaveCraft
             if (weapon == null || weapon.Destroyed || weapon.def?.IsMeleeWeapon != true ||
                 attacker == null || attacker == target || attacker.equipment?.Primary != weapon ||
                 !IsWorkingEnd(verb, weapon)) return false;
-            // 零阶段有效链沿用共享判定；双方任一方向敌对都保留战斗防御。
+            // 零阶段有效链与欲兽化共用身体资格；双方任一方向敌对都保留战斗防御。
             // 此规则不要求挥鞭者就是绑定主人，也不清除目标此前受到其他攻击留下的威胁。
             return SSCPnaExposureUtility.IsValidTarget(target) &&
                 !target.HostileTo(attacker) && !attacker.HostileTo(target) &&

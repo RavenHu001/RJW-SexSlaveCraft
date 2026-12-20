@@ -78,12 +78,12 @@ namespace SexSlaveCraft
             var resistance = SSCPnaWeaponDoseUtility.Capture(pawn, config.recordHediff);
             float dose = SSCPnaWeaponDoseUtility.FromLoad(config.baseLoad, resistance);
             // 后续药效／修复共用继续条件；只读检查实际身体和部位，不要求伤口或负荷增量。
-            // 已保护身体必须仍有有效链才能继续吸收，主人免疫始终优先。
+            // 命中时受保护的身体必须仍有有效链或已生效的欲兽化才能继续吸收，主人免疫始终优先。
             bool Delivered() => Current() && !SSCIdentityUtility.IsMaster(pawn) &&
                 organicAtHit && SSCPnaSpacerBodyUtility.IsOrganic(pawn, part) &&
                 (!protectedHit || SSCPnaExposureUtility.IsRooted(pawn));
 
-            // 唯一普通护甲入口。有链吸收完全跳过本块，既无身体伤害也无衣甲磨损；
+            // 唯一普通护甲入口。活化吸收完全跳过本块，既无身体伤害也无衣甲磨损；
             // 护盾等上游吸收仍已由 TakeDamage 完成，此处不为整次攻击设置 IgnoreArmor。
             if (!absorption)
             {

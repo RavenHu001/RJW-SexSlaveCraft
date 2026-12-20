@@ -14,6 +14,16 @@
 
 ## 当前专项
 
+<a id="ssc-desire-beast-followup"></a>
+
+### 第 40 项欲兽后续联测
+
+2026-12-20，[六批开发与收尾](../../Design/Archive/主人主动能力与动物改造开发规划.md#ssc-animal-delivery)已通过常规实机验收。下列场景保留供后续兼容与边界复测。
+
+- [控制与外部征召](欲兽第一批控制原型实机核查.md)及[右键指令](../../Design/Archive/主人主动能力与动物改造开发规划.md#ssc-animal-order-fixes)重点对照牵引、撤权、第三方征召、连续改派、途中取消、挂起与读档。
+- [施放与成长](../../Design/Archive/主人主动能力与动物改造开发规划.md#ssc-animal-batch2)保留不同瞄准速度的预热、施放中断、旧档冷却、离任复任与跨地图成长。
+- [强化与印记](../../Design/Archive/主人主动能力与动物改造开发规划.md#ssc-animal-batch3)保留自然满级换色、体型变化后的攻防和移除后的舒适温度。[PNA 身体适应](../../Design/Archive/主人主动能力与动物改造开发规划.md#ssc-animal-batch4)及[供给与延寿](../../Design/Archive/主人主动能力与动物改造开发规划.md#ssc-animal-batch5)保留武器吸收与修复、过载叠加、实际物种供给和第三方模组组合。
+
 <a id="ssc-251-open-checks"></a>
 
 ### 2.5.1 启动兼容与调教复测

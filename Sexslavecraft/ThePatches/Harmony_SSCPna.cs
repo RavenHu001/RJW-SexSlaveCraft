@@ -16,7 +16,7 @@ namespace SexSlaveCraft
         }
     }
 
-    // 直接 AddHediff 也经过免瘾判定。主人拒绝受药状态，其余身体仍按有效链选择负荷形态。
+    // 直接 AddHediff 也经过免瘾判定。主人拒绝受药状态，其余身体按有效链或已提交的欲兽化选择负荷形态。
     [HarmonyPatch(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.AddHediff),
         new[] { typeof(Hediff), typeof(BodyPartRecord), typeof(DamageInfo?), typeof(DamageWorker.DamageResult) })]
     internal static class SSCPnaHealthAdditionPatch
@@ -35,7 +35,7 @@ namespace SexSlaveCraft
             // 来件合并前结算旧载体的半批有效时间，并选择当前应使用的负荷 Def。
             (SSCPnaExposureUtility.GetBodyRecord(hediff.pawn) as HediffWithComps)
                 ?.GetComp<HediffComp_SSCPnaLoad>()?.SettlePending();
-            // 结算半批可能经健康回调切为主人或建立锁链，不能继续使用旧准入结果。
+            // 结算半批可能经健康回调改变主人身份或活化资格，不能继续使用旧准入结果。
             SSCPnaExposureUtility.RefreshBodyState(hediff.pawn);
             if (SSCIdentityUtility.IsMaster(hediff.pawn)) return false;
             HediffDef desired = SSCPnaExposureUtility.IsRooted(hediff.pawn) ? SSCDefOf.SSC_PnaRootedLoad : SSCDefOf.SSC_PnaLoad;
@@ -62,7 +62,7 @@ namespace SexSlaveCraft
             => SSCPnaExposureUtility.RefreshBodyState(__result?.pawn, true);
     }
 
-    // 解绑即时恢复普通负荷；依赖解除即时交给原版撤销对应需求。
+    // 解绑后按剩余活化资格重判负荷；依赖解除即时交给原版撤销对应需求。
     [HarmonyPatch(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.RemoveHediff))]
     internal static class SSCPnaChainRemovalPatch
     {

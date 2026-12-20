@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_Weapon_PnaSilkWhip.label>奈米催情液絲鞭</SSC_Weapon_PnaSilkWhip.label>
-  <SSC_Weapon_PnaSilkWhip.description>以精密約束將奈米催情液形成纖絲的短鞭。接觸後釋放集群，以極小創傷完成投送，並可無傷活化、修復有效鎖鏈目標。</SSC_Weapon_PnaSilkWhip.description>
+  <SSC_Weapon_PnaSilkWhip.description>以精密約束將奈米催情液形成纖絲的短鞭。接觸後釋放集群，以極小創傷完成投送。欲獸和帶有有效鎖鏈的目標能無傷吸收微械，獲得活化並修復傷勢。</SSC_Weapon_PnaSilkWhip.description>
   <SSC_Weapon_PnaPulseGun.label>奈米催情液脈衝槍</SSC_Weapon_PnaPulseGun.label>
   <SSC_Weapon_PnaPulseGun.description>將奈米催情液約束成極細針束，以三發脈衝連續投送的專用武器。適合中近距離壓制，針束入體後迅速解體。</SSC_Weapon_PnaPulseGun.description>
   <SSC_Weapon_PnaProjectorGun.label>奈米催情液投射槍</SSC_Weapon_PnaProjectorGun.label>

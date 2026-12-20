@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SSC_DesireBeast_Mate>與{0}配種</SSC_DesireBeast_Mate>
+  <SSC_DesireBeast_MateSettings>請開啟 RJW 右鍵選單和動物間互動</SSC_DesireBeast_MateSettings>
+  <SSC_DesireBeast_MateReady>雙方目前不符合配種條件</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_HumanSettings>請開啟 RJW 右鍵選單和人獸互動</SSC_DesireBeast_HumanSettings>
+  <SSC_DesireBeast_HumanUnavailable>目標須能被喚醒且未處於強制互動中，雙方須符合 RJW 的互動條件</SSC_DesireBeast_HumanUnavailable>
+  <SSC_DesireBeast_HumanReady>雙方目前無法互動，請重新選擇目標和姿勢</SSC_DesireBeast_HumanReady>
+  <SSC_DesireBeast_MateReach>目標無法抵達</SSC_DesireBeast_MateReach>
+  <SSC_DesireBeast_Unavailable>目前無法徵召。請檢查動物的身體、精神狀態以及牽引和商隊安排。</SSC_DesireBeast_Unavailable>
+  <SSC_DesireBeast_Changed>已變更 {0} 隻動物的欲獸化狀態。請選取我方動物進行測試。</SSC_DesireBeast_Changed>
+  <SSC_DesireBeast_Caster>主人目前無法施放塑造欲獸。</SSC_DesireBeast_Caster>
+  <SSC_DesireBeast_Target>請選擇我方長期擁有的肉體動物。不能改造野生、託管或借用的動物。</SSC_DesireBeast_Target>
+  <SSC_DesireBeast_Already>這隻動物已經是欲獸。</SSC_DesireBeast_Already>
+  <SSC_DesireBeast_NoPath>無法走到這隻動物身邊。</SSC_DesireBeast_NoPath>
+  <SSC_DesireBeast_Preview>永久改造，預計 {0} 天完成。成功後冷卻 {1}。</SSC_DesireBeast_Preview>
+  <SSC_DesireBeast_SizeFactor>體型強化係數：×{0}</SSC_DesireBeast_SizeFactor>
+  <SSC_DesireBeast_TrainingFloor>可訓練度保底：{0}</SSC_DesireBeast_TrainingFloor>
+  <SSC_DesireBeast_AdultAgingRate>成年後生理衰老速度：{0}</SSC_DesireBeast_AdultAgingRate>
+  <SSC_DesireBeast_MateForward>與{0}配種</SSC_DesireBeast_MateForward>
+  <SSC_DesireBeast_MateReverse>與{0}逆配種</SSC_DesireBeast_MateReverse>
+</LanguageData>
