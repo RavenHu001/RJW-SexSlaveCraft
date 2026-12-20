@@ -16,14 +16,14 @@
 | [太空丝鞭挥击](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip_Attack.png) | 256×256，柄长63.99px | 手持1.75，6tick挥击 | 维护者回选exec-5d89847e，命中／打空均播放；命中复用工业残影 |
 | [太空丝鞭回落](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip_Recovery.png) | 256×256，柄长63.88px | 手持1.75，12tick回落 | 共用姿态清理与残影时钟，随后恢复待机 |
 | [太空丝鞭关机物品图](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip.png) | 256×256，水平朝右；内容240×66 | 物品drawSize=0.75，手持另用三姿态1.75 | v2加强黑边并缩小显示，已获实机认可并授权提交；见[图稿与接入](SSC_PnaSilkWhip/README.md)，三个动作姿态已按指定原稿导出并接入，已获实机认可并授权提交 |
-| [工业精确针枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaNeedleRifle.png) | 256×256，水平朝右；枪体240×67 | drawSize=1.25，既有握持配置 | 当前为回选构型的短鞭画风重描边版，局部护木、灰紫枪身及银灰高光；[本轮接入](../Development/Completed/SSC精确针枪短鞭画风重描边贴图接入与测试.md)，已获维护者认可并授权提交 |
-| [工业速射针](../../1.7/Textures/Things/Projectile/SSC_PnaRepeaterNeedle.png) | 128×128，针尖朝上；图形24×106 | drawSize=0.4 | 银灰针尖、紫色载药管、深灰硬质尾翼，见[接入记录](../Development/Completed/SSC工业针弹贴图接入与测试.md)；已获维护者认可并授权提交 |
-| [工业精确针](../../1.7/Textures/Things/Projectile/SSC_PnaRifleNeedle.png) | 128×128，针尖朝上；图形26×112 | drawSize=0.4 | 同系列较长载药段，统一缩放倍率，见[接入记录](../Development/Completed/SSC工业针弹贴图接入与测试.md)；已获维护者认可并授权提交 |
-| [工业速射针枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaNeedleRepeater.png) | 256×256，水平朝右；枪体240×105 | drawSize=1.05，既有握持配置 | 当前为短鞭画风重描边版：深灰紫枪身、黑色描边、银灰高光；见[本轮接入](../Development/Completed/SSC速射针枪短鞭画风贴图接入与测试.md)，已获维护者认可并授权提交 |
-| [工业短鞭](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip.png) | 256×256，握柄在左、三股鞭束向右 | drawSize=1.4，沿用现有装备角度 | 本轮统一放大及柄心校正已获实机认可并授权提交，见[握持校正](../Development/Completed/SSC工业短鞭握持锚点校正.md)和[缩放调整](../Development/Completed/SSC工业短鞭绘制缩放调整.md)；当前为新版物品图，另接待机／挥击／回落；柄部共同标定，见[原四姿态实现](../Development/Completed/SSC短鞭四姿态接入与测试.md)，原批次已获实机认可；[旧单图验收](../Development/Completed/SSC工业短鞭贴图接入与测试.md)保留原范围 |
-| [短鞭待机](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Idle.png) | 256×256，统一柄部标定 | drawSize=1.4，待机柄尾向下斜 45° | 手持待机图，允许鞭束回垂交叠 |
-| [短鞭挥击](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Attack.png) | 256×256，统一柄部标定 | drawSize=1.4，挥击 6 tick | 每次实际近战出手播放，包括打空；姿态不决定施药 |
-| [短鞭回落](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Recovery.png) | 256×256，统一柄部标定 | drawSize=1.4，回落 12 tick | 随后恢复待机，命中残影共享该时钟 |
+| [工业精确针枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaNeedleRifle.png) | 256×256，水平朝右 | drawSize=1.25 | [第二稿](Source/SSC_PnaNeedleRifle.svg)，枪机侧窗只露出紫色针弹管中段 |
+| [工业速射针](../../1.7/Textures/Things/Projectile/SSC_PnaRepeaterNeedle.png) | 128×128，针尖朝上 | drawSize=0.4 | [第一稿](Source/SSC_PnaRepeaterNeedle.svg)，短药管与紧凑尾翼 |
+| [工业精确针](../../1.7/Textures/Things/Projectile/SSC_PnaRifleNeedle.png) | 128×128，针尖朝上 | drawSize=0.4 | [第一稿](Source/SSC_PnaRifleNeedle.svg)，长药管、后掠尾翼，沿用独立飞行尾迹 |
+| [工业速射针枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaNeedleRepeater.png) | 256×256，水平朝右 | drawSize=1.05 | [第二稿](Source/SSC_PnaNeedleRepeater.svg)，一体式枪托内嵌气罐，弹匣有四段视窗 |
+| [工业短鞭](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip.png) | 256×256，握柄在左 | drawSize=1.4 | [物品图第二稿](Source/SSC_PnaShortWhip.svg)，三股鞭束自然展开 |
+| [短鞭待机](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Idle.png) | 256×256，握柄在左 | drawSize=1.4 | [第三稿](Source/SSC_PnaShortWhip_Idle.svg)，运行时绕柄心旋转，柄尾向下斜 45°，鞭梢自然垂落 |
+| [短鞭挥击](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Attack.png) | 256×256，握柄在左 | drawSize=1.4 | [第二稿](Source/SSC_PnaShortWhip_Attack.svg)，实际出手播放 6 tick，包括打空 |
+| [短鞭回落](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Recovery.png) | 256×256，握柄在左 | drawSize=1.4 | [第二稿](Source/SSC_PnaShortWhip_Recovery.svg)，回落 12 tick 后恢复待机，残影共用时钟 |
 | [短矛](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortSpear.png) | 256×256，水平朝右 | drawSize=1，无额外装备角度 | [第十二稿](Source/SSC_PnaShortSpear.svg)，直木杆、金属尾套和紫色叶形阔刃。刃根位于 x=183，沿用命中泛光范围 |
 | [吹箭筒](../../1.7/Textures/Things/Item/Equipment/SSC_PnaBlowpipe.png) | 256×256，水平朝右 | drawSize=1，角度 0 | [第十三稿](Source/SSC_PnaBlowpipe.svg)，左侧木吹口，右侧金属管口，筒下固定一支备箭 |
 | [反曲弓](../../1.7/Textures/Things/Item/Equipment/SSC_PnaRecurveBow.png) | 256×256，弦在左，朝右 | drawSize=1，角度 0 | [第十稿](Source/SSC_PnaRecurveBow.svg)，空弦、紫色握把。装备与发射均使用原版 `Bow_Recurve` |
@@ -32,9 +32,13 @@
 
 2026-12-20 更新了中世纪三件武器和两种弹体。维护者实机测试后反馈未发现问题，见[本批记录](../Development/开发更新记录.md#2026-12-20-中世纪-pna-武器与弹体重绘)。武器保留粗黑轮廓，弹体不加粗黑边。用安装了 sharp 的 Node.js 运行 [导出脚本](Source/Export-PnaMedieval.cjs)，按八倍尺寸合成 SVG 后缩至游戏画布。反曲弓替换原轻弩，沿用 `SSC_Weapon_PnaLightCrossbow`、`SSC_Projectile_PnaBolt` 和 `SSC_Damage_PnaBolt`，原有物品、制作清单与伤害引用保持不变。
 
-## 短鞭多姿态原稿与接入
+## 工业武器与射针的 SVG 导出
 
-物品、待机、抽击与回落四张原稿已选定并保存，具体文件、生成来源、SHA-256 与预览见[原稿选定记录](SSC短鞭多姿态原稿选定记录.md)。待机采用柄尾在左、三股鞭束朝柄尾回垂并交叠的版本。物品／待机为 1774×887，抽击／回落为 2172×724；回落最终采用维护者回选的 `exec-e2027163-803d-4eb9-af25-260d312b597b.png`。已分别导出 256×256 透明版本，按柄长约 80 px、柄轴中心 (50,128) 标定对齐；原稿保留，已替换物品运行图并接入三种手持姿态：出手后 6 tick 挥击、12 tick 回落，再恢复待机；待机仅绕共同柄心改为柄尾向下斜 45°，挥击／回落保留原版方向与镜像；持鞭近战每次实际出手均播放，含打空、柄击和拳击，但后两者仍不施药；不额外发光，修正批次已获实机认可。
+用安装了 sharp 的 Node.js 运行 [Export-PnaIndustrial.cjs](Source/Export-PnaIndustrial.cjs)。脚本从表中的八份 SVG 按八倍尺寸渲染，缩至各自的透明画布，再写入 1.7 贴图目录。枪械和短鞭保留黑色外轮廓，射针不加粗黑边。两种射针使用原有的飞行尾迹，PNG 只包含弹体。
+
+短鞭选用第三稿整套，只有待机更新到第三稿。四图使用同一握柄，柄心 (50,128)，残影起点 (85,128)。从金属套口外缘沿各股中线量到刃尖，包含被其他鞭束遮住的部分，每股约 150 px。改姿态时先按游戏角度检查下垂方向，再反向旋回水平画布。导出时保留完整画布，避免独立裁边居中造成握柄跳动。
+
+[首次四姿态原稿与导出](SSC短鞭多姿态原稿选定记录.md)保留旧版高清图和标定过程。此前的[速射针枪](../Development/Completed/SSC速射针枪短鞭画风贴图接入与测试.md)、[精确针枪](../Development/Completed/SSC精确针枪短鞭画风重描边贴图接入与测试.md)和[工业针弹](../Development/Completed/SSC工业针弹贴图接入与测试.md)的实机反馈仅对应各自当时的贴图。
 
 ## 特效与音效
 

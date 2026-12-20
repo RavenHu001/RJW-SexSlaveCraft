@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+  width="256" height="256" viewBox="0 0 256 256" stroke-linejoin="round" stroke-linecap="round">
+  <title>SSC · PNA 精确针枪</title>
+  <desc>工业精确针枪第二稿。侧视，枪口朝右。气瓶沉入托架，灰紫色机匣上装低位瞄准镜，从枪机侧窗可见紫色针弹管的中段。</desc>
+  <defs>
+    <!-- 托架的上梁连至贴腮面，下梁托住气瓶。 -->
+    <path id="stock" d="M12.7 120.7Q12.6 116.7 16.6 116.7H20.1C23 116.7 22.5 113.5 26.4 113.5H52.7
+      C58.5 113.5 59.3 119 65.8 119C74 119 79.7 115.8 87 115.8V134.8H78
+      C71.7 134.8 70 137.2 63 139.1L20.9 151.6Q13.6 153.7 13.4 147.5Z"/>
+    <clipPath id="stockClip"><use xlink:href="#stock"/></clipPath>
+    <path id="cradle" d="M20 126.8Q19.9 121.8 24.8 121.9L60.2 122.5C65.2 122.6 65 125.7 69.7 124.7L74 123.7V128.8
+      C65 131.1 66.5 132.9 59 135L26.6 144.3Q20.5 146 20.4 139.9Z"/>
+    <clipPath id="cradleClip"><use xlink:href="#cradle"/></clipPath>
+    <clipPath id="void"><path fill-rule="evenodd" clip-rule="evenodd" d="M0 0H256V256H0Z
+      M23.6 127.1Q23.6 125 26.4 125L43.8 125.3Q46.6 125.5 43.7 126.3L26.1 130.9Q23.7 131.5 23.6 129.2Z"/></clipPath>
+        <path id="shell" d="M-11 0C-11 -5.6 -6.8 -8.4 0 -8.4H33.4
+      C40.8 -8.4 43.4 -6.3 43.4 0S40.8 8.4 33.4 8.4H0C-6.8 8.4 -11 5.6 -11 0Z"/>
+    <clipPath id="shellClip"><use xlink:href="#shell"/></clipPath>
+    <path id="grip" d="M89.3 130H110.6L97.2 151.5Q96.1 153.2 96.5 155.3L94.1 156.3L83.5 150.3Q82 149.5 83 147.8L90.7 136.9Q92.5 134.2 89.3 130Z"/>
+    <clipPath id="gripClip"><use xlink:href="#grip"/></clipPath>
+    <path id="guard" d="M101 135L105.6 141.8Q107.2 144 110.9 144H117.3Q120 144 121.7 141.6L126.5 132"/>
+    <!-- 枪管、拉柄槽及载药管侧窗沿 y=123.5 排列。 -->
+    <path id="action" d="M82.6 116.2Q84.2 115.8 88.2 115.8H145Q149 115.8 150.5 119.6V132H123
+      Q120.1 132 118.2 134.8H82.6Z"/>
+    <clipPath id="actionClip"><use xlink:href="#action"/></clipPath>
+    <!-- 视窗只裁出枪机内的一段针弹管。管身横贯开口，管口与管尾藏在两侧。 -->
+    <path id="port" d="M118.1 121.1Q118.1 119.5 119.7 119.5H140Q141 119.5 141 120.5V124.5
+      L138.6 127Q138.1 127.5 137.2 127.5H119.7Q118.1 127.5 118.1 125.9Z"/>
+    <clipPath id="portClip"><use xlink:href="#port"/></clipPath>
+    <path id="fore" d="M141.8 132L146.9 124.9Q148.3 123 151.7 123H181.6Q183 123 183 121.4V119H186V127.6Q186 129.3 184.8 130.1
+      L180.4 132.8Q178.8 133.9 176.3 134L145.2 135Z"/>
+    <clipPath id="foreClip"><use xlink:href="#fore"/></clipPath>
+    <path id="barrel" d="M140 119H186L188.5 120.1H243.2V126.9H188.5L186 128H140Z"/>
+    <clipPath id="barrelClip"><use xlink:href="#barrel"/></clipPath>
+    <path id="tube" d="M73 99.3L77.8 99.3C84 99.3 86.5 101.9 95 101.9H119
+      C126.7 101.9 134.5 98.1 142.9 98.1H147.6V111.9H142.9C134.5 111.9 126.7 108.1 119 108.1
+      H95C86.5 108.1 84 110.7 77.8 110.7H73Z"/>
+    <clipPath id="tubeClip"><use xlink:href="#tube"/></clipPath>
+    <g id="mount">
+      <path fill="#39383d" d="M-2.6 105H2.6V111.5Q2.6 113 4.2 113V116H-4.2V113Q-2.6 113 -2.6 111.5Z"/>
+      <path fill="#747379" d="M-2.6 108H2.6V111.5Q2.6 113 4.2 113L4.2 113.4H-4.2V113Q-2.6 113 -2.6 111.5Z"/>
+      <circle cy="111.28" r="1.08" fill="#414045"/>
+    </g>
+    <g id="ring">
+      <path fill="#5c5b60" d="M-2.6 101.6Q-2.6 100.6 -1.6 100.6H1.6Q2.6 100.6 2.6 101.6V109.35H-2.6Z"/>
+      <path fill="#86858a" d="M-2.6 104V101.6Q-2.6 100.6 -1.6 100.6H1.6Q2.6 100.6 2.6 101.6V104Z"/>
+    </g>
+  </defs>
+  <g clip-path="url(#void)">
+    <g id="outline" fill="#000" stroke="#000" stroke-width="13.6">
+      <use xlink:href="#stock"/><use xlink:href="#grip"/><use xlink:href="#action"/>
+      <use xlink:href="#guard" fill="none" stroke-width="15.6"/>
+      <use xlink:href="#barrel"/><use xlink:href="#fore"/><use xlink:href="#tube"/>
+      <path d="M104.4 103V96.9H111V103Z"/>
+      <path d="M72 100V110M148.7 99V111"/>
+    </g>
+    <g id="lower">
+      <use xlink:href="#guard" fill="none" stroke="#515056" stroke-width="2"/>
+      <path fill="#404046" d="M110.5 132Q109.4 137.6 113.7 141Q106 139.9 107.5 131Z"/>
+      <use xlink:href="#grip" fill="#39383d"/>
+      <g clip-path="url(#gripClip)">
+        <path fill="#4e4c54" d="M87 129H108.5C99 138 95.5 145 90 156L78 153Z"/>
+        <path fill="#636169" d="M90 130H101C93.5 139.2 90.8 144.2 86 152H74Z"/>
+      </g>
+    </g>
+    <g id="butt">
+      <use xlink:href="#stock" fill="#4c4b50"/>
+      <g clip-path="url(#stockClip)">
+        <path fill="#656469" d="M11 110H89V119.1C82 119.1 74.5 121.4 67 121.3C59.8 121.2 58.5 119.6 52.7 119.6H28C20.7 119.6 17 121 16.7 128V111Z"/>
+        <path fill="#38373c" d="M18.4 115C16.2 117.9 16.8 124.4 17.4 145Q17.6 151 22.7 151L12 155L10 115Z"/>
+        <path fill="#3f3e43" d="M11 147.6C16.7 154.5 42 142.9 59.8 138C68 135.8 73 131 86 132.3V143L16 157Z"/>
+        <use xlink:href="#cradle" fill="#080809"/>
+        <g clip-path="url(#cradleClip)">
+          <g transform="translate(31 137.9) rotate(-14.4) scale(.82 .8)">
+            <path fill="#99968f" d="M38 -2.6H54V2.6H38Z"/>
+            <path fill="#cbc5b8" d="M38 -2.6H54V-0.35H38Z"/>
+            <use xlink:href="#shell" fill="#b1a995"/>
+            <g clip-path="url(#shellClip)">
+              <path fill="#d2cabb" d="M-12 3C-9 -.9 9 .8 28 .6C37 .6 43 -1 40.5 -6.8L36 -11H-12Z"/>
+              <path fill="#e9e3d4" d="M-7.5 -3.2C-5 -6.5 -2 -6.5 4 -6.5H26.8C31.7 -6.5 33.4 -4.2 25 -4.2H1C-4 -4.2 -6 -3.4 -7.5 -3.2Z"/>
+            </g>
+            <use xlink:href="#shell" fill="none" stroke="#222125" stroke-width="1.4"/>
+          </g>
+        </g>
+        <circle cx="75.3" cy="126.5" r="6.8" fill="#27262a"/>
+        <circle cx="75.3" cy="126.5" r="4.9" fill="#aaa699"/>
+        <path fill="#ded8cb" d="M70.4 126.5A4.9 4.9 0 0 1 80.2 126.5Z"/>
+        <path d="M75.5 126.8L73.6 124.2" stroke="#414046" stroke-width="1.5"/>
+      </g>
+    </g>
+    <!-- 先铺整根枪管，机匣与护木依次遮住它。 -->
+    <g id="barrelFinish" clip-path="url(#barrelClip)">
+      <path fill="#525157" d="M138 117H246V129H138Z"/>
+      <path fill="#78787c" d="M138 117H246V124.7H138Z"/>
+      <path fill="#919094" d="M138 119H186L189 120.1H243.2V121.6H138Z"/>
+      <path fill="#414045" d="M237.7 119H239.8V128H237.7Z"/>
+    </g>
+    <g id="receiver" clip-path="url(#actionClip)">
+      <use xlink:href="#action" fill="#68666f"/>
+      <path fill="#79787f" d="M81 115H151V121.3H88L82 124Z"/>
+      <path fill="#919095" d="M80 115H149V117.8H89L82.6 120Z"/>
+      <path fill="#504e56" d="M81 128.7H145L150.5 125.3V136H81Z"/>
+      <path fill="#39383e" d="M82 122H86V131H95.6Q98.9 131 100.3 129.5L96.4 134.8H82Z"/>
+      <path fill="#8c8b92" d="M82.4 119H85V130.6H88V132.4H82.4Z"/>
+      <path d="M91.2 123.5H109.3" stroke="#37363b" stroke-width="3.5"/>
+      <g id="bolt">
+        <path d="M104.5 123.5Q104.5 127 101 130.9" stroke="#36353b" fill="none" stroke-width="4.7"/>
+        <circle cx="104.5" cy="123.5" r="3.6" fill="#39383d"/>
+        <path d="M104.5 123.5Q104.5 126.3 101.4 130.4" stroke="#89888d" fill="none" stroke-width="2.2"/>
+        <circle cx="104.5" cy="123.5" r="2.25" fill="#969599"/>
+      </g>
+      <circle cx="113.4" cy="130.4" r="1.9" fill="#35343a"/>
+      <g id="breechWindow">
+        <use xlink:href="#port" y=".8" fill="#89878e"/>
+        <use xlink:href="#port" fill="#1c1b20"/>
+        <g clip-path="url(#portClip)">
+          <g id="needleTube">
+            <path fill="#644080" d="M112 121.35H146V125.65H112Z"/>
+            <path fill="#a270c9" d="M112 121.35H146V124.3H112Z"/>
+            <path fill="#d3abea" d="M117 122.05Q127.1 121.8 135.6 122.02C137.8 122.09 137.1 122.74 134.9 122.88Q126 123.2 117 123.1Z"/>
+          </g>
+          <!-- 内壁遮光，前端斜缘压住管身。 -->
+          <path fill="#17141d" opacity=".55" d="M117 119H142V128H134.6Q139.9 123.6 137.9 120.9H121.8Q120.7 123.4 121.8 126.1L120.6 128H117Z"/>
+          <path fill="#343338" d="M117 119H119.3V126L118.1 127.3H117Z"/>
+        </g>
+      </g>
+    </g>
+    <g id="forearm">
+      <use xlink:href="#fore" fill="#39383e"/>
+      <g clip-path="url(#foreClip)">
+        <path fill="#58575e" d="M140 131L147 118H187V125.6Q187 126.9 185.6 127.8L181.6 130.4Q180 131.4 176.3 131.5L143 132.3Z"/>
+        <path fill="#6c6b73" d="M141 132L147 118H186V121.1Q186 124.7 182.5 124.7H151.7Q149.4 124.7 148.5 125.9L143.9 132.3L141 132.3Z"/>
+        <path d="M150 129.6L152.7 126.6H164L161.5 129.6ZM165 129.6L167.7 126.6H179L176.5 129.6Z" fill="#37363c"/>
+      </g>
+    </g>
+    <!-- 支脚在后，镜筒为连续曲面，压环在前。 -->
+    <g id="scope">
+      <path fill="#48474c" d="M86 116.2V114H90L92 112.9H124L126.3 114H129V116.2Z"/>
+      <use xlink:href="#mount" x="94"/><use xlink:href="#mount" x="122"/>
+      <path fill="#535257" d="M104.4 104V96.9H111V104Z"/>
+      <path fill="#757479" d="M104.4 96.9H111V99H104.4Z"/>
+      <use xlink:href="#tube" fill="#454349"/>
+      <g clip-path="url(#tubeClip)">
+        <path fill="#65646a" d="M71 96H150V106.8Q128 105.5 118 105.5H93Q82 105.5 71 106.9Z"/>
+        <path fill="#818086" d="M72 98C81 98 85 101.4 95 101.4H119C131 101.4 134 97 148 97V100.2
+          C137 99.8 130 103.5 119 103.5H95C86 103.5 81 100.7 72 101.3Z"/>
+      </g>
+      <path fill="#515056" d="M71.5 99.3Q71.5 98.4 72.4 98.4H75.3V111.6H72.4Q71.5 111.6 71.5 110.7Z
+        M145 97.5H148.1Q149 97.5 149 98.4V111.6Q149 112.5 148.1 112.5H145Z"/>
+      <path fill="#78777c" d="M71.5 99.3Q71.5 98.4 72.4 98.4H75.3V103H71.5ZM145 97.5H148.1Q149 97.5 149 98.4V103H145Z"/>
+      <use xlink:href="#ring" x="94"/><use xlink:href="#ring" x="122"/>
+      <circle cx="107.7" cy="105" r="5.3" fill="#434247"/>
+      <circle cx="107.7" cy="105" r="4.1" fill="#717075"/>
+      <circle cx="107.7" cy="105" r="2.45" fill="#46454a"/>
+    </g>
+  </g>
+</svg>

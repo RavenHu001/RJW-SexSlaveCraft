@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="256" viewBox="0 0 256 256" stroke-linejoin="round" stroke-linecap="round">
+  <title>SSC · PNA 速射针枪</title>
+  <desc>工业第二稿。枪口朝右。镂空枪托内置暖灰气罐，侧置压力表，前倾弹匣露出四段载药管。</desc>
+  <defs>
+    <!-- 主体、托框、扳机护圈和弹匣共用底层黑色轮廓。 -->
+    <path id="body" d="M100 84.5L114 77H124V82H172V85H213
+      Q218 85 219 81L220.5 76H226L229 90V111H188L183 114H171
+      V120H122Q117 120 114 115L110 111H100Z"/>
+    <clipPath id="bodyClip"><use xlink:href="#body"/></clipPath>
+    <!-- 托底、上下梁及表座共用一条外缘。框内只保留一处透空。 -->
+    <path id="stock" d="M15.9 88.4Q16.1 83.1 21.4 83.5L75 88.1C85 89 91.8 87.5 100 84.5H102V111H95
+      C88.6 111 85.3 112.5 78.2 114.3L24 130.1Q21.2 130.9 18.1 130Q14 128.9 14.2 124.7Z"/>
+    <clipPath id="stockClip"><use xlink:href="#stock"/></clipPath>
+    <path id="cradle" d="M23.6 97.1Q23.9 90.6 30.1 91.1L74 94.45
+      C81.1 95 81.4 99.4 84.8 99L90 98.4V104L83 106C79.3 107.1 79.4 109.37 73.6 110.9L30.7 122.2Q22.6 124.3 22.9 116.9Z"/>
+    <clipPath id="seatClip"><use xlink:href="#cradle"/></clipPath>
+    <clipPath id="cutouts"><path clip-rule="evenodd" fill-rule="evenodd" d="M0 0H256V256H0Z
+      M28.7 98Q28.8 95.1 32.4 95.4L54.9 97.1C56.7 97.2 56.7 98.3 54.9 98.7L31.7 103.9
+      Q28.3 104.7 28.5 101.5Z"/></clipPath>
+    <path id="handle" d="M116 111L143 117L125.2 151.8L125.6 155.5L122.5 157.5L108 149.5L107 147
+      L120 124Q123.5 117 116 111Z"/>
+    <path id="guard" d="M126 124L134.5 132Q136 133.5 139 133.5H151Q154 133.5 155.5 131L163 118"/>
+    <path id="mag" d="M-9.5 -6H9.5V58L8 60H-9.5Z"/>
+    <clipPath id="magClip"><use xlink:href="#mag"/></clipPath>
+    <path id="shell" d="M-11 0C-11 -5.6 -6.8 -8.4 0 -8.4H33.4
+      C40.8 -8.4 43.4 -6.3 43.4 0S40.8 8.4 33.4 8.4H0C-6.8 8.4 -11 5.6 -11 0Z"/>
+    <clipPath id="shellClip"><use xlink:href="#shell"/></clipPath>
+    <g id="ampoule">
+      <rect x="-5.35" y="0" width="10.7" height="6.4" rx="1.3" fill="#936ab2"/>
+      <path fill="#c9a4df" d="M-5.35 1.4Q-5.35 0 -4 0H4Q5.35 0 5.35 1.4V2.8H-5.35Z"/>
+      <path fill="#77548d" d="M-5.35 4.8H5.35Q5.35 6.4 4 6.4H-4Q-5.35 6.4 -5.35 4.8Z"/>
+    </g>
+    <g id="sightRail">
+      <path fill="#4f4e55" d="M0 0V-4H2V0H4V-4H6V0H8V-4H10V0H12V-4H14V0H16V-4H18V0H20V-4H22V0
+        H24V-4H26V0H28V-4H30V0H32V-4H34V0H36V-4H38V0H40V-4H42V2H0Z"/>
+    </g>
+    <path id="port" d="M0 0H14V3.5H0Z"/>
+  </defs>
+  <g clip-path="url(#cutouts)">
+  <g id="outline" fill="#000" stroke="#000" stroke-width="14.8">
+    <use xlink:href="#stock"/><use xlink:href="#body"/>
+    <use xlink:href="#handle"/>
+    <use xlink:href="#guard" fill="none" stroke-width="16.5"/>
+    <use xlink:href="#mag" transform="translate(167 118) rotate(-12)"/>
+    <path d="M154 112H176L178.4 120L157 126Z"/>
+    <path d="M127 83V79H170V84Z"/>
+    <path d="M227 94H240V101H227Z"/>
+  </g>
+  <!-- 远侧扳机、护圈与握柄，顶端伸入机匣下。 -->
+  <g id="lower">
+    <use xlink:href="#guard" fill="none" stroke="#504f54" stroke-width="2.4"/>
+    <path d="M138.8 118Q135.8 124.5 141.6 130Q132 127.6 135.4 117Z" fill="#363539"/>
+    <use xlink:href="#handle" fill="#363539"/>
+    <path d="M116 111L135 117L115 153L108 149.5L107 147L120 124Q123.5 117 116 111Z" fill="#4c4a51"/>
+    <path d="M107 147L120 124Q123.5 117 116 111L125 117L110 150.6L108 149.5Z" fill="#5b5960"/>
+  </g>
+  <!-- 弹匣外壳先入座，凹窗内的四段平行色块共用暗底。 -->
+  <g id="magazine" transform="translate(167 118) rotate(-12)">
+    <use xlink:href="#mag" fill="#343337"/>
+    <g clip-path="url(#magClip)">
+      <path fill="#504d55" d="M-10 -6H6V60H-10Z"/>
+      <path fill="#66656a" d="M-10 0H-7.6V44L-10 46Z"/>
+      <rect x="-6.6" y="10.5" width="13.2" height="38" rx="2.4" fill="#221e29"/>
+      <use xlink:href="#ampoule" y="12.5"/>
+      <use xlink:href="#ampoule" y="21.6"/>
+      <use xlink:href="#ampoule" y="30.7"/>
+      <use xlink:href="#ampoule" y="39.8"/>
+      <path fill="#656369" d="M-10 54H11V60H-10Z"/>
+      <path fill="#87858a" d="M-10 54H11V56H-10Z"/>
+    </g>
+  </g>
+  <!-- 一体式枪托。气瓶嵌入托内，下缘被承托它的下梁遮住。 -->
+  <g id="butt">
+    <use xlink:href="#stock" fill="#4c4b50"/>
+    <g clip-path="url(#stockClip)">
+      <path fill="#656469" d="M14 82L105 78V91C95 90.4 88 94.1 74 93L30 89.5Q19.7 88.6 19.1 99L19.8 84Z"/>
+      <path fill="#36353a" d="M21.2 82C18.9 88.4 20 96.8 19.5 106.7L18.9 122.5Q18.8 129 25.5 129.45L12 131V82Z"/>
+      <path fill="#3e3d42" d="M12.9 125.1C20.4 132.7 60 118.1 75 114C83.4 111.8 90.1 106 102 108V116L24 134Z"/>
+      <use xlink:href="#cradle" fill="#080809"/>
+      <g clip-path="url(#seatClip)">
+        <g transform="translate(36 113.4) rotate(-13)">
+          <path fill="#99968f" d="M38 -2.6H54V2.6H38Z"/>
+          <path fill="#cbc5b8" d="M38 -2.6H54V-0.35H38Z"/>
+          <use xlink:href="#shell" fill="#b1a995"/>
+          <g clip-path="url(#shellClip)">
+            <path fill="#d2cabb" d="M-12 3C-9 -.9 9 .8 28 .6C37 .6 43 -1 40.5 -6.8L36 -11H-12Z"/>
+            <path fill="#e9e3d4" d="M-7.5 -3.2C-5 -6.5 -2 -6.5 4 -6.5H26.8C31.7 -6.5 33.4 -4.2 25 -4.2H1C-4 -4.2 -6 -3.4 -7.5 -3.2Z"/>
+          </g>
+          <use xlink:href="#shell" fill="none" stroke="#222125" stroke-width="1.4"/>
+        </g>
+      </g>
+    </g>
+    <circle cx="91.4" cy="101.8" r="8.2" fill="#28272b"/>
+    <circle cx="91.4" cy="101.8" r="5.95" fill="#b0aba0"/>
+    <path d="M85.5 101.8A5.9 5.9 0 0 1 97.3 101.8Z" fill="#d9d4c7"/>
+    <path d="M91.5 102.2L89.3 99" stroke="#414046" stroke-width="1.7"/>
+  </g>
+  <g id="barrel">
+    <path d="M225 94H240V101H225Z" fill="#454447"/>
+    <path d="M225 94H240V97H225Z" fill="#767578"/>
+    <path fill="#343338" d="M233 94H235.4V101H233Z"/>
+  </g>
+  <g id="receiver" clip-path="url(#bodyClip)">
+    <rect x="98" y="74" width="134" height="50" fill="#67666d"/>
+    <path d="M99 101H186V123H99Z" fill="#4f4d55"/>
+    <path d="M98 78H128V88H182V98H98Z" fill="#77767c"/>
+    <path d="M100 84.5L114 77H124V92H100Z" fill="#858489"/>
+    <path d="M124 87H202L200 89H124Z" fill="#8a898e"/>
+    <path d="M99 94H105V109H115L123 120H112L99 114Z" fill="#39383e"/>
+    <path fill="#96959a" d="M99 92H107V95H103V107H109V110H99Z"/>
+    <path fill="#36353b" d="M120 110.5Q117.5 110.5 117.5 108.5T120 106.5H125A4.7 4.7 0 1 1 126 110.5Z"/>
+    <circle cx="145.5" cy="114" r="2.35" fill="#37363b"/>
+    <path fill="#45444a" d="M174 90H216L213 94H174Q170 94 170 92T174 90Z"/>
+    <path d="M183 92H201" stroke="#78777c" stroke-width="2.4"/>
+  </g>
+  <g id="magWell">
+    <path fill="#4f4d55" d="M150 101H175L179.4 121.7L156 126.7L154.5 119.9H150Z"/>
+    <path fill="#5c5a61" d="M153 101H172L176.1 120.1L157.9 124Z"/>
+    <path fill="#39383d" d="M155.5 124.5L178.9 119.5L179.4 121.7L156 126.7Z"/>
+    <circle cx="154" cy="104.8" r="3.7" fill="#303035"/>
+    <path stroke="#838187" stroke-width="2.7" d="M154 106V115"/>
+  </g>
+  <use xlink:href="#sightRail" x="128" y="83"/>
+  <!-- 前护木包住下半部，上沿露出机匣。 -->
+  <g id="handguard">
+    <path fill="#39383c" d="M182 98H226V111H188L182 108Z"/>
+    <path fill="#58575c" d="M185 96H226V106H186L183 103Z"/>
+    <use xlink:href="#port" x="189" y="98.5" fill="#212126"/>
+    <use xlink:href="#port" x="207" y="98.5" fill="#212126"/>
+    <path fill="#414045" d="M213 85Q218 85 219 81L220.5 76H226L229 90V113H224V88H210Z"/>
+    <path fill="#75757a" d="M219 81L220.5 76H226L227 81Z"/>
+    <path fill="#626065" d="M224 88H228V95H224Z"/>
+  </g>
+  </g>
+</svg>

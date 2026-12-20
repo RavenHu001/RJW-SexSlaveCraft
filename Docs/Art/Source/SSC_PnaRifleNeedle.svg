@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round">
+  <title>SSC · PNA 精确针 · 第一稿</title>
+  <desc>针尖向上，飞行轴 x=64。两片尾翼藏入尾座，紫色药管两端收进金属套口。尾迹由游戏绘制。</desc>
+  <defs>
+    <path id="fin" d="M7.7 -12.6Q7.2 -13.4 8.6 -13.4C14.6 -13.4 23.9 -9.6 29.8 -4.1L14.4 -3.8Z"/>
+    <clipPath id="finClip"><use xlink:href="#fin"/></clipPath>
+    <g id="vane">
+      <use xlink:href="#fin" fill="#45434c"/>
+      <g clip-path="url(#finClip)">
+        <path fill="#69676f" d="M7.7 -12.6C14 -11.9 21.6 -8.5 25.5 -6.3L15 -6Z"/>
+        <path fill="#37353c" d="M12 -7.8Q16 -5.7 28 -6V0H9Z"/>
+      </g>
+    </g>
+    <path id="tail" d="M9 -3.3Q9 -4.6 10.3 -4.6C15.7 -4.6 22 -5.1 28 -6.9H29V6.9H28C22 5.1 15.7 4.6 10.3 4.6Q9 4.6 9 3.3Z"/>
+    <clipPath id="tailClip"><use xlink:href="#tail"/></clipPath>
+    <path id="glass" d="M27 -6.65H79V6.65H27Z"/>
+    <clipPath id="tubeClip"><use xlink:href="#glass"/></clipPath>
+    <path id="ferrule" d="M26 -7.55H31Q29.3 0 31 7.55H26Q23.9 0 26 -7.55Z"/>
+    <clipPath id="ferruleClip"><use xlink:href="#ferrule"/></clipPath>
+    <path id="nose" d="M75.5 -7.6H78.3C81 -7.6 79.8 -5 85 -3.4Q85.65 0 85 3.4C79.8 5 81 7.6 78.3 7.6H75.5Q73.9 0 75.5 -7.6Z"/>
+    <clipPath id="noseClip"><use xlink:href="#nose"/></clipPath>
+    <path id="needle" d="M78 -3.2H93L121 0L93 3.2H78Z"/>
+    <clipPath id="needleClip"><use xlink:href="#needle"/></clipPath>
+  </defs>
+  <g transform="translate(64 128) rotate(-90)">
+    <!-- 尾翼先入座，尾座遮住翼根。 -->
+    <g id="fins">
+      <use xlink:href="#vane"/>
+      <use xlink:href="#vane" transform="scale(1 -1)"/>
+    </g>
+    <g id="rear" clip-path="url(#tailClip)">
+      <path fill="#39383e" d="M6 -8H33V8H6Z"/>
+      <path fill="#59575f" d="M7 -8H33V2Q24 1 7 1Z"/>
+      <path fill="#77767e" d="M8 -8H33V-3L8 -2Z"/>
+      <path fill="#818086" d="M8 -6H12.7Q11.7 0 12.7 6H8Z"/>
+      <path fill="#b6b6b8" d="M8 -6H12.7L12.2 -1H8Z"/>
+      <path fill="#36353a" d="M12.7 -6Q11.7 0 12.7 6H14Q13 0 14 -6Z"/>
+    </g>
+    <!-- 一根连续针身，银灰的切面在尖端汇合。 -->
+    <g id="point" clip-path="url(#needleClip)">
+      <path fill="#61626c" d="M71 -4H122V4H71Z"/>
+      <path fill="#93949c" d="M71 -4H122V0H71Z"/>
+      <path fill="#e4e3e5" d="M71 -3.3H93L121 0L93 -1.4H71Z"/>
+      <path fill="#8b8c96" d="M89 0L121 0L93 2.55Z"/>
+    </g>
+    <g id="reservoir" clip-path="url(#tubeClip)">
+      <use xlink:href="#glass" fill="#654080"/>
+      <path fill="#965fc0" d="M26 -8H80V2.3Q51.5 3.4 26 2.3Z"/>
+      <path fill="#b884d9" d="M26 -8H80V-1Q51.5 .1 26 -1Z"/>
+      <path fill="#dfbaf3" d="M29 -4.5Q51.5 -5.55 72.8 -4.5Q74.5 -4 71.5 -3.1Q51.5 -2.27 29 -2.9Z"/>
+      <path fill="#36263f" opacity=".42" d="M26 -7H33.1Q31.4 0 33.1 7H26ZM75 -7Q72.9 0 75 7H80V-7Z"/>
+    </g>
+    <g id="rearBand" clip-path="url(#ferruleClip)">
+      <use xlink:href="#ferrule" fill="#5a5960"/>
+      <path fill="#84848d" d="M24 -8H34V2.6H24Z"/>
+      <path fill="#b0b0b7" d="M24 -8H34V-2H24Z"/>
+    </g>
+    <g id="frontSocket" clip-path="url(#noseClip)">
+      <use xlink:href="#nose" fill="#55555c"/>
+      <path fill="#83848d" d="M60 -8H87V1.7L60 2.6Z"/>
+      <path fill="#b0b0b7" d="M60 -8H87V-1.3L60 -2.4Z"/>
+      <path fill="#39393f" opacity=".6" d="M79.5 -7Q77.8 0 79.5 7L81 6Q79.4 0 81 -6Z"/>
+    </g>
+  </g>
+</svg>
