@@ -299,6 +299,45 @@ internal static partial class Program
                     Require(hits == 2);
                 }
             });
+            Check("欲兽工作菜单：同一只动物更换改造实例后，内层新菜单可用，外层旧菜单不能续权", () =>
+            {
+                var (actor, original) = Marked();
+                var context = Bare<FloatMenuContext>();
+                context.map = map;
+                context.allSelectedPawns = new() { actor };
+                var provider = new FloatMenuOptionProvider_SSCDesireBeast();
+                var oldProvider = FloatMenuMakerMap.currentProvider;
+                DesireBeastOrders.Prefix(context.allSelectedPawns, out var outer);
+                try
+                {
+                    FloatMenuMakerMap.currentProvider = provider;
+                    Require(provider.SelectedPawnValid(actor, context));
+                    Require(DesireBeastOrders.TryCaptured(actor, out var old) && old.Mark == original);
+                    // 模拟外部健康回调直接替换记录，刻意不调用 PostRemoved。
+                    // 地图、阵营、征召状态及版本号均不变化，只有原始实例能区分这两次授权。
+                    var replacement = (Hediff_DesireBeast)HediffMaker.MakeHediff(original.def, actor);
+                    var records = actor.health.hediffSet.hediffs;
+                    records[records.IndexOf(original)] = replacement;
+                    Require(ActiveOn(actor) == replacement && !old.Valid && !provider.SelectedPawnValid(actor, context));
+                    // 此时原版会把首选成员过滤为空，继续构造选项也不能抛异常或派发工作。
+                    Require(context.FirstSelectedPawn == null && !provider.GetOptionsFor(Member(), context).Any());
+                    DesireBeastOrders.Prefix(context.allSelectedPawns, out var previous);
+                    try
+                    {
+                        Require(DesireBeastOrders.TryCaptured(actor, out var fresh) && fresh.Mark == replacement);
+                        Require(provider.SelectedPawnValid(actor, context));
+                    }
+                    finally { DesireBeastOrders.Finalizer(previous); }
+                    // 内层菜单结束后要恢复原快照，不能看到刚刚成功下令的那份权限。
+                    Require(!provider.SelectedPawnValid(actor, context));
+                }
+                finally
+                {
+                    DesireBeastOrders.Finalizer(outer);
+                    FloatMenuMakerMap.currentProvider = oldProvider;
+                }
+                Require(!DesireBeastOrders.CheckingCommand && provider.SelectedPawnValid(actor, context));
+            });
             Check("欲兽混选菜单：仅过滤失效成员，单选旧菜单不可复用", () =>
             {
                 var (a, _) = Marked();

@@ -48,7 +48,7 @@ namespace SexSlaveCraft
         // 任务开始后发起方本身就是 JobDriver_Sex，不能照搬菜单的空闲条件。
         // 另一端如果已在互动，只允许由本次发起者建立的接收任务，归属检查交给执行端。
         internal static bool CanContinue(Pawn actor, Pawn target, Hediff_DesireBeast mark) =>
-            mark != null && DesireBeastControlUtility.FindOn(actor) == mark && mark.IsActiveOn(actor) &&
+            mark != null && DesireBeastControlUtility.ActiveOn(actor) == mark &&
             !actor.Drafted && DesireBeastControlUtility.Available(actor) && ValidTarget(actor, target) &&
             DesireBeastControlUtility.Available(target) && Mature(actor) && Mature(target) && Enabled(actor, target);
 

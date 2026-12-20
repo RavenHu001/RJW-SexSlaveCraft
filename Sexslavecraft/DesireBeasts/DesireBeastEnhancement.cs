@@ -103,10 +103,10 @@ namespace SexSlaveCraft
         [HarmonyPriority(Priority.Last)]
         private static void Postfix(Pawn_AgeTracker __instance, Pawn ___pawn, ref float __result)
         {
-            // 高频入口先排除非动物和未改造个体。FindOn 核对真实健康列表，避免撤销后残留。
+            // 高频入口先排除非动物和未改造个体。ActiveOn 核对真实健康列表，避免撤销后残留。
             // 只认正式提交的身体标记，放生、转阵营及失去指挥权都不改变这一资格。
-            var mark = DesireBeastControlUtility.FindOn(___pawn);
-            if (mark == null || !mark.IsActiveOn(___pawn) || !DesireBeastSettings.Valid) return;
+            var mark = DesireBeastControlUtility.ActiveOn(___pawn);
+            if (mark == null || !DesireBeastSettings.Valid) return;
 
             // 动物的 Adult 按本物种成年年龄判断，与可配种、体型及欲兽化进度相互独立。
             // 乘到已有结果上，保留外部模组的倍率与暂停效果。移除时不补算已减缓的时间。

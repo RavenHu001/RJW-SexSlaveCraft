@@ -1,11 +1,8 @@
 // AI 辅助生成
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
-using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -28,17 +25,29 @@ namespace SexSlaveCraft
             private readonly Map map;
             internal readonly bool WasDrafted;
 
-            internal Selection(Pawn actor)
+            internal Selection(Pawn actor) : this(actor, DesireBeastControlUtility.FindOn(actor)) { }
+
+            private Selection(Pawn actor, Hediff_DesireBeast mark)
             {
                 Actor = actor;
-                Mark = DesireBeastControlUtility.FindOn(actor);
+                Mark = mark;
                 revision = Mark?.Revision ?? 0;
                 map = actor.Map;
                 WasDrafted = actor.Drafted;
             }
 
-            internal bool Valid => map == Find.CurrentMap && Actor.Drafted == WasDrafted && Actor.Map == map &&
-                (Mark != null ? Mark.Revision == revision && DesireBeastControlUtility.CanOrder(Mark, map)
+            // 仅用于初次收集 SSC 成员。混选中的原版成员仍可使用普通构造器，不能把无标记
+            // 的原版授权当成 SSC 授权。此处只查一次健康列表，不缓存到 Pawn 或跨命令共享。
+            internal static bool TryCapture(Pawn actor, out Selection selection)
+            {
+                var mark = DesireBeastControlUtility.OrderableMark(actor, Find.CurrentMap);
+                selection = mark == null ? default : new Selection(actor, mark);
+                return mark != null;
+            }
+
+            // 菜单回调、拖动松开及目标确认只能复查原快照，不能调用 TryCapture 重取权限。
+            internal bool Valid => Actor != null && map == Find.CurrentMap && Actor.Drafted == WasDrafted && Actor.Map == map &&
+                (Mark != null ? Mark.pawn == Actor && Mark.Revision == revision && DesireBeastControlUtility.CanOrder(Mark, map)
                     : WasDrafted && Actor.CanTakeOrder && FloatMenuMakerMap.ShouldGenerateFloatMenuForPawn(Actor));
         }
 
@@ -122,13 +131,11 @@ namespace SexSlaveCraft
             active = null;
             foreach (Pawn pawn in selectedPawns)
             {
-                if (!pawn.RaceProps.Animal) continue;
-                var s = new Selection(pawn);
-                if (s.Mark == null) continue;
+                // 所有原版右键都会进入此处。普通殖民者不必取当前地图或构建选择快照。
+                if (!pawn.RaceProps.Animal || !Selection.TryCapture(pawn, out var s)) continue;
                 // VEF 已允许下令时，只补原版会因缺少操作能力而过滤的救援与俘虏。
                 if (DesireBeastControlUtility.ExternalControl(pawn) && (selectedPawns.Count != 1 ||
                     pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))) continue;
-                if (!s.Valid) continue;
                 if (active == null) active = new Group(s);
                 else active.Add(s);
             }
@@ -157,108 +164,6 @@ namespace SexSlaveCraft
         internal static void Finalizer(Group __state) => active = __state;
     }
 
-    // 只在原版菜单构造期间恢复通过校验的欲兽，保留原版对其他单位的筛选和选择顺序。
-    [HarmonyPatch(typeof(FloatMenuContext), MethodType.Constructor,
-        new[] { typeof(List<Pawn>), typeof(Vector3), typeof(Map) })]
-    internal static class DesireBeastMenuContext
-    {
-        private static void Prefix(List<Pawn> selectedPawns, out List<Pawn> __state)
-            => __state = DesireBeastOrders.CheckingCommand ? new List<Pawn>(selectedPawns) : null;
-
-        [HarmonyPostfix]
-        internal static void RestoreParticipants(FloatMenuContext __instance, List<Pawn> __state)
-        {
-            // 构造器刚过滤掉不能下令的单位。原选择快照只保留原版通过者和本次补入者，
-            // 逆序删除可保持选择顺序，避免改变原版 FirstSelectedPawn 所代表的角色。
-            if (__state == null) return;
-            for (int i = __state.Count - 1; i >= 0; --i)
-                if (!DesireBeastOrders.Participates(__state[i]) && !__instance.allSelectedPawns.Contains(__state[i]))
-                    __state.RemoveAt(i);
-            __instance.allSelectedPawns = __state;
-            DesireBeastOrders.NoteRoster(__state);
-        }
-    }
-
-    // 每个提供器只能看到可执行该类命令的成员。非 SSC 成员继续使用提供器自己的资格判断。
-    [HarmonyPatch(typeof(FloatMenuContext))]
-    internal static class DesireBeastMenuProviders
-    {
-        // 移动、攻击由原版自行区分征召与多选。SSC 搬运提供器也有独立的 SelectedPawnValid。
-        private static bool NativeFilter(FloatMenuOptionProvider provider) =>
-            provider is FloatMenuOptionProvider_DraftedMove or FloatMenuOptionProvider_DraftedAttack
-                or FloatMenuOptionProvider_SSCDesireBeast;
-
-        private static bool BedOrder(FloatMenuOptionProvider provider) =>
-            provider is FloatMenuOptionProvider_RescuePawn or FloatMenuOptionProvider_CapturePawn;
-
-        // 救援和俘虏只绕过因动物缺乏操作能力产生的成员过滤；目标、床位和实际任务仍由原版决定。
-        private static bool Eligible(Pawn pawn, FloatMenuContext context, FloatMenuOptionProvider provider)
-        {
-            if (!DesireBeastOrders.Participates(pawn)) return provider.SelectedPawnValid(pawn, context);
-            if (BedOrder(provider)) return true;
-            return DesireBeastControlUtility.ExternalControl(pawn) && provider.SelectedPawnValid(pawn, context);
-        }
-
-        private static IEnumerable<Pawn> FilterMixed(FloatMenuContext context, FloatMenuOptionProvider provider)
-        {
-            foreach (Pawn pawn in context.allSelectedPawns)
-                if (Eligible(pawn, context, provider)) yield return pawn;
-        }
-
-        [HarmonyPrefix, HarmonyPatch(nameof(FloatMenuContext.ValidSelectedPawns), MethodType.Getter)]
-        private static bool Valid(FloatMenuContext __instance, ref IEnumerable<Pawn> __result)
-        {
-            var provider = FloatMenuMakerMap.currentProvider;
-            if (!DesireBeastOrders.CheckingCommand || provider == null || NativeFilter(provider)) return true;
-            // 纯欲兽队伍只需筛选一次名单。原版仍负责移动、攻击、目标和单选限制。
-            if (DesireBeastOrders.OnlyBeasts(__instance))
-                __result = BedOrder(provider) ? __instance.allSelectedPawns : Array.Empty<Pawn>();
-            else __result = FilterMixed(__instance, provider);
-            return false;
-        }
-
-        // 一些原版提供器只取第一个合格成员。这里与 ValidSelectedPawns 保持相同的规则和顺序。
-        [HarmonyPrefix, HarmonyPatch(nameof(FloatMenuContext.FirstSelectedPawn), MethodType.Getter)]
-        private static bool First(FloatMenuContext __instance, ref Pawn __result)
-        {
-            var provider = FloatMenuMakerMap.currentProvider;
-            if (!DesireBeastOrders.CheckingCommand || provider == null || NativeFilter(provider)) return true;
-            __result = null;
-            foreach (var pawn in __instance.allSelectedPawns)
-                if (Eligible(pawn, __instance, provider)) { __result = pawn; break; }
-            return false;
-        }
-    }
-
-    // 原版攻击提供器先尝试远射，再尝试近战。仅在合法欲兽的命令范围内处理空装备栏和控制权。
-    [HarmonyPatch(typeof(FloatMenuUtility))]
-    internal static class DesireBeastAttack
-    {
-        // 普通动物可能没有装备跟踪器。跳过远程尝试后原版仍能选择近战分支。
-        [HarmonyPrefix, HarmonyPatch(nameof(FloatMenuUtility.UseRangedAttack))]
-        private static bool Ranged(Pawn pawn, ref bool __result)
-        {
-            if (!DesireBeastOrders.TryCaptured(pawn, out var s) || (pawn.equipment != null && s.Valid)) return true;
-            __result = false;
-            return false;
-        }
-
-        // 不忽略武器、敌对性和路径要求。只对仍然有效的已征召成员放宽玩家控制资格。
-        [HarmonyPrefix, HarmonyPatch(nameof(FloatMenuUtility.GetMeleeAttackAction))]
-        private static bool Melee(Pawn pawn, ref bool ignoreControlled, ref string failStr, ref Action __result)
-        {
-            if (!DesireBeastOrders.TryCaptured(pawn, out var s)) return true;
-            if (!s.Valid || !s.WasDrafted)
-            {
-                failStr = null;
-                __result = null;
-                return false;
-            }
-            if (!DesireBeastControlUtility.ExternalControl(pawn)) ignoreControlled = true;
-            return true;
-        }
-    }
-
     // 成功接单后再记录 Job 编号，预览和被拒绝的任务不进入存档。
     [HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.TryTakeOrderedJob))]
     internal static class DesireBeastOrderedJob
@@ -266,110 +171,6 @@ namespace SexSlaveCraft
         private static void Postfix(Pawn ___pawn, Job job, bool __result)
         {
             if (__result) DesireBeastOrders.TrackOrder(___pawn, job);
-        }
-    }
-
-    // Selector 的多选拖动绕过菜单 action，松开鼠标才提交。只作废失效成员的目的地。
-    [HarmonyPatch(typeof(MultiPawnGotoController))]
-    internal static class DesireBeastGroupMove
-    {
-        // 拖动可能持续多帧。按原版控制器弱引用保存捕获名单，取消时立即清除，不能沿用到下一次拖动。
-        private static readonly ConditionalWeakTable<MultiPawnGotoController, DesireBeastOrders.Group>
-            pending = new();
-
-        [HarmonyPrefix, HarmonyPatch(nameof(MultiPawnGotoController.AddPawn))]
-        internal static bool Capture(MultiPawnGotoController __instance, Pawn pawn)
-        {
-            // 拖动可能从 Selector 直接开始。没有菜单快照时只补需要 SSC 授权的动物。
-            if (!DesireBeastOrders.TryCaptured(pawn, out var s))
-            {
-                if (!pawn.RaceProps.Animal || DesireBeastControlUtility.ExternalControl(pawn)) return true;
-                s = new DesireBeastOrders.Selection(pawn);
-                if (s.Mark == null) return true;
-            }
-            if (!s.WasDrafted || !s.Valid) return false;
-            if (pending.TryGetValue(__instance, out var group)) group.Add(s);
-            else pending.Add(__instance, new DesireBeastOrders.Group(s));
-            return true;
-        }
-
-        [HarmonyPrefix, HarmonyPatch("IssueGotoJobs")]
-        private static void Recheck(MultiPawnGotoController __instance, List<Pawn> ___pawns, List<IntVec3> ___dests,
-            out DesireBeastOrders.Scope __state)
-        {
-            // 原版按相同下标关联成员与目标格。作废单个目标而不删列表，其他人的队形与顺序保持不变。
-            pending.TryGetValue(__instance, out var group);
-            __state = new DesireBeastOrders.Scope(group);
-            if (group == null) return;
-            for (int i = 0; i < ___pawns.Count; i++)
-                if (group.TryGet(___pawns[i], out var s) && !s.Valid) ___dests[i] = IntVec3.Invalid;
-        }
-
-        [HarmonyFinalizer, HarmonyPatch("IssueGotoJobs")]
-        private static void Done(DesireBeastOrders.Scope __state) => __state.Dispose();
-
-        [HarmonyPostfix, HarmonyPatch(nameof(MultiPawnGotoController.Deactivate))]
-        private static void Clear(MultiPawnGotoController __instance) => pending.Remove(__instance);
-    }
-
-    // 单选未征召工作仅接入搬运扫描器和 RJW 配种菜单，不开放全部人类工作。
-    public sealed class FloatMenuOptionProvider_SSCDesireBeast : FloatMenuOptionProvider
-    {
-        protected override bool Drafted => false;
-        protected override bool Undrafted => true;
-        protected override bool Multiselect => false;
-
-        public override bool SelectedPawnValid(Pawn pawn, FloatMenuContext context)
-            => base.SelectedPawnValid(pawn, context) && DesireBeastControlUtility.FindOn(pawn) is { } mark &&
-                DesireBeastControlUtility.CanOrder(mark, context.map);
-
-        // 只在 Pawn 重载生成两个方向的入口。Thing 重载仍只处理搬运，避免同一动物出现两套菜单。
-        public override IEnumerable<FloatMenuOption> GetOptionsFor(Pawn clickedPawn, FloatMenuContext context)
-            => DesireBeastMatingMenu.Options(new DesireBeastOrders.Selection(context.FirstSelectedPawn), clickedPawn);
-
-        protected override FloatMenuOption GetSingleOptionFor(Thing clickedThing, FloatMenuContext context)
-        {
-            if (clickedThing is Pawn || !clickedThing.def.EverHaulable || !clickedThing.Spawned) return null;
-            var s = new DesireBeastOrders.Selection(context.FirstSelectedPawn);
-            if (!s.Valid || s.WasDrafted || s.Mark == null) return null;
-            var team = new DesireBeastOrders.Group(s);
-            var giver = clickedThing is Corpse ? DesireBeastDefOf.HaulCorpses : DesireBeastDefOf.HaulGeneral;
-            if (!giver.directOrderable || !(giver.Worker is WorkGiver_Scanner scanner)) return null;
-            // 预览和点击分别调用一次。点击时储区、预约、数量和可达性都可能变化，不能提交预览生成的旧 Job。
-            Job TryHaul()
-            {
-                if (!s.Valid || !clickedThing.Spawned || clickedThing.Map != context.map ||
-                    s.Actor.carryTracker == null || s.Actor.carryTracker.MaxStackSpaceEver(clickedThing.def) <= 0 ||
-                    scanner.ShouldSkip(s.Actor, forced: true) ||
-                    (!scanner.PotentialWorkThingRequest.Accepts(clickedThing) &&
-                     scanner.PotentialWorkThingsGlobal(s.Actor)?.Contains(clickedThing) != true)) return null;
-                if (clickedThing.IsForbidden(s.Actor))
-                {
-                    JobFailReason.Is("CannotPrioritizeForbidden".Translate(clickedThing.Label, clickedThing));
-                    return null;
-                }
-                return scanner.JobOnThing(s.Actor, clickedThing, forced: true);
-            }
-
-            // 在原版搬运扫描器查询期间临时开放围栏通行。失败原因沿用原版菜单格式。
-            JobFailReason.Clear();
-            Job preview = null;
-            DesireBeastOrders.DuringCommand(team, () => preview = TryHaul());
-            if (preview == null)
-            {
-                if (!JobFailReason.HaveReason) return null;
-                var failure = "CannotGenericWork".Translate(giver.verb, clickedThing.Label).CapitalizeFirst();
-                return new FloatMenuOption(failure + ": " + JobFailReason.Reason.CapitalizeFirst(), null);
-            }
-            var label = "PrioritizeGeneric".Translate(scanner.PostProcessedGerund(preview), clickedThing.Label).CapitalizeFirst();
-            return FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption(label, () =>
-                DesireBeastOrders.DuringCommand(team, () =>
-                {
-                    Job job = TryHaul();
-                    if (job == null || job.count <= 0) return;
-                    job.workGiverDef = giver;
-                    s.Actor.jobs.TryTakeOrderedJobPrioritizedWork(job, scanner, context.ClickedCell);
-                })), s.Actor, clickedThing);
         }
     }
 }

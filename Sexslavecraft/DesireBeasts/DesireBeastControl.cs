@@ -160,8 +160,7 @@ namespace SexSlaveCraft
             foreach (var obj in selected)
             {
                 if (!(obj is Pawn p) || !p.Drafted || !p.RaceProps.Animal || ExternalControl(p)) continue;
-                var s = new DesireBeastOrders.Selection(p);
-                if (s.Mark == null || !s.Valid) continue;
+                if (!DesireBeastOrders.Selection.TryCapture(p, out var s)) continue;
                 if (group == null) group = new DesireBeastOrders.Group(s);
                 else group.Add(s);
             }

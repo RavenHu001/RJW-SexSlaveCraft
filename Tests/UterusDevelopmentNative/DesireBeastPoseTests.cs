@@ -80,6 +80,23 @@ internal static partial class Program
             Require(DesireBeastMatingMenu.Choices(defs, true, pose => pose.Def != reverse).Count == 0);
         });
 
+        Check("欲兽姿势：点击时重查原定义及方向，拒绝同名替换或标签改变", () =>
+        {
+            var choice = Pose(SexInteractionTag.Animal);
+            var defs = new List<InteractionDef> { choice, normal };
+            Require(DesireBeastMatingMenu.CurrentChoice(defs, choice, false)?.Def == choice);
+            // 菜单已捕获原定义，列表内仍有显示名相同的另一项也不得接替。
+            defs.Remove(choice);
+            Require(DesireBeastMatingMenu.CurrentChoice(defs, choice, false) == null);
+            defs.Add(choice);
+            var tags = choice.GetModExtension<SexInteractionExtension>().tags;
+            tags.Add(SexInteractionTag.Reverse);
+            Require(DesireBeastMatingMenu.CurrentChoice(defs, choice, false) == null);
+            Require(DesireBeastMatingMenu.CurrentChoice(defs, choice, true)?.Def == choice);
+            tags.Remove(SexInteractionTag.Animal);
+            Require(DesireBeastMatingMenu.CurrentChoice(defs, choice, true) == null);
+        });
+
         Check("欲兽姿势：原版队列读档恢复各自指定的姿势和改造引用，旧版未指定姿势的任务保持原样", () =>
         {
             var (_, mark) = marked();

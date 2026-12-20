@@ -40,9 +40,39 @@ namespace SexSlaveCraft
                 Open(s, target, label, reverse), MenuOptionPriority.High), s.Actor, target);
         }
 
-        // Reverse 是 RJW 互动定义的标签。两个入口都由选中的欲兽接单，不能交换发起者与目标。
-        private static bool Matches(SexInteraction pose, bool reverse) =>
-            DesireBeastMating.IsMatingPose(pose) && pose.HasInteractionTag(SexInteractionTag.Reverse) == reverse;
+        // Reverse 是 RJW 定义的标签，不交换接单者与目标。展开和点击共用判断，
+        // 避免菜单打开后定义被移除、换方向或失去 Animal 标签仍能下单。
+        private static SexInteraction MatchingPose(InteractionDef def, bool reverse)
+        {
+            if (def == null) return null;
+            var pose = new SexInteraction(def);
+            return DesireBeastMating.IsMatingPose(pose) &&
+                pose.HasInteractionTag(SexInteractionTag.Reverse) == reverse ? pose : null;
+        }
+
+        // 只复核玩家点选的原定义。不能按显示名寻找替代项，也不应再遍历并解析其他姿势。
+        internal static SexInteraction CurrentChoice(List<InteractionDef> definitions, InteractionDef choice, bool reverse)
+            => choice != null && definitions.Contains(choice) ? MatchingPose(choice, reverse) : null;
+
+        /// <summary>
+        /// 一次同步查询只构造一对 RJW 部位列表。FinderCache 会立即收集双方全部部位，
+        /// 因此等首个方向相符的定义出现后再创建。菜单按钮不捕获这个查询对象。
+        /// 用户点选时用新的查询重读双方身体，任务实际开始时仍由驱动按指定定义评分。
+        /// </summary>
+        private sealed class PoseQuery
+        {
+            private readonly SexProps props;
+            private SexInteractionFinder.Internal.FinderCache cache;
+
+            internal PoseQuery(Pawn actor, Pawn target) => props = DesireBeastMating.Request(actor, target);
+
+            internal bool HasCombination(SexInteraction pose)
+            {
+                cache ??= new SexInteractionFinder.Internal.FinderCache(props);
+                // 只需知道是否有一组可用部位，不能在 UI 中枚举所有排列或提前锁定某一组。
+                return SexInteractionFinder.Internal.ResolveInteraction(pose, props, cache).Any();
+            }
+        }
 
         // 先按定义和方向过滤，再查部位。多种组合只占一个选项，不同定义即使同名也各自保留。
         internal static List<InteractionDef> Choices(IEnumerable<InteractionDef> definitions, bool reverse,
@@ -53,20 +83,10 @@ namespace SexSlaveCraft
             foreach (var def in definitions)
             {
                 if (def == null || !seen.Add(def)) continue;
-                var pose = new SexInteraction(def);
-                if (Matches(pose, reverse) && available(pose)) choices.Add(def);
+                var pose = MatchingPose(def, reverse);
+                if (pose != null && available(pose)) choices.Add(def);
             }
             return choices;
-        }
-
-        // 同一子菜单共用一次 RJW 部位查询。只要存在一组有效组合即可显示，实际评分留给任务执行。
-        // 这里生成的缓存仅供当次枚举使用，菜单回调只捕获定义和方向。
-        private static List<InteractionDef> Available(Pawn actor, Pawn target, bool reverse)
-        {
-            var props = DesireBeastMating.Request(actor, target);
-            var cache = new SexInteractionFinder.Internal.FinderCache(props);
-            return Choices(SexUtility.SexInteractions, reverse,
-                pose => SexInteractionFinder.Internal.ResolveInteraction(pose, props, cache).Any());
         }
 
         private static string Label(InteractionDef def)
@@ -90,7 +110,7 @@ namespace SexSlaveCraft
         private static void Open(DesireBeastOrders.Selection s, Pawn target, string label, bool reverse)
         {
             if (!Recheck(s, target)) return;
-            var choices = Available(s.Actor, target, reverse);
+            var choices = Choices(SexUtility.SexInteractions, reverse, new PoseQuery(s.Actor, target).HasCombination);
             if (choices.Count == 0)
             {
                 Messages.Message("RJW_RMB_NoValidInteractions".Translate(label), MessageTypeDefOf.RejectInput, false);
@@ -107,7 +127,8 @@ namespace SexSlaveCraft
             DesireBeastOrders.DuringCommand(new DesireBeastOrders.Group(s), () =>
             {
                 if (!Recheck(s, target)) return;
-                if (!StillAvailable(s.Actor, target, choice, reverse))
+                var pose = CurrentChoice(SexUtility.SexInteractions, choice, reverse);
+                if (pose == null || !new PoseQuery(s.Actor, target).HasCombination(pose))
                 {
                     Messages.Message("SSC_DesireBeast_MateChanged".Translate(), MessageTypeDefOf.RejectInput, false);
                     return;
@@ -116,18 +137,6 @@ namespace SexSlaveCraft
                 DesireBeastMatingJob.BindChoice(job, s.Mark, choice);
                 s.Actor.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             });
-        }
-
-        // 使用与 RJW FindInteractions 相同的单定义枚举器。只检查第一个有效组合，
-        // 无须构造其他姿势的部位排列、计算偏好分数或在菜单关闭后继续保存临时部位。
-        private static bool StillAvailable(Pawn actor, Pawn target, InteractionDef choice, bool reverse)
-        {
-            if (choice == null || !SexUtility.SexInteractions.Contains(choice)) return false;
-            var pose = new SexInteraction(choice);
-            if (!Matches(pose, reverse)) return false;
-            var props = DesireBeastMating.Request(actor, target);
-            var cache = new SexInteractionFinder.Internal.FinderCache(props);
-            return SexInteractionFinder.Internal.ResolveInteraction(pose, props, cache).Any();
         }
     }
 }

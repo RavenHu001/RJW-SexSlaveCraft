@@ -42,6 +42,9 @@
     <Compile Include="DesireBeasts/DesireBeastControlUtility.cs" />
     <Compile Include="DesireBeasts/DesireBeastOrderTracker.cs" />
     <Compile Include="DesireBeasts/DesireBeastOrders.cs" />
+    <Compile Include="DesireBeasts/DesireBeastMenuProviders.cs" />
+    <Compile Include="DesireBeasts/DesireBeastCombatOrders.cs" />
+    <Compile Include="DesireBeasts/DesireBeastWorkOrders.cs" />
     <Compile Include="DesireBeasts/DesireBeastMating.cs" />
     <Compile Include="DesireBeasts/DesireBeastMatingMenu.cs" />
     <Compile Include="DesireBeasts/DesireBeastMatingJob.cs" />

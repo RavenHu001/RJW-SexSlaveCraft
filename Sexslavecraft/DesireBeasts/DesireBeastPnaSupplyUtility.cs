@@ -36,7 +36,7 @@ namespace SexSlaveCraft
             internal bool Current(Pawn source)
             {
                 if (!SSCPnaExposureUtility.IsValidTarget(source) || source.RaceProps.body != body ||
-                    !mark.IsActiveOn(source) || DesireBeastControlUtility.FindOn(source) != mark) return false;
+                    DesireBeastControlUtility.ActiveOn(source) != mark) return false;
                 var health = source.health.hediffSet;
                 if (health.PartIsMissing(part)) return false;
                 return (health.hediffs.Contains(organ) && Eligible(organ, source, part)) ||
@@ -57,9 +57,9 @@ namespace SexSlaveCraft
         {
             part = null;
             organ = null;
-            var mark = DesireBeastControlUtility.FindOn(pawn);
-            // FindOn 已核对健康列表。施放还未正式提交期间，即使外部补丁触发评价也不提供资格。
-            if (mark == null || !mark.IsActiveOn(pawn) || !SSCPnaExposureUtility.IsValidTarget(pawn) ||
+            var mark = DesireBeastControlUtility.ActiveOn(pawn);
+            // 身体改造已提交仍须检查供给资格，不能把所有有标记的动物当作产出者。
+            if (mark == null || !SSCPnaExposureUtility.IsValidTarget(pawn) ||
                 pawn.RaceProps.body == null) return null;
 
             // 沿用 RJW 的身体部位选择和分类，直接读当前健康列表。避免评价时填充 RJW 缓存，
