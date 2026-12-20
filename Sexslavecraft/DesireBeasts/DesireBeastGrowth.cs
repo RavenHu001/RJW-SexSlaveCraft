@@ -15,6 +15,8 @@ namespace SexSlaveCraft
     {
         public SimpleCurve sizeCurve;
         public float baseDays, exponent, minDays, maxDays;
+        // 全阶段共用，独立于体型曲线。旧的 Def 补丁未指定此字段时仍按原剂量补充。
+        public float pnaNeedRefillFactor = 1f;
 
         // 一个扩展属于一个 HediffDef。在实际附着时才读取完成交叉引用的 XML，
         // 取所有档的并集，确保降档或移除时连仅在旧档出现的属性也能失效。
@@ -67,6 +69,8 @@ namespace SexSlaveCraft
         /// <summary>拒绝非有限计时和不递增的曲线，防止零耗时、无穷增量或错误的体型上限。</summary>
         public override IEnumerable<string> ConfigErrors()
         {
+            if (!float.IsFinite(pnaNeedRefillFactor) || pnaNeedRefillFactor < 0f)
+                yield return "pnaNeedRefillFactor must be finite and non-negative.";
             if (!Positive(baseDays) || !Positive(exponent) || !Positive(minDays) || !Positive(maxDays) || minDays > maxDays)
                 yield return "DesireBeastGrowth requires positive finite baseDays, exponent and minDays <= maxDays.";
             if (sizeCurve == null || sizeCurve.PointsCount < 2)

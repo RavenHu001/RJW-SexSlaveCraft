@@ -1,6 +1,7 @@
 // AI 辅助生成
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using RimWorld;
 using Verse;
 
@@ -15,6 +16,10 @@ namespace SexSlaveCraft
         private bool readingSize;
 
         internal TrainabilityDef TrainingFloor => (base.CurStage as HediffStage_DesireBeast)?.minTrainability;
+
+        // 直接读取原版按严重度选出的模板，避免年龄推进反查 BodySize 和个体战斗阶段。
+        // 不保存倍率，升降档和旧档加载后的下一次年龄更新直接采用当前定义。
+        internal float AdultAgingFactor => (base.CurStage as HediffStage_DesireBeast)?.agingRateFactor ?? 1f;
 
         /// <summary>
         /// 原版属性结算、属性明细和健康提示都读取 CurStage。满级不再推进成长，幼兽长大时仍需更新战斗值。
@@ -74,13 +79,38 @@ namespace SexSlaveCraft
             get
             {
                 string text = base.TipStringExtra;
-                if (CurStage is not HediffStage_DesireBeast stage || (!stage.Scales && stage.minTrainability == null)) return text;
+                if (CurStage is not HediffStage_DesireBeast stage) return text;
+                // 幼兽也可预览该档成年后的倍率。这里只显示欲兽化自身的贡献。
+                if (stage.agingRateFactor < 1f && DesireBeastSettings.Valid)
+                    text += "\n" + "SSC_DesireBeast_AdultAgingRate".Translate(stage.agingRateFactor.ToStringPercent());
                 if (stage.Scales && stage == combat?.Stage)
                     text += "\n" + "SSC_DesireBeast_SizeFactor".Translate(combat.Factor.ToString("0.###"));
                 if (stage.minTrainability != null)
                     text += "\n" + "SSC_DesireBeast_TrainingFloor".Translate(stage.minTrainability.LabelCap);
                 return text.TrimStart('\n');
             }
+        }
+    }
+
+    /// <summary>
+    /// 原版动物的 BiologicalTicksPerTick 通常为 1。地图计时和离图补算均调用
+    /// TickBiologicalAge，由原版负责累积不足一 tick 的余量、存读和生日判定。
+    /// 只调整未来年龄增量，不回写年龄、出生日期或同物种共享的 lifeExpectancy。
+    /// </summary>
+    [HarmonyPatch(typeof(Pawn_AgeTracker), nameof(Pawn_AgeTracker.BiologicalTicksPerTick), MethodType.Getter)]
+    internal static class DesireBeastAging
+    {
+        [HarmonyPriority(Priority.Last)]
+        private static void Postfix(Pawn_AgeTracker __instance, Pawn ___pawn, ref float __result)
+        {
+            // 高频入口先排除非动物和未改造个体。FindOn 核对真实健康列表，避免撤销后残留。
+            // 只认正式提交的身体标记，放生、转阵营及失去指挥权都不改变这一资格。
+            var mark = DesireBeastControlUtility.FindOn(___pawn);
+            if (mark == null || !mark.IsActiveOn(___pawn) || !DesireBeastSettings.Valid) return;
+
+            // 动物的 Adult 按本物种成年年龄判断，与可配种、体型及欲兽化进度相互独立。
+            // 乘到已有结果上，保留外部模组的倍率与暂停效果。移除时不补算已减缓的时间。
+            if (__instance.Adult) __result *= mark.AdultAgingFactor;
         }
     }
 }

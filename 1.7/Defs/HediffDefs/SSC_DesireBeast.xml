@@ -12,15 +12,18 @@
     <initialSeverity>0.01</initialSeverity>
     <maxSeverity>1</maxSeverity>
     <stages>
+      <!-- agingRateFactor 是成年后的生理年龄增速倍率。幼兽保持原速，体型不参与计算。 -->
       <!-- 每档是总量。仅护甲、近战和减伤按当前体型缩放，原版属性列表保留固定值。 -->
       <!-- 三种护甲共用 armorOffset。不要在 statOffsets 或 statFactors 再写同一战斗修正。 -->
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0</minSeverity>
         <label>侵入</label>
+        <agingRateFactor>1</agingRateFactor>
       </li>
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0.25</minSeverity>
         <label>适应</label>
+        <agingRateFactor>0.8</agingRateFactor>
         <armorOffset>0.15</armorOffset>
         <meleeDamageBonus>0.1</meleeDamageBonus>
         <incomingDamageReduction>0.05</incomingDamageReduction>
@@ -52,6 +55,7 @@
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0.5</minSeverity>
         <label>重构</label>
+        <agingRateFactor>0.6</agingRateFactor>
         <armorOffset>0.3</armorOffset>
         <meleeDamageBonus>0.2</meleeDamageBonus>
         <incomingDamageReduction>0.1</incomingDamageReduction>
@@ -84,6 +88,7 @@
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0.75</minSeverity>
         <label>进化</label>
+        <agingRateFactor>0.4</agingRateFactor>
         <armorOffset>0.5</armorOffset>
         <meleeDamageBonus>0.35</meleeDamageBonus>
         <incomingDamageReduction>0.15</incomingDamageReduction>
@@ -116,6 +121,7 @@
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>1</minSeverity>
         <label>完全共生</label>
+        <agingRateFactor>0.2</agingRateFactor>
         <armorOffset>1</armorOffset>
         <meleeDamageBonus>0.5</meleeDamageBonus>
         <incomingDamageReduction>0.2</incomingDamageReduction>
@@ -148,6 +154,8 @@
     </stages>
     <modExtensions>
       <li Class="SexSlaveCraft.DesireBeastGrowth">
+        <!-- 已有 PNA 需求按本次剂量占需求上限的比例补充。设为 0 仅关闭额外补充。 -->
+        <pnaNeedRefillFactor>1.0</pnaNeedRefillFactor>
         <baseDays>3</baseDays>
         <exponent>0.75</exponent>
         <minDays>0.5</minDays>

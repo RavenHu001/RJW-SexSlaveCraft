@@ -11,6 +11,9 @@ internal static partial class Program
 {
     private static float shapeAimFactor;
 
+    // 模拟其他模组已把年龄推进速度减半。只在兼容性用例内安装，并先于 SSC 执行。
+    private static void HalfAgingRate(ref float __result) => __result *= .5f;
+
     private static bool SimulateAimedWarmup(Verb_CastAbility __instance, LocalTargetInfo castTarg, ref bool __result)
     {
         if (__instance is not Verb_ShapeDesireBeast) return true;
@@ -155,6 +158,56 @@ internal static partial class Program
                 added.PostRemoved();
                 Require(external.drafter == other);
             });
+            Check("欲兽配种：双方冷却仅限制自主行为，手动仍拒绝未成熟和正在互动的动物", () =>
+            {
+                // 使用真实 RJW 判定作对照。不同的未来时刻也能检出误清零、互换或复制冷却。
+                Pawn CoolingAnimal(int until)
+                {
+                    var pawn = Member();
+                    PrepareMatureAnimal(pawn);
+                    pawn.mindState.canLovinTick = until;
+                    return pawn;
+                }
+
+                int now = Find.TickManager.TicksGame;
+                var actor = CoolingAnimal(now + 60000);
+                var target = CoolingAnimal(now + 881943);
+                Require(DesireBeastMating.ReadyForManualMating(actor, target));
+                Require(!rjw.SexUtility.ReadyForLovin(actor) && !rjw.SexUtility.ReadyForLovin(target));
+                Require(actor.mindState.canLovinTick == now + 60000 && target.mindState.canLovinTick == now + 881943);
+                target.jobs.curDriver = new rjw.JobDriver_Mating();
+                Require(!DesireBeastMating.ReadyForManualMating(actor, target));
+                target.jobs.curDriver = null;
+                actor.ageTracker.CurLifeStage.reproductive = false;
+                Require(!DesireBeastMating.ReadyForManualMating(actor, target));
+            });
+
+            Check("欲兽配种：单选未征召欲兽可选普通动物，征召、放生或移除改造后旧选择失效", () =>
+            {
+                var actor = Member();
+                var target = Member();
+                // 精简 Pawn 没有生成时的种类定义。让原版 HostileTo 真实读取双方的敌对标志。
+                actor.kindDef = new PawnKindDef { race = actor.def };
+                target.kindDef = new PawnKindDef { race = target.def };
+                var mark = actor.health.AddHediff(DesireBeastDefOf.SSC_Hediff_DesireBeast);
+                var selection = new DesireBeastOrders.Selection(actor);
+                Require(DesireBeastMating.CanPair(selection, target));
+                target.kindDef.hostileToAll = true;
+                Require(!DesireBeastMating.CanPair(selection, target));
+                target.kindDef.hostileToAll = false;
+                Require(!DesireBeastMating.CanPair(selection, actor));
+                Require(!DesireBeastMating.CanPair(selection, Member(Intelligence.Humanlike)));
+                Require(!DesireBeastMating.CanPair(new DesireBeastOrders.Selection(target), actor));
+                actor.drafter.Drafted = true;
+                Require(!DesireBeastMating.CanPair(new DesireBeastOrders.Selection(actor), target));
+                actor.drafter.Drafted = false;
+                selection = new DesireBeastOrders.Selection(actor);
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(target, null);
+                Require(!DesireBeastMating.CanPair(selection, target));
+                actor.health.RemoveHediff(mark);
+                Require(!DesireBeastMating.CanPair(selection, Member()));
+            });
+
             Check("欲兽沿用原版菜单：征召状态决定移动、攻击和搬运，保留救援、俘虏及混选过滤", () =>
             {
                 var pawn = Member();
@@ -215,6 +268,7 @@ internal static partial class Program
                 mark.PostAdd(null);
                 return (a, mark);
             }
+            DesireBeastPoseTests(patches, Marked, () => Member());
             var canOrder = AccessTools.MethodDelegate<Func<Pawn, bool>>(
                 AccessTools.Method(typeof(PawnAttackGizmoUtility), "CanOrderPlayerPawn"));
             Check("欲兽混选近战：殖民者或欲兽作为代表均能指挥全组，已失效成员不再参与", () =>
@@ -420,6 +474,81 @@ internal static partial class Program
                 HediffStatsUtility.GetStatOffsetForSeverity(stat, h.CurStage, h.pawn, h.Severity);
             float Multiplier(Hediff h, StatDef stat) =>
                 HediffStatsUtility.GetStatFactorForSeverity(stat, h.CurStage, h.pawn, h.Severity);
+
+            patches.CreateClassProcessor(typeof(DesireBeastAging)).Patch();
+
+            // 以半岁作为本测试物种的成年点，既能跨过真实 Adult 边界，又不触发整岁生日的地图通知。
+            // 保留原版年龄 setter、分数累积、地图及世界更新，不在宿主复制年龄推进算法。
+            Pawn_AgeTracker SetAge(Pawn animal, int relativeTicks = 0)
+            {
+                animal.RaceProps.lifeStageAges[0].minAge = .5f;
+                var age = animal.ageTracker;
+                age.AgeBiologicalTicks = age.AdultMinAgeTicks + relativeTicks;
+                return age;
+            }
+
+            Check("欲兽延寿：满级幼兽原速达到物种成年点，地图和离图更新共用生理年龄余量", () =>
+            {
+                var (animal, _) = Enhanced(1f, 1f);
+                var age = SetAge(animal, -10);
+                long birthday = age.BirthAbsTicks;
+                Require(!age.Adult);
+                Near(1f, age.BiologicalTicksPerTick);
+                age.AgeTickInterval(10);
+                Require(age.Adult && age.AgeBiologicalTicks == age.AdultMinAgeTicks);
+                Near(.2f, age.BiologicalTicksPerTick);
+                age.AgeTickInterval(2);
+                Require(age.AgeBiologicalTicks == age.AdultMinAgeTicks);
+                age.AgeTickMothballed(3);
+                Require(age.AgeBiologicalTicks == age.AdultMinAgeTicks + 1 && age.BirthAbsTicks == birthday);
+            });
+
+            Check("欲兽延寿：五档按 XML 即时切换，不倒退年龄，放生和解除只影响后续增量", () =>
+            {
+                var (animal, mark) = Enhanced(5f, beast.initialSeverity);
+                var age = SetAge(animal, 100);
+                long start = age.AgeBiologicalTicks;
+                Near(1f, age.BiologicalTicksPerTick);
+                mark.Severity = .25f;
+                Near(.8f, age.BiologicalTicksPerTick);
+                mark.Severity = .5f;
+                Near(.6f, age.BiologicalTicksPerTick);
+                mark.Severity = .75f;
+                Near(.4f, age.BiologicalTicksPerTick);
+                mark.Severity = 1f;
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(animal, null);
+                Require(age.AgeBiologicalTicks == start);
+                age.AgeTickMothballed(100);
+                Require(age.AgeBiologicalTicks == start + 20);
+                animal.health.RemoveHediff(mark);
+                Near(1f, age.BiologicalTicksPerTick);
+                age.AgeTickInterval(100);
+                Require(age.AgeBiologicalTicks == start + 120);
+            });
+
+            Check("欲兽延寿：读档重取阶段，外部倍率相乘，未提交和同种普通动物不减速", () =>
+            {
+                var (animal, _) = Enhanced(1f, .75f);
+                var loaded = Load(Save(animal), Member());
+                SetAnimalSize(loaded, 1f);
+                var age = SetAge(loaded);
+                var ordinary = Member();
+                ordinary.def = loaded.def;
+                ordinary.ageTracker = new Pawn_AgeTracker(ordinary);
+                AccessTools.Field(typeof(Pawn_AgeTracker), "cachedLifeStageIndex").SetValue(ordinary.ageTracker, 0);
+                var other = SetAge(ordinary);
+                var getter = AccessTools.PropertyGetter(typeof(Pawn_AgeTracker), nameof(Pawn_AgeTracker.BiologicalTicksPerTick));
+                var half = new HarmonyMethod(typeof(Program), nameof(HalfAgingRate)) { priority = Priority.First };
+                patches.Patch(getter, postfix: half);
+                try
+                {
+                    Near(.5f, other.BiologicalTicksPerTick);
+                    Near(.2f, age.BiologicalTicksPerTick);
+                    FindOn(loaded).BeginApplication();
+                    Near(.5f, age.BiologicalTicksPerTick);
+                }
+                finally { patches.Unpatch(getter, half.method); }
+            });
 
             Check("欲兽进度：最后一个未满浮点值不提前显示完全共生", () =>
             {

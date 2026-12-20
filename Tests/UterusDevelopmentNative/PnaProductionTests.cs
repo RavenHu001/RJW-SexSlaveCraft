@@ -181,23 +181,17 @@ internal static partial class Program
         });
         Check("PNA production native persona preference transfer cannot move body pause or remove source ability", () =>
         {
-            // 前面的成长专项屏蔽 PNA 来源副作用；本例临时移除此边界，实际验证来源识别。
-            var producerMethod = AccessTools.Method(typeof(SSCPnaSourceUtility), nameof(SSCPnaSourceUtility.IsPnaProducer));
-            var oldBoundary = AccessTools.Method(typeof(Program), nameof(NotProducer));
-            harmony.Unpatch(producerMethod, oldBoundary);
-            try
-            {
-                var source = PnaManagedPawn(); var production = AddPnaProduction(source, .42f); SetPnaProduction(source, false);
-                var persona = source.GetComp<CompSexSlaveTraining>().abilityToggles;
-                persona.Set(SSCAbilityToggleUtility.PnaProduction, true);
-                var snapshot = persona.Copy(); SSCAbilityToggleUtility.ClearPersonalityState(source);
-                Require(!production.ProductionEnabled && SSCPnaSourceUtility.IsPnaProducer(source)); Near(.42f, production.parent.Severity);
-                var host = PnaManagedPawn(); var own = AddPnaProduction(host, .19f);
-                snapshot.Set(SSCAbilityToggleUtility.PnaProduction, false); SSCAbilityToggleUtility.RestorePreference(host, snapshot);
-                Require(own.ProductionEnabled && SSCPnaSourceUtility.IsPnaProducer(host)); Near(.19f, own.parent.Severity);
-                SSCAbilityToggleUtility.RestorePreference(source, snapshot); Require(!production.ProductionEnabled);
-            }
-            finally { harmony.Patch(producerMethod, prefix: new HarmonyMethod(oldBoundary)); }
+            // 成长组已在退出时卸载自己的 Harmony 边界。这里直接验证真实来源，
+            // 不能在用例结束时把旧组的 NotProducer 重新挂到全局宿主，覆盖后续欲兽结算。
+            var source = PnaManagedPawn(); var production = AddPnaProduction(source, .42f); SetPnaProduction(source, false);
+            var persona = source.GetComp<CompSexSlaveTraining>().abilityToggles;
+            persona.Set(SSCAbilityToggleUtility.PnaProduction, true);
+            var snapshot = persona.Copy(); SSCAbilityToggleUtility.ClearPersonalityState(source);
+            Require(!production.ProductionEnabled && SSCPnaSourceUtility.IsPnaProducer(source)); Near(.42f, production.parent.Severity);
+            var host = PnaManagedPawn(); var own = AddPnaProduction(host, .19f);
+            snapshot.Set(SSCAbilityToggleUtility.PnaProduction, false); SSCAbilityToggleUtility.RestorePreference(host, snapshot);
+            Require(own.ProductionEnabled && SSCPnaSourceUtility.IsPnaProducer(host)); Near(.19f, own.parent.Severity);
+            SSCAbilityToggleUtility.RestorePreference(source, snapshot); Require(!production.ProductionEnabled);
         });
         pnaFoodFixtures.Clear();
     }

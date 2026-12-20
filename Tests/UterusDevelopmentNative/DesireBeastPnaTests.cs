@@ -95,6 +95,7 @@ internal static partial class Program
                 patches.CreateClassProcessor(patch).Patch();
 
             Pawn Animal() => member(Intelligence.Animal);
+            DesireBeastSupplyTests(patches, member, caster);
 
             // 故障必须继续传出，不能靠吞异常使测试通过。退出后立即撤销注入，
             // 让复施、重试、读档都在正常环境中执行。

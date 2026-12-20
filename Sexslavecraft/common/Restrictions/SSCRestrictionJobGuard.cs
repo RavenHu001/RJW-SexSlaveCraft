@@ -175,6 +175,15 @@ namespace SexSlaveCraft
 #endif
             if (CanReuseStartedPermission(driver, request)) return true;
 #if SSC_RW17
+            // 只接管 SSC 明确指定姿势的配种任务。已开始的场次沿用上方凭据，不在结束时重选。
+            // 走位或排队期间失效时复用统一拒绝路径，撤销本次接收关联，不进入 RJW 的 Start/End。
+            if (phase == "BeforeToil" && driver is JobDriver_Mating mating &&
+                mating.job?.source is Hediff_DesireBeast mark && !DesireBeastMatingJob.Prepare(mating, mark))
+            {
+                allowed = false;
+                Reject(driver, request, "SSC_DesireBeast_MateChanged".Translate());
+                return true;
+            }
             // 在途任务也可能来自读档或绕过常规派发的调用。准备检查继续用现有拒绝清理，防止遗留等待任务。
             if (!CanStartWithInstalledHooks(driver))
             {

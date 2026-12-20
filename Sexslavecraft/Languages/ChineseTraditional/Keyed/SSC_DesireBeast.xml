@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <SSC_DesireBeast_Mate>與{0}配種</SSC_DesireBeast_Mate>
+  <SSC_DesireBeast_MateSettings>請開啟 RJW 右鍵選單和動物間互動</SSC_DesireBeast_MateSettings>
+  <SSC_DesireBeast_MateReady>雙方需達到繁殖年齡且目前可參與配種</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_MateReach>目標無法抵達、被禁止或已被預約</SSC_DesireBeast_MateReach>
   <SSC_DesireBeast_Unavailable>目前無法徵召。請檢查動物的身體、精神狀態以及牽引和商隊安排。</SSC_DesireBeast_Unavailable>
   <SSC_DesireBeast_Changed>已變更 {0} 隻動物的欲獸化狀態。請選取我方動物進行測試。</SSC_DesireBeast_Changed>
   <SSC_DesireBeast_Caster>主人目前無法施放塑造欲獸。</SSC_DesireBeast_Caster>
@@ -9,4 +13,8 @@
   <SSC_DesireBeast_Preview>永久改造，預計 {0} 天完成。成功後冷卻 {1}。</SSC_DesireBeast_Preview>
   <SSC_DesireBeast_SizeFactor>體型強化係數：×{0}</SSC_DesireBeast_SizeFactor>
   <SSC_DesireBeast_TrainingFloor>可訓練度保底：{0}</SSC_DesireBeast_TrainingFloor>
+  <SSC_DesireBeast_AdultAgingRate>成年後生理衰老速度：{0}</SSC_DesireBeast_AdultAgingRate>
+  <SSC_DesireBeast_MateForward>與{0}配種</SSC_DesireBeast_MateForward>
+  <SSC_DesireBeast_MateReverse>與{0}逆配種</SSC_DesireBeast_MateReverse>
+  <SSC_DesireBeast_MateChanged>所選配種姿勢已無法使用，或雙方狀態已改變。請重新下令。</SSC_DesireBeast_MateChanged>
 </LanguageData>

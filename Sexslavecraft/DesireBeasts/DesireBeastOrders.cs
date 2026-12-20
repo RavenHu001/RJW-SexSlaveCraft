@@ -312,7 +312,7 @@ namespace SexSlaveCraft
         private static void Clear(MultiPawnGotoController __instance) => pending.Remove(__instance);
     }
 
-    // 动物没有殖民者的工作优先级表。只接入原版搬运扫描器，不向它们开放全部人类工作。
+    // 单选未征召工作仅接入搬运扫描器和 RJW 配种菜单，不开放全部人类工作。
     public sealed class FloatMenuOptionProvider_SSCDesireBeast : FloatMenuOptionProvider
     {
         protected override bool Drafted => false;
@@ -322,6 +322,10 @@ namespace SexSlaveCraft
         public override bool SelectedPawnValid(Pawn pawn, FloatMenuContext context)
             => base.SelectedPawnValid(pawn, context) && DesireBeastControlUtility.FindOn(pawn) is { } mark &&
                 DesireBeastControlUtility.CanOrder(mark, context.map);
+
+        // 只在 Pawn 重载生成两个方向的入口。Thing 重载仍只处理搬运，避免同一动物出现两套菜单。
+        public override IEnumerable<FloatMenuOption> GetOptionsFor(Pawn clickedPawn, FloatMenuContext context)
+            => DesireBeastMatingMenu.Options(new DesireBeastOrders.Selection(context.FirstSelectedPawn), clickedPawn);
 
         protected override FloatMenuOption GetSingleOptionFor(Thing clickedThing, FloatMenuContext context)
         {

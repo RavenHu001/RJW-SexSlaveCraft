@@ -296,7 +296,7 @@ namespace SexSlaveCraft
                                 SexProps automaticProps = SexUtility.SelectSextype(pawn, target, false, false);
                                 // RJW 及兼容补丁可在选择期间换掉任务。先复查原上下文，再提交动作或给受训者写失败冷却。
                                 if (!ValidateTargetIdentityOrAbort(context, target)) return;
-                                applied = RJWSexPropsUtility.TryPrepareAutomaticTrainingAct(automaticProps, pawn, target);
+                                applied = RJWSexPropsUtility.TryPrepareResolvedAct(automaticProps, pawn, target);
                                 if (applied)
                                 {
                                     // 场景与完成结算共用该实际动作。保留原下拉设定供下次再次尝试。

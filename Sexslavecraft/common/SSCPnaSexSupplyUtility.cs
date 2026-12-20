@@ -7,6 +7,20 @@ namespace SexSlaveCraft
     /// <summary>为已经认领的普通性交完成事件处理一个供给方向；不拥有任务状态或结算次数。</summary>
     public static class SSCPnaSexSupplyUtility
     {
+#if SSC_RW17
+        /// <summary>
+        /// 场次已由普通完成入口认领。沿用原始产量，健康回调前后仅重新确认当前身体和器官资格。
+        /// 首次写入后若场次失效，公共入口会停止余下分量，不能再将该方向交给其他来源。
+        /// </summary>
+        internal static SSCPnaExposureResult ApplyFromBeast(Pawn source, Pawn recipient,
+            DesireBeastPnaSupplyUtility.Supply supply, Func<bool> sceneCurrent)
+        {
+            if (source == recipient || supply == null) return default;
+            bool Current() => sceneCurrent() && supply.Current(source);
+            return SSCPnaExposureUtility.ApplyExposure(recipient, supply.Dose, SSCPnaExposureSource.DesireBeastSex, Current);
+        }
+#endif
+
         public static SSCPnaExposureResult ApplyFromProducer(Pawn producer, Pawn recipient)
             => ApplyFromProducer(producer, recipient, null);
 

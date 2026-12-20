@@ -32,6 +32,7 @@
     <Compile Include="DesireBeasts/DesireBeastControl.cs" />
     <Compile Include="DesireBeasts/Hediff_DesireBeast.cs" />
     <Compile Include="DesireBeasts/DesireBeastGrowth.cs" />
+    <Compile Include="DesireBeasts/DesireBeastPnaSupplyUtility.cs" />
     <Compile Include="DesireBeasts/DesireBeastEnhancement.cs" />
     <Compile Include="DesireBeasts/HediffStage_DesireBeast.cs" />
     <Compile Include="DesireBeasts/DesireBeastTrainability.cs" />
@@ -41,6 +42,9 @@
     <Compile Include="DesireBeasts/DesireBeastControlUtility.cs" />
     <Compile Include="DesireBeasts/DesireBeastOrderTracker.cs" />
     <Compile Include="DesireBeasts/DesireBeastOrders.cs" />
+    <Compile Include="DesireBeasts/DesireBeastMating.cs" />
+    <Compile Include="DesireBeasts/DesireBeastMatingMenu.cs" />
+    <Compile Include="DesireBeasts/DesireBeastMatingJob.cs" />
     <Compile Include="common/SSCSceneHookAvailability.cs" />
     <Compile Include="UI/Dialog_SSCTrainingManagement.cs" />
     <Compile Include="UI/SSCTrainingWindowTheme.cs" />

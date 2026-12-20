@@ -8,7 +8,13 @@ namespace SexSlaveCraft
 {
     // 来源决定需求补充及已有成瘾的基础增量；事件认领由调用方完成，核心不读取来源任务。
     // 保留旧来源序号与 OrdinaryExposure 的兼容行为，新性交来源各自声明补充规则。
-    public enum SSCPnaExposureSource { Debug, OrdinaryExposure, Ingestion, Weapon, ProducerSex, MasterInfestation, Blast, MistEmitter, CrystalCollar }
+    public enum SSCPnaExposureSource
+    {
+        Debug, OrdinaryExposure, Ingestion, Weapon, ProducerSex, MasterInfestation, Blast, MistEmitter, CrystalCollar,
+#if SSC_RW17
+        DesireBeastSex,
+#endif
+    }
 
     /// <summary>真实正暴露和钳制后的增量分开；依赖只由成功的满值正输入建立。</summary>
     public struct SSCPnaExposureResult
@@ -129,6 +135,45 @@ namespace SexSlaveCraft
             => pawn != null && !pawn.Dead && !pawn.Destroyed && !pawn.Discarded && !pawn.Suspended &&
                pawn.RaceProps?.IsFlesh == true && pawn.health?.hediffSet != null;
 
+        // 以下两项仅计算来源差异。调用方负责验证当前身体、需求和依赖实例，并统一执行写入与封顶。
+        // 服药可能已由原版补充。武器按真实负荷增量计算，欲兽则用请求剂量，身体满载时仍能补需求。
+        private static float NeedRefill(SSCPnaExposureSource source, SSCPnaExposureResult result,
+            Need_Chemical need, Need_Chemical originalNeed, bool refillIngestionNeed)
+        {
+            if (need == null) return 0f;
+            switch (source)
+            {
+                case SSCPnaExposureSource.Ingestion: return refillIngestionNeed ? 1f : 0f;
+                case SSCPnaExposureSource.OrdinaryExposure: return .12f;
+                case SSCPnaExposureSource.ProducerSex: return .10f;
+#if SSC_RW17
+                case SSCPnaExposureSource.DesireBeastSex:
+                    // 本次新建的需求由首次初始化负责，回调换出的需求也不能领取旧实例的补充。
+                    return need == originalNeed
+                        ? DesireBeastPnaSupplyUtility.NeedRefill(result.RequestedDose, need.MaxLevel) : 0f;
+#endif
+                case SSCPnaExposureSource.MasterInfestation:
+                case SSCPnaExposureSource.CrystalCollar: return need.MaxLevel;
+                case SSCPnaExposureSource.Weapon: return result.AddedLoad * 2f;
+                default: return 0f;
+            }
+        }
+
+        // 仅表示已有依赖的基础增量。末期强化仍由公共入口按写入后的真实负荷判定一次。
+        private static float BaseAddictionIncrease(SSCPnaExposureSource source)
+        {
+            switch (source)
+            {
+#if SSC_RW17
+                case SSCPnaExposureSource.DesireBeastSex:
+#endif
+                case SSCPnaExposureSource.ProducerSex:
+                case SSCPnaExposureSource.Weapon: return .01f;
+                case SSCPnaExposureSource.MasterInfestation: return .02f;
+                default: return 0f;
+            }
+        }
+
         /// <summary>各来源自行认领事件后调用；同 tick 的两个独立输入不会被合并或丢弃。</summary>
         public static SSCPnaExposureResult ApplyExposure(Pawn pawn, float dose, SSCPnaExposureSource source, bool refillIngestionNeed = true)
             => ApplyExposure(pawn, dose, source, null, refillIngestionNeed);
@@ -142,8 +187,13 @@ namespace SexSlaveCraft
             bool Continue() => continuationGuard == null || continuationGuard();
             // 健康通知可能原地更换人格；中止余下写入，不回滚已合法加入的身体负荷。
             if (!Continue()) return result;
+#if SSC_RW17
+            const SSCPnaExposureSource lastSource = SSCPnaExposureSource.DesireBeastSex;
+#else
+            const SSCPnaExposureSource lastSource = SSCPnaExposureSource.CrystalCollar;
+#endif
             if (Scribe.mode != LoadSaveMode.Inactive || !IsValidTarget(pawn) || !SSCPnaMath.IsFinite(dose) || dose <= 0f ||
-                source < SSCPnaExposureSource.Debug || source > SSCPnaExposureSource.CrystalCollar) return result;
+                source < SSCPnaExposureSource.Debug || source > lastSource) return result;
             result.RequestedDose = dose;
 
             // 2. 先协调普通／活化形态并结算已累计的有效健康时间，再处理本次剂量。
@@ -175,6 +225,11 @@ namespace SexSlaveCraft
             // 3. 在原始严重度尺度上加量并钳制；无记录时精确写入计算值。
             // 只强化本次身体输入之前已有的成瘾，不把首次创建或回调新建算作已有实例。
             Hediff existingAddiction = GetAddiction(pawn);
+            Need_Chemical originalNeed = null;
+#if SSC_RW17
+            // 输入本身可能触发其他健康补丁重建需求。只允许输入前的同一条需求领取本次按量补充。
+            originalNeed = source == SSCPnaExposureSource.DesireBeastSex ? GetNeed(pawn) : null;
+#endif
             float before = SSCPnaMath.NormalizeSeverity(record?.Severity ?? 0f);
             float after = SSCPnaMath.AddDose(before, dose);
             if (record == null)
@@ -242,11 +297,7 @@ namespace SexSlaveCraft
                 // 枪械按钳制后的实际增量补充；满值输入可建依赖，但不虚构负荷增量。
                 if (!Continue()) { result.Accepted = false; return result; }
                 Need_Chemical need = GetNeed(pawn);
-                float refill = source == SSCPnaExposureSource.Ingestion ? (refillIngestionNeed ? 1f : 0f) :
-                    source == SSCPnaExposureSource.OrdinaryExposure ? .12f :
-                    source == SSCPnaExposureSource.ProducerSex ? .10f :
-                    source is SSCPnaExposureSource.MasterInfestation or SSCPnaExposureSource.CrystalCollar ? (need?.MaxLevel ?? 0f) :
-                    source == SSCPnaExposureSource.Weapon ? result.AddedLoad * 2f : 0f;
+                float refill = NeedRefill(source, result, need, originalNeed, refillIngestionNeed);
                 if (IsValidTarget(pawn) && !HasAddictionImmunity(pawn) && need != null && refill > 0f)
                     need.CurLevel = System.Math.Min(need.MaxLevel, need.CurLevel + refill);
 
@@ -262,8 +313,7 @@ namespace SexSlaveCraft
                     GetAddiction(pawn) == existingAddiction && IsValidTarget(pawn) && !HasAddictionImmunity(pawn) &&
                     GetBodyRecord(pawn) == record)
                 {
-                    float addictionIncrease = source == SSCPnaExposureSource.ProducerSex || source == SSCPnaExposureSource.Weapon
-                        ? .01f : source == SSCPnaExposureSource.MasterInfestation ? .02f : 0f;
+                    float addictionIncrease = BaseAddictionIncrease(source);
                     if (record.Severity >= (float)(SSCPnaMath.HighLoadThreshold * SSCPnaMath.MaximumSeverity))
                         addictionIncrease += SSCPnaMath.TerminalAddictionIncrease;
                     // 合并为一次写入，沿原版上限钳制；后续统一核对身份、链及健康回调。

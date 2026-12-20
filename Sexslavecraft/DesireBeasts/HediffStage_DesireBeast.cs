@@ -14,12 +14,16 @@ namespace SexSlaveCraft
     {
         public float armorOffset, meleeDamageBonus, incomingDamageReduction;
         public TrainabilityDef minTrainability;
+        // 每档给出完整倍率，不随体型放大。未写此项的兼容阶段默认保持原速。
+        public float agingRateFactor = 1f;
 
         internal bool Scales => armorOffset != 0f || meleeDamageBonus != 0f || incomingDamageReduction != 0f;
 
         // 曲线可由其他模组修改，中间节点也可能高于末点。分段线性曲线的极值一定出现在节点上。
         internal string Error(float maxFactor)
         {
+            // 零值会让年龄永久停滞，负数或 NaN 会破坏原版保存的生理年龄余量。
+            if (!DesireBeastGrowth.Positive(agingRateFactor) || agingRateFactor > 1f) return nameof(agingRateFactor);
             if (!float.IsFinite(armorOffset * maxFactor) || armorOffset < 0f) return nameof(armorOffset);
             if (!float.IsFinite(meleeDamageBonus * maxFactor) || meleeDamageBonus < 0f) return nameof(meleeDamageBonus);
             if (!float.IsFinite(incomingDamageReduction) || incomingDamageReduction < 0f ||

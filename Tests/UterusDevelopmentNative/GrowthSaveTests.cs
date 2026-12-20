@@ -108,7 +108,7 @@ internal static partial class Program
                 var s = DailyGrowth();
                 var props = s.scene.Props;
                 props.dictionaryKey.GetModExtension<SexInteractionExtension>().tags.Add(SexInteractionTag.Reverse);
-                Require(RJWSexPropsUtility.TryPrepareAutomaticTrainingAct(props, s.scene.Source, s.scene.Target));
+                Require(RJWSexPropsUtility.TryPrepareResolvedAct(props, s.scene.Source, s.scene.Target));
                 Require(props.isRevese);
                 Pawn target = s.scene.Target;
                 var receiver = new JobDriver_TrainingReceiver
