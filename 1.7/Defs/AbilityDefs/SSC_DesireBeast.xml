@@ -3,7 +3,7 @@
   <AbilityDef>
     <defName>SSC_ShapeDesireBeast</defName>
     <label>塑造欲兽</label>
-    <description>走近一只我方驯养的动物，将它永久改造为欲兽。改造开始后即可直接指挥。体型越大，完成改造所需的时间越长。</description>
+    <description>将动物塑造为欲兽，赋予其强健的体魄、过人的智慧与旺盛的性欲。即便是最为凶猛的野兽，也会听从主人的号令。\n\n需要接触目标。改造后即可征召并直接指挥。体型越大，成长所需的时间越长，获得的强化也越显著。</description>
     <abilityClass>SexSlaveCraft.Ability_ShapeDesireBeast</abilityClass>
     <iconPath>UI/Icons/Abilities/SSC_ShapeDesireBeast</iconPath>
     <jobDef>SSC_Job_ShapeDesireBeast</jobDef>

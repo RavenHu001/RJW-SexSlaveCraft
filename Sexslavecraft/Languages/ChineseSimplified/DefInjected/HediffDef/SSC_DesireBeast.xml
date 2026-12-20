@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_Hediff_DesireBeast.label>欲兽化</SSC_Hediff_DesireBeast.label>
-  <SSC_Hediff_DesireBeast.description>这只动物已成为欲兽。归属我方时，可以征召它并直接下达命令。</SSC_Hediff_DesireBeast.description>
-  <SSC_Hediff_DesireBeast.stages.0.label>侵入</SSC_Hediff_DesireBeast.stages.0.label>
-  <SSC_Hediff_DesireBeast.stages.1.label>适应</SSC_Hediff_DesireBeast.stages.1.label>
-  <SSC_Hediff_DesireBeast.stages.2.label>重构</SSC_Hediff_DesireBeast.stages.2.label>
-  <SSC_Hediff_DesireBeast.stages.3.label>进化</SSC_Hediff_DesireBeast.stages.3.label>
-  <SSC_Hediff_DesireBeast.stages.4.label>完全共生</SSC_Hediff_DesireBeast.stages.4.label>
+  <SSC_Hediff_DesireBeast.description>体魄强健，灵性十足，精力与性欲都远比寻常野兽旺盛。即便刚刚交配过，也往往意犹未尽。无论生性如何凶悍，都能领会并服从主人的命令。</SSC_Hediff_DesireBeast.description>
+  <SSC_Hediff_DesireBeast.stages.0.label>初醒</SSC_Hediff_DesireBeast.stages.0.label>
+  <SSC_Hediff_DesireBeast.stages.0.extraTooltip>眼中初显灵性，已能领会并听从主人的号令。</SSC_Hediff_DesireBeast.stages.0.extraTooltip>
+  <SSC_Hediff_DesireBeast.stages.1.label>萌发</SSC_Hediff_DesireBeast.stages.1.label>
+  <SSC_Hediff_DesireBeast.stages.1.extraTooltip>感官日渐敏锐，精力愈发充沛，对交配也表现出了更多的兴趣。</SSC_Hediff_DesireBeast.stages.1.extraTooltip>
+  <SSC_Hediff_DesireBeast.stages.2.label>成长</SSC_Hediff_DesireBeast.stages.2.label>
+  <SSC_Hediff_DesireBeast.stages.2.extraTooltip>筋骨强健，动作敏捷，心智也愈发聪慧。日渐旺盛的性欲使其频繁地向同类求偶。</SSC_Hediff_DesireBeast.stages.2.extraTooltip>
+  <SSC_Hediff_DesireBeast.stages.3.label>蜕变</SSC_Hediff_DesireBeast.stages.3.label>
+  <SSC_Hediff_DesireBeast.stages.3.extraTooltip>强韧的肉体中蕴藏着惊人的力量与耐力，旺盛的情欲更是难以满足。</SSC_Hediff_DesireBeast.stages.3.extraTooltip>
+  <SSC_Hediff_DesireBeast.stages.4.label>完全体</SSC_Hediff_DesireBeast.stages.4.label>
+  <SSC_Hediff_DesireBeast.stages.4.extraTooltip>体魄之强健、心智之聪慧，皆远超寻常野兽。精力充沛得仿佛永无穷尽，性欲也同样如此。纵使欲火难耐，依旧听凭主人驱使。</SSC_Hediff_DesireBeast.stages.4.extraTooltip>
 </LanguageData>

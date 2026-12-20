@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+  <title>塑造欲兽</title>
+  <desc>四趾爪印，掌垫中央的心形中有两支相连的神经末梢。</desc>
+  <defs>
+    <ellipse id="inner" rx="12.5" ry="19.5"/>
+    <ellipse id="outer" rx="10.1" ry="16.8"/>
+    <path id="pad" d="M64 49C50 49 43 61 32 72C23 81 16 90 20 102C23 112 34 118 45 115C52 113 57 110 64 110C71 110 76 113 83 115C94 118 105 112 108 102C112 90 105 81 96 72C85 61 78 49 64 49Z"/>
+  </defs>
+  <g id="toes" fill="#c080ae" stroke="#100e0e" stroke-width="4.1">
+    <use xlink:href="#outer" transform="translate(17.5 52.5) rotate(-28)"/>
+    <use xlink:href="#inner" transform="translate(45.5 29) rotate(-12)"/>
+    <use xlink:href="#inner" transform="translate(83 29) rotate(12)"/>
+    <use xlink:href="#outer" transform="translate(111 52.5) rotate(28)"/>
+  </g>
+  <use xlink:href="#pad" fill="#c080ae" stroke="#100e0e" stroke-width="4.6"/>
+  <g id="symbiosis" fill="#ffcc9d">
+    <path d="M64 102C58 92 40 86 40 74C40 61 55 59 64 69C73 59 88 61 88 74C88 86 70 92 64 102Z" stroke="#100e0e" stroke-width="3.8"/>
+    <path d="M64 96C64 88 60 82 53 76M64 94C64 87 69 80 75 76" fill="none" stroke="#602545" stroke-width="4.4"/>
+    <g fill="#602545">
+      <circle cx="53" cy="76" r="4.2"/>
+      <circle cx="75" cy="76" r="4.2"/>
+    </g>
+  </g>
+</svg>

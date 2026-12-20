@@ -3,8 +3,9 @@
   <HediffDef>
     <defName>SSC_Hediff_DesireBeast</defName>
     <label>欲兽化</label>
-    <description>这只动物已成为欲兽。归属我方时，可以征召它并直接下达命令。</description>
+    <description>体魄强健，灵性十足，精力与性欲都远比寻常野兽旺盛。即便刚刚交配过，也往往意犹未尽。无论生性如何凶悍，都能领会并服从主人的命令。</description>
     <hediffClass>SexSlaveCraft.Hediff_DesireBeast</hediffClass>
+    <defaultLabelColor>(0.878431, 0.650980, 0.839216)</defaultLabelColor>
     <isBad>false</isBad>
     <tendable>false</tendable>
     <everCurableByItem>false</everCurableByItem>
@@ -17,12 +18,14 @@
       <!-- 三种护甲共用 armorOffset。不要在 statOffsets 或 statFactors 再写同一战斗修正。 -->
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0</minSeverity>
-        <label>侵入</label>
+        <label>初醒</label>
+        <extraTooltip>眼中初显灵性，已能领会并听从主人的号令。</extraTooltip>
         <agingRateFactor>1</agingRateFactor>
       </li>
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0.25</minSeverity>
-        <label>适应</label>
+        <label>萌发</label>
+        <extraTooltip>感官日渐敏锐，精力愈发充沛，对交配也表现出了更多的兴趣。</extraTooltip>
         <agingRateFactor>0.8</agingRateFactor>
         <armorOffset>0.15</armorOffset>
         <meleeDamageBonus>0.1</meleeDamageBonus>
@@ -54,7 +57,8 @@
       </li>
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0.5</minSeverity>
-        <label>重构</label>
+        <label>成长</label>
+        <extraTooltip>筋骨强健，动作敏捷，心智也愈发聪慧。日渐旺盛的性欲使其频繁地向同类求偶。</extraTooltip>
         <agingRateFactor>0.6</agingRateFactor>
         <armorOffset>0.3</armorOffset>
         <meleeDamageBonus>0.2</meleeDamageBonus>
@@ -87,7 +91,8 @@
       </li>
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0.75</minSeverity>
-        <label>进化</label>
+        <label>蜕变</label>
+        <extraTooltip>强韧的肉体中蕴藏着惊人的力量与耐力，旺盛的情欲更是难以满足。</extraTooltip>
         <agingRateFactor>0.4</agingRateFactor>
         <armorOffset>0.5</armorOffset>
         <meleeDamageBonus>0.35</meleeDamageBonus>
@@ -120,7 +125,8 @@
       </li>
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>1</minSeverity>
-        <label>完全共生</label>
+        <label>完全体</label>
+        <extraTooltip>体魄之强健、心智之聪慧，皆远超寻常野兽。精力充沛得仿佛永无穷尽，性欲也同样如此。纵使欲火难耐，依旧听凭主人驱使。</extraTooltip>
         <agingRateFactor>0.2</agingRateFactor>
         <armorOffset>1</armorOffset>
         <meleeDamageBonus>0.5</meleeDamageBonus>
