@@ -135,7 +135,7 @@ namespace SexSlaveCraft
         {
             if (job == null || !TryCaptured(pawn, out var s) || s.Mark == null) return;
             // 原版可能把重复命令视为成功而没有接单。只记录实际进入工作栏或队列的实例。
-            if (Accepted(pawn, job)) s.Mark.Orders.RememberAccepted(pawn, job);
+            if (Accepted(pawn, job)) s.Mark.Orders.Remember(job);
         }
 
         /// <summary>

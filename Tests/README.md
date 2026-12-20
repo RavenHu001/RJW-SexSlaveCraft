@@ -1,8 +1,10 @@
 # 测试说明索引
 
+2026-12-20，[欲兽手动指令](UterusDevelopmentNative/README.md)保留维护间隔内撤权回归，将人形菜单的缓存测试改为与直接调用 RJW 对照。覆盖拒单、中断、排队撤单及途中读档开场。相关用例为默认 Core，使用 `--desire-beast` 或完整原生宿主执行。
+
 2026-12-20，[欲兽人形菜单](UterusDevelopmentNative/README.md)新增 1 项默认 Core，覆盖目标在不同阶段入睡的情况。原有失效选项回归保留对无法清醒目标的拦截检查。
 
-2026-12-20，[欲兽人形目标](UterusDevelopmentNative/README.md)新增 6 项默认 Core，覆盖目标准入、混合互动方向、普通任务改派、双方精神状态、点击时复查和途中读档。缓存修复另增 3 项默认 Core，覆盖拒单及途中取消后自主任务的实际目标、连续改派和队列清理。可用原生宿主的 `--desire-beast` 单独执行。
+2026-12-20，[欲兽人形目标](UterusDevelopmentNative/README.md)新增 6 项默认 Core，覆盖目标准入、混合互动方向、普通任务改派、双方精神状态、点击时复查和途中读档。可用原生宿主的 `--desire-beast` 单独执行。
 
 2026-12-20，[欲兽救援](UterusDevelopmentNative/README.md)新增 1 项默认 Core，验证原版送回奴隶床菜单、床位重查和任务撤权。已有菜单测试补充征召与未征召两种状态。
 

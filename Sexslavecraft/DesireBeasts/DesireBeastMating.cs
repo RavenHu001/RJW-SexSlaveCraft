@@ -75,20 +75,24 @@ namespace SexSlaveCraft
             target.GetAgeCategory() == AgeCategory.Adult &&
             target.Faction?.HostileTo(actor.Faction) != true && !target.HostileTo(actor);
 
-        // JobDriver_Mating 继承 JobDriver_Rape。若在赶路时读档丢失 RJW 右键缓存，
-        // 原生 Start 可能按基类重新选强制行为。沿用统一守卫已经识别的实际参与者和分类，
-        // 仅拦截本菜单登记且尚未开始的人形订单，不修改 RJW 缓存、动物配种或自主任务。
-        internal static bool InvalidHumanOrder(JobDriver_Mating driver, SSCRestrictionRequest request)
+        // 只在未开场的 SSC 手动任务上复查指挥资格。维护周期之间也可能被牵引、失控或开始
+        // 离图。复用 Available，不能要求玩家仍然选中欲兽、查看同一地图或保持原征召状态。
+        internal static string OrderRejection(JobDriver_Mating driver)
         {
             Pawn actor = driver.pawn;
+            var orders = DesireBeastControlUtility.FindOn(actor)?.Orders;
+            if (orders?.Contains(driver.job) != true) return null;
+            // 配种没有移动和近战的外部共享例外，编号命中后直接查当前资格。
+            if (!DesireBeastControlUtility.Available(actor)) return "SSC_DesireBeast_Unavailable";
+
+            // 这里只复查目标资格。途中读档、改派等改变原生选择时，由 RJW 自行回退，
+            // 实际互动分类仍经过统一许可检查，不因缓存是否存在单独中止或放行。
             Pawn target = driver.Partner;
-            if (target?.RaceProps.Humanlike != true ||
-                DesireBeastControlUtility.FindOn(actor)?.Orders.Contains(driver.job) != true) return false;
-            // 不再按原工作或 Partner 重复否决。RJW 到达后会自行切换或复用 GettinLoved，
-            // 任务的预约、工作冲突与最终接续结果由 JobDriver_Mating 决定。
-            return request.Kind != SSCInteractionKind.Consensual || !PresentAndUndrafted(target) ||
+            if (target?.RaceProps.Humanlike != true) return null;
+            if (!PresentAndUndrafted(target) ||
                 !HumanPair(actor, target) || !xxx.can_do_animalsex(actor, target) ||
-                !ReadyForManualMating(actor, target);
+                !ReadyForManualMating(actor, target)) return "SSC_DesireBeast_HumanReady";
+            return null;
         }
 
         // can_do_loving 的动物分支会直接读取 PawnData 和年龄跟踪器，缺少依赖时先拒绝。

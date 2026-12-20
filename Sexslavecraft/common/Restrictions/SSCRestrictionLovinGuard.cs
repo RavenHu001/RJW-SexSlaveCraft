@@ -269,11 +269,6 @@ namespace SexSlaveCraft
         public static void Prefix(JobDriver __instance, ref JobCondition condition, out SSCOrdinarySexOutcomeUtility.Context __state)
         {
             __state = null;
-#if SSC_RW17
-            // 中断后可能立即开始下一项工作。趁原任务编号仍在，释放该任务未消费的人形菜单选择。
-            if (__instance is rjw.JobDriver_Mating mating)
-                DesireBeastControlUtility.FindOn(mating.pawn)?.Orders.FinishHumanOrder(mating.job);
-#endif
             if (__instance is JobDriver_Lovin lovin)
             {
                 SSCRestrictionLovinGuard.BeforeCleanup(lovin, ref condition);

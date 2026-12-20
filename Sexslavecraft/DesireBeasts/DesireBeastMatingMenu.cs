@@ -94,9 +94,10 @@ namespace SexSlaveCraft
                 if (resolved == null) continue;
                 string label = interaction.Extension.RMBLabel.CapitalizeFirst();
                 if (RJWSettings.DevMode) label += $" ( defName: {def.defName} )";
-                // 仍由玩家选中的动物执行 RJW_Mate。RJW 在抵达后自行建立人形接收任务。
+                // 与动物目标一样，点击后直接交给 RJW。原生 HaveSex 管理角色右键缓存和派单，
+                // Start 负责消费或重新选择。SSC 只追踪已接单编号，不为姿势创建第二份状态。
                 var option = new FloatMenuOption(label,
-                    () => s.Mark.Orders.DispatchHuman(actor, target, def, resolved), MenuOptionPriority.High);
+                    () => RMB_Menu.HaveSex(actor, xxx.animalMate, target, def, resolved), MenuOptionPriority.High);
                 yield return FloatMenuUtility.DecoratePrioritizedTask(option, actor, target);
             }
         }
