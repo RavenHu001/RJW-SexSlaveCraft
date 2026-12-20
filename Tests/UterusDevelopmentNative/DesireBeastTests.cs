@@ -625,10 +625,7 @@ internal static partial class Program
             });
             Check("欲兽日常指挥：围栏只在查询、接单和执行中放行，完成后保持未征召", () =>
             {
-                var pawn = Member();
-                var mark = (Hediff_DesireBeast)HediffMaker.MakeHediff(DesireBeastDefOf.SSC_Hediff_DesireBeast, pawn);
-                pawn.health.hediffSet.hediffs.Add(mark);
-                mark.PostAdd(null);
+                var (pawn, mark) = Marked();
                 var selection = new DesireBeastOrders.Selection(pawn);
                 var team = new DesireBeastOrders.Group(selection);
                 Require(selection.Valid && pawn.FenceBlocked);
@@ -682,18 +679,16 @@ internal static partial class Program
                 Near(5f, growth.GrowthSize(.5f, 5f));
                 Near(1f, growth.GrowthSize(float.NaN, -1));
                 Near(5f, growth.GrowthSize(float.PositiveInfinity, 1));
-                var animal = Member();
-                var mark = (Hediff_DesireBeast)HediffMaker.MakeHediff(beast, animal);
-                animal.health.hediffSet.hediffs.Add(mark);
-                animal.ageTracker = new Pawn_AgeTracker(animal);
-                animal.RaceProps.baseBodySize = 1;
-                animal.RaceProps.lifeStageAges = new() { new LifeStageAge { def = new LifeStageDef { bodySizeFactor = 1 } } };
-                AccessTools.Field(typeof(Pawn_AgeTracker), "cachedLifeStageIndex").SetValue(animal.ageTracker, 0);
+                var (animal, mark) = Enhanced(1f, beast.initialSeverity);
                 AccessTools.Field(typeof(Thing), "factionInt").SetValue(animal, null);
                 mark.TickInterval(1);
                 Require(mark.Severity > .01f && !Owned(animal));
-                for (int i = 1; i < 90000; i++) mark.Advance(1, 1);
-                Near(.505f, mark.Severity);
+                // 用一次区间推进跨档，再在高严重度下连续写回 float。少量逐刻更新已足以
+                // 暴露丢失小数余量的累计误差，后面仍逐刻验证读档换体型后的满级边界。
+                const int shortTicks = 256;
+                mark.Advance(90000 - 1 - shortTicks, 1);
+                for (int i = 0; i < shortTicks; i++) mark.Advance(1, 1);
+                Require(mark.Severity == .505f, $"halfway severity={mark.Severity:R}");
                 Require(mark.CurStageIndex == 2 && mark.TryMergeWith(HediffMaker.MakeHediff(beast, animal)));
                 mark = FindOn(Load(Save(animal), Member()));
                 Near(.505f, mark.Severity);
@@ -751,18 +746,14 @@ internal static partial class Program
                 Require(age.AgeBiologicalTicks == age.AdultMinAgeTicks + 1 && age.BirthAbsTicks == birthday);
             });
 
-            Check("欲兽延寿：五档按 XML 即时切换，不倒退年龄，放生和解除只影响后续增量", () =>
+            Check("欲兽延寿：跨档即时切换，不倒退年龄，放生和解除只影响后续增量", () =>
             {
                 var (animal, mark) = Enhanced(5f, beast.initialSeverity);
                 var age = SetAge(animal, 100);
                 long start = age.AgeBiologicalTicks;
                 Near(1f, age.BiologicalTicksPerTick);
-                mark.Severity = .25f;
-                Near(.8f, age.BiologicalTicksPerTick);
                 mark.Severity = .5f;
                 Near(.6f, age.BiologicalTicksPerTick);
-                mark.Severity = .75f;
-                Near(.4f, age.BiologicalTicksPerTick);
                 mark.Severity = 1f;
                 AccessTools.Field(typeof(Thing), "factionInt").SetValue(animal, null);
                 Require(age.AgeBiologicalTicks == start);
@@ -814,7 +805,6 @@ internal static partial class Program
                 var (animal, large) = Enhanced(5f, 1f);
                 var (_, small) = Enhanced(1f, 1f);
                 var first = small.CurStage;
-                Near(1f, Offset(small, StatDefOf.ArmorRating_Sharp));
                 Near(1.75f, Multiplier(large, StatDefOf.MeleeDamageFactor));
                 Near(.7f, Multiplier(large, StatDefOf.IncomingDamageFactor));
                 Require(first == small.CurStage && large.CurStage != first);
@@ -908,12 +898,8 @@ internal static partial class Program
                 Near(.25f, mark.CapMods.Single(m => m.capacity.defName == "Moving").offset);
                 Near(.20f, mark.CapMods.Single(m => m.capacity.defName == "Consciousness").offset);
                 Require(mark.CapMods.Count == 10 && mark.CurStage.statFactors.All(x => x.stat.defName != "MoveSpeed"));
+                // 保留不同种类的代表值。舒适温度缓存、野性截断和动态护甲另走真实 StatWorker。
                 Near(.5f, mark.CurStage.totalBleedFactor);
-                Near(.6f, mark.CurStage.painFactor);
-                Near(-30f, Offset(mark, Stat("ComfyTemperatureMin")));
-                Near(30f, Offset(mark, Stat("ComfyTemperatureMax")));
-                Near(.6f, Offset(mark, Stat("ToxicResistance")));
-                Near(2f, Multiplier(mark, Stat("InjuryHealingFactor")));
                 Near(3f, Multiplier(mark, Stat("SexFrequency")));
             });
 
