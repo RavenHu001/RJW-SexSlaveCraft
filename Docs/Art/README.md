@@ -32,13 +32,11 @@
 | [精心料理图标](../../1.7/Textures/UI/Icons/Abilities/SSC_PetRabbitCarefulCooking.png) | 长耳兔与平底锅，128×128 透明技能图标，已获实机显示认可。 [接入与验收](../Development/Completed/宠物特化/兔特化家政第二批实机验收.md#专用图标显示验收) |
 | [应急包扎图标](../../1.7/Textures/UI/Icons/Abilities/SSC_PetFoxEmergencyTend.png) | 橙红狐首与医用绷带卷，128×128 透明技能图标，随第二批通过实机验收。 [验收](../Development/Completed/宠物特化/狐狸特化第二批实机验收.md) · [生成提示词](Source/SSC_PetFoxEmergencyTend.prompt.txt) |
 | [宠物特化技能图标](宠物特化技能图标.md) | 驯兽的垂耳犬与手掌、贴心安抚的闭眼猫脸与爱心；原稿、128px 透明导出、提示词及本机同步记录，狗图标放大后两图均获实机认可并授权提交 |
-| [太空脉冲枪选图与接入](SSC_PnaPulseGun/README.md) | 当前明确选定exec-511d72eb单槽分层重描边暗色版；256px、drawSize=1.05，已同步本机，本轮效果已获认可，授权提交；此前验收保留历史 |
-| [太空投射枪选图与接入](SSC_PnaProjectorGun/README.md) | 当前明确选定exec-c42a1a6e长条光学舱重描边v4；256px、drawSize=1.25，原稿已认可，已同步本机，本轮效果已获认可，授权提交 |
-| [太空丝鞭三姿态](SSC_PnaSilkWhip/Poses.md) | 待机v3、挥击v2与回落原稿已提交423a883；256px柄长约64px，共同柄心，手持1.75、复用工业姿态／残影，三姿态与尺寸调整已获实机认可并授权提交 |
-| [太空丝鞭关机物品图](SSC_PnaSilkWhip/README.md) | 当前v2加重黑边、256×256透明图、drawSize=0.75；已获维护者实机认可并授权提交；v1提交历史保留 |
+| [太空 PNA 武器](SSC纳米催情液武器资源.md#太空武器的-svg-导出) | 两枪采用 B 斜窗，丝鞭采用 B 分丝，待机、挥击、回落依次为 1、3、2。六张图共用[导出脚本](Source/Export-PnaSpacer.cjs)。 |
+| 太空武器旧版选稿 | [脉冲枪](SSC_PnaPulseGun/README.md) · [投射枪](SSC_PnaProjectorGun/README.md) · [丝鞭物品图](SSC_PnaSilkWhip/README.md) · [丝鞭三姿态](SSC_PnaSilkWhip/Poses.md) |
 | [SVG 贴图绘制经验](SVG贴图绘制经验/README.md) | 用项圈、反曲弓和吹箭筒拆解遮挡顺序，附试稿对照、可运行的套筒示例、游戏尺寸预览和导出方法。 |
 | [RimWorld 武器贴图绘制与导入经验](RimWorld武器贴图绘制与导入经验.md) | 小尺寸辨识、描边、构型／护木、材质、参考图、多姿态、投射物和透明导出；区分项目实测参数与通用原则 |
-| [PNA 武器与弹丸资源](SSC纳米催情液武器资源.md) | [中世纪](Source/Export-PnaMedieval.cjs)与[工业](Source/Export-PnaIndustrial.cjs)的 SVG 导出脚本、源稿与运行 PNG，以及三代武器的声音和特效 |
+| [PNA 武器与弹丸资源](SSC纳米催情液武器资源.md) | [中世纪](Source/Export-PnaMedieval.cjs)、[工业](Source/Export-PnaIndustrial.cjs)和[太空](Source/Export-PnaSpacer.cjs)的 SVG 导出脚本、源稿与运行 PNG，以及三代武器的声音和特效 |
 | [短鞭多姿态原稿选定记录（旧版）](SSC短鞭多姿态原稿选定记录.md) | 物品、待机、抽击、回落四张原稿及 256×256 对齐导出图；柄长约 80 px、统一柄部锚点，多姿态、待机 45°与触发修正已接入并实机验收 |
 | [战斗超频专属图标](战斗超频图标.md) | 1.7 项圈与紫色战刃版，128px 透明导出、原稿／提示词和单图同步记录，显示及大小已获实机认可并授权提交；Common 旧图与历史验收保留 |
 | [欲望之种首版提示词](欲望之种贴图提示词.txt) | 原始首版生成记录；2026-10-12 维护者决定恢复该版 |

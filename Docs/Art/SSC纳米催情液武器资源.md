@@ -6,16 +6,14 @@
 
 [工业完成核对](../Development/Completed/SSC工业时代纳米催情液武器完成核对.md) · [首批完成核对](../Development/Completed/SSC武器拓展首批完成核对.md) · [美术索引](README.md)
 
-2026-10-20 后续：脉冲枪已明确回选 `exec-511d72eb` 的单槽分层、重描边暗色版，导出256px并同步本机，drawSize=1.05，本轮效果已获认可，授权提交；[检查记录](../Development/Completed/SSC脉冲枪单槽分层贴图接入与检查.md)。投射枪现已认可 `exec-c42a1a6e` 的长条光学舱重描边v4并导出256px同步本机，drawSize=1.25，本轮效果已获认可，授权提交；[检查记录](../Development/Completed/SSC投射枪长条瞄具重描边贴图接入与检查.md)。此前两枪验收见[历史记录](../Development/Completed/SSC太空两枪256px贴图接入与检查.md)。
-
 | 资源 | 画布与方向 | 游戏参数 | 说明 |
 | --- | --- | --- | --- |
-| [太空脉冲枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaPulseGun.png) | 256×256，水平朝右；内容240×90，偏移(8,83) | drawSize=1.05，既有装备配置 | 完全侧视、单紫槽与下方分层嵌板、重黑边暗色版；[源图与参数](SSC_PnaPulseGun/README.md)，已同步，本轮效果已获认可，授权提交 |
-| [太空投射枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaProjectorGun.png) | 256×256，水平朝右；内容240×64，偏移(8,96) | drawSize=1.25，既有装备配置 | 长条光学舱融合上壳、单紫槽、局部护木分层及加重黑边；[源图与参数](SSC_PnaProjectorGun/README.md)，原稿已认可，已同步，本轮效果已获认可，授权提交 |
-| [太空丝鞭待机](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip_Idle.png) | 256×256，柄长64.16px | 手持1.75，待机45° | 三姿态共用柄心(50,128)，已获实机认可并授权提交，见[接入记录](../Development/Completed/SSC太空丝鞭三姿态接入与测试.md) |
-| [太空丝鞭挥击](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip_Attack.png) | 256×256，柄长63.99px | 手持1.75，6tick挥击 | 维护者回选exec-5d89847e，命中／打空均播放；命中复用工业残影 |
-| [太空丝鞭回落](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip_Recovery.png) | 256×256，柄长63.88px | 手持1.75，12tick回落 | 共用姿态清理与残影时钟，随后恢复待机 |
-| [太空丝鞭关机物品图](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip.png) | 256×256，水平朝右；内容240×66 | 物品drawSize=0.75，手持另用三姿态1.75 | v2加强黑边并缩小显示，已获实机认可并授权提交；见[图稿与接入](SSC_PnaSilkWhip/README.md)，三个动作姿态已按指定原稿导出并接入，已获实机认可并授权提交 |
+| [太空脉冲枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaPulseGun.png) | 256×256，水平朝右 | drawSize=1.05 | [第二稿配 B 斜窗](Source/SSC_PnaPulseGun.svg)，短枪口和单紫槽 |
+| [太空投射枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaProjectorGun.png) | 256×256，水平朝右 | drawSize=1.25 | [第一稿配 B 斜窗](Source/SSC_PnaProjectorGun.svg)，长条光学舱和单紫槽 |
+| [太空丝鞭关机物品图](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip.png) | 256×256，水平朝右 | drawSize=0.75 | [第一稿](Source/SSC_PnaSilkWhip.svg)，只显示握柄 |
+| [太空丝鞭待机](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip_Idle.png) | 256×256，柄长 64 px | 手持 1.75，待机 45° | [B 分丝 · 姿态 1](Source/SSC_PnaSilkWhip_Idle.svg)，长垂 |
+| [太空丝鞭挥击](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip_Attack.png) | 256×256，柄长 64 px | 手持 1.75，挥击 6 tick | [B 分丝 · 姿态 3](Source/SSC_PnaSilkWhip_Attack.svg)，越顶下击 |
+| [太空丝鞭回落](../../1.7/Textures/Things/Item/Equipment/SSC_PnaSilkWhip_Recovery.png) | 256×256，柄长 64 px | 手持 1.75，回落 12 tick | [B 分丝 · 姿态 2](Source/SSC_PnaSilkWhip_Recovery.svg)，波形回弹 |
 | [工业精确针枪](../../1.7/Textures/Things/Item/Equipment/SSC_PnaNeedleRifle.png) | 256×256，水平朝右 | drawSize=1.25 | [第二稿](Source/SSC_PnaNeedleRifle.svg)，枪机侧窗只露出紫色针弹管中段 |
 | [工业速射针](../../1.7/Textures/Things/Projectile/SSC_PnaRepeaterNeedle.png) | 128×128，针尖朝上 | drawSize=0.4 | [第一稿](Source/SSC_PnaRepeaterNeedle.svg)，短药管与紧凑尾翼 |
 | [工业精确针](../../1.7/Textures/Things/Projectile/SSC_PnaRifleNeedle.png) | 128×128，针尖朝上 | drawSize=0.4 | [第一稿](Source/SSC_PnaRifleNeedle.svg)，长药管、后掠尾翼，沿用独立飞行尾迹 |
@@ -39,6 +37,14 @@
 短鞭选用第三稿整套，只有待机更新到第三稿。四图使用同一握柄，柄心 (50,128)，残影起点 (85,128)。从金属套口外缘沿各股中线量到刃尖，包含被其他鞭束遮住的部分，每股约 150 px。改姿态时先按游戏角度检查下垂方向，再反向旋回水平画布。导出时保留完整画布，避免独立裁边居中造成握柄跳动。
 
 [首次四姿态原稿与导出](SSC短鞭多姿态原稿选定记录.md)保留旧版高清图和标定过程。此前的[速射针枪](../Development/Completed/SSC速射针枪短鞭画风贴图接入与测试.md)、[精确针枪](../Development/Completed/SSC精确针枪短鞭画风重描边贴图接入与测试.md)和[工业针弹](../Development/Completed/SSC工业针弹贴图接入与测试.md)的实机反馈仅对应各自当时的贴图。
+
+## 太空武器的 SVG 导出
+
+用安装了 sharp 的 Node.js 运行 [Export-PnaSpacer.cjs](Source/Export-PnaSpacer.cjs)。脚本将六份 SVG 按八倍尺寸渲染，再缩至 256×256 写入 1.7 装备目录。两枪共用斜向液位窗，弹体仍用 [太空武器定义](../../1.7/Defs/ThingsDefs/SSC_PnaSpacerWeapons.xml)中的 `Things/Projectile/Charge_Small`、紫色染色和原有尾迹。
+
+丝鞭四张图共用同一握柄。三张手持图的柄心为 (50,128)，出丝口为 (82,128)，从出丝口沿 `axis` 到束梢的弧长均为 172 px。保留完整画布，避免按姿态单独居中。待机角度由[手持绘制](../../Sexslavecraft/ThePatches/Harmony_SSCPnaWhip.cs)设置，[残影](../../Sexslavecraft/common/SSCPnaWhipHitUtility.cs)的起点仍为 (85,128)。
+
+2026-10-20 的[脉冲枪](SSC_PnaPulseGun/README.md)、[投射枪](SSC_PnaProjectorGun/README.md)、[关机握柄](SSC_PnaSilkWhip/README.md)和[三姿态](SSC_PnaSilkWhip/Poses.md)记录用于追溯旧图。旧版 [Python 导出脚本](Export-PnaSpacerGuns-256.py)会用历史原图覆盖两枪的运行 PNG。
 
 ## 特效与音效
 

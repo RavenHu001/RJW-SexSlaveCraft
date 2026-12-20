@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256" stroke-linejoin="round" stroke-linecap="round">
+  <title>PNA 丝鞭 · 关机</title>
+  <desc>太空第一稿。关机物品图。</desc>
+  <defs>
+    <!-- 关机及手持状态均由这条外缘和同一组套口组成。尾端 x=8，出丝口 x=231。 -->
+    <path id="profile" d="M14.5 128C14.5 116.8 22.5 108.9 36 106.6
+      C44 105.2 54.8 110 74 110H136Q158 110 175.3 104.7Q187 101 199.5 101H207.8
+      Q211.1 101 213.6 104.5H234.5L241 111L238.3 115H233Q237.8 128 233 141H238.3L241 145L234.5 151.5H213.6
+      Q211.1 155 207.8 155H197C186.6 155 176.8 152.5 168.8 149.7Q165.9 148.7 162 149.5L154 151Q150 151.6 145 150.6
+      C127 147.1 111 145 94 145C77 145 63 149.6 49.7 152Q44.7 153 39.7 151.4C24.4 147.2 14.5 141.4 14.5 128Z"/>
+    <clipPath id="shellCut"><use xlink:href="#profile"/></clipPath>
+    <path id="grip" d="M40.4 153.4C50.7 146.7 63.8 145 76.2 137C85.6 130.9 91.7 126.3 104 126.3
+      C123 126.3 138.4 127 151.3 128.5C162.2 129.8 167.1 134.1 172.4 141.3L183 155L147 159L93 149L44 157Z"/>
+    <clipPath id="gripCut"><use xlink:href="#grip"/></clipPath>
+    <path id="ampoule" d="M30.3 128C30.3 123 33.6 120.5 38 120.5H56.3Q63.2 120.5 63.2 127.5Q63.2 134.3 56.3 134.3H38Q30.3 134.3 30.3 128Z"/>
+    <clipPath id="cellCut"><use xlink:href="#ampoule"/></clipPath>
+    <path id="collar" d="M193 100C181.8 109.7 181.8 146.3 193 156H209C198 146.3 198 109.7 209 100Z"/>
+    <clipPath id="collarCut"><use xlink:href="#collar"/></clipPath>
+    <g id="jaw">
+      <path fill="#191f26" d="M211.6 103H235L242.5 110.5L238.4 116H213.5Q207.5 116 207.5 110.2Q207.5 106.6 211.6 103Z"/>
+      <path fill="#777e86" d="M211.7 104.5H234.5L241 111L238.3 115H235L232.2 112H212.5Q209 112 209.5 109Z"/>
+      <path fill="#afb4ba" d="M211.7 104.5H234.5L231.3 108H210Z"/>
+      <path fill="#464f5b" d="M231.3 108L234.5 104.5L241 111L238.3 115L234.9 110.6L232.2 112Z"/>
+    </g>
+    <g id="handle">
+      <use xlink:href="#profile" fill="#000" stroke="#000" stroke-width="13"/>
+      <g clip-path="url(#shellCut)">
+        <!-- 外壳的亮面从握柄延伸到套口，下方的阴面顺着握持曲线转折。 -->
+        <path fill="#b4b5b7" d="M10 97H220V158H10Z"/>
+        <path fill="#d7d8d6" d="M11 96H211V137H185C174 137 172.3 125.2 155.7 123.9C140 122.4 115 122 102 122
+          C83 122 79 132.5 67.5 135.5L27 140L11 133Z"/>
+        <path fill="#efefeb" d="M22 116L32 101L130 98L199 91L193 105C171.8 106.9 168.7 113.8 135 113.8H76
+          C52.3 113.8 46 107.9 34 111Z"/>
+        <path fill="#929498" d="M21 138Q40 151.1 57.2 143L84 133L52 155H25Z"/>
+        <use xlink:href="#grip" fill="#263542"/>
+        <g clip-path="url(#gripCut)">
+          <path fill="#394e60" d="M43 151L56 125L136 119L162 126L170.5 142.9L157 144.8Q151 146.2 145.3 145
+            Q113 138.6 95 139Q76 139 54 149Z"/>
+          <path fill="#566c7d" d="M63 143L92 122H153L165 135.6C146 132 123 131 104.6 131Q91 131 78 138.5Z"/>
+        </g>
+        <!-- 顶面的滑片顺着后壳与前部隆起之间的凹槽落座。 -->
+        <path fill="#7d838b" d="M89 106H164Q157 117.5 147 117.5H99Q92 117.5 89 109Z"/>
+        <path fill="#b8bcc0" d="M92.8 108H160L154.2 114Q151 115.2 146 115.2H99.4Q95 115 92.8 109Z"/>
+        <path fill="#dfe1df" d="M94.2 108H158L154.4 112.3H95.5Z"/>
+        <!-- 后端弧形金属护边压住储液窗末端。 -->
+        <path fill="#646c75" d="M36.5 105C20.9 116 20.8 139.9 35 150H12V105Z"/>
+        <path fill="#a1a6ad" d="M31 108Q19 119.6 24.7 134.6H11V113Z"/>
+        <path fill="#414b56" d="M14 140H27L33 149H18Z"/>
+        <path fill="#898d94" d="M22.5 127.9Q22.5 113.8 37.5 113.8H56.2Q69.6 113.8 69.6 127.5C69.6 136.7 63.8 140.4 55.2 140.4H38Q22.5 140.4 22.5 127.9Z"/>
+        <path fill="#242833" d="M24.5 127Q24.5 115.8 37.5 115.8H56Q67.1 115.8 67.1 127.6Q67.1 138.2 55.8 138.2H38Q24.5 138.2 24.5 127Z"/>
+        <use xlink:href="#ampoule" fill="#774e98"/>
+        <g clip-path="url(#cellCut)">
+          <path fill="#b47ad7" d="M29 119H65V129.1H29Z"/>
+          <path fill="#e1b7f5" d="M32.6 126Q33 122.1 38.1 122.1H52.5L48.7 126Z"/>
+        </g>
+        <!-- 前壳在圆筒背后，金属套圈跨过接合处。 -->
+        <path fill="#929599" d="M186 101C174 111 174 145 186 155H208V100Z"/>
+        <path fill="#252e38" d="M192 99C178 111.8 180.6 147 193 157H238V99Z"/>
+        <path fill="#434f5b" d="M201 102H232V136H198Z"/>
+        <path fill="#586574" d="M201 105H231V121H200Z"/>
+        <use xlink:href="#collar" fill="#6a727c"/>
+        <g clip-path="url(#collarCut)">
+          <path fill="#a5abb1" d="M180 99H210V135.5H180Z"/>
+          <path fill="#d5d8da" d="M182 104H210V116.2H182Z"/>
+          <path fill="#8a929b" d="M186 146H208V157H186Z"/>
+        </g>
+        <!-- 管芯在开口之后，束根从其中心出发，最后盖上上下两片护爪。 -->
+        <path fill="#161a24" d="M224 108C216 115 216 141 224 148H240V108Z"/>
+        <path fill="#868c95" d="M226 109C219.4 117 219.4 139 226 147H233V109Z"/>
+        <ellipse cx="231" cy="128" rx="5.9" ry="17.5" fill="#14151d"/>
+        <ellipse cx="231" cy="128" rx="3.6" ry="12.2" fill="#613782"/>
+        <ellipse cx="231.6" cy="128" rx="2.4" ry="9.4" fill="#bb80dc"/>
+      </g>
+    </g>
+    <g id="lips" clip-path="url(#shellCut)">
+      <use xlink:href="#jaw"/>
+      <use xlink:href="#jaw" transform="translate(0 256) scale(1 -1)"/>
+      <path fill="#182132" opacity=".27" d="M207 139H243V154H207Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#handle"/>
+  <use xlink:href="#lips"/>
+</svg>
