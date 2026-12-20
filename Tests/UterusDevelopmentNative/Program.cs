@@ -109,6 +109,7 @@ internal static partial class Program
             DefDatabase<JobDef>.Add(new JobDef { defName = "Quickie", driverClass = typeof(rjw.JobDriver_SexQuick) });
             DefDatabase<JobDef>.Add(new JobDef { defName = "GettingQuickie", driverClass = typeof(rjw.JobDriver_SexBaseRecieverQuickie) });
             DefDatabase<JobDef>.Add(new JobDef { defName = "GettinRaped", driverClass = typeof(rjw.JobDriver_SexBaseRecieverRaped) });
+            DefDatabase<JobDef>.Add(new JobDef { defName = "RJW_Mate", driverClass = typeof(rjw.JobDriver_Mating) });
             bootstrap = false;
             // 第 4 批新增真实属性引用；宿主只提供正常基础值，能力、装备等修正不参与阶段专项。
             LoadStageStatReferences(game);

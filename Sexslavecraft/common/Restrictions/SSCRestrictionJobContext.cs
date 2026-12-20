@@ -66,6 +66,17 @@ namespace SexSlaveCraft
                 kind = SSCInteractionKind.PersonalityExcretion;
             else if (partner == null || partner == initiator)
                 kind = SSCInteractionKind.Unknown;
+#if SSC_RW17
+            else if (driver is JobDriver_Mating &&
+                (driver.Sexprops ?? initiator?.GetRMBSexPropsCache()) is { dictionaryKey: not null } native &&
+                native.initiator == initiator && native.recipient == partner)
+            {
+                // Mating 继承 Rape，但 RJW 可为该驱动选择非强制互动。统一许可只读同一对
+                // 参与者的原生分类，优先使用已开始场次的数据。无匹配数据时沿用下方驱动规则，
+                // 不依赖 Job.source、不触发姿势解析，也不改变 RJW 对缓存的消费与回退。
+                kind = native.isRape ? SSCInteractionKind.Forced : SSCInteractionKind.Consensual;
+            }
+#endif
             else
                 kind = driver is JobDriver_Rape || partner.Dead || driver.Sexprops?.isRape == true ||
                     partner.jobs?.curDriver is JobDriver_SexBaseRecieverRaped

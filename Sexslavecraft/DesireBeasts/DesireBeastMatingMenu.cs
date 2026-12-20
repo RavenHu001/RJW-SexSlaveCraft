@@ -4,15 +4,15 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using rjw;
-using rjw.Modules.Interactions;
+using rjw.RMB;
 using Verse;
-using Verse.AI;
+using MenuState = SexSlaveCraft.DesireBeastMating.MenuState;
 
 namespace SexSlaveCraft
 {
     /// <summary>
-    /// 单选未征召欲兽的右键工作。完整枚举只发生在展开子菜单时，点击时只检查选中的定义。
-    /// 不使用 RJW 角色级的右键缓存，以免后续命令抢走排队任务的姿势。
+    /// SSC 提供欲兽的两个入口和选中个体的指挥权限。子菜单由 RJW 自行生成，
+    /// 保留它创建的选项及回调，不按标签重建姿势、不向驱动注入行为参数。
     /// </summary>
     internal static class DesireBeastMatingMenu
     {
@@ -20,9 +20,9 @@ namespace SexSlaveCraft
         // 无法下令时仅显示一次原因。是否有可用姿势留到玩家展开某个方向后判断。
         internal static IEnumerable<FloatMenuOption> Options(DesireBeastOrders.Selection s, Pawn target)
         {
-            if (!DesireBeastMating.CanPair(s, target)) yield break;
-            string reason = DesireBeastMating.Blocked(s.Actor, target);
-            if (reason != null)
+            var (state, reason) = DesireBeastMating.Query(s, target);
+            if (state == MenuState.Hidden) yield break;
+            if (state == MenuState.Disabled)
             {
                 string label = "SSC_DesireBeast_Mate".Translate(target.LabelShort);
                 yield return new FloatMenuOption(label + " (" + reason.Translate() + ")", null);
@@ -40,103 +40,49 @@ namespace SexSlaveCraft
                 Open(s, target, label, reverse), MenuOptionPriority.High), s.Actor, target);
         }
 
-        // Reverse 是 RJW 定义的标签，不交换接单者与目标。展开和点击共用判断，
-        // 避免菜单打开后定义被移除、换方向或失去 Animal 标签仍能下单。
-        private static SexInteraction MatchingPose(InteractionDef def, bool reverse)
-        {
-            if (def == null) return null;
-            var pose = new SexInteraction(def);
-            return DesireBeastMating.IsMatingPose(pose) &&
-                pose.HasInteractionTag(SexInteractionTag.Reverse) == reverse ? pose : null;
-        }
-
-        // 只复核玩家点选的原定义。不能按显示名寻找替代项，也不应再遍历并解析其他姿势。
-        internal static SexInteraction CurrentChoice(List<InteractionDef> definitions, InteractionDef choice, bool reverse)
-            => choice != null && definitions.Contains(choice) ? MatchingPose(choice, reverse) : null;
-
-        /// <summary>
-        /// 一次同步查询只构造一对 RJW 部位列表。FinderCache 会立即收集双方全部部位，
-        /// 因此等首个方向相符的定义出现后再创建。菜单按钮不捕获这个查询对象。
-        /// 用户点选时用新的查询重读双方身体，任务实际开始时仍由驱动按指定定义评分。
-        /// </summary>
-        private sealed class PoseQuery
-        {
-            private readonly SexProps props;
-            private SexInteractionFinder.Internal.FinderCache cache;
-
-            internal PoseQuery(Pawn actor, Pawn target) => props = DesireBeastMating.Request(actor, target);
-
-            internal bool HasCombination(SexInteraction pose)
-            {
-                cache ??= new SexInteractionFinder.Internal.FinderCache(props);
-                // 只需知道是否有一组可用部位，不能在 UI 中枚举所有排列或提前锁定某一组。
-                return SexInteractionFinder.Internal.ResolveInteraction(pose, props, cache).Any();
-            }
-        }
-
-        // 先按定义和方向过滤，再查部位。多种组合只占一个选项，不同定义即使同名也各自保留。
-        internal static List<InteractionDef> Choices(IEnumerable<InteractionDef> definitions, bool reverse,
-            Func<SexInteraction, bool> available)
-        {
-            var choices = new List<InteractionDef>();
-            var seen = new HashSet<InteractionDef>();
-            foreach (var def in definitions)
-            {
-                if (def == null || !seen.Add(def)) continue;
-                var pose = MatchingPose(def, reverse);
-                if (pose != null && available(pose)) choices.Add(def);
-            }
-            return choices;
-        }
-
-        private static string Label(InteractionDef def)
-        {
-            var interaction = new SexInteraction(def);
-            string text = interaction.Extension.RMBLabel;
-            if (text.NullOrEmpty()) text = def.label.NullOrEmpty() ? def.defName : def.label;
-            text = text.CapitalizeFirst();
-            return RJWSettings.DevMode ? text + " (" + def.defName + ")" : text;
-        }
-
         private static bool Recheck(DesireBeastOrders.Selection s, Pawn target)
         {
-            if (!DesireBeastMating.CanPair(s, target)) return false;
-            string blocked = DesireBeastMating.Blocked(s.Actor, target);
-            if (blocked == null) return true;
-            Messages.Message(blocked.Translate(), MessageTypeDefOf.RejectInput, false);
-            return false;
+            var (state, reason) = DesireBeastMating.Query(s, target);
+            if (state == MenuState.Disabled)
+                Messages.Message(reason.Translate(), MessageTypeDefOf.RejectInput, false);
+            return state == MenuState.Available;
+        }
+
+        // GenerateNonSoloSexRoleOptions 是延迟枚举，包含部位解析和评分。只枚举一次，
+        // 直接交给 FloatMenu 展示，保留原选项的预约提示、优先级、目标及禁用状态。
+        // RJW 对动物目标使用 Bestiality 标签。这里不再叠加 SSC 的 Animal 白名单。
+        internal static List<FloatMenuOption> NativeOptions(DesireBeastOrders.Selection s, Pawn target, bool reverse)
+        {
+            var options = RMB_Menu.GenerateNonSoloSexRoleOptions(s.Actor, target, xxx.animalMate,
+                rape: false, reverse: reverse).ToList();
+            foreach (var option in options)
+            {
+                var dispatch = option.action;
+                if (dispatch == null) continue;
+                option.action = () => Submit(s, target, dispatch);
+            }
+            return options;
+        }
+
+        // 点击子菜单时外层命令作用域已经结束。只给实际点击的选项创建单人组，并在复查
+        // 路径前进入通用作用域，保留围栏通行和接单追踪。拒绝、正常返回及原生回调抛错时
+        // 都由 Dispose 恢复先前的名单。SSC 不重试派单，也不接管 RJW 的缓存或队列。
+        private static void Submit(DesireBeastOrders.Selection s, Pawn target, Action dispatch)
+        {
+            using var scope = new DesireBeastOrders.Scope(new DesireBeastOrders.Group(s));
+            if (Recheck(s, target)) dispatch();
         }
 
         private static void Open(DesireBeastOrders.Selection s, Pawn target, string label, bool reverse)
         {
             if (!Recheck(s, target)) return;
-            var choices = Choices(SexUtility.SexInteractions, reverse, new PoseQuery(s.Actor, target).HasCombination);
-            if (choices.Count == 0)
+            var options = NativeOptions(s, target, reverse);
+            if (options.Count == 0)
             {
                 Messages.Message("RJW_RMB_NoValidInteractions".Translate(label), MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            // 即使只有一种姿势，也等玩家明确点选。关闭菜单不会创建任务或写入 RJW 缓存。
-            FloatMenuUtility.MakeMenu(choices, Label, def => () => Submit(s, target, def, reverse));
-        }
-
-        private static void Submit(DesireBeastOrders.Selection s, Pawn target, InteractionDef choice, bool reverse)
-        {
-            // 子菜单点击发生在原右键回调返回之后。沿用最初的改造实例、地图和权限版本，
-            // 在自己的命令作用域内重查可达性并让原有 TrackOrder 记录实际接单的任务。
-            DesireBeastOrders.DuringCommand(new DesireBeastOrders.Group(s), () =>
-            {
-                if (!Recheck(s, target)) return;
-                var pose = CurrentChoice(SexUtility.SexInteractions, choice, reverse);
-                if (pose == null || !new PoseQuery(s.Actor, target).HasCombination(pose))
-                {
-                    Messages.Message("SSC_DesireBeast_MateChanged".Translate(), MessageTypeDefOf.RejectInput, false);
-                    return;
-                }
-                var job = JobMaker.MakeJob(xxx.animalMate, target);
-                DesireBeastMatingJob.BindChoice(job, s.Mark, choice);
-                s.Actor.jobs.TryTakeOrderedJob(job, JobTag.Misc);
-            });
+            Find.WindowStack.Add(new FloatMenu(options));
         }
     }
 }

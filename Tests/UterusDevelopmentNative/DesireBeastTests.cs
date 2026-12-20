@@ -56,6 +56,11 @@ internal static partial class Program
             maps.SetValue(game, new List<Map> { map });
             currentMap.SetValue(game, (sbyte)0);
             map.pawnDestinationReservationManager = new PawnDestinationReservationManager();
+            // 配种即时派单回退与普通工作撤销都会进入原版 QueuedJob.Cleanup。
+            map.reservationManager = new ReservationManager(map);
+            map.enrouteManager = new EnrouteManager(map);
+            map.physicalInteractionReservationManager = new PhysicalInteractionReservationManager();
+            map.attackTargetReservationManager = new AttackTargetReservationManager(map);
             // 独立宿主不加载完整 Core 和 RJW 数据库。只提供真实阶段 XML 所引用的目标，
             // 仍由 DirectXmlCrossRefLoader 解析引用，属性读取走游戏的 HediffStatsUtility。
             StatDef Stat(string name)
@@ -100,7 +105,11 @@ internal static partial class Program
                 p.inventory = new Pawn_InventoryTracker(p);
                 p.def.race = new RaceProperties { intelligence = intelligence, body = human.race.body,
                     roamMtbDays = 2f };
-                AccessTools.Field(typeof(RaceProperties), "fleshType").SetValue(p.RaceProps, new FleshTypeDef { isOrganic = true });
+                // RJW 在判断成熟资格前会按肉体类型和尸体分类识别机械种族。
+                var corpses = Bare<ThingCategoryDef>();
+                corpses.defName = "CorpsesAnimal";
+                AccessTools.Field(typeof(RaceProperties), "fleshType").SetValue(p.RaceProps,
+                    new FleshTypeDef { defName = "Normal", isOrganic = true, corpseCategory = corpses });
                 AccessTools.Field(typeof(Thing), "mapIndexOrState").SetValue(p, (sbyte)0);
                 AccessTools.Field(typeof(Thing), "factionInt").SetValue(p, colony);
                 return p;
@@ -158,7 +167,13 @@ internal static partial class Program
                 added.PostRemoved();
                 Require(external.drafter == other);
             });
-            Check("欲兽配种：双方冷却仅限制自主行为，手动仍拒绝未成熟和正在互动的动物", () =>
+            // 手动准入现在直接调用 xxx.can_do_loving。专项单跑时也要在首次查询前初始化
+            // RJW 静态表，仅在初始化期间忽略宿主未装载的无关 Def，实际测试保留全部错误。
+            bootstrap = true;
+            try { System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(rjw.xxx).TypeHandle); }
+            finally { bootstrap = false; }
+
+            Check("欲兽配种：双方冷却仅限制自主行为，手动准入不改写冷却", () =>
             {
                 // 使用真实 RJW 判定作对照。不同的未来时刻也能检出误清零、互换或复制冷却。
                 Pawn CoolingAnimal(int until)
@@ -175,26 +190,15 @@ internal static partial class Program
                 Require(DesireBeastMating.ReadyForManualMating(actor, target));
                 Require(!rjw.SexUtility.ReadyForLovin(actor) && !rjw.SexUtility.ReadyForLovin(target));
                 Require(actor.mindState.canLovinTick == now + 60000 && target.mindState.canLovinTick == now + 881943);
-                target.jobs.curDriver = new rjw.JobDriver_Mating();
-                Require(!DesireBeastMating.ReadyForManualMating(actor, target));
-                target.jobs.curDriver = null;
-                actor.ageTracker.CurLifeStage.reproductive = false;
-                Require(!DesireBeastMating.ReadyForManualMating(actor, target));
             });
 
-            Check("欲兽配种：单选未征召欲兽可选普通动物，征召、放生或移除改造后旧选择失效", () =>
+            Check("欲兽配种：可选同图野生动物，发起方仍须是我方未征召欲兽", () =>
             {
                 var actor = Member();
                 var target = Member();
-                // 精简 Pawn 没有生成时的种类定义。让原版 HostileTo 真实读取双方的敌对标志。
-                actor.kindDef = new PawnKindDef { race = actor.def };
-                target.kindDef = new PawnKindDef { race = target.def };
                 var mark = actor.health.AddHediff(DesireBeastDefOf.SSC_Hediff_DesireBeast);
                 var selection = new DesireBeastOrders.Selection(actor);
                 Require(DesireBeastMating.CanPair(selection, target));
-                target.kindDef.hostileToAll = true;
-                Require(!DesireBeastMating.CanPair(selection, target));
-                target.kindDef.hostileToAll = false;
                 Require(!DesireBeastMating.CanPair(selection, actor));
                 Require(!DesireBeastMating.CanPair(selection, Member(Intelligence.Humanlike)));
                 Require(!DesireBeastMating.CanPair(new DesireBeastOrders.Selection(target), actor));
@@ -203,9 +207,51 @@ internal static partial class Program
                 actor.drafter.Drafted = false;
                 selection = new DesireBeastOrders.Selection(actor);
                 AccessTools.Field(typeof(Thing), "factionInt").SetValue(target, null);
+                Require(DesireBeastMating.CanPair(selection, target) && !Owned(target));
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(actor, null);
                 Require(!DesireBeastMating.CanPair(selection, target));
+                AccessTools.Field(typeof(Thing), "factionInt").SetValue(actor, colony);
                 actor.health.RemoveHediff(mark);
                 Require(!DesireBeastMating.CanPair(selection, Member()));
+            });
+
+            Check("欲兽配种：敌对阵营、寄居及任务托管只放宽目标范围，不授予指挥权", () =>
+            {
+                var actor = Member();
+                actor.health.AddHediff(DesireBeastDefOf.SSC_Hediff_DesireBeast);
+                var selection = new DesireBeastOrders.Selection(actor);
+                var target = Member();
+                var visitors = new Faction { def = new FactionDef { defName = "Visitors" } };
+                var relation = new FactionRelation { other = colony, kind = FactionRelationKind.Ally };
+                AccessTools.Field(typeof(Faction), "relations").SetValue(visitors, new List<FactionRelation> { relation });
+                var faction = AccessTools.Field(typeof(Thing), "factionInt");
+                faction.SetValue(target, visitors);
+                Require(DesireBeastMating.CanPair(selection, target) && !Available(target));
+                relation.kind = FactionRelationKind.Hostile;
+                Require(target.Faction.HostileTo(actor.Faction) && DesireBeastMating.CanPair(selection, target));
+
+                // 分开构造寄居和任务借用，避免一种状态掩盖另一种。借用动物名义上属于玩家，
+                // 必须由真实的任务附加阵营记录阻止它取得玩家控制权。
+                faction.SetValue(target, colony);
+                target.guest = new Pawn_GuestTracker(target);
+                AccessTools.Field(typeof(Pawn_GuestTracker), "hostFactionInt").SetValue(target.guest, visitors);
+                Require(target.HostFaction == visitors && !Owned(target) && DesireBeastMating.CanPair(selection, target));
+                target.guest = null;
+                var loan = new QuestPart_ExtraFaction
+                {
+                    quest = new Quest { acceptanceTick = 0 },
+                    extraFaction = new ExtraFaction { faction = visitors, factionType = ExtraFactionType.HomeFaction },
+                    affectedPawns = new List<Pawn> { target }
+                };
+                var parts = game.questManager.ExtraFactionQuestParts;
+                parts.Add(loan);
+                try
+                {
+                    Require(target.IsQuestLodger() && !Owned(target) && DesireBeastMating.CanPair(selection, target));
+                    loan.affectedPawns.Add(actor);
+                    Require(!selection.Valid && !DesireBeastMating.CanPair(selection, target));
+                }
+                finally { parts.Remove(loan); }
             });
 
             Check("欲兽沿用原版菜单：征召状态决定移动、攻击和搬运，保留救援、俘虏及混选过滤", () =>
@@ -268,7 +314,7 @@ internal static partial class Program
                 mark.PostAdd(null);
                 return (a, mark);
             }
-            DesireBeastPoseTests(patches, Marked, () => Member());
+            DesireBeastPoseTests(repo, patches, Marked, () => Member());
             var canOrder = AccessTools.MethodDelegate<Func<Pawn, bool>>(
                 AccessTools.Method(typeof(PawnAttackGizmoUtility), "CanOrderPlayerPawn"));
             Check("欲兽混选近战：殖民者或欲兽作为代表均能指挥全组，已失效成员不再参与", () =>
@@ -380,10 +426,6 @@ internal static partial class Program
             Check("欲兽被牵引后在原版出队前撤销手动工作，保留非 SSC 工作", () =>
             {
                 var (a, mark) = Marked();
-                map.reservationManager = new ReservationManager(map);
-                map.enrouteManager = new EnrouteManager(map);
-                map.physicalInteractionReservationManager = new PhysicalInteractionReservationManager();
-                map.attackTargetReservationManager = new AttackTargetReservationManager(map);
                 var q = Bare<Job>();
                 q.def = new JobDef { defName = "HaulToCell" };
                 q.loadID = 423;

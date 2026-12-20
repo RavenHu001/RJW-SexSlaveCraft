@@ -24,7 +24,15 @@ internal static partial class Program
     private static bool SkillTouch(LocalTargetInfo target,ref bool __result) {if(!skillPawns.Contains(target.Thing))return true;__result=skillContactAllowed;return false;}
     private static bool SkillGenes(ref GeneSet __result) {__result=new GeneSet();return false;}
     private static bool SkillPregnancy() {skillPregnancyCalls++;skillPregnancyCallback?.Invoke();return !skillBlockPregnancy;}
-    private static bool SkillSelect(Pawn pawn,Pawn partner,ref SexProps __result) {skillSelectCallback?.Invoke();__result=new SexProps(pawn,partner);return false;}
+    private static bool SkillSelect(Pawn pawn, Pawn partner, ref SexProps __result)
+    {
+        // 全量宿主在本组之后还会执行欲兽的原生 Start。只替换本组创建的角色，
+        // 避免用没有互动定义的测试对象截断其他任务的 RJW.SelectSextype。
+        if (!skillPawns.Contains(pawn)) return true;
+        skillSelectCallback?.Invoke();
+        __result = new SexProps(pawn, partner);
+        return false;
+    }
     private static bool SkillSetup(JobDriver_Sex __instance) {if(__instance is not JobDriver_FertilityConception && __instance is not JobDriver_FertilityReceiver)return true;__instance.duration=__instance.ticks_left=__instance.sex_ticks=3;return false;}
     private static bool SkillPermission(JobDriver_Sex driver,ref bool allowed,ref bool __result) {if(driver is not JobDriver_FertilityConception)return true;skillPolicyCallback?.Invoke();allowed=skillPermission;__result=true;return false;}
     private static bool SkillStarted(JobDriver_Sex driver,ref bool __result) {if(driver is not JobDriver_FertilityConception)return true;__result=!skillRejectStart;return false;}

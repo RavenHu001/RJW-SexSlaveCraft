@@ -2,8 +2,8 @@
 <LanguageData>
   <SSC_DesireBeast_Mate>Спариться с {0}</SSC_DesireBeast_Mate>
   <SSC_DesireBeast_MateSettings>Включите меню RJW и взаимодействия между животными</SSC_DesireBeast_MateSettings>
-  <SSC_DesireBeast_MateReady>Оба животных должны быть половозрелыми и свободными</SSC_DesireBeast_MateReady>
-  <SSC_DesireBeast_MateReach>Цель недоступна, запрещена или занята</SSC_DesireBeast_MateReach>
+  <SSC_DesireBeast_MateReady>Сейчас эти животные не могут спариваться</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_MateReach>Нет пути к цели</SSC_DesireBeast_MateReach>
   <SSC_DesireBeast_Unavailable>Призыв недоступен. Проверьте здоровье и психическое состояние животного, привязь и участие в караване.</SSC_DesireBeast_Unavailable>
   <SSC_DesireBeast_Changed>Изменён статус зверя желания у животных: {0}. Для проверки выберите животных колонии.</SSC_DesireBeast_Changed>
   <SSC_DesireBeast_Caster>Сейчас хозяин не может создать зверя желания.</SSC_DesireBeast_Caster>
@@ -16,5 +16,4 @@
   <SSC_DesireBeast_AdultAgingRate>Скорость биологического старения во взрослом возрасте: {0}</SSC_DesireBeast_AdultAgingRate>
   <SSC_DesireBeast_MateForward>Спариться с {0}</SSC_DesireBeast_MateForward>
   <SSC_DesireBeast_MateReverse>Спариться с {0} в обратной роли</SSC_DesireBeast_MateReverse>
-  <SSC_DesireBeast_MateChanged>Выбранная поза недоступна или состояние животных изменилось. Отдайте новый приказ.</SSC_DesireBeast_MateChanged>
 </LanguageData>

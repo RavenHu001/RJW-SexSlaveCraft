@@ -2,8 +2,8 @@
 <LanguageData>
   <SSC_DesireBeast_Mate>与{0}配种</SSC_DesireBeast_Mate>
   <SSC_DesireBeast_MateSettings>请开启 RJW 右键菜单和动物间互动</SSC_DesireBeast_MateSettings>
-  <SSC_DesireBeast_MateReady>双方需达到繁殖年龄且当前可参与配种</SSC_DesireBeast_MateReady>
-  <SSC_DesireBeast_MateReach>目标不可达、被禁止或已被预约</SSC_DesireBeast_MateReach>
+  <SSC_DesireBeast_MateReady>双方当前不满足配种条件</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_MateReach>目标不可达</SSC_DesireBeast_MateReach>
   <SSC_DesireBeast_Unavailable>当前无法征召。请检查动物的身体、精神状态以及牵引和商队安排。</SSC_DesireBeast_Unavailable>
   <SSC_DesireBeast_Changed>已更改 {0} 只动物的欲兽化状态。请选中我方动物进行测试。</SSC_DesireBeast_Changed>
   <SSC_DesireBeast_Caster>主人当前无法施放塑造欲兽。</SSC_DesireBeast_Caster>
@@ -16,5 +16,4 @@
   <SSC_DesireBeast_AdultAgingRate>成年后生理衰老速度：{0}</SSC_DesireBeast_AdultAgingRate>
   <SSC_DesireBeast_MateForward>与{0}配种</SSC_DesireBeast_MateForward>
   <SSC_DesireBeast_MateReverse>与{0}逆配种</SSC_DesireBeast_MateReverse>
-  <SSC_DesireBeast_MateChanged>所选配种姿势已不可用，或双方状态已改变。请重新下令。</SSC_DesireBeast_MateChanged>
 </LanguageData>

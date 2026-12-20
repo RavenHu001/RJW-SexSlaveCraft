@@ -34,7 +34,8 @@ namespace SexSlaveCraft
         // 已改造动物沿用原来的指挥条件。当前属于玩家也可能只是任务托管，不能直接开放命令。
         internal static bool Owned(Pawn p) => ColonyAnimal(p) && !p.IsQuestLodger();
 
-        /// <summary>允许下令时仍服从原版强制行为。牵引和商队启程期间不能抢回正在执行的任务。</summary>
+        // 这里只判断受令者能否接受玩家指挥。倒地、牵引等状态也会使已捕获的命令失效。
+        // RJW 配种目标不接收 SSC 指令，不能用这组条件决定其能否参与互动。
         internal static bool Available(Pawn p) => Owned(p) && !p.Downed && !p.InMentalState &&
             !p.Deathresting && !p.IsBurning() && p.roping?.IsRoped != true &&
             !p.IsFormingCaravan() && (p.GetLord()?.AllowsDrafting(p) ?? true);
