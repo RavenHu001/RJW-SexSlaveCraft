@@ -1,5 +1,7 @@
 # 已交付设计与历史方案
 
+2026-12-20，第 40 项[塑造欲兽与动物改造](主人主动能力与动物改造开发规划.md)完成开发并通过常规实机验收。[六批开发与验收](主人主动能力与动物改造开发规划.md#ssc-animal-delivery) · [指挥资格复查与 RJW 缓存处理](主人主动能力与动物改造开发规划.md#ssc-animal-order-fixes) · [后续联测](../../Development/Verification/README.md#ssc-desire-beast-followup)。[第 56 项动物直接指挥框架](../动物直接指挥框架独立化规划.md)单独保留为远期可选方案。
+
 第 55 项的[科技树与任务新手引导简中定稿](../../Development/Reference/History/科技树与任务新手引导简中定稿.md)保留了 32 条更新前后的文案及来源。[四语实施与核对](../../Development/Completed/新手引导/科技树与任务四语引导.md)
 
 [2.5.6 正式版](../../Development/Completed/README.md#ssc-256-completed)包含 2.5.5 开发里程碑、PR #56 结晶第 5～7 步、PR #57 囚犯与无主扩展及四语新手引导。
