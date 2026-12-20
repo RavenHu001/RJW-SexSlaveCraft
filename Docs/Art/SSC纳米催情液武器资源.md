@@ -1,8 +1,8 @@
 # SSC 纳米催情液武器资源
 
-当前资源归属 **2.4.3（仅 1.7）**：三代九武器的专用美术和对应反馈已交付。先读[太空完成核对](../Development/Completed/SSC太空时代纳米催情液武器完成核对.md)确认最终状态；两枪保留已认可的原版声音，两代鞭子后续音效暂缓。原稿、导出和验收日期保留。
+首批资源归属 **2.4.3（仅 1.7）**：三代九武器的专用美术和对应反馈已交付。先读[太空完成核对](../Development/Completed/SSC太空时代纳米催情液武器完成核对.md)确认最终状态；两枪保留已认可的原版声音，两代鞭子后续音效暂缓。原稿、导出和验收日期保留。
 
-当前资源核对：2026-10-20，仅用于 1.7 开发分支；1.6／Common 基线不变。所有下表 PNG 均为真实透明 RGBA。原始图、生成提示词、导出脚本与阶段备份的具体记录见对应实现文档，不将本机 `.builds/` 临时文件视为发布资源。
+首批资源核对：2026-10-20，仅用于 1.7 开发分支；1.6／Common 基线不变。所有下表 PNG 均为真实透明 RGBA。原始图、生成提示词、导出脚本与阶段备份的具体记录见对应实现文档，不将本机 `.builds/` 临时文件视为发布资源。
 
 [工业完成核对](../Development/Completed/SSC工业时代纳米催情液武器完成核对.md) · [首批完成核对](../Development/Completed/SSC武器拓展首批完成核对.md) · [美术索引](README.md)
 
@@ -24,13 +24,13 @@
 | [短鞭待机](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Idle.png) | 256×256，统一柄部标定 | drawSize=1.4，待机柄尾向下斜 45° | 手持待机图，允许鞭束回垂交叠 |
 | [短鞭挥击](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Attack.png) | 256×256，统一柄部标定 | drawSize=1.4，挥击 6 tick | 每次实际近战出手播放，包括打空；姿态不决定施药 |
 | [短鞭回落](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortWhip_Recovery.png) | 256×256，统一柄部标定 | drawSize=1.4，回落 12 tick | 随后恢复待机，命中残影共享该时钟 |
-| [短矛](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortSpear.png) | 256×256，水平朝右 | drawSize=1，无额外装备角度 | 紫色金属阔刃、小圆形尾端、暖木杆、深色绑带；最初参考图由维护者提供，后续横置、构型与粗细调整保留历史来源 |
-| [吹箭筒](../../1.7/Textures/Things/Item/Equipment/SSC_PnaBlowpipe.png) | 256×256，水平朝右 | drawSize=1，角度 0 | 紧凑木筒、浸紫直筒口，两支备用箭为紫色金属箭头与浅米色纤维尾塞 |
-| [轻弩](../../1.7/Textures/Things/Item/Equipment/SSC_PnaLightCrossbow.png) | 256×256，水平朝右 | drawSize=1，角度 0 | 紧凑木质弩床，清楚弩臂／弦，装填箭保留普通尾羽与紫色金属箭头 |
-| [吹箭投射物](../../1.7/Textures/Things/Projectile/SSC_PnaDart.png) | 128×128，箭头朝上 | drawSize=0.5 | 紫色金属头、木杆、纤维尾塞 |
-| [弩矢投射物](../../1.7/Textures/Things/Projectile/SSC_PnaBolt.png) | 128×128，箭头朝上 | drawSize=0.6 | 紫色金属头、木杆、普通尾羽 |
+| [短矛](../../1.7/Textures/Things/Item/Equipment/SSC_PnaShortSpear.png) | 256×256，水平朝右 | drawSize=1，无额外装备角度 | [第十二稿](Source/SSC_PnaShortSpear.svg)，直木杆、金属尾套和紫色叶形阔刃。刃根位于 x=183，沿用命中泛光范围 |
+| [吹箭筒](../../1.7/Textures/Things/Item/Equipment/SSC_PnaBlowpipe.png) | 256×256，水平朝右 | drawSize=1，角度 0 | [第十三稿](Source/SSC_PnaBlowpipe.svg)，左侧木吹口，右侧金属管口，筒下固定一支备箭 |
+| [反曲弓](../../1.7/Textures/Things/Item/Equipment/SSC_PnaRecurveBow.png) | 256×256，弦在左，朝右 | drawSize=1，角度 0 | [第十稿](Source/SSC_PnaRecurveBow.svg)，空弦、紫色握把。装备与发射均使用原版 `Bow_Recurve` |
+| [吹箭投射物](../../1.7/Textures/Things/Projectile/SSC_PnaDart.png) | 128×128，箭头朝上 | drawSize=0.5 | [第十四稿](Source/SSC_PnaDart.svg)，叶形箭尖、木杆和米色纤维尾塞 |
+| [反曲弓箭矢](../../1.7/Textures/Things/Projectile/SSC_PnaBolt.png) | 128×128，箭头朝上 | drawSize=0.6 | [第十四稿](Source/SSC_PnaBolt.svg)，棱形箭尖、细木杆、灰色尾羽和弦槽 |
 
-中世纪三件武器沿用粗黑轮廓、清晰色块与有限材质明暗，按缩小后的游戏辨识度设计。多轮修改产生噪点的远程本体已整体重绘；未整件染紫，木材、绑带与尾部保留自身颜色。飞行方向由原版弹丸绘制旋转，画布像素尺寸与 drawSize 分别管理。
+2026-12-20 更新了中世纪三件武器和两种弹体。维护者实机测试后反馈未发现问题，见[本批记录](../Development/开发更新记录.md#2026-12-20-中世纪-pna-武器与弹体重绘)。武器保留粗黑轮廓，弹体不加粗黑边。用安装了 sharp 的 Node.js 运行 [导出脚本](Source/Export-PnaMedieval.cjs)，按八倍尺寸合成 SVG 后缩至游戏画布。反曲弓替换原轻弩，沿用 `SSC_Weapon_PnaLightCrossbow`、`SSC_Projectile_PnaBolt` 和 `SSC_Damage_PnaBolt`，原有物品、制作清单与伤害引用保持不变。
 
 ## 短鞭多姿态原稿与接入
 
@@ -38,7 +38,7 @@
 
 ## 特效与音效
 
-- 中世纪吹箭／弩矢、两种工业射针及太空两种投射物均已接入紫色尾迹；旧简易发射器已移除。尾迹复用 Core `Things/Mote/BrightFlash`，使用普通 Mote 材质、不创建地图灯光；不随模组复制原版图。
+- 中世纪吹箭与反曲弓箭矢、两种工业射针及太空两种投射物均已接入紫色尾迹；旧简易发射器已移除。尾迹复用 Core `Things/Mote/BrightFlash`，使用普通 Mote 材质、不创建地图灯光；不随模组复制原版图。
 - 短鞭命中改为束根为轴的 180° 上半弧向下抽落残影，宽 0.60、峰值不透明度 0.95，复用 Core BrightFlash 和普通 Mote，跟随武器最终矩阵、随回落在 18 tick 内淡出；无新增运行 PNG。原目标前方 128px 弧痕已撤下，原图只作否决试验归档，见[实现记录](../Development/Completed/SSC短鞭紫色弧形命中特效实现与测试.md)，最终上半弧加宽提亮版已获实机正常确认。
 - 受药反馈复用 Core `Things/Mote/Heart`，旋转 180°，持续 1.2 秒；没有新增爱心 PNG。
 - 短矛命中采用原矛头纹理的刃部遮罩＋Core BrightFlash 柔边光晕。光晕长宽为矛头的 4.5 倍，峰值不透明度 0.8，18 tick 满亮＋30 tick 淡出；仅材质叠画，不增加原版动作或地图灯光。

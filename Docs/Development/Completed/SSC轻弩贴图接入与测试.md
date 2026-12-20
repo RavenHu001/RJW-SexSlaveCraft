@@ -10,7 +10,7 @@
 
 以短矛、当前吹箭筒和堂丸模组的 PNG 为画风参考，通过内置 image_gen 生成轻弩，再将初版弩矢上的纤维尾塞局部改为普通浅色尾羽。主体为暖色木质弩床、深灰绑带、灰色金属件与可辨认弩弦，弩矢箭头全紫，弩床水平朝右；高清图位于 `.builds/pna-light-crossbow/preview-v2-hd/`。
 
-从高清源图等比缩放并透明居中补成精确 512×512 RGBA，Alpha 范围 0～255，不拉伸长宽比。运行资源为 [SSC_PnaLightCrossbow.png](../../../1.7/Textures/Things/Item/Equipment/SSC_PnaLightCrossbow.png)，转换脚本、输入及结果位于 `.builds/pna-light-crossbow/layout-512-v2/`。
+从高清源图等比缩放并透明居中补成精确 512×512 RGBA，Alpha 范围 0～255，不拉伸长宽比。当时的运行资源为 `SSC_PnaLightCrossbow.png`（后续已由[反曲弓](../../Art/SSC纳米催情液武器资源.md)替换），转换脚本、输入及结果位于 `.builds/pna-light-crossbow/layout-512-v2/`。
 
 现有 `SSC_Weapon_PnaLightCrossbow` 的 texPath 改为 `Things/Item/Equipment/SSC_PnaLightCrossbow`，保留 Graphic_Single，设置 drawSize=1、equippedAngleOffset=0。移除原临时图的全局紫色 tint，保留木材、尾羽及金属原色；使用原版待命／瞄准流程，不新增渲染补丁。
 

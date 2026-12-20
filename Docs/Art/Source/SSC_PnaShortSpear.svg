@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="256" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <title>SSC · PNA 短矛</title>
+  <desc>水平朝右。直木杆贯穿尾套和矛头套筒。淬液刃自 x=183 起，沿 y=128 的中脊收尖。</desc>
+  <defs>
+    <!-- 矛体整形，所有材质与边缘都以此轮廓为准。 -->
+    <path id="spear" d="M17 121.5H27L32 123H144
+      L146 119H155C166 121 175 122 183 122
+      C189 120 190.5 114 201 114C213 114 230.5 122.5 243 128
+      C230.5 133.5 213 142 201 142C190.5 142 189 136 183 134
+      C175 134 166 135 155 137H146L144 133H32L27 134.5H17
+      Q13 134.5 13 128T17 121.5Z"/>
+    <clipPath id="silhouette"><use xlink:href="#spear"/></clipPath>
+    <path id="socketShape" d="M146 118Q142 128 146 138H187V118Z"/>
+    <clipPath id="socketClip"><use xlink:href="#socketShape"/></clipPath>
+    <!-- 上下刃口与中脊按中线镜像，统一从金属套口向外展开。 -->
+    <g id="edge">
+      <path fill="#dcc0eb" d="M183 122Q190 112 201 112Q220 113 243 128
+        C222 120.5 210 117.6 202 117.6C193.5 117.6 191 121.5 183 123.1Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#spear" stroke="#000" stroke-width="13.6" fill="#000"/>
+  <g clip-path="url(#silhouette)">
+    <g id="shaft">
+      <rect x="10" y="110" width="177" height="36" fill="#785647"/>
+      <path fill="#634739" d="M12 128Q73 130 140 127H159V140H12Z"/>
+      <path fill="#524d4a" d="M11 119H29Q26 128 29 137H11Z"/>
+      <path fill="#807b78" d="M12 119H27Q25 122 25.5 126Q20 128 12 127Z"/>
+    </g>
+    <!-- 木杆先深入套筒，套口沿弧面压住杆头。 -->
+    <g id="socket">
+      <use xlink:href="#socketShape" fill="#777679" stroke="#39363b" stroke-width="2.3"/>
+      <g clip-path="url(#socketClip)">
+        <path fill="#565559" d="M141 128H185V138H141Z"/>
+        <path fill="#999899" d="M151 118H185V123Q165 124 151 123.5Z"/>
+        <path fill="#454348" d="M142 117H158Q154 128 158 139H142Z"/>
+        <path fill="#929193" d="M142 117H155Q151 128 155 139H142Z"/>
+        <path fill="#69686b" d="M142 128H153Q153 133 155 139H142Z"/>
+        <circle cx="163.5" cy="128" r="2.7" fill="#373739"/>
+      </g>
+    </g>
+    <g id="blade">
+      <rect x="183" y="110" width="62" height="36" fill="#ba92d5"/>
+      <path fill="#926da8" d="M183 128H245V144H183Z"/>
+      <use xlink:href="#edge"/>
+      <use xlink:href="#edge" transform="translate(0 256) scale(1 -1)" opacity=".46"/>
+      <!-- 宽刃根过渡到中央脊线，两面各自收尖。 -->
+      <path fill="#936ab2" d="M183 123C201 124 222 127 243 128H183Z"/>
+      <path fill="#765388" d="M183 133C201 132 222 129 243 128H183Z"/>
+    </g>
+  </g>
+</svg>

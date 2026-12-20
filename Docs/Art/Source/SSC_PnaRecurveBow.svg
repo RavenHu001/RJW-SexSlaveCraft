@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="256" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <title>SSC · PNA 反曲弓</title>
+  <desc>第十稿。空弦状态，朝右。整条弓身共用一道轮廓，斜束带压住直弦并收进弓腹，上下弓臂的饰面镜像复用。</desc>
+  <defs>
+    <!-- 从上弓梢沿弓背连续走到下梢，再沿弓腹返回。 -->
+    <path id="stave" d="M130 20
+      C124.5 27 114.5 34 118 44
+      C122 56 149.5 68 149.5 96
+      C149.5 109 145 116 145 128
+      C145 140 149.5 147 149.5 160
+      C149.5 188 122 200 118 212
+      C114.5 222 124.5 229 130 236
+      C118 233 109 225.5 109 214
+      C109 201.5 139.5 183.5 139.5 159
+      C139.5 145 132 140 132 128
+      C132 116 139.5 111 139.5 97
+      C139.5 72.5 109 54.5 109 42
+      C109 30.5 118 23 130 20Z"/>
+    <clipPath id="staveClip"><use xlink:href="#stave"/></clipPath>
+    <path id="grip" d="M135 110Q141 112 148.8 111.3
+      C147 117 145 122 145 128
+      C145 134 147 139 148.8 144.7
+      Q141 144 135 146
+      C133 141 130 135 130 128
+      C130 121 133 115 135 110Z"/>
+    <clipPath id="gripClip"><use xlink:href="#grip"/></clipPath>
+    <!-- 束带绕过弦的左侧，右端在弓腹内侧被遮住。 -->
+    <path id="tie" d="M107 50.7Q107.6 49.3 109 49.9L118.7 53.2L119.5 57Q113 56.5 107.5 53.6Q106.3 52.9 107 50.7Z"/>
+    <g id="endBorder" fill="#000">
+      <path d="M108.5 51.8L115 54.4" stroke-width="17.4"/>
+    </g>
+    <g id="limbFinish">
+      <!-- 顺着受力弧线收尖的弓腹内层。 -->
+      <path fill="#393534" d="M105 33C103 55 138 67 138 96C138 109 133 116 130 121L141 119C151 81 133 70 115 49Z"/>
+      <path fill="#634739" d="M100 14H136L130 38L123 51
+        C116 54 136 66 141 83
+        C126 63 103 55 100 39Z"/>
+      <path fill="#785647" d="M132 16C122 24 114 34 118 42
+        C122 52 137 59 146 74
+        C138 65 124 59 115 47
+        C108 37 114 25 132 16Z"/>
+      <!-- 保留嵌片，削窄梢端内缘，露出直弦与弓腹间的楔形交叠。 -->
+      <path fill="#524d4a" d="M107 29L118 23C103 44 117 50 130 67C116 59 108 52 106 42Z"/>
+      <path fill="#926da8" d="M111.7 39.5C112 31 121 24 129 20.7C121 26 115 32.6 114 40.9Z"/>
+      <path fill="#634739" d="M131 103Q140 108 155 107V123H127Z"/>
+      <path fill="#785647" d="M134 103Q144 107 152 105L152 110Q142 111 133 107Z"/>
+    </g>
+    <g id="loopFace">
+      <use xlink:href="#tie" fill="#785647"/>
+    </g>
+    <g id="gripEnd">
+      <path fill="#533e63" d="M124 107H154V119C143 117 134 123 124 128Z"/>
+      <path fill="#926da8" d="M126 105C133 111 142 109 153 114L152 123
+        C144 118 136 119 126 114Z"/>
+      <path fill="#bd98d0" d="M131 109C139 112 142 110 149 116Q141 114 131 112Z"/>
+    </g>
+  </defs>
+  <g id="outline" fill="#000" stroke="#000">
+    <path d="M111.2 43V213" stroke-width="18.2"/>
+    <use xlink:href="#endBorder"/>
+    <use xlink:href="#endBorder" transform="translate(0 256) scale(1 -1)"/>
+    <use xlink:href="#stave" stroke-width="14"/>
+    <use xlink:href="#grip" stroke-width="14"/>
+  </g>
+  <g id="string">
+    <path d="M111.2 42V214" fill="none" stroke="#9c9a9c" stroke-width="4.2"/>
+  </g>
+  <use xlink:href="#loopFace"/>
+  <use xlink:href="#loopFace" transform="translate(0 256) scale(1 -1)"/>
+  <g id="core" clip-path="url(#staveClip)">
+    <rect x="97" y="12" width="58" height="232" fill="#524d4a"/>
+    <use xlink:href="#limbFinish"/>
+    <use xlink:href="#limbFinish" transform="translate(0 256) scale(1 -1)"/>
+  </g>
+  <g id="handle">
+    <use xlink:href="#grip" fill="#765388" stroke="#312536" stroke-width="2.4"/>
+    <g clip-path="url(#gripClip)">
+      <path fill="#543d5e" d="M138 110C135 117 133 122 133 128C133 134 135 139 138 146H124V110Z"/>
+      <use xlink:href="#gripEnd"/>
+      <use xlink:href="#gripEnd" transform="translate(0 256) scale(1 -1)"/>
+      <!-- 近侧斜带越过远侧，亮边随弧度收束。 -->
+      <path fill="#5e466e" d="M125 136Q134 127 153 121V129Q133 132 125 143Z"/>
+      <path fill="#9772ac" d="M125 134C133 126 141 123 152 120V125Q137 127 125 138Z"/>
+    </g>
+  </g>
+</svg>

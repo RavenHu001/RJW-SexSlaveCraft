@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round">
+  <title>SSC · PNA 反曲弓箭矢</title>
+  <desc>飞行方向朝上，以 x=64 为中轴。淬液窄刃、细木杆、灰色尾羽和开槽箭尾。</desc>
+  <defs>
+    <!-- 羽片在杆后，内缘深入杆身，羽根的细线收在束口下。 -->
+    <path id="vane" d="M63.1 87.6C59.6 89.6 56.1 98.6 56.1 105.4
+      Q56.1 111.8 62.6 114.5L63.6 114V88Z"/>
+    <clipPath id="vaneClip"><use xlink:href="#vane"/></clipPath>
+    <g id="feather">
+      <use xlink:href="#vane" fill="#555253"/>
+      <g clip-path="url(#vaneClip)">
+        <path fill="#726f6d" d="M62.5 88Q57.3 100 57.9 106.4Q58 110 62.7 114.6H55V88Z"/>
+        <path fill="#454346" d="M62 91L62 115L58.5 111.5Q61.1 109.2 62 91Z"/>
+      </g>
+    </g>
+    <path id="shaft" d="M61.95 20H66.05V119.6Q66.05 120.6 65.05 120.6H64.95
+      L64.75 118.2Q64 117.4 63.25 118.2L63.05 120.6H62.95Q61.95 120.6 61.95 119.6Z"/>
+    <clipPath id="shaftClip"><use xlink:href="#shaft"/></clipPath>
+    <path id="point" d="M64 4.5L69.4 18.2L66.4 24.3H61.6L58.6 18.2Z"/>
+    <clipPath id="pointClip"><use xlink:href="#point"/></clipPath>
+  </defs>
+  <g id="fletching">
+    <use xlink:href="#feather"/>
+    <use xlink:href="#feather" transform="translate(128 0) scale(-1 1)"/>
+  </g>
+  <g clip-path="url(#shaftClip)">
+    <path fill="#a28a73" d="M61 18H67V122H61Z"/>
+    <path fill="#806958" d="M64 19C64.4 54 63.7 71 64 121H67V19Z"/>
+    <path fill="#4b4440" d="M61 86H67V114.5H61Z"/>
+    <path fill="#927b68" d="M63 86H65V114.5H63Z"/>
+    <path fill="#c7b299" d="M61 114Q64 114.8 67 114V122H61Z"/>
+    <path fill="#998675" d="M64 114.4Q65.5 114.4 67 114V122H64Z"/>
+  </g>
+  <g id="binding">
+    <path fill="#c7b299" d="M61.4 80.6Q64 81.4 66.6 80.6V88.6Q64 89.5 61.4 88.6Z"/>
+    <path fill="#ac9279" d="M64 81Q65.3 81 66.6 80.6V88.6Q65.3 89.05 64 89.05Z"/>
+  </g>
+  <!-- 金属根部先压住木杆，再嵌入紫色箭刃。 -->
+  <g id="socket">
+    <path fill="#999899" d="M61.6 18H66.4V26.5Q64 27.1 61.6 26.5Z"/>
+    <path fill="#69686b" d="M64 18H66.4V26.5Q65.2 26.8 64 26.8Z"/>
+  </g>
+  <g clip-path="url(#pointClip)">
+    <path fill="#ba92d5" d="M58 4H70V25H58Z"/>
+    <path fill="#926da8" d="M64 4H70V25H64Z"/>
+    <path fill="#dcc0eb" d="M64 4.5L60.6 17.7L64 23.3L57.5 18.5V4Z"/>
+    <path fill="#ab81c4" d="M64 4.5L67.4 17.7L64 23.3L70.5 18.5V4Z"/>
+    <path fill="#795589" d="M64 4.5L65.7 17.9L64 23.3Z"/>
+    <path fill="#866096" d="M58.6 18.2L64 23.3L69.4 18.2V25H58.6Z"/>
+  </g>
+</svg>

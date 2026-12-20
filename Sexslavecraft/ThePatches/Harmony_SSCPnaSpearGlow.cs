@@ -62,7 +62,7 @@ namespace SexSlaveCraft
         // 当前 256px 横置短矛从 x=183 起为完整紫色刃部；原图 alpha 精确保留刃部轮廓。
         // 用裁切网格充当遮罩，无需新建像素贴图或每帧读图。各层正常／镜像网格分别缓存。
         internal const float BladeStartU = 183f / 256f;
-        // 原图 alpha>32 的完整矛头范围：x=[183,250)、y=[114,142)，中心位于原画布右侧。
+        // 按原有泛光尺寸覆盖新矛刃。高度取 28px 的彩色刃面，粗黑外轮廓不计入光晕高度。
         internal const float BladeEndU = 250f / 256f;
         internal const float BladeHeight = 28f / 256f;
         internal const float HaloScale = 4.5f;

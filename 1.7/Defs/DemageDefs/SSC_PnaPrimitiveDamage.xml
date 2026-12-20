@@ -37,9 +37,9 @@
   <!-- Arrow 的具名 XML 基类保留普通箭伤传播；仅替换处理器、文案与剂量。 -->
   <DamageDef ParentName="Arrow">
     <defName>SSC_Damage_PnaBolt</defName>
-    <label>纳米催情液弩矢</label>
+    <label>纳米催情液箭矢</label>
     <workerClass>SexSlaveCraft.DamageWorker_SSCPnaCoated</workerClass>
-    <deathMessage>{0}被纳米催情液弩矢射死了。</deathMessage>
+    <deathMessage>{0}被纳米催情液箭矢射死了。</deathMessage>
     <modExtensions>
       <li Class="SexSlaveCraft.SSCPnaCoatingExtension">
         <baseLoad>0.10</baseLoad>

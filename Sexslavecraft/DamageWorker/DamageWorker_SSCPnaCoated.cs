@@ -112,7 +112,7 @@ namespace SexSlaveCraft
             return true;
         }
 
-        /// <summary>首批只接原版刺伤与切割伤；弩矢的 Arrow 伤害在肉体上产生 Cut。</summary>
+        /// <summary>首批只接原版刺伤与切割伤；反曲弓箭矢的 Arrow 伤害在肉体上产生 Cut。</summary>
         // 检查实际伤势而非最初 DamageDef，因此护甲转钝伤产生的 Bruise／Crush 不会投药。
         // 不用实时 BleedRate 判断：不流血的种族、基因或止血状态不等于没有开放伤口。
         private static bool IsOpenInjury(HediffDef injury)

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round">
+  <title>SSC · PNA 吹箭</title>
+  <desc>飞行方向朝上，以 x=64 为中轴。叶形箭尖和浅色纤维尾塞对应第十三稿吹箭筒下方的备箭。</desc>
+  <defs>
+    <!-- 杆身延伸到箭尖与尾塞内部。外轮廓只裁切一次。 -->
+    <path id="dart" d="M64 14C61.4 19.7 57.9 28.8 57.9 34
+      C57.9 38 60.6 39 61.35 42V92
+      Q56.9 99 57.8 109Q64 113.4 70.2 109Q71.1 99 66.65 92V42
+      C67.4 39 70.1 38 70.1 34C70.1 28.8 66.6 19.7 64 14Z"/>
+    <clipPath id="dartClip"><use xlink:href="#dart"/></clipPath>
+    <path id="edge" d="M64 14C60.9 25 59.5 31.2 59.9 35
+      C60 37.4 61.3 39.5 61.35 42L56 42V13H64Z"/>
+  </defs>
+  <g clip-path="url(#dartClip)">
+    <g id="shaft">
+      <path fill="#a28a73" d="M60 37H68V96H60Z"/>
+      <path fill="#806958" d="M64 39Q63.6 60 64.2 93H68V39Z"/>
+    </g>
+    <g id="point">
+      <path fill="#ba92d5" d="M56 12H72V42.5Q64 43.8 56 42.5Z"/>
+      <path fill="#936ab2" d="M64 14H72V42.5Q68 43.1 64 43.15Z"/>
+      <use xlink:href="#edge" fill="#dcc0eb"/>
+      <use xlink:href="#edge" transform="translate(128 0) scale(-1 1)" fill="#ad85c5"/>
+      <path fill="#765388" d="M64 14Q64.9 29.6 66.65 43.05L64 43.15Z"/>
+    </g>
+    <g id="plug">
+      <path fill="#c7b299" d="M56 93H72V114H56Z"/>
+      <path fill="#ad9276" d="M64 93Q63.1 100 64.4 104.2L64.6 113H72V93Z"/>
+      <path fill="#e1cfb3" d="M61.6 94Q59.1 101.8 62.5 112H56V94Z"/>
+      <path fill="#937960" d="M65.7 94C66.8 100 66.2 104.8 69 108.7Q70.1 100 65.7 94Z"/>
+      <path fill="#785747" d="M58 90.7Q64 91.9 70 90.7V94.5Q64 96.4 58 94.5Z"/>
+      <path fill="#614437" d="M64 91.3Q67 91.3 70 90.7V94.5Q67 95.5 64 95.45Z"/>
+    </g>
+  </g>
+</svg>

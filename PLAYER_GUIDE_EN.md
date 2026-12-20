@@ -1058,7 +1058,7 @@ See the [completion audit (Chinese)](Docs/Development/Completed/主人欲望侵�
 
 These features are included in the 2.4.3 package for 1.7; the historical 2.4.2 package lacks them. Primitive PNA Weapons is Medieval research costing 800 points, requiring Basic PNA Application rather than concentration research. The weapons use traditional weapon-poisoning techniques to infuse their metal heads with ordinary purple nanofluid.
 
-| Base parameter | Short spear | Blowpipe | Light crossbow |
+| Base parameter | Short spear | Blowpipe | Recurve bow |
 | --- | --- | --- | --- |
 | Main damage / armor penetration | 5 / 12% | 3 / 5% | 7 / 18% |
 | Range | Melee | 17.9 tiles | 30.9 tiles |
@@ -1068,7 +1068,7 @@ These features are included in the 2.4.3 package for 1.7; the historical 2.4.2 p
 | Wood / steel / normal PNA cost | 30 / 15 / 10 | 20 / 5 / 6 | 45 / 25 / 10 |
 | WorkToMake / Crafting skill | 4000 / 3 | 2400 / 2 | 8000 / 4 |
 
-These are base values before applicable pawn/quality effects; listed accuracy is not the final hit chance. Fueled/electric smithies make all three, and crafting spots also make blowpipes. Materials are fixed. PNA is consumed during crafting, with no later refilling, per-shot fluid use or separate ammunition item. Secondary shaft/stock strikes deal 2 blunt damage, have zero penetration and a 2-second cooldown, and do not apply PNA.
+These are base values before applicable pawn/quality effects; listed accuracy is not the final hit chance. Fueled/electric smithies make all three, and crafting spots also make blowpipes. Materials are fixed. PNA is consumed during crafting, with no later refilling, per-shot fluid use or separate ammunition item. A strike with the spear shaft deals 2 blunt damage with no armor penetration. Strikes with the blowpipe or bow limb deal 9 base blunt damage with standard quality and armor penetration rules. All three have a 2-second cooldown and deliver no PNA.
 
 One dose is applied only after that hit creates a qualifying fresh open wound in flesh. Full armor blocks, bruises, secondary blunt strikes and old wounds do not qualify. Multi-part injury propagation still gives one dose. Actual load equals baseline potency divided by pre-hit Consciousness or an existing high-Consciousness resistance record; without a record the divisor has a 20% floor, and a hit adds at most 50 load points. Masters reject the drug and effective-Chain recipients receive activation, but these weapons retain injuries and do not heal. The old launcher is removed from 1.7. Reduced trauma does not guarantee a nonfatal hit.
 
@@ -1076,7 +1076,7 @@ The info-card potency stat remains **15% / 6% / 10%**, representing a qualifying
 
 The six current ranged projectile types leave purple meteor-like trails behind their tails. A successful dedicated spear thrust lights the spearhead with a **4.5×** soft halo for **0.8 seconds** at normal speed: 0.3 seconds held bright, then 0.5 seconds fading. It may remain after native retraction without extending the attack animation. A fully armor-blocked contact can glow; misses, dodges and blunt strikes do not. Accepted PNA input produces a rising inverted purple heart lasting 1.2 seconds, including valid full-load input; immune Masters produce no heart. Contact glow and absorption hearts signal different outcomes.
 
-Weapon PNGs use 256×256 canvases; dart/bolt PNGs use 128×128 and drawSize 0.5/0.6. The blowpipe uses a short vanilla whoosh firing sound. See the [completion audit](Docs/Development/Completed/SSC武器拓展首批完成核对.md) for current assets and per-batch validation limits.
+Weapon textures are 256×256. Dart and arrow textures are 128×128 and display at 0.5 and 0.6 tiles respectively. The blowpipe uses a short whoosh. The recurve bow uses the vanilla recurve bow sounds. See the [original completion audit](Docs/Development/Completed/SSC武器拓展首批完成核对.md) for the initial implementation and its validation scope.
 
 ### 11.7 Industrial PNA Weapons
 
@@ -1880,7 +1880,7 @@ Ordinary affection automatically discovers the actual bound master within about 
 | Training | 500 | Techprint with Royalty, otherwise none | Training tab features and WorkGiver |
 | Body-part Training | 800 | Training | Six body-part experience tracks |
 | Basic PNA Applications | 800 | Training | Prerequisite for primitive weapons, concentration and later PNA research |
-| Primitive aphrodisiac nanofluid weapons | 800 | Basic PNA Applications | Short spear, blowpipe and light crossbow; no concentration requirement |
+| Primitive aphrodisiac nanofluid weapons | 800 | Basic PNA Applications | Short spear, blowpipe and recurve bow; no concentration requirement |
 | Sex Reassignment Surgery (Male to Female) | 1,000 | Basic PNA Applications | Unlocks male-to-female surgery |
 | PNA Concentration Technology | 1,200 | Basic PNA Applications | Converts normal PNA to PNA Plus |
 | Personality Excretion | 1,500 | PNA Concentration Technology | Preparation operation and gel extraction |

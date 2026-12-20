@@ -11,7 +11,7 @@
     <graphicData>
       <texPath>Things/Item/Equipment/SSC_PnaShortSpear</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <!-- 贴图已自带颜色，不对木杆和绑绳重复施加紫色 tint。 -->
+      <!-- 木杆和金属套保留原色，紫色仅覆盖矛刃。 -->
       <!-- 256×256 透明画布，矛体水平朝右，保持等比显示。 -->
       <drawSize>1</drawSize>
     </graphicData>
@@ -80,7 +80,7 @@
     <graphicData>
       <texPath>Things/Item/Equipment/SSC_PnaBlowpipe</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <!-- 256×256 透明画布，筒身水平朝右；贴图自带木材、绑带和紫色浸染颜色。 -->
+      <!-- 256×256 透明画布，吹口在左，筒口朝右，筒下固定一支备箭。 -->
       <drawSize>1</drawSize>
     </graphicData>
     <!-- 水平朝右的贴图不需要额外装备角度修正，保留原版待命和瞄准流程。 -->
@@ -139,19 +139,20 @@
   </ThingDef>
 
   <ThingDef ParentName="BaseWeaponNeolithic">
+    <!-- 反曲弓沿用旧武器、箭矢和伤害的 defName，保留旧存档、制作清单和外部引用。 -->
     <defName>SSC_Weapon_PnaLightCrossbow</defName>
-    <label>纳米催情液轻弩</label>
-    <description>一把配用淬液弩矢的手工轻弩，箭头以淬毒工艺浸润纳米催情液。射程、精度和穿甲优于吹箭筒，但装填更慢，创伤也更重。</description>
+    <label>纳米催情液反曲弓</label>
+    <description>一把手工制作的反曲弓，配用的箭头浸过纳米催情液。比吹箭筒射得更远、更准，也更容易穿透护甲。搭箭开弓需要更长时间，箭伤也更重。</description>
     <techLevel>Medieval</techLevel>
     <possessionCount>1</possessionCount>
     <graphicData>
-      <texPath>Things/Item/Equipment/SSC_PnaLightCrossbow</texPath>
+      <texPath>Things/Item/Equipment/SSC_PnaRecurveBow</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <!-- 256×256 透明画布，弩床水平朝右；保留木材、绑带、尾羽和紫色箭头的原色。 -->
+      <!-- 256×256 透明画布，弓弦在左，空弓朝右，沿用原版反曲弓的装备方向。 -->
       <drawSize>1</drawSize>
     </graphicData>
     <equippedAngleOffset>0</equippedAngleOffset>
-    <soundInteract>Bow_Large</soundInteract>
+    <soundInteract>Bow_Recurve</soundInteract>
     <statBases>
       <WorkToMake>8000</WorkToMake>
       <Mass>2.2</Mass>
@@ -180,12 +181,12 @@
         <warmupTime>1.5</warmupTime>
         <range>30.9</range>
         <burstShotCount>1</burstShotCount>
-        <soundCast>Bow_Large</soundCast>
+        <soundCast>Bow_Recurve</soundCast>
       </li>
     </verbs>
     <tools>
       <li>
-        <label>弩身</label>
+        <label>弓臂</label>
         <capacities><li>Blunt</li></capacities>
         <!-- 普通防身攻击，穿甲留给原版按实际伤害计算，不施药。 -->
         <power>9</power>
@@ -225,7 +226,7 @@
 
   <ThingDef ParentName="BaseProjectileNeolithic">
     <defName>SSC_Projectile_PnaBolt</defName>
-    <label>纳米催情液弩矢</label>
+    <label>纳米催情液箭矢</label>
     <thingClass>SexSlaveCraft.Projectile_SSCPnaTrail</thingClass>
     <comps>
       <li Class="SexSlaveCraft.CompProperties_SSCPnaTrail">
@@ -235,7 +236,7 @@
     <graphicData>
       <texPath>Things/Projectile/SSC_PnaBolt</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <!-- 128×128 透明图，紫色箭头朝上、普通浅色尾羽朝下；保留贴图自身颜色。 -->
+      <!-- 128×128 透明图，紫色箭头朝上、灰色尾羽和弦槽朝下；保留贴图自身颜色。 -->
       <drawSize>(0.6,0.6)</drawSize>
     </graphicData>
     <projectile>

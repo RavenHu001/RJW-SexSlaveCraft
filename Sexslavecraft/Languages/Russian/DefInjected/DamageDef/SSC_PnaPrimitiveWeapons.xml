@@ -4,6 +4,6 @@
   <SSC_Damage_PnaStaffStab.deathMessage>{0}: смерть от уколов коротким копьём с возбуждающей наножидкостью.</SSC_Damage_PnaStaffStab.deathMessage>
   <SSC_Damage_PnaDartStab.label>дротик с возбуждающей наножидкостью</SSC_Damage_PnaDartStab.label>
   <SSC_Damage_PnaDartStab.deathMessage>{0}: смерть от дротика с возбуждающей наножидкостью.</SSC_Damage_PnaDartStab.deathMessage>
-  <SSC_Damage_PnaBolt.label>болт с возбуждающей наножидкостью</SSC_Damage_PnaBolt.label>
-  <SSC_Damage_PnaBolt.deathMessage>{0}: смерть от болта с возбуждающей наножидкостью.</SSC_Damage_PnaBolt.deathMessage>
+  <SSC_Damage_PnaBolt.label>стрела с возбуждающей наножидкостью</SSC_Damage_PnaBolt.label>
+  <SSC_Damage_PnaBolt.deathMessage>Причиной смерти {0} стала стрела с возбуждающей наножидкостью.</SSC_Damage_PnaBolt.deathMessage>
 </LanguageData>

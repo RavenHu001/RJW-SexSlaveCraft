@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="256" height="256" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <title>SSC · PNA 吹箭筒</title>
+  <desc>水平朝右。收腰木吹口与直筒同轴。筒下两道窄箍固定一支淬液细箭。</desc>
+  <defs>
+    <!-- 吹口、筒身和出箭口共用轮廓，中心线为 y=124。 -->
+    <path id="tube" d="M16.5 115.5H19.5C22 115.5 23 119 29 119
+      Q33 119 40 117.5L41 116.5H48L49 117.6H110L111 116.5H119L120 117.6
+      H139L140 116.5H148L149 117.6H210L212 115H239
+      C246 115 246 133 239 133H212L210 130.4H149L148 131.5H140L139 130.4
+      H120L119 131.5H111L110 130.4H49L48 131.5H41L40 130.5Q33 129 29 129
+      C23 129 22 132.5 19.5 132.5H16.5C11 132.5 11 115.5 16.5 115.5Z"/>
+    <clipPath id="tubeClip"><use xlink:href="#tube"/></clipPath>
+    <path id="dart" d="M88 136Q98 135 104 139H155
+      C158 138 159 135.5 163 135.5Q170 135.5 183 141.5
+      Q170 147.5 163 147.5C159 147.5 158 145 155 144H104Q98 148 88 147
+      Q84 141.5 88 136Z"/>
+    <clipPath id="dartClip"><use xlink:href="#dart"/></clipPath>
+    <path id="fitting" d="M212 114Q207 124 212 134H247V114Z"/>
+    <clipPath id="fittingClip"><use xlink:href="#fitting"/></clipPath>
+    <!-- 箍的背面承托箭杆。正面沿木筒向下包住细箭。 -->
+    <path id="seat" d="M112 128H117.5V140Q117.5 143.5 116 143.5H112Q111.5 143.5 111.5 139Z"/>
+    <g id="loop">
+      <path fill="#352b29" d="M110.5 116.5H119.5Q116.2 123 119.3 130.4Q120.3 132 119 134
+        Q116.5 138.5 119 143.5H110.5Q107.5 139 110.2 134Q111.5 132 110 129.5Q107.4 123.7 110.5 116.5Z"/>
+      <path fill="#57413b" d="M111.6 116.5H118Q114.8 123 117.8 130.4Q118.8 132.4 117.5 134.2
+        Q115 138.5 117.5 143.5H111.8Q109 139 111.5 134.2Q112.8 132.1 111.4 129.5Q108.8 123.7 111.6 116.5Z"/>
+      <path fill="#856654" d="M111.6 116.5H118Q116.4 120 116.5 123.9L110.1 124Q110.1 120.2 111.6 116.5Z"/>
+      <path fill="#856654" d="M111.5 134.2Q114 133.1 117.5 134.2Q116.3 136.4 116.25 138.5L110.25 138.5Q110.25 136.5 111.5 134.2Z"/>
+    </g>
+  </defs>
+  <!-- 描边在全部色块后方，交接位置不叠描边。 -->
+  <g fill="#000" stroke="#000" stroke-width="13.6">
+    <use xlink:href="#tube"/><use xlink:href="#dart" y="-3"/>
+    <use xlink:href="#seat"/><use xlink:href="#seat" x="29"/>
+  </g>
+  <g id="rear" fill="#372c29">
+    <use xlink:href="#seat"/><use xlink:href="#seat" x="29"/>
+  </g>
+  <g clip-path="url(#tubeClip)">
+    <g id="wood">
+      <rect x="10" y="113" width="235" height="23" fill="#785647"/>
+      <path fill="#634739" d="M10 124Q26 125 44 124C107 122 135 126.5 214 123V135H10Z"/>
+      <path fill="#583c32" d="M17.5 130.5Q26 125 42 127V134H17.5Z"/>
+      <path fill="#906c54" d="M16 114H21Q26 120 40 117.5Q25 122 16 119Z"/>
+      <path fill="#664738" d="M20 114Q15.2 124.25 20 134H10V114Z"/>
+      <path fill="#99755c" d="M20 114Q17.6 119 17.6 124.25Q15 125 11 124.25V114Z"/>
+    </g>
+    <g id="mouthRing">
+      <path fill="#454348" d="M40.5 115Q37 124 40.5 133H50Q46.5 124 50 115Z"/>
+      <path fill="#69686b" d="M42 115Q38.5 124 42 133H48.5Q45 124 48.5 115Z"/>
+      <path fill="#929193" d="M42 115H48.5Q47 119 46.7 124H40.2Q40 119 42 115Z"/>
+    </g>
+    <g id="outlet">
+      <use xlink:href="#fitting" fill="#777679" stroke="#40393b" stroke-width="2.4"/>
+      <g clip-path="url(#fittingClip)">
+        <path fill="#565559" d="M208 124H245V135H208Z"/>
+        <path fill="#999899" d="M217 114H241L238 118Q228 119 217 118Z"/>
+        <path fill="#454348" d="M207 114H223Q218 124 223 134H207Z"/>
+        <path fill="#69686b" d="M207 114H220Q215 124 220 134H207Z"/>
+        <path fill="#929193" d="M207 114H220Q217.5 119 217.5 124H207Z"/>
+        <ellipse fill="#959497" cx="239" cy="124" rx="5.5" ry="9.12"/>
+        <ellipse fill="#282729" cx="239" cy="124" rx="3.55" ry="6.95"/>
+        <path fill="#4b474b" d="M239 117.05A3.55 6.95 0 0 0 239 130.95Q235 124 239 117.05Z"/>
+      </g>
+    </g>
+  </g>
+  <!-- 备箭在木筒下方，箭尾和箭头与杆身共用中心线。 -->
+  <g id="reserveDart" transform="translate(0 -3)" clip-path="url(#dartClip)">
+    <rect x="82" y="133" width="104" height="17" fill="#a28a73"/>
+    <path fill="#806958" d="M84 141.5H183V149H84Z"/>
+    <path fill="#c7b299" d="M86 134H104V149H86Z"/>
+    <path fill="#ad9276" d="M86 141.5Q92 143 102 141L104 141.5V149H86Z"/>
+    <path fill="#e1cfb3" d="M85 134H102V139Q93 137 85 140Z"/>
+    <path fill="#92775e" d="M88 146Q94 143 102 143L102 145Q96 147 88 146Z"/>
+    <path fill="#785747" d="M102 136Q100 141.5 102 147H106Q104 141.5 106 136Z"/>
+    <g id="point">
+      <path fill="#ba92d5" d="M154 134H184V149H154Z"/>
+      <path fill="#936ab2" d="M154 141.5H184V149H154Z"/>
+      <path fill="#dcc0eb" d="M154 139V133H184L183 141.5Q163 134.6 158 139Z"/>
+      <path fill="#765388" d="M154 141.5H183L154 144Z"/>
+    </g>
+  </g>
+  <g id="front"><use xlink:href="#loop"/><use xlink:href="#loop" x="29"/></g>
+</svg>

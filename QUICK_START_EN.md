@@ -307,9 +307,9 @@ Effective-Chain pawns instead receive five positive activation/mood stages witho
 
 ### Medieval PNA Weapons (2.4.3, 1.7 only)
 
-After Basic PNA Application, complete the 800-point Primitive PNA Weapons research. It does not require concentration research. Craft the short spear or light crossbow at a fueled/electric smithy; the blowpipe also supports a crafting spot.
+After Basic PNA Application, complete the 800-point Primitive PNA Weapons research. It does not require concentration research. Craft the short spear or recurve bow at a fueled/electric smithy; the blowpipe also supports a crafting spot.
 
-The spear delivers fluid at melee range, the blowpipe favors repeated close-to-medium-range shots, and the light crossbow favors longer, more accurate shots. Crafting consumes normal PNA; there is no refilling or separate ammunition item. A fresh qualifying open wound is required to apply the drug. Injuries remain and can still be fatal; Masters resist the drug, while effective-Chain targets receive activation. These weapons do not heal.
+The spear delivers fluid at melee range, the blowpipe favors repeated close-to-medium-range shots, and the recurve bow favors longer, more accurate shots. Crafting consumes normal PNA; there is no refilling or separate ammunition item. A fresh qualifying open wound is required to apply the drug. Injuries remain and can still be fatal; Masters resist the drug, while effective-Chain targets receive activation. These weapons do not heal.
 
 The weapon info card shows baseline **PNA potency: 15% / 6% / 10%** with a hover explanation. Ranged projectiles leave purple trails; spearhead glow signals contact, including a fully blocked hit. An inverted purple heart signals accepted drug input. See [full weapon rules](PLAYER_GUIDE_EN.md#116-medieval-pna-weapons-and-visual-feedback).
 

@@ -50,7 +50,7 @@
   <ResearchProjectDef>
     <defName>SSC_RES_PNAPrimitiveWeapons</defName>
     <label>原始纳米催情液武器</label>
-    <description>猎人早就懂得在箭头上淬毒。把矛尖和箭头浸在紫色药液里，等刃口染上一层薄薄的紫光，哪怕只划开一道浅口，药液也能借着伤口钻进皮肉。\n\n【操作指引】\n在燃料或电力锻造台用普通PNA制作纳米催情液短矛、吹箭筒或轻弩。没有锻造台时，可在手工制作点做吹箭筒。\n\n成品无需另备箭矢或补液，仍会造成创伤。</description>
+    <description>猎人早就懂得在箭头上淬毒。把矛尖和箭头浸在紫色药液里，等刃口染上一层薄薄的紫光，哪怕只划开一道浅口，药液也能借着伤口钻进皮肉。\n\n【操作指引】\n在燃料或电力锻造台用普通PNA制作纳米催情液短矛、吹箭筒或反曲弓。没有锻造台时，可在手工制作点做吹箭筒。\n\n成品无需另备箭矢或补液，仍会造成创伤。</description>
     <baseCost>800</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>SSC_ResearchTabDef</tab>
