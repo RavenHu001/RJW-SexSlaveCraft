@@ -58,6 +58,11 @@
   <SSC_Pod_Extremities>手足開發</SSC_Pod_Extremities>
   <SSC_Pod_Upper>上身開發</SSC_Pod_Upper>
   <SSC_Pod_Lower>下身開發</SSC_Pod_Lower>
+  <SSC_Pod_LimbGelatinization>四肢凝膠化</SSC_Pod_LimbGelatinization>
+  <SSC_Pod_LimbResearch>還需完成「凝膠化（部分）」研究。</SSC_Pod_LimbResearch>
+  <SSC_Pod_NoLimbs>沒有可進行凝膠化的肢體。</SSC_Pod_NoLimbs>
+  <SSC_Pod_PerLimb>每條 {0} PNA</SSC_Pod_PerLimb>
+  <SSC_Pod_AdaptingLimb>{0}（適應中）</SSC_Pod_AdaptingLimb>
   <SSC_Pod_Organs>內臟開發</SSC_Pod_Organs>
   <SSC_Pod_Count>已選 {0} 項</SSC_Pod_Count>
   <SSC_Pod_Cost>消耗 {0} PNA</SSC_Pod_Cost>

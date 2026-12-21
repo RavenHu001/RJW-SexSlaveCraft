@@ -54,7 +54,7 @@ namespace SexSlaveCraft
                 HasTiers = def.tiers?.Count > 0 && def.ConfigurationError() == null;
                 Options = draft.OptionsFor(def);
                 // 点击整行时采用首个可用档，直接点档位时则使用所点的档位。
-                // 固定价选项的 0 是有效值，只有整行都不可用时 DefaultTier 才为 null。
+                // 无档选项的 0 是有效值，只有整行都不可用时 DefaultTier 才为 null。
                 foreach (var option in Options)
                 {
                     if (option.ReasonKey != null) continue;
@@ -323,7 +323,15 @@ namespace SexSlaveCraft
             Label(new Rect(rect.x, rect.y, rect.width, rect.height - 26), name, color, TextAnchor.LowerLeft);
             var font = Text.Font;
             Text.Font = GameFont.Small;
-            string parts = string.Join(" · ", preview.Targets.Where(t => t != null)
+            string parts;
+            if (preview.Measure == SSCConversionMeasure.LimbGelatinization)
+            {
+                // 运行中按已付总额和原清单显示单价，避免读档后套用新配置。
+                string unit = "SSC_Pod_PerLimb".Translate(preview.PnaCost / preview.Targets.Count);
+                parts = unit + " · " + string.Join(" · ", preview.Targets.Where(t => t != null)
+                    .Select(t => t.RecordId != null ? "SSC_Pod_AdaptingLimb".Translate(t.Label).ToString() : t.Label));
+            }
+            else parts = string.Join(" · ", preview.Targets.Where(t => t != null)
                 .Select(t => t.Label + " " + SSCConversionUtility.FormatValue(preview.Measure, t.Before) + " → 100%"));
             Label(new Rect(rect.x, rect.yMax - 26, rect.width, 24), parts, BodyInk, TextAnchor.UpperLeft);
             Text.Font = font;
@@ -352,7 +360,10 @@ namespace SexSlaveCraft
             else if (!enabled) Widgets.DrawBoxSolid(new Rect(mark.x + 4, mark.y + 7, 8, 2), DisabledText);
             DrawName(new Rect(43, rect.y, rect.width - 166, toggle.height), row.Def.LabelCap,
                 enabled ? PrimaryText : MutedInk, row.Options[0].Preview);
-            Label(new Rect(rect.xMax - 116, rect.y, 104, toggle.height), row.DisplayCost(selected) + " PNA",
+            // 凝胶化的配置值只是单价。禁用时没有有效的肢体清单，不能把单价当作总价显示。
+            string cost = !enabled && row.Def.Worker is ConversionWorker_LimbGelatinization
+                ? "—" : row.DisplayCost(selected) + " PNA";
+            Label(new Rect(rect.xMax - 116, rect.y, 104, toggle.height), cost,
                 selected.HasValue ? Gold : enabled ? BodyInk : MutedInk, TextAnchor.MiddleRight);
             if (enabled)
             {

@@ -58,6 +58,11 @@
   <SSC_Pod_Extremities>Кисти и стопы</SSC_Pod_Extremities>
   <SSC_Pod_Upper>Верхняя часть тела</SSC_Pod_Upper>
   <SSC_Pod_Lower>Нижняя часть тела</SSC_Pod_Lower>
+  <SSC_Pod_LimbGelatinization>Превращение конечностей в гель</SSC_Pod_LimbGelatinization>
+  <SSC_Pod_LimbResearch>Необходимо исследование «Частичное превращение в гель».</SSC_Pod_LimbResearch>
+  <SSC_Pod_NoLimbs>Нет подходящих конечностей для превращения в гель.</SSC_Pod_NoLimbs>
+  <SSC_Pod_PerLimb>{0} PNA за конечность</SSC_Pod_PerLimb>
+  <SSC_Pod_AdaptingLimb>{0} (адаптация)</SSC_Pod_AdaptingLimb>
   <SSC_Pod_Organs>Внутренние органы</SSC_Pod_Organs>
   <SSC_Pod_Count>Выбрано: {0}</SSC_Pod_Count>
   <SSC_Pod_Cost>Расход: {0} PNA</SSC_Pod_Cost>

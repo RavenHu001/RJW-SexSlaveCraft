@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-21，[转化舱躯体重塑第二批](UterusDevelopmentNative/README.md#ssc-pod-body-second)新增 3 项默认 Core。仓库 1.7 DLL `4f80ffb2` 的凝胶专项 120/120、完整原生宿主 898/898 通过，待实机验收。
+
 2026-12-21，[转化舱躯体重塑第一批](UterusDevelopmentNative/README.md#ssc-pod-body-first)新增 2 项默认 Core。仓库 1.7 DLL `5e40ccff` 的凝胶专项 117/117、完整原生宿主 895/895 通过，待实机验收。
 
 2026-12-21，[妊娠与孕母回归精简](UterusDevelopmentNative/README.md#ssc-pregnancy-regression-trim)减少 12 项默认 Core。使用已验收的 `7dabf705` 重建测试宿主，完整宿主 893/893，独立禁育兼容 3/3、出生兼容 7/7 通过。

@@ -58,6 +58,11 @@
   <SSC_Pod_Extremities>Hands and feet</SSC_Pod_Extremities>
   <SSC_Pod_Upper>Upper body</SSC_Pod_Upper>
   <SSC_Pod_Lower>Lower body</SSC_Pod_Lower>
+  <SSC_Pod_LimbGelatinization>Limb gelatinization</SSC_Pod_LimbGelatinization>
+  <SSC_Pod_LimbResearch>Requires Partial Gelatinization research.</SSC_Pod_LimbResearch>
+  <SSC_Pod_NoLimbs>No eligible limbs remain for gelatinization.</SSC_Pod_NoLimbs>
+  <SSC_Pod_PerLimb>{0} PNA per limb</SSC_Pod_PerLimb>
+  <SSC_Pod_AdaptingLimb>{0} (adapting)</SSC_Pod_AdaptingLimb>
   <SSC_Pod_Organs>Internal organs</SSC_Pod_Organs>
   <SSC_Pod_Count>Selected: {0}</SSC_Pod_Count>
   <SSC_Pod_Cost>Cost: {0} PNA</SSC_Pod_Cost>

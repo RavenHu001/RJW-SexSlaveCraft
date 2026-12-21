@@ -63,7 +63,7 @@
       <!-- 普通 PNA 按份储存，库存不超过一半时允许自动补料。保留手动补料和自动补料开关。
            禁用随时间和难度变化的消耗，只有后续正式启动改造时才一次扣除所需份数。 -->
       <li Class="CompProperties_Refuelable">
-        <fuelCapacity>100</fuelCapacity>
+        <fuelCapacity>200</fuelCapacity>
         <initialFuelPercent>0</initialFuelPercent>
         <autoRefuelPercent>0.5</autoRefuelPercent>
         <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>

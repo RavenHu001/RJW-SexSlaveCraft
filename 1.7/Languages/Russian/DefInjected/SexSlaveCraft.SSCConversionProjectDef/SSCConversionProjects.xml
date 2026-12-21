@@ -16,4 +16,6 @@
   <SSC_Conversion_Lower.description>Завершить развитие половых органов и ануса, если они доступны.</SSC_Conversion_Lower.description>
   <SSC_Conversion_Organs.label>Внутренние органы</SSC_Conversion_Organs.label>
   <SSC_Conversion_Organs.description>Завершить развитие матки и желудка. Каждый орган проверяется отдельно.</SSC_Conversion_Organs.description>
+  <SSC_Conversion_LimbGelatinization.label>Превращение конечностей в гель</SSC_Conversion_LimbGelatinization.label>
+  <SSC_Conversion_LimbGelatinization.description>Превратить в гель все подходящие руки и ноги. Если адаптация уже началась, она завершится сразу. Каждая конечность оплачивается один раз.</SSC_Conversion_LimbGelatinization.description>
 </LanguageData>

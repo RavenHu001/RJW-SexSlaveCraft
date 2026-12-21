@@ -2,23 +2,26 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using RimWorld;
 using rjw.Modules.Interactions;
 using Verse;
 
 namespace SexSlaveCraft
 {
     /// <summary>
-    /// 一处已报价的开发目标。record 的值比较也涵盖私有字段，供付款前整单核对和出舱逐处复核。
+    /// 一处已报价的身体改造目标。record 的值比较也涵盖私有字段，供付款前整单核对和出舱逐处复核。
     /// 同一个身体部位可同时承载 RJW 器官和 SSC 开发记录，二者都可能单独被替换。
     /// </summary>
     internal sealed record SSCConversionTarget : IExposable
     {
         internal BodyPartRecord Part;
+        // DefName 始终指向最终写入的 Hediff。凝胶化时它与 recordId 指向的临时过程类型不同。
         internal string DefName;
         internal float Before;
-        // partDef 校验读档后部位的类型。两个 ID 分别指原开发记录和器官，null 表示报价时没有该记录。
+        // partDef 校验读档后部位的类型。recordId 指原开发记录或局部适应过程，organId 指原器官。
         // 只保留 ID，即使之后移除了 Hediff，读档也无需解析已不存在的跨对象引用。
         private string partDef, recordId, organId;
+        internal string RecordId => recordId;
 
         public SSCConversionTarget() { }
 
@@ -36,6 +39,7 @@ namespace SexSlaveCraft
         {
             Scribe_BodyParts.Look(ref Part, "part");
             Scribe_Values.Look(ref partDef, "partDef");
+            // 沿用第一批存档键，已付款的四肢项目也用它区分永久手臂和腿。
             Scribe_Values.Look(ref DefName, "development");
             Scribe_Values.Look(ref Before, "before");
             Scribe_Values.Look(ref recordId, "recordId");
@@ -55,6 +59,8 @@ namespace SexSlaveCraft
         /// </summary>
         internal bool Apply(Pawn pawn, Func<bool> current)
         {
+            if (DefName is ConversionWorker_LimbGelatinization.Arm or ConversionWorker_LimbGelatinization.Leg)
+                return ConversionWorker_LimbGelatinization.Apply(pawn, this, current);
             if (DefName == SSCUterusDevelopmentUtility.DefName)
             {
                 var uterus = SSCUterusDevelopmentUtility.Find(pawn);
@@ -75,7 +81,7 @@ namespace SexSlaveCraft
         }
     }
 
-    // 四项共用定价与目标列表。只有查询和出舱复核才枚举部位，不在舱内推进训练或模拟手术。
+    // 四类开发各按整项计费。只有查询和出舱复核才枚举部位，不在舱内推进训练或模拟手术。
     internal abstract class ConversionWorker_Body : SSCConversionWorker
     {
         internal override string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview)
@@ -147,5 +153,75 @@ namespace SexSlaveCraft
     internal sealed class ConversionWorker_Organs : ConversionWorker_Body
     {
         internal override SSCConversionMeasure Measure => SSCConversionMeasure.Organs;
+    }
+
+    /// <summary>
+    /// 全身凝胶化无论进行中还是已完成，都可以单独改造肢体。空壳等限制仍由转化舱统一校验。
+    /// 这里只取臂、腿的核心部位，手足开发记录可以共存，末端缺失也不会在改造时被补回。
+    /// </summary>
+    internal sealed class ConversionWorker_LimbGelatinization : SSCConversionWorker
+    {
+        internal const string Arm = "Hediff_GelatinizedArm", Leg = "Hediff_GelatinizedLeg";
+        internal override SSCConversionMeasure Measure => SSCConversionMeasure.LimbGelatinization;
+
+        internal override string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview)
+        {
+            preview = default;
+            if (!SSCCultureGenderUtility.IsAdult(pawn)) return "SSC_Pod_BodyAdult";
+            if (!ResearchUtils.IsResearchFinished("SSC_RES_GelatinizationPartial")) return "SSC_Pod_LimbResearch";
+            var health = pawn.health.hediffSet;
+            var targets = new List<SSCConversionTarget>();
+            foreach (var part in health.GetNotMissingParts())
+            {
+                // 同时具有两种标签时沿用手术的手臂优先顺序。左右肢体各有自己的 BodyPartRecord。
+                var tags = part.def.tags;
+                string name = tags?.Contains(BodyPartTagDefOf.ManipulationLimbCore) == true ? Arm :
+                    tags?.Contains(BodyPartTagDefOf.MovingLimbCore) == true ? Leg : null;
+                if (name == null || !Eligible(health, part)) continue;
+                var process = health.hediffs.Find(h => h.Part == part && h is Hediff_GelatinizationTemporary);
+                // Before 也参与目标的值比较。清零后只锁定临时过程的 ID，允许同一过程的严重度自然变化。
+                targets.Add(new SSCConversionTarget(part, name, process) { Before = 0f });
+            }
+            if (targets.Count == 0) return "SSC_Pod_NoLimbs";
+            int unit = selection.Project.pnaCost;
+            // 整单报价只检查加法溢出。先保证本项乘积有效，再交付一行报价，工时按这一行计算。
+            if (unit > int.MaxValue / targets.Count) return "SSC_Conversion_Invalid";
+            preview = new SSCConversionPreview(selection, Measure, 0, 1, unit * targets.Count, targets);
+            return null;
+        }
+
+        // 永久凝胶肢体继承 HediffWithComps，原版义肢查询无法排除它们。
+        private static bool Eligible(HediffSet health, BodyPartRecord part) =>
+            !health.PartOrAnyAncestorHasDirectlyAddedParts(part) &&
+            !health.hediffs.Exists(h => h.Part == part && h.def.defName is Arm or Leg);
+
+        // 临时过程一经移除便无法再次结算。扣料与移除前都要确认定义能生成对应类型的永久结果。
+        internal static HediffDef Result(string name)
+        {
+            var def = DefDatabase<HediffDef>.GetNamedSilentFail(name);
+            return def?.hediffClass == (name == Arm ? typeof(Hediff_GelatinizedArm) : typeof(Hediff_GelatinizedLeg))
+                ? def : null;
+        }
+
+        // 调用前已比对原部位、结果和过程 ID。先确认永久定义可用，再结束原过程，避开手术的缺肢兜底。
+        internal static bool Apply(Pawn pawn, SSCConversionTarget target, Func<bool> current)
+        {
+            var def = Result(target.DefName);
+            if (def == null || !current()) return false;
+            var health = pawn.health.hediffSet;
+            var part = target.Part;
+            if (target.RecordId != null)
+            {
+                var process = health.hediffs.Find(h => h.Part == part && h is Hediff_GelatinizationTemporary &&
+                    h.GetUniqueLoadID() == target.RecordId);
+                if (!GelatinizationProcessUtility.TryComplete(process)) return false;
+                // 移除会触发健康回调。不能向已替换的身体、缺肢或新一轮适应追加旧结果。
+                if (!current() || health.PartIsMissing(part) || !Eligible(health, part) ||
+                    health.hediffs.Exists(h => h.Part == part && h is Hediff_GelatinizationTemporary)) return false;
+            }
+            // 成功取决于原肢体上是否实际保留永久结果，不能沿用开发记录的 Severity >= 1 判据。
+            pawn.health.AddHediff(def, part);
+            return current() && health.hediffs.Exists(h => h.Part == part && h.def == def);
+        }
     }
 }

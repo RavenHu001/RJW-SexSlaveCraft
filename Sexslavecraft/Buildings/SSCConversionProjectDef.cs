@@ -20,7 +20,7 @@ namespace SexSlaveCraft
         public ResearchProjectDef researchPrerequisite;
         public int displayOrder;
         public Type workerClass;
-        // 固定项目只填 pnaCost。分档项目只在各档填写价格，报价不再加收基础费。
+        // 无档项目只填 pnaCost，四肢凝胶化按每条肢体计价。分档项目只在各档填写价格。
         public int pnaCost;
         public List<SSCConversionTier> tiers;
 

@@ -214,6 +214,10 @@ internal static partial class Program
             var organs = SSCDefOf.SSC_RES_UterusDevelopment;
             var originalBody = human.race.body;
             var originalStomach = SSCDefOf.Stomach;
+            var originalMoving = BodyPartTagDefOf.MovingLimbCore;
+            var originalMissing = HediffDefOf.MissingBodyPart;
+            var originalFullProcess = SSCDefOf.SSC_FullGelatinizationTemporary;
+            var originalFullBody = SSCDefOf.SSC_FullGelatinizedBody;
             var flesh = AccessTools.Field(typeof(RaceProperties), "fleshType");
             var originalFlesh = flesh.GetValue(human.race);
             // 同胃部专项，独立宿主不加载 RJW 全套器官 Def。只在其静态初始化期间隔离无关缺件日志。
@@ -233,6 +237,15 @@ internal static partial class Program
                 var body = new BodyDef { defName = "PodBody", corePart = new BodyPartRecord { def = BodyPartDefOf.Torso } };
                 foreach (var part in new[] { BodyPartDefOf.Hand, BodyPartDefOf.Hand, mouth, SSCDefOf.Stomach })
                     body.corePart.parts.Add(new BodyPartRecord { def = part });
+                BodyPartTagDefOf.MovingLimbCore ??= new BodyPartTagDef { defName = "MovingLimbCore" };
+                HediffDefOf.MissingBodyPart ??= new HediffDef { defName = "MissingBodyPart", label = "missing",
+                    hediffClass = typeof(Hediff_MissingPart), initialSeverity = 1, isBad = true };
+                var arm = new BodyPartDef { defName = "PodArm", label = "arm", hitPoints = 30,
+                    tags = new() { BodyPartTagDefOf.ManipulationLimbCore } };
+                var leg = new BodyPartDef { defName = "PodLeg", label = "leg", hitPoints = 30,
+                    tags = new() { BodyPartTagDefOf.MovingLimbCore } };
+                var limbs = new[] { arm, arm, leg, leg }.Select(d => new BodyPartRecord { def = d }).ToArray();
+                body.corePart.parts.AddRange(limbs);
                 body.ResolveReferences();
                 DefDatabase<BodyDef>.Add(body);
                 human.race.body = body;
@@ -290,6 +303,98 @@ internal static partial class Program
                 });
 
                 progress[reshaping] = float.MaxValue;
+                var partialGel = new ResearchProjectDef { defName = "SSC_RES_GelatinizationPartial", baseCost = 2000 };
+                DefDatabase<ResearchProjectDef>.Add(partialGel);
+                var gelatinize = Select("LimbGelatinization");
+                var gelArm = AddGelDef(new HediffDef { defName = "Hediff_GelatinizedArm", label = "gel arm",
+                    hediffClass = typeof(Hediff_GelatinizedArm) });
+                var gelLeg = AddGelDef(new HediffDef { defName = "Hediff_GelatinizedLeg", label = "gel leg",
+                    hediffClass = typeof(Hediff_GelatinizedLeg) });
+                var temporary = new HediffDef { defName = "Hediff_GelatinizationTemporary",
+                    hediffClass = typeof(Hediff_GelatinizationTemporary), initialSeverity = .1f };
+                // 只挂全身标记，不附带手术的空壳前置，独立验证转化舱没有按全身状态拦截。
+                SSCDefOf.SSC_FullGelatinizationTemporary = new HediffDef { defName = "SSC_FullGelatinizationTemporary",
+                    hediffClass = typeof(Hediff) };
+                SSCDefOf.SSC_FullGelatinizedBody = new HediffDef { defName = "SSC_FullGelatinizedBody",
+                    hediffClass = typeof(Hediff) };
+                Check("conversion completes local adaptation with hand training and preserves ongoing full gelatinization across reload", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    var full = p.health.AddHediff(SSCDefOf.SSC_FullGelatinizationTemporary);
+                    var local = p.health.AddHediff(temporary, limbs[0]);
+                    var selection = new[] { gelatinize, Select("Extremities") };
+                    Require(!SSCConversionUtility.TryQuote(p, selection, out _, out var key) && key == "SSC_Pod_LimbResearch", key);
+                    progress[partialGel] = float.MaxValue;
+                    Require(SSCConversionUtility.TryQuote(p, selection, out var quote, out key), key);
+                    Require(quote.PnaCost == 55 && quote.WorkTicks == 10 * GenDate.TicksPerHour &&
+                        quote.RecoveryTicks == 18 * GenDate.TicksPerHour && GelatinizationProcessUtility.IsActive(local));
+                    var plan = ReloadConversion(new SSCConversionPlan(p, quote), p);
+                    Require(plan.Bind(p) && plan.Quote.PnaCost == 55);
+                    local.Severity = .8f;
+                    Release(p);
+                    conversionLetters.Clear();
+                    Require(plan.Advance(true, finishNow: true));
+                    plan.Settle(p);
+                    var health = p.health.hediffSet.hediffs;
+                    Require(!GelatinizationProcessUtility.TryComplete(local) && health.Contains(full));
+                    Require(limbs.All(part => health.Count(h => h.Part == part && h.def == (part.def == arm ? gelArm : gelLeg)) == 1));
+                    Require(health.Count(h => h.def.defName == "SSC_Exp_Hand" && h.Severity == 1f) == 2);
+                    Require(conversionLetters.Single().body.Contains(gelLeg.LabelCap.ToString()));
+                });
+                progress[partialGel] = float.MaxValue;
+                Check("conversion prices only eligible limbs and never finishes a substituted local process", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    var full = p.health.AddHediff(SSCDefOf.SSC_FullGelatinizedBody);
+                    p.health.AddHediff(gelArm, limbs[0]);
+                    var process = p.health.AddHediff(temporary, limbs[1]);
+                    var prosthetic = new Hediff_AddedPart { pawn = p, Part = limbs[2],
+                        def = new HediffDef { defName = "PodProsthetic", addedPartProps = new AddedBodyPartProps() } };
+                    p.health.hediffSet.hediffs.Add(prosthetic);
+                    var pod = TestPod();
+                    Require(pod.innerContainer.TryAdd(p));
+                    var draft = new SSCConversionDraft(pod, p);
+                    draft.Change(gelatinize.Project, 0);
+                    Require(draft.Matches(pod, p) && draft.Quote.PnaCost == 20, draft.ReasonKey);
+                    var quote = draft.Quote;
+                    p.health.RemoveHediff(process);
+                    var replacement = p.health.AddHediff(temporary, limbs[1]);
+                    Require(!draft.Matches(pod, p));
+                    // 另一条腿在付款后恢复资格，不能顶替已经失效的原目标。
+                    p.health.RemoveHediff(prosthetic);
+                    pod.innerContainer.Remove(p);
+                    Release(p);
+                    Require(SSCConversionUtility.ApplyProjects(p, quote));
+                    var health = p.health.hediffSet.hediffs;
+                    Require(health.Contains(full) && health.Contains(replacement));
+                    Require(health.Single(h => h.def == gelArm).Part == limbs[0] &&
+                        health.Single(h => h.def == gelLeg).Part == limbs[3]);
+                });
+                Check("conversion rejects broken gel results before payment and preserves affected processes after payment", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    var local = p.health.AddHediff(temporary, limbs[0]);
+                    p.health.AddHediff(HediffDefOf.MissingBodyPart, limbs[1]);
+                    var selection = new[] { gelatinize };
+                    Require(SSCConversionUtility.TryQuote(p, selection, out var quote, out var key), key);
+                    Require(quote.PnaCost == 30 && quote.Items.Single().Targets.All(t => t.Part != limbs[1]));
+                    Release(p);
+                    try
+                    {
+                        gelArm.hediffClass = typeof(Hediff);
+                        Require(!SSCConversionUtility.TryQuote(p, selection, out _, out key) && key == "SSC_Conversion_Invalid");
+                        Require(SSCConversionUtility.ApplyProjects(p, quote) && GelatinizationProcessUtility.IsActive(local));
+                        Require(p.health.hediffSet.hediffs.Count(h => h.def == gelLeg) == 2 &&
+                            !p.health.hediffSet.PartIsMissing(limbs[0]));
+                    }
+                    finally { gelArm.hediffClass = typeof(Hediff_GelatinizedArm); }
+                    Require(SSCConversionUtility.TryQuote(p, selection, out var remaining, out key) && remaining.PnaCost == 10);
+                    Require(SSCConversionUtility.ApplyProjects(p, remaining));
+                    Require(p.health.hediffSet.PartIsMissing(limbs[1]));
+                    Require(!SSCConversionUtility.TryQuote(p, selection, out _, out key) && key == "SSC_Pod_NoLimbs");
+                    Require(SSCConversionUtility.TryQuote(p, new[] { Select("Extremities") }, out var hands, out key) &&
+                        SSCConversionUtility.ApplyProjects(p, hands));
+                });
                 Check("conversion starts only the eligible organ and completes the original record in place", () =>
                 {
                     var p = Member(GuestStatus.Prisoner);
@@ -325,6 +430,10 @@ internal static partial class Program
             {
                 mouths.Remove(mouth);
                 SSCDefOf.Stomach = originalStomach;
+                BodyPartTagDefOf.MovingLimbCore = originalMoving;
+                HediffDefOf.MissingBodyPart = originalMissing;
+                SSCDefOf.SSC_FullGelatinizationTemporary = originalFullProcess;
+                SSCDefOf.SSC_FullGelatinizedBody = originalFullBody;
                 human.race.body = originalBody;
                 flesh.SetValue(human.race, originalFlesh);
                 SSCDefOf.SSC_BodyPartTraining = training;
@@ -760,7 +869,11 @@ internal static partial class Program
                 on.SetValue(trader, true);
                 grid.transmitters.Add(source);
                 grid.powerComps.AddRange(new[] { source, trader });
-                var fuel = new CompRefuelable { parent = pod, props = new CompProperties_Refuelable { fuelCapacity = 100 } };
+                // 使用舱体实际容量，原版补料封顶与开工检查应读取同一份配置。
+                xml.Load(Path.Combine(repo, "1.7/Defs/ThingsDefs/SSC_ConversionPod.xml"));
+                var capacity = xml.SelectSingleNode("/Defs/ThingDef/comps/li[@Class='CompProperties_Refuelable']/fuelCapacity");
+                var fuel = new CompRefuelable { parent = pod, props = new CompProperties_Refuelable
+                    { fuelCapacity = XmlConvert.ToSingle(capacity.InnerText), factorByDifficulty = false } };
                 AccessTools.Field(typeof(ThingWithComps), "comps").SetValue(pod, new List<ThingComp> { trader, fuel });
                 Require(pod.innerContainer.TryAdd(p));
                 var draft = new SSCConversionDraft(pod, p);
@@ -769,7 +882,9 @@ internal static partial class Program
                 Require(pod.TryStartConversion(p, draft) == "SSC_Pod_NoPower");
                 source.PowerOutput = 1500;
                 Require(pod.TryStartConversion(p, draft) == "SSC_Pod_NotEnough");
-                AccessTools.Field(typeof(CompRefuelable), "fuel").SetValue(fuel, 15f);
+                fuel.Refuel(210f);
+                Require(pod.PnaCapacity == 200f && fuel.TargetFuelLevel == 200f && fuel.Fuel == 200f);
+                fuel.ConsumeFuel(185f);
                 p.guest.will = 7f;
                 Require(pod.TryStartConversion(p, draft) == "SSC_Pod_Changed" && fuel.Fuel == 15f);
                 p.guest.will = 8f;

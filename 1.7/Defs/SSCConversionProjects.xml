@@ -98,4 +98,16 @@
     <workerClass>SexSlaveCraft.ConversionWorker_Organs</workerClass>
     <pnaCost>25</pnaCost>
   </SexSlaveCraft.SSCConversionProjectDef>
+
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_LimbGelatinization</defName>
+    <label>Limb gelatinization</label>
+    <description>Gelatinize all eligible arms and legs, completing any ongoing local adaptation. Each limb is charged once.</description>
+    <category>Body</category>
+    <researchPrerequisite>SSC_RES_ConversionBodyReshaping</researchPrerequisite>
+    <displayOrder>90</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_LimbGelatinization</workerClass>
+    <!-- 每条合格肢体的普通 PNA 用量，整组只占一个项目。 -->
+    <pnaCost>10</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
 </Defs>

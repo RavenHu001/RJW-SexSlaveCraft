@@ -41,6 +41,15 @@ namespace SexSlaveCraft
                             skipped.Add(label + "   " + result.SkipReason.Translate());
                             continue;
                         }
+                        // 永久凝胶化按部位显示实际结果，严重度并不代表适应进度。
+                        if (measure == SSCConversionMeasure.LimbGelatinization && result.Target != null)
+                        {
+                            var target = result.Target;
+                            var gel = pawn.health.hediffSet.hediffs.Find(h => h.Part == target.Part && h.def.defName == target.DefName);
+                            if (gel == null) skipped.Add(label + "   " + "SSC_Pod_LetterChanged".Translate());
+                            else changes.Add(label + " → " + gel.def.LabelCap);
+                            continue;
+                        }
                         // 执行前已核对原始数值。执行后按与窗口相同的指标读取实际结果，
                         // 保留封顶和同步回调产生的变化，避免把报价里的预期值当成结算值。
                         string before = SSCConversionUtility.FormatValue(measure, result.Before);

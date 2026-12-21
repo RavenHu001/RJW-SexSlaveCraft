@@ -6,11 +6,11 @@ using Verse;
 
 namespace SexSlaveCraft
 {
-    // 固定价项目使用 0。分档项目从 1 开始，缺失档位不自动替玩家选择第一档。
+    // 无档项目使用 0。分档项目从 1 开始，缺失档位不自动替玩家选择第一档。
     internal readonly record struct SSCConversionSelection(SSCConversionProjectDef Project, int Tier = 0);
 
     // 保留首批存档枚举值。执行时单独将可能触发其他系统的恶堕增量放在末尾。
-    internal enum SSCConversionMeasure { Unwavering, Will, Resistance, Corruption, Extremities, Upper, Lower, Organs }
+    internal enum SSCConversionMeasure { Unwavering, Will, Resistance, Corruption, Extremities, Upper, Lower, Organs, LimbGelatinization }
     // 正数同时对应后遗症 XML 的三个阶段，0 表示不创建 Hediff。
     internal enum SSCConversionAftereffect { None = 0, Mild = 1, Moderate = 2, Severe = 3 }
 
@@ -96,7 +96,8 @@ namespace SexSlaveCraft
     {
         // 即使读档时项目 Def 已移除，仍能按原指标识别身体项目。后续新增心智指标不依赖枚举顺序。
         internal static bool IsBody(SSCConversionMeasure measure) => measure is SSCConversionMeasure.Extremities
-            or SSCConversionMeasure.Upper or SSCConversionMeasure.Lower or SSCConversionMeasure.Organs;
+            or SSCConversionMeasure.Upper or SSCConversionMeasure.Lower or SSCConversionMeasure.Organs
+            or SSCConversionMeasure.LimbGelatinization;
 
         // 项目查询、整单报价和逐项生效共用资格。休眠角色未在地图上生成，因此这里不要求 Spawned。
         // 后遗症在全部项目写入后才挂载，否则同一疗程的后续项目也会被当作再次改造而跳过。
@@ -117,7 +118,7 @@ namespace SexSlaveCraft
             SSCConversionAftereffect.Severe;
 
         /// <summary>
-        /// 固定价格项目只返回档位 0，分档项目返回所有配置档位，包括已经被低档覆盖的选项。
+        /// 无档项目只返回档位 0，分档项目返回所有配置档位，包括已经被低档覆盖的选项。
         /// ReasonKey 非空时只显示禁用原因，Preview 为默认值，不能将其当成零成本报价。
         /// </summary>
         internal static IEnumerable<(SSCConversionSelection Selection, SSCConversionPreview Preview, string ReasonKey)>
@@ -134,7 +135,7 @@ namespace SexSlaveCraft
 
         // 空原因表示可用。不能仅依赖窗口禁用选项，直接传入未知定义、越界档位或未解锁项目也必须拒绝。
         private static string ValidateSelection(Pawn pawn, SSCConversionSelection selection,
-            out SSCConversionPreview preview)
+            out SSCConversionPreview preview, bool paid = false)
         {
             preview = default;
             var project = selection.Project;
@@ -147,7 +148,15 @@ namespace SexSlaveCraft
             if (project.Worker.UsesTiers ? tier < 1 || tier > project.tiers.Count : tier != 0)
                 return "SSC_Conversion_Invalid";
 
-            return project.Worker.Preview(pawn, selection, out preview);
+            string reason = project.Worker.Preview(pawn, selection, out preview);
+            // 扣料前缺少任一永久结果就拒绝整项。付款后由 Apply 逐条复核，缺臂定义不影响腿。
+            if (!paid && reason == null && preview.Measure == SSCConversionMeasure.LimbGelatinization &&
+                preview.Targets.Exists(t => ConversionWorker_LimbGelatinization.Result(t.DefName) == null))
+            {
+                preview = default;
+                return "SSC_Conversion_Invalid";
+            }
+            return reason;
         }
 
         /// <summary>
@@ -224,7 +233,7 @@ namespace SexSlaveCraft
                     foreach (var target in item.Targets)
                     {
                         if (!Current()) return applied;
-                        string skip = ValidateSelection(pawn, item.Selection, out var current);
+                        string skip = ValidateSelection(pawn, item.Selection, out var current, paid: true);
                         if (skip == null)
                         {
                             if (!Current()) return applied;
@@ -270,6 +279,7 @@ namespace SexSlaveCraft
             SSCConversionMeasure.Upper => "SSC_Pod_Upper",
             SSCConversionMeasure.Lower => "SSC_Pod_Lower",
             SSCConversionMeasure.Organs => "SSC_Pod_Organs",
+            SSCConversionMeasure.LimbGelatinization => "SSC_Pod_LimbGelatinization",
             _ => "SSC_Conversion_Invalid"
         }).Translate();
 

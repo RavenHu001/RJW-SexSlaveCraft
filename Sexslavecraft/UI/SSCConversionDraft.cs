@@ -40,7 +40,7 @@ namespace SexSlaveCraft
         internal bool IsCurrent => pod.Map == OriginalMap && pod.CanConfigureConversion(occupant) &&
             original.IsCurrent(occupant);
 
-        // 0 是固定价项目，只有 null 才表示未选。
+        // 0 表示已选无档项目，包含按肢体计费的凝胶化。只有 null 才表示未选。
         internal int? Tier(SSCConversionProjectDef project) =>
             selected.TryGetValue(project, out var selection) ? selection.Tier : null;
 
