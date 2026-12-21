@@ -95,9 +95,14 @@ namespace SexSlaveCraft
         internal static Pawn GenerateNative(PawnGenerationRequest request, Thing birtherThing, Pawn father)
             => SSCFertilityOffspringUtility.Generate(request, birtherThing as Pawn, father);
 
-        /// <summary>只适配RJW类人妊娠；动物和其他BasePregnancy派生路径保持原样。</summary>
+        /// <summary>
+        /// 仅处理类人怀胎者。兽类妊娠的物种由 RJW 在构造请求前确定，生成时只调性别
+        /// 和类人初始印记。普通动物生产、虫卵、机械妊娠等仍直接走原生成。
+        /// </summary>
         internal static Pawn GenerateRjw(PawnGenerationRequest request, rjw.Hediff_BasePregnancy pregnancy)
-            => pregnancy is rjw.Hediff_HumanlikePregnancy
+            => pregnancy is rjw.Hediff_HumanlikePregnancy ||
+                (pregnancy is rjw.Hediff_BestialPregnancy && pregnancy.pawn?.RaceProps?.Humanlike == true &&
+                 pregnancy.father?.RaceProps?.Animal == true)
                 ? SSCFertilityOffspringUtility.Generate(request, pregnancy.pawn, pregnancy.father)
                 : PawnGenerator.GeneratePawn(request);
 

@@ -1,5 +1,6 @@
 // AI 辅助生成：仅包装真实婴儿生成请求，不保存孕次或改写原遗传流程。
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -15,32 +16,49 @@ namespace SexSlaveCraft
             var original = request;
             var context = SSCFertilityPreconceptionUtility.Capture(mother);
             // 查询不创建身体记录，不保留受孕时授权；每次真实生成只读取一次当前可用项。
-            if (mother?.RaceProps?.Humanlike != true || (father != null && father.RaceProps?.Humanlike != true) ||
+            bool animalPartner = father?.RaceProps?.Animal == true;
+            if (mother?.RaceProps?.Humanlike != true || (father != null && !animalPartner && father.RaceProps?.Humanlike != true) ||
                 !request.AllowedDevelopmentalStages.Newborn() ||
                 !SSCFertilityPreconceptionUtility.TryGetApplicableSettings(mother, out var settings))
                 return PawnGenerator.GeneratePawn(original);
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
 
-            if (settings.Gender != SSCOffspringGender.Natural)
-                request.FixedGender = settings.Gender == SSCOffspringGender.Male ? Gender.Male : Gender.Female;
+            bool selectSpecies = !animalPartner && settings.SpeciesSource != SSCOffspringSpeciesSource.Natural;
+            bool selectGender = settings.Gender != SSCOffspringGender.Natural;
+            // KindDef 的 getter 会执行动态选种。仅在需要检查物种时求值，并将结果固定在
+            // 当前新生儿的请求副本中。失格回退也复用同一次抽取，不污染下一只或共享 Def。
+            if ((selectSpecies || selectGender) && request.PawnKindDefGetter != null)
+            {
+                var selected = request.KindDef;
+                request.PawnKindDefGetter = null;
+                request.KindDef = selected;
+                original = request;
+                if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
+            }
             ThingDef expectedRace = null;
-            if (settings.SpeciesSource != SSCOffspringSpeciesSource.Natural)
+            // 动物目标在建孕时已经确定主要物种来源。此处再改 KindDef 会覆盖 RJW 的
+            // 杂交与特殊种族规则，还可能造成胎数、体型和实际物种不一致。
+            if (selectSpecies)
             {
                 Pawn source = settings.SpeciesSource == SSCOffspringSpeciesSource.Self ? mother : father;
                 if (TryResolveKind(source, request.KindDef, out PawnKindDef kind))
                 {
                     expectedRace = source.def;
-                    // getter优先于KindDef字段；仅明确物种时清除此请求的动态选种，不改共享Def或基因参数。
-                    request.PawnKindDefGetter = null;
                     request.KindDef = kind;
                 }
                 else Warn(mother, "SSC_Birth_SpeciesUnavailable");
             }
+            // 原版优先读取请求的 FixedGender，随后才处理 kind、种族强制性别和无性别。
+            // 只覆盖能自由选性别的最终物种；原生限制优先时也不提示“调控失败”。
+            bool setGender = selectGender && request.KindDef is { fixedGender: null,
+                RaceProps: { hasGenders: true, forceGender: Gender.None } };
+            if (setGender)
+                request.FixedGender = settings.Gender == SSCOffspringGender.Male ? Gender.Male : Gender.Female;
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
             Pawn baby = PawnGenerator.GeneratePawn(request);
             if (baby == null || !SSCFertilityPreconceptionUtility.IsCurrent(context)) return baby;
             if ((expectedRace != null && baby.def != expectedRace) ||
-                (settings.Gender != SSCOffspringGender.Natural && baby.gender != request.FixedGender))
+                (setGender && baby.RaceProps?.hasGenders != false && baby.gender != request.FixedGender))
                 Warn(mother, "SSC_Birth_ResultMismatch");
             // 可见消息也会经过外部回调；不能据旧人格的选项继续向婴儿授予印记。
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return baby;
@@ -48,6 +66,40 @@ namespace SexSlaveCraft
                 SSCImprintUtility.GetKind(baby) == SSCImprintKind.None && !SSCImprintUtility.TryGrantInitial(baby))
                 Warn(mother, "SSC_Birth_ImprintUnavailable");
             return baby;
+        }
+
+        /// <summary>
+        /// 生成时只对类人授予初始印记。动物要等实际活产后才开始改造，不检查父方物种、
+        /// 主人技能或动物归属。孕期禁止编辑不能当作开关失效，仍由原身体设置服务判断。
+        /// </summary>
+        internal static void ApplyAnimalImprints(SSCFertilityPreconceptionContext context, List<Pawn> offspring)
+        {
+            var def = DesireBeastDefOf.SSC_Hediff_DesireBeast;
+            bool failed = false;
+            foreach (Pawn baby in offspring)
+            {
+                // RJW 的后续处理可能移除个体。已有印记也直接保留，避免 AddHediff 合并
+                // 严重度，或因嵌套出生通知重置成长。每只添加都可能触发其他模组的健康回调。
+                if (baby.Dead || baby.Destroyed || baby.Discarded || baby.health?.hediffSet == null ||
+                    baby.RaceProps is not { Animal: true, IsFlesh: true } ||
+                    (def != null && baby.health.hediffSet.HasHediff(def))) continue;
+                if (!SSCFertilityPreconceptionUtility.CanImprintAtBirth(context)) break;
+                if (def?.hediffClass != typeof(Hediff_DesireBeast)) { failed = true; break; }
+                try
+                {
+                    // 直接添加会走欲兽化自己的 PostAdd、XML 初值和控制资格检查。
+                    // 不创建施法任务，不消耗主人冷却，也不替 RJW 修改阵营或驯服状态。
+                    baby.health.AddHediff(def);
+                    if (!baby.health.hediffSet.HasHediff(def)) failed = true;
+                }
+                catch (Exception error)
+                {
+                    // 已完成的分娩不能因为某只幼兽的外部健康回调失败而中断同胎其余个体。
+                    failed = true;
+                    Log.Error($"[SSC] Failed to apply birth imprint to {baby.ThingID}: {error}");
+                }
+            }
+            if (failed) Warn(context.Pawn, "SSC_Birth_ImprintUnavailable");
         }
 
         /// <summary>保留同物种请求，检查HAR子代kind，再用该亲代kind；不随机取同race第一个定义。</summary>

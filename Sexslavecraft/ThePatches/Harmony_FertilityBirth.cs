@@ -52,12 +52,26 @@ namespace SexSlaveCraft
         { __state?.Finish(__exception); return __exception; }
     }
 
-    [HarmonyPatch(typeof(rjw.Hediff_HumanlikePregnancy), nameof(rjw.Hediff_HumanlikePregnancy.GiveBirth))]
+    [HarmonyPatch]
     internal static class Harmony_FertilityRjwBirth
     {
-        /// <summary>RJW预生成不是分娩，只有本次GiveBirth范围的实际放置回调可以标记活产。</summary>
-        internal static void Prefix(rjw.Hediff_HumanlikePregnancy __instance, out SSCFertilityBirthUtility.Scope __state)
-            => __state = SSCFertilityBirthUtility.Begin(__instance.pawn, __instance.father, true);
+        // 两个具体实现各自循环放置后代。只包装它们内部的调用，不在原版全局孵化入口
+        // 上打补丁，也不遍历 RJW 保存的 babies 列表（其中可能有未出生或被替换的个体）。
+        internal static IEnumerable<MethodBase> TargetMethods()
+        {
+            yield return AccessTools.DeclaredMethod(typeof(rjw.Hediff_HumanlikePregnancy), nameof(rjw.Hediff_HumanlikePregnancy.GiveBirth));
+            yield return AccessTools.DeclaredMethod(typeof(rjw.Hediff_BestialPregnancy), nameof(rjw.Hediff_BestialPregnancy.GiveBirth));
+        }
+
+        /// <summary>
+        /// 同一兽类妊娠入口也处理普通动物生产。只有类人怀胎者需要记录本次分娩，
+        /// 兽类路径只接入后代印记，即使实际生下类人也不额外开启原有的分娩培养。
+        /// </summary>
+        internal static void Prefix(rjw.Hediff_BasePregnancy __instance, out SSCFertilityBirthUtility.Scope __state)
+            => __state = __instance.pawn?.RaceProps?.Humanlike == true
+                ? SSCFertilityBirthUtility.Begin(__instance.pawn, __instance.father, true,
+                    allowProgress: __instance is rjw.Hediff_HumanlikePregnancy)
+                : null;
         /// <summary>克隆等前缀跳过原出生时没有活产记录；不据调用本身发放培养。</summary>
         internal static Exception Finalizer(Exception __exception, SSCFertilityBirthUtility.Scope __state)
         { __state?.Finish(__exception); return __exception; }
@@ -70,14 +84,14 @@ namespace SexSlaveCraft
             return success;
         }
 
-        /// <summary>按唯一放置调用替换，原真假返回及所有分娩副作用保持；失配则仅禁用新增奖励。</summary>
-        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        /// <summary>保留原放置结果及后续亲缘、训练与产后处理。某一路径失配时保留该方法的原始 IL。</summary>
+        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
         {
             var codes = instructions.ToList();
             var original = AccessTools.Method(typeof(PawnUtility), nameof(PawnUtility.TrySpawnHatchedOrBornPawn));
             if (codes.Count(c => c.Calls(original)) != 1)
             {
-                Log.Error("[SSC] RJW活产接入失败：出生放置调用不唯一；保留原分娩，不补发培养。");
+                Log.Error($"[SSC] {__originalMethod.DeclaringType} 出生放置调用不唯一，保留原分娩，跳过活产结算。");
                 return codes;
             }
             foreach (var code in codes)

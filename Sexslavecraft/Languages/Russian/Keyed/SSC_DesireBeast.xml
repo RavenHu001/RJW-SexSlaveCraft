@@ -3,6 +3,9 @@
   <SSC_DesireBeast_Mate>Спариться с {0}</SSC_DesireBeast_Mate>
   <SSC_DesireBeast_MateSettings>Включите меню RJW и взаимодействия между животными</SSC_DesireBeast_MateSettings>
   <SSC_DesireBeast_MateReady>Сейчас эти животные не могут спариваться</SSC_DesireBeast_MateReady>
+  <SSC_DesireBeast_HumanSettings>Включите меню RJW и взаимодействия людей с животными</SSC_DesireBeast_HumanSettings>
+  <SSC_DesireBeast_HumanUnavailable>Цель должна быть способна проснуться и не подвергаться принуждению. Оба участника должны соответствовать требованиям RJW.</SSC_DesireBeast_HumanUnavailable>
+  <SSC_DesireBeast_HumanReady>Взаимодействие недоступно. Выберите цель и позу заново.</SSC_DesireBeast_HumanReady>
   <SSC_DesireBeast_MateReach>Нет пути к цели</SSC_DesireBeast_MateReach>
   <SSC_DesireBeast_Unavailable>Призыв недоступен. Проверьте здоровье и психическое состояние животного, привязь и участие в караване.</SSC_DesireBeast_Unavailable>
   <SSC_DesireBeast_Changed>Изменён статус зверя желания у животных: {0}. Для проверки выберите животных колонии.</SSC_DesireBeast_Changed>

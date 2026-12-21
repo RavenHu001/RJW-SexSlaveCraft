@@ -84,7 +84,7 @@ namespace SexSlaveCraft
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
             var c = FertilityAbilityUtility.Request(parent.pawn.CurJob);
-            Succeeded = c?.Ability == parent && c.Target == target.Pawn && FertilityAbilityUtility.TryConceive(c);
+            Succeeded = c?.Ability == parent && c.Target == target.Pawn && SSCFertilityConceptionUtility.TryConceive(c);
             if (!Succeeded) Messages.Message("SSC_FertilitySkill_Failed".Translate(), parent.pawn, MessageTypeDefOf.RejectInput, false);
         }
     }

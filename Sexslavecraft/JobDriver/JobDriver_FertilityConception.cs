@@ -1,7 +1,6 @@
 // AI 辅助生成
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using RimWorld;
 using rjw;
 using Verse;
@@ -30,23 +29,46 @@ namespace SexSlaveCraft
         /// <summary>受方只接受实际安装它的原发起任务；读档或发起者清理后自行退出。</summary>
         internal bool ReceiverValid(Job j) => !cleaned && Current && receiverJob == j && j.loadID == receiverId;
 
-        /// <summary>开始及结算复用实时身体／孕态前置；已结束但尚未换出的受方也视为中断。</summary>
-        private bool CanContinue => Current && !pawn.Downed && !pawn.InMentalState && pawn.health.capacities.CanBeAwake &&
-            Partner != null && !Partner.Downed && !Partner.InMentalState && Partner.health.capacities.CanBeAwake &&
-            FertilityAbilityUtility.CanTarget(pawn, Partner, out _) &&
+        // Tick 内只跟踪双方安全、地图与本场归属。SexTick 和减少休息值会触发回调，
+        // 每次返回仍需复查，但无需重复扫描生殖器官、孕态、特化和 RJW 种族规则。
+        private static bool Available(Pawn p) => p != null && !p.Dead && !p.Destroyed && p.Spawned &&
+            !p.Downed && !p.InMentalState && p.health.capacities.CanBeAwake;
+        private bool CanContinue => Current && Available(pawn) && Available(Partner) && Partner.Map == pawn.Map &&
+            !Partner.HostileTo(pawn) && !pawn.HostileTo(Partner) &&
             (receiverJob == null || (OwnReceiver && !Partner.jobs.curDriver.ended));
 
+        /// <summary>抵达、接管与结算都重新检查完整资格。目标途中接到新命令时，保留该命令并
+        /// 给出和选取时相同的提示。已接管后只检查外部转移状态，专属任务由 OwnReceiver 验证。</summary>
+        private bool ReadyForScene()
+        {
+            if (!CanContinue || !FertilityAbilityUtility.CanApply(pawn, Partner)) return false;
+            string reason = FertilityAbilityUtility.AnimalBusyReason(Partner, checkWork: receiverJob == null);
+            if (reason != null)
+            {
+                Messages.Message(reason.Translate(), pawn, MessageTypeDefOf.RejectInput, false);
+                return false;
+            }
+            return receiverJob != null || Partner.RaceProps.Animal || FertilityAbilityUtility.WorkInterruptible(Partner);
+        }
+
         /// <summary>未完成命令仅有进程内原请求；读档不重新Capture，双方任务均安全取消。</summary>
-        public override bool TryMakePreToilReservations(bool errorOnFailed) =>
-            FertilityAbilityUtility.IsCurrent(Context) && FertilityAbilityUtility.CanTarget(pawn, Partner, out _) &&
-            (!SSCRestrictionJobGuard.TryReserve(this, out bool allowed) || allowed) &&
-            pawn.Reserve(Partner, job, 1, 0, null, errorOnFailed);
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            if (!FertilityAbilityUtility.IsCurrent(Context)) return false;
+            if (!FertilityAbilityUtility.CanTarget(pawn, Partner, out string reason))
+            {
+                if (errorOnFailed) Messages.Message(reason.Translate(), pawn, MessageTypeDefOf.RejectInput, false);
+                return false;
+            }
+            return (!SSCRestrictionJobGuard.TryReserve(this, out bool allowed) || allowed) &&
+                pawn.Reserve(Partner, job, 1, 0, null, errorOnFailed);
+        }
 
         /// <summary>接近、同场行为及成功提交在一个Job内完成；所有退出共用只清理的FinishAction。</summary>
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            // 成功受孕会使CanContinue变为false；已认领的结算尾段不能因此被当作未完成性交。
-            this.FailOn(() => !Current || (!completionClaimed && !CanContinue));
+            // 认领结算后的收尾只确认原任务归属，不因结果回调改变双方状态而重复取消。
+            this.FailOn(() => completionClaimed ? !Current : !CanContinue);
             AddFinishAction(_ => CleanupScene());
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.OnCell);
             yield return Toils_General.Do(BeginScene);
@@ -63,42 +85,41 @@ namespace SexSlaveCraft
         /// <summary>原对象可中断时建立专属接收任务；回调后复查原人格与工作，不调用StopAll。</summary>
         internal void BeginScene()
         {
-            if (!CanContinue || !FertilityAbilityUtility.CanApply(pawn, Partner) || !TargetAvailable())
+            if (!ReadyForScene())
             { EndJobWith(JobCondition.Incompletable); return; }
             Job previous = Partner.CurJob; int previousId = previous?.loadID ?? -1;
+            bool CanTakeOver() => ReadyForScene() && Partner.CurJob == previous && (Partner.CurJob?.loadID ?? -1) == previousId;
             try
             {
                 setup_ticks();
                 beatings = beatonce = neverendingsex = false;
                 Sexprops = SexUtility.SelectSextype(pawn, Partner, false, false);
-                if (Sexprops == null) throw new InvalidOperationException("No consensual interaction");
+                // RJW 找不到适合双方的动作时仍可能返回空壳 SexProps。此时读取 interaction
+                // 会尝试按空 Def 重建；先看实际选择结果，保留目标原工作且不进入建孕流程。
+                if (Sexprops?.dictionaryKey == null)
+                {
+                    Messages.Message("SSC_FertilitySkill_NoInteraction".Translate(), pawn, MessageTypeDefOf.RejectInput, false);
+                    return;
+                }
                 // 预先选好的SexProps会跳过原版Start的选取分支，须同步其原有反向动作标志。
-                if (Sexprops.dictionaryKey != null)
-                    Sexprops.isRevese = Sexprops.interaction.HasInteractionTag(SexInteractionTag.Reverse);
+                Sexprops.isRevese = Sexprops.interaction.HasInteractionTag(SexInteractionTag.Reverse);
                 FertilitySceneUtility.Protect(Sexprops);
-                if (!CanContinue || Partner.CurJob != previous || (Partner.CurJob?.loadID ?? -1) != previousId ||
-                    !TargetAvailable() || (SSCRestrictionJobGuard.TryCheck(this, "Start", out bool allowed) && !allowed)) return;
+                if (!CanTakeOver() || (SSCRestrictionJobGuard.TryCheck(this, "Start", out bool allowed) && !allowed)) return;
                 // 许可查询也可能调用外部代码，不能在回调后替换人格或工作时继续安装接收任务。
-                if (!CanContinue || Partner.CurJob != previous || (Partner.CurJob?.loadID ?? -1) != previousId || !TargetAvailable()) return;
+                if (!CanTakeOver()) return;
                 // 先记归属再安装，StartJob／Start回调拒绝或中途换工作时仍可精确释放本场受方。
                 var def = DefDatabase<JobDef>.GetNamed("SSC_Job_FertilityReceiver");
                 receiverJob = JobMaker.MakeJob(def, pawn); receiverId = receiverJob.loadID;
                 Partner.jobs.StartJob(receiverJob, JobCondition.InterruptForced);
-                if (!CanContinue || !OwnReceiver) return;
+                if (!ReadyForScene()) return;
                 pawn.pather.StopDead(); Partner.pather.StopDead();
                 Start();
-                sceneStarted = Current && OwnReceiver && SSCRestrictionJobGuard.HasStartedScene(this, SSCInteractionKind.Consensual);
+                sceneStarted = ReadyForScene() && SSCRestrictionJobGuard.HasStartedScene(this, SSCInteractionKind.Consensual);
                 if (sceneStarted) FertilitySceneUtility.Protect((Partner.jobs.curDriver as JobDriver_Sex)?.Sexprops);
             }
             catch (Exception ex) { Log.Warning("[SSC] Fertility scene start: " + ex.GetType().Name); }
             finally { if (!sceneStarted && pawn.jobs?.curDriver == this) EndJobWith(JobCondition.Incompletable); }
         }
-
-        /// <summary>手动技能只接管普通可中断工作；保留原互动许可，不叠加自动邀约的性欲／吸引力预检。</summary>
-        private bool TargetAvailable() => Partner?.jobs != null && !Partner.Downed && Partner.health.capacities.CanBeAwake &&
-            !Partner.InMentalState && Partner.jobs.curDriver is not JobDriver_Sex && !Partner.jobs.jobQueue.Any() &&
-            Partner.CurJob?.playerForced != true && Partner.CurJob?.def.forceCompleteBeforeNextJob != true &&
-            Partner.jobs.IsCurrentJobPlayerInterruptible();
 
         /// <summary>持续推进实际RJW计时；仅本Tick观察到正常耗尽才建立完成凭据。</summary>
         internal void TickScene()
@@ -113,11 +134,11 @@ namespace SexSlaveCraft
         /// <summary>认领正常完成后先处理RJW结果，再一次性提交技能；失败、重入、重复回调都不补交。</summary>
         internal bool CompleteScene()
         {
-            if (cleaned || completionClaimed || !normalCompletion || !sceneStarted || ticks_left > 0 || !CanContinue) return false;
+            if (cleaned || completionClaimed || !normalCompletion || !sceneStarted || ticks_left > 0 || !ReadyForScene()) return false;
             completionClaimed = true;
             // 先认领后调用外部结算；回调若换人格或工作，后续技能提交必须取消，不能再次领奖。
             SexUtility.ProcessSex(Sexprops);
-            if (!CanContinue) return false;
+            if (!ReadyForScene()) return false;
             outcomeCompleted = true;
             SubmittingCompletion = true;
             try { return job.ability is Ability_FertilityConception a && a.Activate(Partner, LocalTargetInfo.Invalid); }

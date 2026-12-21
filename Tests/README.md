@@ -1,5 +1,11 @@
 # 测试说明索引
 
+2026-12-20，[孕母动物目标与后代调控复核](UterusDevelopmentNative/README.md#ssc-conception-review)新增 3 项默认 Core，扩展混合亲代用例。1.7 候选 `4b8250c3` 完整原生宿主 899/899，独立出生兼容 2/2 通过。
+
+2026-12-20，[孕母受孕技能的动物目标](UterusDevelopmentNative/README.md#ssc-conception-animal-target)新增 5 项默认 Core，覆盖技能准入、受孕来源、异常回收和混合亲代后代调控。1.7 候选 `d980c762` 的技能专项 24/24、分娩 16/16、独立出生兼容 2/2 通过。
+
+2026-12-20，[孕母后代印记与欲兽化](UterusDevelopmentNative/README.md#ssc-animal-birth-imprint)新增 2 项默认 Core，扩展现有分娩补丁安装核对。候选 DLL `cfd7215d` 分娩 15/15、孕前设置 10/10、独立出生兼容 2/2、欲兽 68/68 通过。未执行完整宿主或发布门禁。
+
 2026-12-20，[欲兽专项精简](UterusDevelopmentNative/README.md#ssc-desire-beast-test-trim)减少 5 项默认 Core，复用菜单与存档场景，缩短成长逐刻循环。使用已验收的 1.7 DLL `6624d7c8` 构建测试宿主，`--desire-beast` 68/68，完整原生宿主 889/889（含专项）。未重编生产 DLL，未执行整仓门禁。
 
 [SSC 2.5.6 分批验证](../Docs/Releases/2.5.6/2.5.6版本验证.md)按 1.7.5028 rev893 结晶候选和 1.7.5041 rev1065 囚犯候选分别记录。821／821 是后者的原生宿主结果。另见[2.5.6 正式发布归档](../Docs/Releases/2.5.6/2.5.6版本验证.md#ssc-256-release)。52 套回归、6072/6072 项及两项资源检查通过。发布编排 56 项通过。

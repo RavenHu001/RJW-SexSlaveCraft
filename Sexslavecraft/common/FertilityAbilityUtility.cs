@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using RimWorld;
+using RimWorld.Planet;
 using rjw;
 using Verse;
 using Verse.AI;
@@ -17,8 +18,6 @@ namespace SexSlaveCraft
         public static AbilityDef Definition => DefDatabase<AbilityDef>.GetNamedSilentFail(AbilityName);
         // Job弱表只保存原命令的当前进程授权，不恢复待施放场景；成功冷却仍保存于原Ability。
         private static readonly ConditionalWeakTable<Job, Context> requests = new();
-        // 公共建孕入口可能回调技能，按原施法者拒绝同步重入；不作为永久状态或人格保存源。
-        private static readonly System.Collections.Generic.HashSet<Pawn> submitting = new();
 
         /// <summary>原命令的进程内归属，不序列化；未成功的施法在读档后取消，不能重授旧请求权限。</summary>
         public sealed class Context
@@ -80,31 +79,57 @@ namespace SexSlaveCraft
         /// <summary>同地图全图选取；实际接近由原版GotoThing负责，不能把远端可选等同远端可施放。</summary>
         public static bool CanTarget(Pawn caster, Pawn target, out string reason)
         {
+            if (!CanPair(caster, target, out reason)) return false;
+            reason = AnimalBusyReason(target, checkWork: true);
+            return reason == null;
+        }
+
+        private static bool CanPair(Pawn caster, Pawn target, out string reason)
+        {
             if (!CanUse(caster, out reason)) return false;
             reason = "SSC_FertilitySkill_Target";
-            if (target == null || target == caster || target.Dead || target.Destroyed || !target.Spawned || target.Map != caster.Map ||
-                !target.RaceProps.Humanlike || !SSCCultureGenderUtility.IsAdult(target) || target.HostileTo(caster) || caster.HostileTo(target)) return false;
+            if (target == null || target == caster || target.Dead || target.Destroyed || !target.Spawned || target.Map != caster.Map)
+                return false;
+            if (target.RaceProps.Animal)
+            {
+                // 资格只用于终极孕母的这次主动技能。普通动物和欲兽均可，不要求玩家控制权，
+                // 不用类人的 18 岁门槛。保留原版成年与 RJW 种族自身的成熟条件。
+                if (target.kindDef == null || target.jobs == null || target.ageTracker?.Adult != true ||
+                    target.Faction?.HostileTo(caster.Faction) == true || target.GetRJWPawnData() == null ||
+                    !xxx.can_do_loving(target)) return false;
+                // Limited 的生育增强器要求只在此处豁免。禁用和未知模式均不放行，
+                // 不写 RJW 设置，也不修改自然受孕的 BeastialPregnancyPossible。
+                if (!xxx.can_do_animalsex(caster, target) || RJWPregnancySettings.bestial_pregnancy is not
+                    (RJWPregnancySettings.BestialPregnancy.Limited or RJWPregnancySettings.BestialPregnancy.Unlimited))
+                { reason = "SSC_FertilitySkill_AnimalDisabled"; return false; }
+            }
+            else if (!SSCCultureGenderUtility.IsAdult(target)) return false;
+            if (target.HostileTo(caster) || caster.HostileTo(target)) return false;
             reason = null; return true;
         }
-        /// <summary>建孕提交仍要求原版Touch接触位置；不将距离限制加到地图选取资格。</summary>
-        internal static bool CanApply(Pawn caster, Pawn target) => CanTarget(caster, target, out _) &&
+        /// <summary>只在选取和接管前检查当前工作。接管成功后的专属受方本身就是 RJW 任务，
+        /// 再把它当作外来的工作检查会使一次正常的结算永远失败。</summary>
+        internal static bool WorkInterruptible(Pawn target) => target.jobs != null &&
+            target.jobs.curDriver is not JobDriver_Sex && !target.jobs.jobQueue.Any() &&
+            target.CurJob?.playerForced != true && target.CurJob?.def.forceCompleteBeforeNextJob != true &&
+            target.jobs.IsCurrentJobPlayerInterruptible();
+
+        // 征召和转移状态可在场景中变化，故即便已安装本场受方，也要在提交前重新检查。
+        // 顺序优先给出可操作的原因，例如牵引可能同时产生一个不可中断的工作。
+        internal static string AnimalBusyReason(Pawn target, bool checkWork)
+        {
+            if (!target.RaceProps.Animal) return null;
+            if (target.Drafted) return "SSC_FertilitySkill_AnimalDrafted";
+            if (target.roping?.IsRoped == true) return "SSC_FertilitySkill_AnimalRoped";
+            if (target.IsFormingCaravan()) return "SSC_FertilitySkill_AnimalCaravan";
+            if (PawnUtility.IsExitingMap(target)) return "SSC_FertilitySkill_AnimalLeaving";
+            return checkWork && !WorkInterruptible(target) ? "SSC_FertilitySkill_AnimalBusy" : null;
+        }
+
+        /// <summary>接触距离只约束开场和结算。接管前的任务检查由驱动单独执行。</summary>
+        internal static bool CanApply(Pawn caster, Pawn target) => CanPair(caster, target, out _) &&
             caster.CanReachImmediate(target, PathEndMode.Touch);
 
-        /// <summary>公共void入口之后核对实际落地结果；异常发生于落地之后也不能退还成功冷却。</summary>
-        internal static bool TryConceive(Context c)
-        {
-            if (!IsCurrent(c) || c.Ability is not Ability_FertilityConception { Submitting: true } ||
-                !CanApply(c.Caster, c.Target) || !submitting.Add(c.Caster)) return false;
-            try
-            {
-                // 直接提交现有后端，既不调用本场高潮受孕入口，也不重写基因、胎数或生成时胎儿调控。
-                try { PregnancyHelper.StartVanillaPregnancy(c.Caster, c.Target, geneticMother: c.Caster); }
-                catch (Exception ex) { Log.Warning("[SSC] Fertility conception callback: " + ex.GetType().Name); }
-                return c.Caster.health.hediffSet.hediffs.OfType<HediffWithParents>().Any(h =>
-                    h is Hediff_Pregnant && h.Mother == c.Caster && h.Father == c.Target);
-            }
-            finally { submitting.Remove(c.Caster); }
-        }
         /// <summary>有终极成果就保留技能；失去身体资格只由CanCast禁用。</summary>
         public static void Maintain(Pawn p)
         {

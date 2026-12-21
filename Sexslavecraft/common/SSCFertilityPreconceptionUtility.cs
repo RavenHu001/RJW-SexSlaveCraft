@@ -10,7 +10,7 @@ namespace SexSlaveCraft
     /// <summary>只保存物种来源方向；零沿原规则，实际物种与亲代解析留给生成入口。</summary>
     public enum SSCOffspringSpeciesSource { Natural = 0, Self = 1, Partner = 2 }
 
-    /// <summary>一次枚举菜单的原凭据，不存档；身体预设也须由原人格上下文提交。</summary>
+    /// <summary>菜单、生成或分娩期间的原身体与人格凭据。只在当前操作中使用，不存档。</summary>
     public sealed class SSCFertilityPreconceptionContext
     {
         internal readonly Pawn Pawn;
@@ -27,7 +27,7 @@ namespace SexSlaveCraft
         }
     }
 
-    /// <summary>实际生成时的只读有效预设，不保存孕次、亲代或遗传快照；已有婴儿不追补。</summary>
+    /// <summary>读取时有效的预设。类人调控在生成时使用，动物印记在实际分娩时使用，不保存孕次快照。</summary>
     public readonly struct SSCFertilityPreconceptionSettings
     {
         public readonly SSCOffspringGender Gender;
@@ -66,13 +66,18 @@ namespace SexSlaveCraft
 
         /// <summary>当前人格/身体/阶段的通用资格；不附加研究、绑定、玩家编辑或生育开启条件。</summary>
         private static string StageFailure(Pawn pawn, int requiredStage)
+            => StageFailure(pawn, requiredStage, out _);
+
+        // 查询多个设置时共用同一次实时阶段判定。跨生成和健康回调不缓存阶段。
+        private static string StageFailure(Pawn pawn, int requiredStage, out int stage)
         {
+            stage = -1;
             if (pawn?.health?.hediffSet == null || pawn.Dead || pawn.Destroyed || pawn.Discarded ||
                 pawn.RaceProps?.Humanlike != true || pawn.TryGetComp<CompSexSlaveTraining>() == null)
                 return "SSC_Preconception_Unavailable".Translate();
             if (SSCPersonalityRuntimeUtility.IsMutating(pawn)) return SSCAbilityToggleUtility.Reason("Mutating");
             // Stage已经区分当前普通方向和跨方向终极成果；不能拿历史进度或CanSelect授予设置权限。
-            int stage = FertilitySpecializationUtility.Stage(pawn);
+            stage = FertilitySpecializationUtility.Stage(pawn);
             if (stage < 0)
                 // 身体/身份满足前置但未启用该方向时，明确说明缺少特化；低阶段继续给各项门槛。
                 return !FertilitySpecializationUtility.MeetsConditions(pawn, out string reason) ? reason : "SSC_Preconception_DirectionRequired".Translate().ToString();
@@ -152,14 +157,19 @@ namespace SexSlaveCraft
             return true;
         }
 
-        /// <summary>供真实婴儿生成入口解释当前有效预设；不保存冻结方案，不充当受孕时历史凭据。</summary>
+        /// <summary>同胎前一只添加印记可能触发换身、换人格或关闭开关。沿用原载体逐只授权，
+        /// 只读取印记需要的字段，避免为每只幼兽再解析物种和性别。孕期编辑锁不影响生效。</summary>
+        internal static bool CanImprintAtBirth(SSCFertilityPreconceptionContext context)
+            => Scribe.mode == LoadSaveMode.Inactive && context?.Owner is { FertilityEnabled: true, OffspringImprintEnabled: true } &&
+               IsCurrent(context) && StageFailure(context.Pawn, 4) == null;
+
+        /// <summary>供建孕和后代生成入口查询。不把孕期禁改当作关闭，也不沿用受孕时的历史资格。</summary>
         public static bool TryGetApplicableSettings(Pawn pawn, out SSCFertilityPreconceptionSettings settings)
         {
             settings = default;
-            if (Scribe.mode != LoadSaveMode.Inactive || StageFailure(pawn, 0) != null) return false;
+            if (Scribe.mode != LoadSaveMode.Inactive || StageFailure(pawn, 0, out int stage) != null) return false;
             var owner = SSCUterusDevelopmentUtility.Find(pawn);
             if (owner?.FertilityEnabled != true) return false;
-            int stage = FertilitySpecializationUtility.Stage(pawn);
             // 失去某项解锁只让本次结果回自然/关闭，不覆写身体保存值；这里也不执行未孕编辑检查。
             settings = new SSCFertilityPreconceptionSettings(stage >= 1 ? owner.OffspringGender : SSCOffspringGender.Natural,
                 stage >= 2 ? owner.OffspringSpeciesSource : SSCOffspringSpeciesSource.Natural,

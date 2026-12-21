@@ -5,6 +5,13 @@
   <SSC_FertilitySkill_Disabled>需要開啟生育。</SSC_FertilitySkill_Disabled>
   <SSC_FertilitySkill_Pregnant>正在孕育，無法再次採樣受孕。</SSC_FertilitySkill_Pregnant>
   <SSC_FertilitySkill_Body>自身器官不可用或處於不育狀態。</SSC_FertilitySkill_Body>
-  <SSC_FertilitySkill_Target>請選擇同地圖的非敵對成年類人對象。</SSC_FertilitySkill_Target>
+  <SSC_FertilitySkill_Target>請選擇同地圖上非敵對的成年類人或成年動物。</SSC_FertilitySkill_Target>
+  <SSC_FertilitySkill_AnimalDisabled>請在 RJW 中開啟人獸互動，並將人獸妊娠設為「有限」或「無限制」。</SSC_FertilitySkill_AnimalDisabled>
+  <SSC_FertilitySkill_AnimalDrafted>這隻動物已被徵召，請先解除徵召。</SSC_FertilitySkill_AnimalDrafted>
+  <SSC_FertilitySkill_AnimalRoped>這隻動物正被牽引，請先解除牽引。</SSC_FertilitySkill_AnimalRoped>
+  <SSC_FertilitySkill_AnimalCaravan>這隻動物正在組建遠行隊。</SSC_FertilitySkill_AnimalCaravan>
+  <SSC_FertilitySkill_AnimalLeaving>這隻動物正在離開地圖。</SSC_FertilitySkill_AnimalLeaving>
+  <SSC_FertilitySkill_AnimalBusy>這隻動物有待執行的命令，或目前的任務無法中斷。</SSC_FertilitySkill_AnimalBusy>
+  <SSC_FertilitySkill_NoInteraction>RJW 未找到雙方都能進行的互動，受孕已取消。</SSC_FertilitySkill_NoInteraction>
   <SSC_FertilitySkill_Failed>未能建立妊娠，未消耗冷卻。</SSC_FertilitySkill_Failed>
 </LanguageData>

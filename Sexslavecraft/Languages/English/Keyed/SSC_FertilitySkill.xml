@@ -5,6 +5,13 @@
   <SSC_FertilitySkill_Disabled>Reproduction must be enabled.</SSC_FertilitySkill_Disabled>
   <SSC_FertilitySkill_Pregnant>Currently pregnant or in labor; sampling is unavailable.</SSC_FertilitySkill_Pregnant>
   <SSC_FertilitySkill_Body>The caster lacks a usable organ or is sterile.</SSC_FertilitySkill_Body>
-  <SSC_FertilitySkill_Target>Select a non-hostile adult humanlike on this map.</SSC_FertilitySkill_Target>
+  <SSC_FertilitySkill_Target>Select a non-hostile adult humanlike or adult animal on this map.</SSC_FertilitySkill_Target>
+  <SSC_FertilitySkill_AnimalDisabled>Enable human–animal interactions and set human–animal pregnancy to Limited or Unlimited in RJW.</SSC_FertilitySkill_AnimalDisabled>
+  <SSC_FertilitySkill_AnimalDrafted>Undraft this animal first.</SSC_FertilitySkill_AnimalDrafted>
+  <SSC_FertilitySkill_AnimalRoped>Unrope this animal first.</SSC_FertilitySkill_AnimalRoped>
+  <SSC_FertilitySkill_AnimalCaravan>This animal is forming a caravan.</SSC_FertilitySkill_AnimalCaravan>
+  <SSC_FertilitySkill_AnimalLeaving>This animal is leaving the map.</SSC_FertilitySkill_AnimalLeaving>
+  <SSC_FertilitySkill_AnimalBusy>This animal has pending orders or a job that cannot be interrupted.</SSC_FertilitySkill_AnimalBusy>
+  <SSC_FertilitySkill_NoInteraction>RJW found no compatible interaction. Conception was cancelled.</SSC_FertilitySkill_NoInteraction>
   <SSC_FertilitySkill_Failed>Pregnancy was not established. No cooldown was consumed.</SSC_FertilitySkill_Failed>
 </LanguageData>

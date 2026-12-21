@@ -4,7 +4,7 @@
   <AbilityDef>
     <defName>SSC_FertilityConception</defName>
     <label>Conception</label>
-    <description>Engage in sex with a chosen target; the purple nanomachines use the target as a template to generate sperm, pair it with her own egg, and make the fertilized egg implant at once in the corrupted womb.\n\nTargets may be of any gender and fertility. Successfully establishing pregnancy starts a 7-day cooldown; disabled during pregnancy and labor. Interruption causes neither conception nor cooldown consumption.</description>
+    <description>Engage in sex with a chosen target; the purple nanomachines use the target as a template to generate sperm, pair it with her own egg, and make the fertilized egg implant at once in the corrupted womb.\n\nChoose a non-hostile adult humanlike or adult animal of any sex or fertility. For animals, the offspring species preset determines which parent supplies the species. RJW must allow human–animal interactions and pregnancy. In Limited mode, this ability waives the fertility enhancer requirement.\n\nA successful pregnancy starts a 7-day cooldown. Unavailable during pregnancy and labor. Interruption causes neither pregnancy nor cooldown.</description>
     <abilityClass>SexSlaveCraft.Ability_FertilityConception</abilityClass>
     <iconPath>UI/Icons/Abilities/SSC_FertilityConception</iconPath>
     <jobDef>SSC_Job_FertilityConception</jobDef>
@@ -14,7 +14,7 @@
     <showWhenDrafted>true</showWhenDrafted><displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted><disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
     <cooldownTicksRange>420000</cooldownTicksRange>
     <verbProperties><verbClass>SexSlaveCraft.Verb_FertilityConception</verbClass><warmupTime>0</warmupTime><range>0</range><requireLineOfSight>false</requireLineOfSight>
-      <targetParams><canTargetSelf>false</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetHumans>true</canTargetHumans><canTargetAnimals>false</canTargetAnimals><canTargetMechs>false</canTargetMechs><canTargetBuildings>false</canTargetBuildings><canTargetLocations>false</canTargetLocations><neverTargetIncapacitated>false</neverTargetIncapacitated></targetParams>
+      <targetParams><canTargetSelf>false</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetHumans>true</canTargetHumans><canTargetAnimals>true</canTargetAnimals><canTargetMechs>false</canTargetMechs><canTargetBuildings>false</canTargetBuildings><canTargetLocations>false</canTargetLocations><neverTargetIncapacitated>false</neverTargetIncapacitated></targetParams>
     </verbProperties>
     <comps><li Class="SexSlaveCraft.CompProperties_FertilityConception" /></comps>
   </AbilityDef>

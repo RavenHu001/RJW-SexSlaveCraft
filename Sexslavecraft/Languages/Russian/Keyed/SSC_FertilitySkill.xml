@@ -5,6 +5,13 @@
   <SSC_FertilitySkill_Disabled>Необходимо разрешить размножение.</SSC_FertilitySkill_Disabled>
   <SSC_FertilitySkill_Pregnant>Во время беременности и родов повторный сбор недоступен.</SSC_FertilitySkill_Pregnant>
   <SSC_FertilitySkill_Body>Органы носителя непригодны либо носитель бесплоден.</SSC_FertilitySkill_Body>
-  <SSC_FertilitySkill_Target>Выберите не враждебного взрослого гуманоида на этой карте.</SSC_FertilitySkill_Target>
+  <SSC_FertilitySkill_Target>Выберите на этой карте взрослого гуманоида или взрослое животное без враждебных намерений.</SSC_FertilitySkill_Target>
+  <SSC_FertilitySkill_AnimalDisabled>Включите в RJW взаимодействия людей с животными и разрешите беременность от животных в ограниченном или неограниченном режиме.</SSC_FertilitySkill_AnimalDisabled>
+  <SSC_FertilitySkill_AnimalDrafted>Сначала снимите это животное с призыва.</SSC_FertilitySkill_AnimalDrafted>
+  <SSC_FertilitySkill_AnimalRoped>Сначала отвяжите это животное.</SSC_FertilitySkill_AnimalRoped>
+  <SSC_FertilitySkill_AnimalCaravan>Это животное участвует в формировании каравана.</SSC_FertilitySkill_AnimalCaravan>
+  <SSC_FertilitySkill_AnimalLeaving>Это животное покидает карту.</SSC_FertilitySkill_AnimalLeaving>
+  <SSC_FertilitySkill_AnimalBusy>У этого животного есть приказы в очереди или задание, которое нельзя прервать.</SSC_FertilitySkill_AnimalBusy>
+  <SSC_FertilitySkill_NoInteraction>RJW не нашёл подходящего взаимодействия для этой пары. Зачатие отменено.</SSC_FertilitySkill_NoInteraction>
   <SSC_FertilitySkill_Failed>Беременность не наступила. Перезарядка не израсходована.</SSC_FertilitySkill_Failed>
 </LanguageData>

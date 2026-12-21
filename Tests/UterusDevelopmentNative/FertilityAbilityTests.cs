@@ -4,6 +4,7 @@ using System.Xml;
 using HarmonyLib;
 using RimWorld;
 using rjw;
+using rjw.Modules.Interactions;
 using SexSlaveCraft;
 using Verse;
 using Verse.AI;
@@ -31,6 +32,12 @@ internal static partial class Program
         if (!skillPawns.Contains(pawn)) return true;
         skillSelectCallback?.Invoke();
         __result = new SexProps(pawn, partner);
+        // 与 RJW 一样，只有找到动作才写入互动定义；空壳由专门的拒绝用例覆盖。
+        if (!skillNoInteraction)
+            __result.interaction = new SexInteraction(new InteractionDef
+            {
+                defName = "SkillPose", modExtensions = new() { new SexInteractionExtension { tags = new() } }
+            });
         return false;
     }
     private static bool SkillSetup(JobDriver_Sex __instance) {if(__instance is not JobDriver_FertilityConception && __instance is not JobDriver_FertilityReceiver)return true;__instance.duration=__instance.ticks_left=__instance.sex_ticks=3;return false;}
@@ -62,10 +69,10 @@ internal static partial class Program
         p.health.AddHediff(vagina,p.RaceProps.body.corePart);Toggle(p,true);if(final)p.health.AddHediff(FertilitySpecializationUtility.FinalDef);
         FertilityAbilityUtility.Maintain(p);return p;
     }
-    private static (Pawn,Pawn,Ability_FertilityConception,Job) SkillRequest()
+    private static (Pawn,Pawn,Ability_FertilityConception,Job) SkillRequest(bool animal = false)
     {
         skillPregnancyCalls=skillProcessCalls=skillNaturalCalls=skillPathStarts=skillEndCalls=0;skillContactAllowed=skillPermission=true;skillBlockPregnancy=skillRejectStart=false;skillPregnancyCallback=skillProcessCallback=skillSelectCallback=skillPolicyCallback=null;skillAppearanceCallback=null;
-        var a=SkillPawn();var b=SkillPawn(false);b.gender=Gender.Male;
+        var a=SkillPawn();var b=animal ? SkillAnimal() : SkillPawn(false);b.gender=animal ? Gender.Female : Gender.Male;
         var ability=(Ability_FertilityConception)a.abilities.GetAbility(FertilityAbilityUtility.Definition);var job=ability.GetJob(b,LocalTargetInfo.Invalid);
         AccessTools.Field(typeof(Pawn_JobTracker),"curJob").SetValue(a.jobs,job);a.jobs.curDriver=new JobDriver_FertilityConception{pawn=a,job=job};skillAbility=ability;skillTarget=b;return(a,b,ability,job);
     }
@@ -167,5 +174,6 @@ internal static partial class Program
             var(a,b,ability,job)=SkillRequest();ability.StartCooldown(420000);var data=new CompPersonalityStore();data.StorePawnData(a);var copy=new CompPersonalityStore();copy.CopyFrom(data);var fixture=new ImprintGelFixture{Data=copy};string path=Path.Combine(saveDirectory,"fertility-scene-gel.xml");Scribe.saver.InitSaving(path,"Gel");Scribe_Deep.Look(ref fixture,"data");Scribe.saver.FinalizeSaving();fixture=null;Scribe.loader.InitLoading(path);Scribe_Deep.Look(ref fixture,"data");Scribe.loader.FinalizeLoading();AccessTools.Field(typeof(TickManager),"ticksGameInt").SetValue(Current.Game.tickManager,Find.TickManager.TicksGame+60000);var host=SkillPawn(false);Require(ExcretionUtility.InheritEverything(host,fixture.Data));Equal(360000,host.abilities.GetAbility(FertilityAbilityUtility.Definition).CooldownTicksRemaining);
         });
         FertilityAbilityReviewTests(harmony);
+        AnimalConceptionTests(harmony);
     }
 }
