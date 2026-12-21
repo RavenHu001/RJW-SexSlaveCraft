@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-21，[转化舱身体项目重构](UterusDevelopmentNative/README.md#ssc-pod-body-workers)新增 1 项默认 Core。1.7 DLL `30aab465` 的凝胶专项 121/121、完整原生宿主 899/899 通过。另验旧疗程片段、局部适应与伤害分担，待实机核查。
+
 2026-12-21，[转化舱躯体重塑第二批](UterusDevelopmentNative/README.md#ssc-pod-body-second)新增 3 项默认 Core。仓库 1.7 DLL `4f80ffb2` 的凝胶专项 120/120、完整原生宿主 898/898 通过，待实机验收。
 
 2026-12-21，[转化舱躯体重塑第一批](UterusDevelopmentNative/README.md#ssc-pod-body-first)新增 2 项默认 Core。仓库 1.7 DLL `5e40ccff` 的凝胶专项 117/117、完整原生宿主 895/895 通过，待实机验收。

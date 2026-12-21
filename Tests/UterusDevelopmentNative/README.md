@@ -1,5 +1,16 @@
 # 子宫开发第 1～5 批原生专项
 
+<a id="ssc-pod-body-workers"></a>
+
+**转化舱身体项目重构**
+
+2026-12-21，RimWorld 1.7.5041 rev1065，SDK 10.0.405。仓库 DLL `30aab465` 与宿主构建零警告、零错误。[转化舱项目回归](ConversionProjectTests.cs)新增 1 项默认 Core。凝胶专项 `--corruption-gel` 121/121、完整宿主 899/899 通过，后者包含前者。
+
+- 新用例在创建永久手臂的 `CompPostMake` 回调中替换同一部位的局部适应过程。原候选 `4f80ffb2` 会在创建前就结束旧过程，专项 120/121。新候选复核原目标后跳过被替换的部位，保留新过程，另一条手臂照常完成。
+- 一次性兼容核对使用重构前保存的四份原版 Scribe 疗程片段，分别来自专项与完整宿主中的跨页混选、手足开发与四肢凝胶化同选。新旧输出逐字节一致。隔离宿主改读旧文件后，两组运行均通过，计数不另加。片段与日志位于本地 `.builds/pod-refactor/`。
+- 提交前另用四份尚无 `targets` 字段的心智疗程片段复核旧档。只将受术者引用对齐到本轮测试角色，原项目、费用、工时、失效标记和阶段保持不变。运行中、已完工、已撤销及需求对象被替换的方案均按原规则处理，专项 121/121 通过。记录位于本地 `.builds/pod-refactor/mental-review/`，未加载玩家的完整世界存档。
+- 共用肢体判定另跑 [Gelatinization](../Gelatinization/README.md) 277/277、[PnaSpacerNative](../PnaSpacerNative/README.md) 88/88 通过。未执行整仓发布门禁。[完整游戏存档与窗口显示待实机核查](../../Docs/Development/Verification/README.md#ssc-pod-body-second)。
+
 <a id="ssc-pod-body-second"></a>
 
 **转化舱躯体重塑第二批**

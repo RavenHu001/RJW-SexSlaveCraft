@@ -1,11 +1,31 @@
+using RimWorld;
 using Verse;
 
 // AI 辅助生成
 namespace SexSlaveCraft
 {
-    /// <summary>移除临时状态即完成过程；同轮剩余组件和旧调试按钮不得再次结算。</summary>
+    /// <summary>共享局部凝胶化的部位判定和临时过程的结算资格。各入口自行检查研究、身份和全身状态。</summary>
     internal static class GelatinizationProcessUtility
     {
+        internal const string Arm = "Hediff_GelatinizedArm";
+        internal const string Leg = "Hediff_GelatinizedLeg";
+
+        // 双标签肢体沿用普通手术的手臂优先顺序。无标签时由调用方决定是否保留旧手术的兜底。
+        internal static string PermanentDefName(BodyPartRecord part)
+        {
+            var tags = part?.def?.tags;
+            if (tags?.Contains(BodyPartTagDefOf.ManipulationLimbCore) == true) return Arm;
+            return tags?.Contains(BodyPartTagDefOf.MovingLimbCore) == true ? Leg : null;
+        }
+
+        internal static bool IsLimb(BodyPartRecord part) => PermanentDefName(part) != null;
+
+        // 这两种永久状态继承 HediffWithComps，原版的义肢查询无法识别。
+        internal static bool IsPermanentLimbGel(Hediff hediff) => hediff?.def?.defName is Arm or Leg;
+
+        internal static Hediff FindLocalProcess(HediffSet health, BodyPartRecord part) =>
+            health.hediffs.Find(h => h.Part == part && h is Hediff_GelatinizationTemporary);
+
         /// <summary>确认这一具体过程仍附着于活着的角色；同角色的新过程不能让旧组件重新生效。</summary>
         public static bool IsActive(Hediff process)
         {

@@ -15,8 +15,8 @@ namespace SexSlaveCraft
             "SSC_PersonalityExcreted_Done",
             "SSC_PostExcretionComa",
             "Hediff_GelatinizationTemporary",
-            "Hediff_GelatinizedArm",
-            "Hediff_GelatinizedLeg",
+            GelatinizationProcessUtility.Arm,
+            GelatinizationProcessUtility.Leg,
             "SSC_FullGelatinizationTemporary",
             "SSC_FullGelatinizedBody"
         };

@@ -33,7 +33,7 @@ namespace SexSlaveCraft
         {
             base.PostAdd(dinfo);
             
-            if (Part == null || !IsValidLimb(Part))
+            if (!GelatinizationProcessUtility.IsLimb(Part))
             {
                 pawn.health.RemoveHediff(this);
                 return;
@@ -48,12 +48,6 @@ namespace SexSlaveCraft
             {
                 pawn.health.RemoveHediff(this);
             }
-        }
-        
-        private bool IsValidLimb(BodyPartRecord part)
-        {
-            return part.def.tags.Contains(BodyPartTagDefOf.ManipulationLimbCore) ||
-                   part.def.tags.Contains(BodyPartTagDefOf.MovingLimbCore);
         }
         
         public override void ExposeData()

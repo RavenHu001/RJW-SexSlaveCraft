@@ -313,7 +313,7 @@ namespace SexSlaveCraft
 
             foreach (Hediff hediff in pawn.health.hediffSet.hediffs)
             {
-                if ((hediff.def == DefDatabase<HediffDef>.GetNamedSilentFail("Hediff_GelatinizedArm") || hediff.def == DefDatabase<HediffDef>.GetNamedSilentFail("Hediff_GelatinizedLeg"))
+                if (GelatinizationProcessUtility.IsPermanentLimbGel(hediff)
                     && hediff.Part != null
                     && !pawn.health.hediffSet.PartIsMissing(hediff.Part))
                 {
@@ -323,7 +323,7 @@ namespace SexSlaveCraft
 
             foreach (BodyPartRecord part in pawn.health.hediffSet.GetNotMissingParts())
             {
-                if (part.def.tags.Contains(BodyPartTagDefOf.ManipulationLimbCore) || part.def.tags.Contains(BodyPartTagDefOf.MovingLimbCore))
+                if (GelatinizationProcessUtility.IsLimb(part))
                 {
                     return part;
                 }

@@ -5,6 +5,7 @@
     <Compile Include="../../Sexslavecraft/common/SSCMasterDamageSharingToggle.cs" Link="Production/SSCMasterDamageSharingToggle.cs" />
     <Compile Include="../../Sexslavecraft/DamageWorker/DamageWorker_SSCPnaCoated.cs" Link="Production/DamageWorker_SSCPnaCoated.cs" />
     <Compile Include="../../Sexslavecraft/common/SSCMasterBondUtility.cs" Link="Production/SSCMasterBondUtility.cs" />
+    <Compile Include="../../Sexslavecraft/common/GelatinizationProcessUtility.cs" Link="Production/GelatinizationProcessUtility.cs" />
     <Compile Include="../../Sexslavecraft/ThePatches/Harmony_MasterDamageShare.cs" Link="Production/Harmony_MasterDamageShare.cs" />
     <Compile Include="../../Sexslavecraft/ThePatches/Harmony_SSCPnaDamageShare.cs" Link="Production/Harmony_SSCPnaDamageShare.cs" />
     <Compile Include="../../Sexslavecraft/common/SSCPnaDamageShareUtility.cs" Link="Production/SSCPnaDamageShareUtility.cs" />

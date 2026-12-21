@@ -425,6 +425,38 @@ internal static partial class Program
                     Require(SSCConversionUtility.ApplyProjects(p, quote) && uterus.IsComplete &&
                         SSCUterusDevelopmentUtility.Find(p) == uterus && uterus.OffspringImprintEnabled && !uterus.FertilityEnabled);
                 });
+
+                Check("conversion rechecks the original process after making the permanent limb", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    var local = p.health.AddHediff(temporary, limbs[0]);
+                    Require(SSCConversionUtility.TryQuote(p, new[] { gelatinize }, out var quote, out var key), key);
+                    Release(p);
+                    // 模拟其他模组在永久结果的 PostMake 中替换同一部位的适应过程。
+                    // 新过程不能被结束，旁边正常的手臂仍应完成。回调中只记结果，避免原版吞掉断言异常。
+                    Hediff replacement = null;
+                    bool wasActive = false;
+                    var originalComps = gelArm.comps;
+                    try
+                    {
+                        gelArm.comps = new() { new HediffCompProperties { compClass = typeof(PodLimbCallback) } };
+                        PodLimbCallback.OnMake = created =>
+                        {
+                            if (created.Part != limbs[0]) return;
+                            wasActive = GelatinizationProcessUtility.IsActive(local);
+                            if (wasActive) p.health.RemoveHediff(local);
+                            replacement = p.health.AddHediff(temporary, limbs[0]);
+                        };
+                        Require(SSCConversionUtility.ApplyProjects(p, quote));
+                    }
+                    finally
+                    {
+                        PodLimbCallback.OnMake = null;
+                        gelArm.comps = originalComps;
+                    }
+                    Require(wasActive && GelatinizationProcessUtility.IsActive(replacement));
+                    Require(p.health.hediffSet.hediffs.Single(h => h.def == gelArm).Part == limbs[1]);
+                });
             }
             finally
             {
@@ -1436,6 +1468,12 @@ internal static partial class Program
         AccessTools.Field(typeof(Thing), "mapIndexOrState").SetValue(__0, (sbyte)0);
         __result = true;
         return false;
+    }
+
+    private sealed class PodLimbCallback : HediffComp
+    {
+        internal static Action<Hediff> OnMake;
+        public override void CompPostMake() => OnMake?.Invoke(parent);
     }
 
     private static SSCConversionPlan ReloadConversion(SSCConversionPlan plan, Pawn pawn)

@@ -50,178 +50,254 @@ namespace SexSlaveCraft
             ? DefDatabase<HediffDef>.GetNamedSilentFail(DefName)?.label ?? DefName
             : Part?.Label.NullOrEmpty() == false ? Part.Label.CapitalizeFirst() : partDef;
 
-        internal float? Read(Pawn pawn) => pawn.health.hediffSet.hediffs
-            .Find(h => h.Part == Part && h.def.defName == DefName)?.Severity;
-
-        /// <summary>
-        /// 调用方已将本目标与当前候选逐字段比对。内脏只在缺记录时启动，原地补满以保留生育开关和预设。
-        /// 创建与改写严重度都能触发健康通知，因此再次确认归属并从实际健康列表读取结果。
-        /// </summary>
-        internal bool Apply(Pawn pawn, Func<bool> current)
-        {
-            if (DefName is ConversionWorker_LimbGelatinization.Arm or ConversionWorker_LimbGelatinization.Leg)
-                return ConversionWorker_LimbGelatinization.Apply(pawn, this, current);
-            if (DefName == SSCUterusDevelopmentUtility.DefName)
-            {
-                var uterus = SSCUterusDevelopmentUtility.Find(pawn);
-                if (uterus == null && !SSCUterusDevelopmentUtility.TryCreate(pawn, out uterus, out _)) return false;
-                if (!current() || uterus.Part != Part || !SSCUterusDevelopmentUtility.IsCurrentRecord(uterus)) return false;
-                uterus.Severity = 1f;
-            }
-            else if (DefName == SSCStomachDevelopmentUtility.DefName)
-            {
-                var stomach = SSCStomachDevelopmentUtility.Find(pawn);
-                if (stomach == null && !SSCStomachDevelopmentUtility.TryCreate(pawn, out stomach, out _)) return false;
-                if (!current() || stomach.Part != Part || !SSCStomachDevelopmentUtility.IsCurrentRecord(stomach)) return false;
-                stomach.Severity = 1f;
-            }
-            else if (!TrainingExpUtility.TryApplyExperienceToPart(pawn, Part,
-                DefDatabase<HediffDef>.GetNamedSilentFail(DefName), 1f - Before, current)) return false;
-            return current() && Read(pawn) >= 1f;
-        }
-    }
-
-    // 四类开发各按整项计费。只有查询和出舱复核才枚举部位，不在舱内推进训练或模拟手术。
-    internal abstract class ConversionWorker_Body : SSCConversionWorker
-    {
-        internal override string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview)
-        {
-            preview = default;
-            if (!SSCCultureGenderUtility.IsAdult(pawn)) return "SSC_Pod_BodyAdult";
-            var targets = new List<SSCConversionTarget>();
-            if (Measure == SSCConversionMeasure.Organs)
-            {
-                if (!ResearchUtils.IsResearchFinished(SSCDefOf.SSC_RES_UterusDevelopment)) return "SSC_Pod_OrganResearch";
-                if (!SSCIdentityUtility.IsSexSlave(pawn)) return "SSC_Pod_OrganIdentity";
-                // 两处独立准入。妊娠或缺少相关器官只影响子宫，不能阻止胃部开发。
-                var uterus = SSCUterusDevelopmentUtility.Find(pawn);
-                if (uterus?.IsComplete != true && SSCUterusSurgeryUtility.BodyReport(pawn, null, uterus, out var organ).Accepted)
-                    targets.Add(new SSCConversionTarget(SSCUterusDevelopmentUtility.FindTorso(pawn),
-                        SSCUterusDevelopmentUtility.DefName, uterus, organ));
-                var stomach = SSCStomachDevelopmentUtility.Find(pawn);
-                if (stomach?.IsComplete != true && SSCStomachSurgeryUtility.BodyReport(pawn, null, stomach).Accepted)
-                    targets.Add(new SSCConversionTarget(SSCStomachDevelopmentUtility.FindStomach(pawn),
-                        SSCStomachDevelopmentUtility.DefName, stomach));
-            }
-            else
-            {
-                if (!ResearchUtils.IsResearchFinished(SSCDefOf.SSC_BodyPartTraining)) return "SSC_Conversion_Research";
-                var health = pawn.health.hediffSet;
-                foreach (var part in Parts(pawn))
-                {
-                    var source = SSCOrdinarySexPartsUtility.DescribePart(part);
-                    if (source == null || source.Owner != pawn || !source.IsAttached() ||
-                        health.PartOrAnyAncestorHasDirectlyAddedParts(source.BodyPart)) continue;
-                    // 同一部位的多个器官可能共用一条开发记录。左右手则是不同部位，须各自保留。
-                    var def = SSCOrdinarySexPartsUtility.GetExperienceDef(source.Family);
-                    if (def == null || !float.IsFinite(def.maxSeverity) || def.maxSeverity < 1f ||
-                        targets.Exists(t => t.Part == source.BodyPart && t.DefName == def.defName)) continue;
-                    var existing = health.hediffs.Find(h => h.Part == source.BodyPart && h.def == def);
-                    if (existing != null && !(existing.Severity >= 0f && existing.Severity < 1f)) continue;
-                    targets.Add(new SSCConversionTarget(source.BodyPart, def.defName, existing, source.Organ));
-                }
-            }
-            if (targets.Count == 0) return "SSC_Pod_NoParts";
-            // 按整项计费一次。真实起点保存在各目标的 Before，项目本身没有统一的身体进度。
-            preview = new SSCConversionPreview(selection, Measure, 0, 1, selection.Project.pnaCost, targets);
-            return null;
-        }
-
-        // RJW 自身的种族回退和器官类别，按真实的身体记录去重，不按衣物或当前交互过滤。
-        private IEnumerable<ILewdablePart> Parts(Pawn pawn) => Measure switch
-        {
-            SSCConversionMeasure.Extremities => pawn.GetHands().Concat(pawn.GetFeet()),
-            SSCConversionMeasure.Upper => pawn.GetMouths().Concat(pawn.GetBeaks())
-                .Cast<ILewdablePart>().Concat(pawn.GetBreasts()),
-            SSCConversionMeasure.Lower => pawn.GetPenises().Concat(pawn.GetVaginas()).Concat(pawn.GetAnuses()),
-            _ => Enumerable.Empty<ILewdablePart>()
-        };
-    }
-
-    internal sealed class ConversionWorker_Extremities : ConversionWorker_Body
-    {
-        internal override SSCConversionMeasure Measure => SSCConversionMeasure.Extremities;
-    }
-    internal sealed class ConversionWorker_Upper : ConversionWorker_Body
-    {
-        internal override SSCConversionMeasure Measure => SSCConversionMeasure.Upper;
-    }
-    internal sealed class ConversionWorker_Lower : ConversionWorker_Body
-    {
-        internal override SSCConversionMeasure Measure => SSCConversionMeasure.Lower;
-    }
-    internal sealed class ConversionWorker_Organs : ConversionWorker_Body
-    {
-        internal override SSCConversionMeasure Measure => SSCConversionMeasure.Organs;
+        internal Hediff FindResult(Pawn pawn) => pawn.health.hediffSet.hediffs
+            .Find(h => h.Part == Part && h.def.defName == DefName);
     }
 
     /// <summary>
-    /// 全身凝胶化无论进行中还是已完成，都可以单独改造肢体。空壳等限制仍由转化舱统一校验。
-    /// 这里只取臂、腿的核心部位，手足开发记录可以共存，末端缺失也不会在改造时被补回。
+    /// 报价时枚举完整清单。出舱时每次只复核一个已付款目标，避免前一处健康回调改变下一处资格。
+    /// Worker 由所有舱体共享，不能在其中保存上次查询到的角色、部位或适应过程。
     /// </summary>
-    internal sealed class ConversionWorker_LimbGelatinization : SSCConversionWorker
+    internal abstract class SSCConversionBodyWorker : SSCConversionWorker
     {
-        internal const string Arm = "Hediff_GelatinizedArm", Leg = "Hediff_GelatinizedLeg";
-        internal override SSCConversionMeasure Measure => SSCConversionMeasure.LimbGelatinization;
+        protected abstract string Requirements(Pawn pawn);
+        protected abstract IEnumerable<SSCConversionTarget> Candidates(Pawn pawn, SSCConversionTarget only);
+        protected abstract bool ApplyTarget(Pawn pawn, SSCConversionTarget target, Func<bool> current);
+        protected virtual string EmptyReason => "SSC_Pod_NoParts";
 
-        internal override string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview)
+        private string Check(Pawn pawn) =>
+            SSCCultureGenderUtility.IsAdult(pawn) ? Requirements(pawn) : "SSC_Pod_BodyAdult";
+
+        // 四类开发各按整项计费。只有四肢凝胶化按实际目标数计费。
+        protected virtual int Cost(int unit, List<SSCConversionTarget> targets) => unit;
+
+        internal sealed override string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview)
         {
             preview = default;
-            if (!SSCCultureGenderUtility.IsAdult(pawn)) return "SSC_Pod_BodyAdult";
-            if (!ResearchUtils.IsResearchFinished("SSC_RES_GelatinizationPartial")) return "SSC_Pod_LimbResearch";
-            var health = pawn.health.hediffSet;
-            var targets = new List<SSCConversionTarget>();
-            foreach (var part in health.GetNotMissingParts())
-            {
-                // 同时具有两种标签时沿用手术的手臂优先顺序。左右肢体各有自己的 BodyPartRecord。
-                var tags = part.def.tags;
-                string name = tags?.Contains(BodyPartTagDefOf.ManipulationLimbCore) == true ? Arm :
-                    tags?.Contains(BodyPartTagDefOf.MovingLimbCore) == true ? Leg : null;
-                if (name == null || !Eligible(health, part)) continue;
-                var process = health.hediffs.Find(h => h.Part == part && h is Hediff_GelatinizationTemporary);
-                // Before 也参与目标的值比较。清零后只锁定临时过程的 ID，允许同一过程的严重度自然变化。
-                targets.Add(new SSCConversionTarget(part, name, process) { Before = 0f });
-            }
-            if (targets.Count == 0) return "SSC_Pod_NoLimbs";
-            int unit = selection.Project.pnaCost;
-            // 整单报价只检查加法溢出。先保证本项乘积有效，再交付一行报价，工时按这一行计算。
-            if (unit > int.MaxValue / targets.Count) return "SSC_Conversion_Invalid";
-            preview = new SSCConversionPreview(selection, Measure, 0, 1, unit * targets.Count, targets);
+            string reason = Check(pawn);
+            if (reason != null) return reason;
+            var targets = Candidates(pawn, null).ToList();
+            if (targets.Count == 0) return EmptyReason;
+            int cost = Cost(selection.Project.pnaCost, targets);
+            if (cost <= 0) return "SSC_Conversion_Invalid";
+            preview = new SSCConversionPreview(selection, Measure, 0, 1, cost, targets);
             return null;
         }
 
-        // 永久凝胶肢体继承 HediffWithComps，原版义肢查询无法排除它们。
-        private static bool Eligible(HediffSet health, BodyPartRecord part) =>
-            !health.PartOrAnyAncestorHasDirectlyAddedParts(part) &&
-            !health.hediffs.Exists(h => h.Part == part && h.def.defName is Arm or Leg);
-
-        // 临时过程一经移除便无法再次结算。扣料与移除前都要确认定义能生成对应类型的永久结果。
-        internal static HediffDef Result(string name)
+        internal string TryApplyTarget(Pawn pawn, SSCConversionTarget target, Func<bool> current)
         {
-            var def = DefDatabase<HediffDef>.GetNamedSilentFail(name);
-            return def?.hediffClass == (name == Arm ? typeof(Hediff_GelatinizedArm) : typeof(Hediff_GelatinizedLeg))
-                ? def : null;
+            string reason = Check(pawn);
+            if (reason != null) return reason;
+            if (target?.Part == null || !current()) return "SSC_Pod_LetterChanged";
+            var candidate = Candidates(pawn, target).FirstOrDefault();
+            // 仅在原目标已不合格时区分整项无收益与个别部位变化，沿用原信件提示。
+            if (candidate == null && current() && !Candidates(pawn, null).Any()) return EmptyReason;
+            return target == candidate && current() && ApplyTarget(pawn, target, current)
+                ? null : "SSC_Pod_LetterChanged";
         }
 
-        // 调用前已比对原部位、结果和过程 ID。先确认永久定义可用，再结束原过程，避开手术的缺肢兜底。
-        internal static bool Apply(Pawn pawn, SSCConversionTarget target, Func<bool> current)
+        // 保存的指标和清单足以还原明细，读档后即使项目 Def 已移除也不重新查询角色。
+        internal static string Details(SSCConversionPreview item)
+        {
+            if (item.Targets.NullOrEmpty()) return null;
+            var targets = item.Targets.Where(t => t != null);
+            if (item.Measure == SSCConversionMeasure.LimbGelatinization)
+                return ConversionWorker_LimbGelatinization.LimbDetails(item, targets);
+            return string.Join(" · ", targets.Select(t => t.Label + " " +
+                SSCConversionUtility.FormatValue(item.Measure, t.Before) + " → 100%"));
+        }
+
+        // 信件在全部回调后按真实记录显示结果，不能把报价中的预期值当作执行结果。
+        internal virtual string DescribeResult(Pawn pawn, SSCConversionTarget target) =>
+            "   " + SSCConversionUtility.FormatValue(Measure, target.Before) + " → " +
+            SSCConversionUtility.FormatValue(Measure, target.FindResult(pawn)?.Severity);
+    }
+
+    internal abstract class ConversionWorker_Training : SSCConversionBodyWorker
+    {
+        protected override string Requirements(Pawn pawn) =>
+            ResearchUtils.IsResearchFinished(SSCDefOf.SSC_BodyPartTraining) ? null : "SSC_Conversion_Research";
+
+        protected abstract IEnumerable<ILewdablePart> Parts(Pawn pawn);
+
+        protected override IEnumerable<SSCConversionTarget> Candidates(Pawn pawn, SSCConversionTarget only)
+        {
+            var health = pawn.health.hediffSet;
+            // RJW 负责种族回退。同部位同类型取第一个有效器官，随后才比对原器官 ID。
+            // 若按 ID 先过滤，会让已退居次位的器官重新取得原报价的资格。
+            var seen = only == null ? new HashSet<(BodyPartRecord, string)>() : null;
+            foreach (var part in Parts(pawn))
+            {
+                if (only != null && part?.BodyPart != only.Part) continue;
+                var source = SSCOrdinarySexPartsUtility.DescribePart(part);
+                if (source == null || source.Owner != pawn || !source.IsAttached() ||
+                    health.PartOrAnyAncestorHasDirectlyAddedParts(source.BodyPart)) continue;
+                var def = SSCOrdinarySexPartsUtility.GetExperienceDef(source.Family);
+                if (def == null || !float.IsFinite(def.maxSeverity) || def.maxSeverity < 1f ||
+                    (only != null && def.defName != only.DefName)) continue;
+                var existing = health.hediffs.Find(h => h.Part == source.BodyPart && h.def == def);
+                if (existing != null && !(existing.Severity >= 0f && existing.Severity < 1f)) continue;
+                if (seen != null && !seen.Add((source.BodyPart, def.defName))) continue;
+                yield return new SSCConversionTarget(source.BodyPart, def.defName, existing, source.Organ);
+            }
+        }
+
+        protected override bool ApplyTarget(Pawn pawn, SSCConversionTarget target, Func<bool> current) =>
+            TrainingExpUtility.TryApplyExperienceToPart(pawn, target.Part,
+                DefDatabase<HediffDef>.GetNamedSilentFail(target.DefName), 1f - target.Before, current) &&
+            current() && target.FindResult(pawn)?.Severity >= 1f;
+    }
+
+    internal sealed class ConversionWorker_Extremities : ConversionWorker_Training
+    {
+        internal override SSCConversionMeasure Measure => SSCConversionMeasure.Extremities;
+        protected override IEnumerable<ILewdablePart> Parts(Pawn pawn) => pawn.GetHands().Concat(pawn.GetFeet());
+    }
+
+    internal sealed class ConversionWorker_Upper : ConversionWorker_Training
+    {
+        internal override SSCConversionMeasure Measure => SSCConversionMeasure.Upper;
+        protected override IEnumerable<ILewdablePart> Parts(Pawn pawn) => pawn.GetMouths().Concat(pawn.GetBeaks())
+            .Cast<ILewdablePart>().Concat(pawn.GetBreasts());
+    }
+
+    internal sealed class ConversionWorker_Lower : ConversionWorker_Training
+    {
+        internal override SSCConversionMeasure Measure => SSCConversionMeasure.Lower;
+        protected override IEnumerable<ILewdablePart> Parts(Pawn pawn) =>
+            pawn.GetPenises().Concat(pawn.GetVaginas()).Concat(pawn.GetAnuses());
+    }
+
+    internal sealed class ConversionWorker_Organs : SSCConversionBodyWorker
+    {
+        internal override SSCConversionMeasure Measure => SSCConversionMeasure.Organs;
+
+        protected override string Requirements(Pawn pawn)
+        {
+            if (!ResearchUtils.IsResearchFinished(SSCDefOf.SSC_RES_UterusDevelopment)) return "SSC_Pod_OrganResearch";
+            return SSCIdentityUtility.IsSexSlave(pawn) ? null : "SSC_Pod_OrganIdentity";
+        }
+
+        protected override IEnumerable<SSCConversionTarget> Candidates(Pawn pawn, SSCConversionTarget only)
+        {
+            // 两处独立准入。妊娠或缺少相关器官只影响子宫，不能阻止胃部开发。
+            if (only == null || only.DefName == SSCUterusDevelopmentUtility.DefName)
+            {
+                var uterus = SSCUterusDevelopmentUtility.Find(pawn);
+                if (uterus?.IsComplete != true && SSCUterusSurgeryUtility.BodyReport(pawn, null, uterus, out var organ).Accepted)
+                    yield return new SSCConversionTarget(SSCUterusDevelopmentUtility.FindTorso(pawn),
+                        SSCUterusDevelopmentUtility.DefName, uterus, organ);
+            }
+            if (only == null || only.DefName == SSCStomachDevelopmentUtility.DefName)
+            {
+                var stomach = SSCStomachDevelopmentUtility.Find(pawn);
+                if (stomach?.IsComplete != true && SSCStomachSurgeryUtility.BodyReport(pawn, null, stomach).Accepted)
+                    yield return new SSCConversionTarget(SSCStomachDevelopmentUtility.FindStomach(pawn),
+                        SSCStomachDevelopmentUtility.DefName, stomach);
+            }
+        }
+
+        protected override bool ApplyTarget(Pawn pawn, SSCConversionTarget target, Func<bool> current)
+        {
+            // 只在缺记录时启动。已有记录原地补满，保留生育开关与后代预设。
+            if (target.DefName == SSCUterusDevelopmentUtility.DefName)
+            {
+                var uterus = SSCUterusDevelopmentUtility.Find(pawn);
+                if (uterus == null && !SSCUterusDevelopmentUtility.TryCreate(pawn, out uterus, out _)) return false;
+                if (!current() || uterus.Part != target.Part || !SSCUterusDevelopmentUtility.IsCurrentRecord(uterus)) return false;
+                uterus.Severity = 1f;
+            }
+            else
+            {
+                var stomach = SSCStomachDevelopmentUtility.Find(pawn);
+                if (stomach == null && !SSCStomachDevelopmentUtility.TryCreate(pawn, out stomach, out _)) return false;
+                if (!current() || stomach.Part != target.Part || !SSCStomachDevelopmentUtility.IsCurrentRecord(stomach)) return false;
+                stomach.Severity = 1f;
+            }
+            return current() && target.FindResult(pawn)?.Severity >= 1f;
+        }
+    }
+
+    /// <summary>全身凝胶化与局部改造独立。空壳等限制仍由转化舱统一校验。</summary>
+    internal sealed class ConversionWorker_LimbGelatinization : SSCConversionBodyWorker
+    {
+        internal override SSCConversionMeasure Measure => SSCConversionMeasure.LimbGelatinization;
+        internal override bool UsesUnitPrice => true;
+        protected override string EmptyReason => "SSC_Pod_NoLimbs";
+        protected override string Requirements(Pawn pawn) =>
+            ResearchUtils.IsResearchFinished("SSC_RES_GelatinizationPartial") ? null : "SSC_Pod_LimbResearch";
+
+        protected override IEnumerable<SSCConversionTarget> Candidates(Pawn pawn, SSCConversionTarget only)
+        {
+            if (only != null)
+            {
+                if (TrainingExpUtility.IsPresentPart(pawn, only.Part) &&
+                    Describe(pawn.health.hediffSet, only.Part) is { } candidate) yield return candidate;
+                yield break;
+            }
+            var health = pawn.health.hediffSet;
+            foreach (var part in health.GetNotMissingParts())
+                if (Describe(health, part) is { } target) yield return target;
+        }
+
+        // 只改造臂、腿的核心部位。手足开发记录可以共存，末端缺失也不会被补回。
+        private static SSCConversionTarget Describe(HediffSet health, BodyPartRecord part)
+        {
+            string name = GelatinizationProcessUtility.PermanentDefName(part);
+            if (name == null || health.PartOrAnyAncestorHasDirectlyAddedParts(part) ||
+                health.hediffs.Exists(h => h.Part == part && GelatinizationProcessUtility.IsPermanentLimbGel(h))) return null;
+            // Before 参与值比较。只锁定临时过程的 ID，允许同一过程的严重度自然变化。
+            return new SSCConversionTarget(part, name, GelatinizationProcessUtility.FindLocalProcess(health, part)) { Before = 0f };
+        }
+
+        private static HediffDef Result(string name)
+        {
+            var def = DefDatabase<HediffDef>.GetNamedSilentFail(name);
+            return def?.hediffClass == (name == GelatinizationProcessUtility.Arm
+                ? typeof(Hediff_GelatinizedArm) : typeof(Hediff_GelatinizedLeg)) ? def : null;
+        }
+
+        protected override int Cost(int unit, List<SSCConversionTarget> targets)
+        {
+            // 扣料前缺少任一结果则整项拒绝。已付方案只在写入前核对该条肢体，不重算价格。
+            if (unit > int.MaxValue / targets.Count || targets.Exists(t => Result(t.DefName) == null)) return 0;
+            return unit * targets.Count;
+        }
+
+        protected override bool ApplyTarget(Pawn pawn, SSCConversionTarget target, Func<bool> current)
         {
             var def = Result(target.DefName);
             if (def == null || !current()) return false;
-            var health = pawn.health.hediffSet;
             var part = target.Part;
+            var health = pawn.health.hediffSet;
+            // PostMake 和移除临时过程都可能触发其他模组的健康回调。先创建，确认原目标仍有效后才领取结算资格。
+            var created = HediffMaker.MakeHediff(def, pawn, part);
+            if (created == null || !current() || !TrainingExpUtility.IsPresentPart(pawn, part) ||
+                Describe(health, part) != target) return false;
             if (target.RecordId != null)
             {
-                var process = health.hediffs.Find(h => h.Part == part && h is Hediff_GelatinizationTemporary &&
-                    h.GetUniqueLoadID() == target.RecordId);
+                var process = GelatinizationProcessUtility.FindLocalProcess(health, part);
                 if (!GelatinizationProcessUtility.TryComplete(process)) return false;
-                // 移除会触发健康回调。不能向已替换的身体、缺肢或新一轮适应追加旧结果。
-                if (!current() || health.PartIsMissing(part) || !Eligible(health, part) ||
-                    health.hediffs.Exists(h => h.Part == part && h is Hediff_GelatinizationTemporary)) return false;
+                // 此时原过程应已移除。若同一部位出现新过程，不能继续写入旧结果。
+                if (!current() || !TrainingExpUtility.IsPresentPart(pawn, part) ||
+                    Describe(health, part) is not { RecordId: null } next || next.DefName != target.DefName) return false;
             }
-            // 成功取决于原肢体上是否实际保留永久结果，不能沿用开发记录的 Severity >= 1 判据。
-            pawn.health.AddHediff(def, part);
+            pawn.health.AddHediff(created, part);
             return current() && health.hediffs.Exists(h => h.Part == part && h.def == def);
+        }
+
+        internal static string LimbDetails(SSCConversionPreview item, IEnumerable<SSCConversionTarget> targets)
+        {
+            // 已付款的窗口显示原单价，读档后即使配置调价也不变。
+            string unit = "SSC_Pod_PerLimb".Translate(item.PnaCost / item.Targets.Count);
+            return unit + " · " + string.Join(" · ", targets.Select(t =>
+                t.RecordId != null ? "SSC_Pod_AdaptingLimb".Translate(t.Label).ToString() : t.Label));
+        }
+
+        internal override string DescribeResult(Pawn pawn, SSCConversionTarget target)
+        {
+            var gel = target.FindResult(pawn);
+            return gel == null ? null : " → " + gel.def.LabelCap;
         }
     }
 }

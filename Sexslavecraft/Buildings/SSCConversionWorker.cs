@@ -11,6 +11,8 @@ namespace SexSlaveCraft
     internal abstract class SSCConversionWorker
     {
         internal virtual bool UsesTiers => false;
+        // 单价项目只有成功枚举目标后才有总价，禁用行不能直接显示 XML 单价。
+        internal virtual bool UsesUnitPrice => false;
         internal abstract SSCConversionMeasure Measure { get; }
         internal abstract string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview);
     }

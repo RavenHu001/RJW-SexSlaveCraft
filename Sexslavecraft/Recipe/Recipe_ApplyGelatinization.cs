@@ -24,7 +24,7 @@ namespace SexSlaveCraft
             var notMissingParts = pawn.health.hediffSet.GetNotMissingParts();
             foreach (var part in notMissingParts)
             {
-                if (IsValidLimb(part))
+                if (GelatinizationProcessUtility.IsLimb(part))
                 {
                     yield return part;
                 }
@@ -68,12 +68,6 @@ namespace SexSlaveCraft
             {
                 Log.Error("[SSC] Hediff_GelatinizationTemporary not found!");
             }
-        }
-        
-        private bool IsValidLimb(BodyPartRecord part)
-        {
-            return part.def.tags.Contains(BodyPartTagDefOf.ManipulationLimbCore) ||
-                   part.def.tags.Contains(BodyPartTagDefOf.MovingLimbCore);
         }
     }
 }

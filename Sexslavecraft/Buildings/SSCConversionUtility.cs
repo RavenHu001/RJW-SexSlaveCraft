@@ -27,7 +27,7 @@ namespace SexSlaveCraft
 
     // 只在本次出舱时使用。成功行保留已核对的执行前值，信件在全部效果落地后读取最终值。
     internal readonly record struct SSCConversionResult(SSCConversionMeasure Measure, float Before, string SkipReason,
-        SSCConversionTarget Target = null);
+        SSCConversionTarget Target = null, SSCConversionBodyWorker BodyWorker = null);
 
     /// <summary>
     /// 在读取第一个选项前固定受术者。Pawn 可以原地更换人格，健康、访客及需求对象也可能
@@ -134,10 +134,8 @@ namespace SexSlaveCraft
         }
 
         // 空原因表示可用。不能仅依赖窗口禁用选项，直接传入未知定义、越界档位或未解锁项目也必须拒绝。
-        private static string ValidateSelection(Pawn pawn, SSCConversionSelection selection,
-            out SSCConversionPreview preview, bool paid = false)
+        private static string CheckSelection(Pawn pawn, SSCConversionSelection selection)
         {
-            preview = default;
             var project = selection.Project;
             if (project == null || string.IsNullOrEmpty(project.defName) ||
                 !ReferenceEquals(DefDatabase<SSCConversionProjectDef>.GetNamedSilentFail(project.defName), project) ||
@@ -148,15 +146,14 @@ namespace SexSlaveCraft
             if (project.Worker.UsesTiers ? tier < 1 || tier > project.tiers.Count : tier != 0)
                 return "SSC_Conversion_Invalid";
 
-            string reason = project.Worker.Preview(pawn, selection, out preview);
-            // 扣料前缺少任一永久结果就拒绝整项。付款后由 Apply 逐条复核，缺臂定义不影响腿。
-            if (!paid && reason == null && preview.Measure == SSCConversionMeasure.LimbGelatinization &&
-                preview.Targets.Exists(t => ConversionWorker_LimbGelatinization.Result(t.DefName) == null))
-            {
-                preview = default;
-                return "SSC_Conversion_Invalid";
-            }
-            return reason;
+            return null;
+        }
+
+        private static string ValidateSelection(Pawn pawn, SSCConversionSelection selection,
+            out SSCConversionPreview preview)
+        {
+            preview = default;
+            return CheckSelection(pawn, selection) ?? selection.Project.Worker.Preview(pawn, selection, out preview);
         }
 
         /// <summary>
@@ -229,19 +226,20 @@ namespace SexSlaveCraft
                         results?.Add(new SSCConversionResult(item.Measure, 0, "SSC_Pod_LetterChanged"));
                         continue;
                     }
-                    // 前一处写入可能通过健康回调改变下一处资格。逐处重新查询，只取原清单与当前候选的交集。
+                    // 每处写入都可能触发健康回调。重新检查项目准入，再由对应 Worker 只复核这一个已付目标。
                     foreach (var target in item.Targets)
                     {
                         if (!Current()) return applied;
-                        string skip = ValidateSelection(pawn, item.Selection, out var current, paid: true);
+                        string skip = CheckSelection(pawn, item.Selection);
+                        var worker = item.Selection.Project?.Worker as SSCConversionBodyWorker;
                         if (skip == null)
                         {
                             if (!Current()) return applied;
-                            if (target != null && current.Measure == item.Measure && current.Targets.Contains(target) &&
-                                target.Apply(pawn, Current)) applied = true;
-                            else skip = "SSC_Pod_LetterChanged";
+                            skip = worker?.Measure == item.Measure
+                                ? worker.TryApplyTarget(pawn, target, Current) : "SSC_Pod_LetterChanged";
+                            if (skip == null) applied = true;
                         }
-                        results?.Add(new SSCConversionResult(item.Measure, target?.Before ?? 0, skip, target));
+                        results?.Add(new SSCConversionResult(item.Measure, target?.Before ?? 0, skip, target, worker));
                     }
                     continue;
                 }

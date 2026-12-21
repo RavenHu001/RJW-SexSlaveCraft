@@ -89,7 +89,8 @@ namespace SexSlaveCraft
             
             // EN: Resolve the permanent result by limb type so arms and legs get different end states.
             // CN: 按肢体类型决定永久结果，让手臂和腿走不同的终态 Hediff。
-            string targetHediffDefName = GetGelatinizedHediffDefNameForPart(part);
+            // 旧手术允许适应期间失去标签的部位回退到手臂，转化舱仍须匹配付款时的类型。
+            string targetHediffDefName = GelatinizationProcessUtility.PermanentDefName(part) ?? GelatinizationProcessUtility.Arm;
             var gelDef = DefDatabase<HediffDef>.GetNamedSilentFail(targetHediffDefName);
             
             if (gelDef != null)
@@ -128,21 +129,6 @@ namespace SexSlaveCraft
             CompleteSuccessfully();
             // 结算完成后通知健康界面刷新；移除状态不依赖清空 parent.pawn。
             parent.pawn.health.Notify_HediffChanged(parent);
-        }
-        
-        /// <summary>使用原版肢体标签区分臂和腿，其余情况沿用原来的手臂定义兜底。</summary>
-        private string GetGelatinizedHediffDefNameForPart(BodyPartRecord part)
-        {
-            if (part.def.tags.Contains(BodyPartTagDefOf.ManipulationLimbCore))
-            {
-                return "Hediff_GelatinizedArm";
-            }
-            else if (part.def.tags.Contains(BodyPartTagDefOf.MovingLimbCore))
-            {
-                return "Hediff_GelatinizedLeg";
-            }
-            
-            return "Hediff_GelatinizedArm"; // fallback
         }
         
         /// <summary>只读输出开发用适应度与腐化度，不在查看提示时推进过程。</summary>

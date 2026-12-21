@@ -29,7 +29,7 @@ namespace SexSlaveCraft
         private readonly Pawn pawn;
         private readonly SSCConversionDraft draft;
         private readonly SSCConversionPlan plan;
-        private readonly SSCConversionPreview[][] paidPages;
+        private readonly (SSCConversionPreview Item, string Details)[][] paidPages;
         private readonly ProjectRow[][] pages;
         private int page;
         private readonly Map originalMap;
@@ -48,11 +48,14 @@ namespace SexSlaveCraft
             internal readonly (SSCConversionSelection Selection, SSCConversionPreview Preview, string ReasonKey)[] Options;
             internal readonly int? DefaultTier;
             internal readonly bool HasTiers;
+            internal readonly string Details;
             internal ProjectRow(SSCConversionDraft draft, SSCConversionProjectDef def)
             {
                 Def = def;
                 HasTiers = def.tiers?.Count > 0 && def.ConfigurationError() == null;
                 Options = draft.OptionsFor(def);
+                // 部位清单与开窗时的报价共用生命周期。只缓存明细文字，提交和出舱仍检查实际身体。
+                Details = SSCConversionBodyWorker.Details(Options[0].Preview);
                 // 点击整行时采用首个可用档，直接点档位时则使用所点的档位。
                 // 无档选项的 0 是有效值，只有整行都不可用时 DefaultTier 才为 null。
                 foreach (var option in Options)
@@ -99,8 +102,9 @@ namespace SexSlaveCraft
                 // 已付方案不重新枚举身体。原 Def 丢失时仍可按保存的指标归类。
                 static bool Body(SSCConversionPreview item) => item.Selection.Project?.category == "Body" ||
                     (item.Selection.Project == null && SSCConversionUtility.IsBody(item.Measure));
-                var all = plan.Quote.Items.OrderBy(item => item.Selection.Project?.displayOrder).ToArray();
-                paidPages = new[] { all.Where(i => !Body(i)).ToArray(), all.Where(Body).ToArray() };
+                var all = plan.Quote.Items.OrderBy(item => item.Selection.Project?.displayOrder)
+                    .Select(item => (Item: item, Details: SSCConversionBodyWorker.Details(item))).ToArray();
+                paidPages = new[] { all.Where(i => !Body(i.Item)).ToArray(), all.Where(i => Body(i.Item)).ToArray() };
                 if (paidPages[0].Length == 0) page = 1;
             }
             forcePause = true;
@@ -296,7 +300,7 @@ namespace SexSlaveCraft
                     float h = height + (rows?[i].HasTiers == true ? TierHeight : 0);
                     Rect line = new(0, y, width, h - 2);
                     if (rows != null) DrawRow(line, rows[i]);
-                    else DrawCommitted(line, committed[i]);
+                    else DrawCommitted(line, committed[i].Item, committed[i].Details);
                     y += h;
                 }
             }
@@ -304,18 +308,18 @@ namespace SexSlaveCraft
         }
 
         // 付费后只列原项目和各自的报价。显示保存的档号，左表用原始前后值，避免读档后重算。
-        private static void DrawCommitted(Rect rect, SSCConversionPreview item)
+        private static void DrawCommitted(Rect rect, SSCConversionPreview item, string details)
         {
             Widgets.DrawBoxSolid(rect, SettingsPanelColor);
             string name = item.Selection.Project == null ? "SSC_Pod_Missing".Translate() : item.Selection.Project.LabelCap;
             if (item.Selection.Tier > 0) name += "  " + TierLabel(item.Selection.Tier);
-            DrawName(new Rect(14, rect.y, rect.width - 140, rect.height), name, PrimaryText, item);
+            DrawName(new Rect(14, rect.y, rect.width - 140, rect.height), name, PrimaryText, details);
             Label(new Rect(rect.xMax - 116, rect.y, 104, rect.height), item.PnaCost + " PNA", Gold, TextAnchor.MiddleRight);
         }
 
-        private static void DrawName(Rect rect, string name, Color color, SSCConversionPreview preview)
+        private static void DrawName(Rect rect, string name, Color color, string details)
         {
-            if (preview.Targets.NullOrEmpty())
+            if (details.NullOrEmpty())
             {
                 Label(rect, name, color);
                 return;
@@ -323,17 +327,7 @@ namespace SexSlaveCraft
             Label(new Rect(rect.x, rect.y, rect.width, rect.height - 26), name, color, TextAnchor.LowerLeft);
             var font = Text.Font;
             Text.Font = GameFont.Small;
-            string parts;
-            if (preview.Measure == SSCConversionMeasure.LimbGelatinization)
-            {
-                // 运行中按已付总额和原清单显示单价，避免读档后套用新配置。
-                string unit = "SSC_Pod_PerLimb".Translate(preview.PnaCost / preview.Targets.Count);
-                parts = unit + " · " + string.Join(" · ", preview.Targets.Where(t => t != null)
-                    .Select(t => t.RecordId != null ? "SSC_Pod_AdaptingLimb".Translate(t.Label).ToString() : t.Label));
-            }
-            else parts = string.Join(" · ", preview.Targets.Where(t => t != null)
-                .Select(t => t.Label + " " + SSCConversionUtility.FormatValue(preview.Measure, t.Before) + " → 100%"));
-            Label(new Rect(rect.x, rect.yMax - 26, rect.width, 24), parts, BodyInk, TextAnchor.UpperLeft);
+            Label(new Rect(rect.x, rect.yMax - 26, rect.width, 24), details, BodyInk, TextAnchor.UpperLeft);
             Text.Font = font;
         }
 
@@ -359,9 +353,8 @@ namespace SexSlaveCraft
             }
             else if (!enabled) Widgets.DrawBoxSolid(new Rect(mark.x + 4, mark.y + 7, 8, 2), DisabledText);
             DrawName(new Rect(43, rect.y, rect.width - 166, toggle.height), row.Def.LabelCap,
-                enabled ? PrimaryText : MutedInk, row.Options[0].Preview);
-            // 凝胶化的配置值只是单价。禁用时没有有效的肢体清单，不能把单价当作总价显示。
-            string cost = !enabled && row.Def.Worker is ConversionWorker_LimbGelatinization
+                enabled ? PrimaryText : MutedInk, row.Details);
+            string cost = !enabled && row.Def.Worker?.UsesUnitPrice == true
                 ? "—" : row.DisplayCost(selected) + " PNA";
             Label(new Rect(rect.xMax - 116, rect.y, 104, toggle.height), cost,
                 selected.HasValue ? Gold : enabled ? BodyInk : MutedInk, TextAnchor.MiddleRight);
