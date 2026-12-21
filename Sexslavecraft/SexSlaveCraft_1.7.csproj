@@ -320,6 +320,8 @@
     <Compile Include="Hediff/HediffComp_SSCUterusPregnancy.cs" />
     <Compile Include="common/SSCUterusPregnancyUtility.cs" />
     <Compile Include="ThePatches/Harmony_UterusPregnancy.cs" />
+    <Compile Include="ThePatches/Harmony_UterusConception.cs" />
+    <Compile Include="ThePatches/Harmony_UterusLuxandra.cs" />
     <Compile Include="ThePatches/Harmony_HediffFertilityDisplay.cs" />
     <Compile Include="ThePatches/Harmony_CrystalCollarDisplay.cs" />
     <Compile Include="ThePatches/Harmony_LactationFertilityControl.cs" />

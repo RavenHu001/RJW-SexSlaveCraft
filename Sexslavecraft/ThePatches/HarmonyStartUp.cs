@@ -33,6 +33,8 @@ namespace SexSlaveCraft
             EqualMilkingCompatibility.Register(harmony);
 #if SSC_RW17
             SSCFertilityGenerationPatches.RegisterMenstruation(harmony);
+            SSCUterusConception.RegisterCycle(harmony);
+            SSCUterusLuxandra.Register(harmony);
             // 等本轮静态构造／原有补丁注册完成后安装只读计时采样；不改变冻结版入口。
             SSCPatchRegistration.Schedule("Orgasm progress", SSCOrgasmProgressPatches.Install,
                 () => SSCOrgasmProgressPatches.RecoveryReady ? SSCPatchState.Ready : SSCPatchState.Fallback);

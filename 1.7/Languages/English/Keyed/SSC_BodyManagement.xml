@@ -4,7 +4,7 @@
   <SSC_BodyManagement_Title>Body management</SSC_BodyManagement_Title>
   <SSC_BodyManagement_MilkTip>Toggle milk production in this body. Switching it off only stops milk production; it does not remove permanent lactation or empty stored milk.</SSC_BodyManagement_MilkTip>
   <SSC_BodyManagement_FertilityToggle>Allow conception</SSC_BodyManagement_FertilityToggle>
-  <SSC_BodyManagement_FertilityTip>Toggle whether this body is allowed to conceive. This cannot be switched off during pregnancy.</SSC_BodyManagement_FertilityTip>
+  <SSC_BodyManagement_FertilityTip>While disabled, this body cannot conceive, even through a fertility pulse, a conception event or a ritual. Enabling fertility allows conception again. You cannot disable it during pregnancy.</SSC_BodyManagement_FertilityTip>
   <SSC_BodyManagement_BodyChanged>The body's condition has changed. Check it again before making adjustments.</SSC_BodyManagement_BodyChanged>
   <SSC_BodyManagement_CannotChange>The fertility state cannot be adjusted right now.</SSC_BodyManagement_CannotChange>
   <SSC_BodyManagement_NotStarted>This body has not yet undergone uterine development.</SSC_BodyManagement_NotStarted>

@@ -4,7 +4,7 @@
   <SSC_BodyManagement_Title>Управление телом</SSC_BodyManagement_Title>
   <SSC_BodyManagement_MilkTip>Включает или выключает выработку молока в этом теле. Выключение лишь останавливает выработку, не снимая постоянную лактацию и не удаляя накопленное молоко.</SSC_BodyManagement_MilkTip>
   <SSC_BodyManagement_FertilityToggle>Разрешить зачатие</SSC_BodyManagement_FertilityToggle>
-  <SSC_BodyManagement_FertilityTip>Определяет, разрешено ли этому телу зачать. Во время беременности выключить нельзя.</SSC_BodyManagement_FertilityTip>
+  <SSC_BodyManagement_FertilityTip>Пока фертильность отключена, это тело не может зачать даже под действием импульса фертильности, события или ритуала. После включения зачатие снова возможно. Во время беременности отключить фертильность нельзя.</SSC_BodyManagement_FertilityTip>
   <SSC_BodyManagement_BodyChanged>Состояние тела изменилось. Проверьте его ещё раз перед настройкой.</SSC_BodyManagement_BodyChanged>
   <SSC_BodyManagement_CannotChange>Сейчас нельзя изменить состояние фертильности.</SSC_BodyManagement_CannotChange>
   <SSC_BodyManagement_NotStarted>Это тело ещё не прошло операцию по развитию матки.</SSC_BodyManagement_NotStarted>

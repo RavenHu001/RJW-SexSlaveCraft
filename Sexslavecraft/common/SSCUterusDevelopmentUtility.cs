@@ -23,7 +23,21 @@ namespace SexSlaveCraft
 
         /// <summary>只读返回首个有效身体记录，无记录时不补建，也不从其他系统恢复。</summary>
         public static Hediff_SSCUterusDevelopment Find(Pawn pawn)
-            => pawn?.health?.hediffSet?.hediffs.OfType<Hediff_SSCUterusDevelopment>().FirstOrDefault(IsCurrentRecord);
+        {
+            // 事件筛选和周期检查也会查询普通角色。先按记录类型筛掉无关项，不为每个候选分配 LINQ 迭代器。
+            var list = pawn?.health?.hediffSet?.hediffs;
+            if (list != null)
+                foreach (var entry in list)
+                    if (entry is Hediff_SSCUterusDevelopment record && record.pawn == pawn && IsCurrentRecord(record))
+                        return record;
+            return null;
+        }
+
+        /// <summary>
+        /// 只限制这具身体建立新的妊娠。无有效改造记录时完全沿用外部规则，不能将开关界面的
+        /// 默认关闭、不可编辑或普通不育当成 SSC 禁育。未完成记录的 FertilityEnabled 始终为 false。
+        /// </summary>
+        internal static bool BlocksConception(Pawn pawn) => Find(pawn)?.FertilityEnabled == false;
 
         /// <summary>仅为成功手术建立身体记录，拒绝原因使用本地化资源；完整准入仍由手术实现负责。</summary>
         public static bool TryCreate(Pawn pawn, out Hediff_SSCUterusDevelopment record, out string reason)

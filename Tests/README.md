@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-21，[子宫禁育与外部受孕入口](UterusDevelopmentNative/README.md#ssc-uterus-conception-control)新增 1 项默认 Core，另有 3 项独立兼容测试。独立入口 `--conception-compat` 需要实际的月经周期、Luxandra Lust 和两者的兼容程序集。
+
 2026-12-21，[受孕技能与周期兼容复核](UterusDevelopmentNative/README.md#ssc-conception-cycle-review)新增 2 项独立兼容测试，扩展首胎预生成回归。1.7 候选 `6bb70f79` 完整原生宿主 903/903、独立出生兼容 7/7 通过。[常规实机验收记录](../Docs/Development/Completed/孕母三种妊娠兼容与受孕技能验收.md)
 
 2026-12-21，[受孕技能与目标精神状态](UterusDevelopmentNative/README.md#ssc-conception-target-mental-state)新增 2 项默认 Core。1.7 候选 `af6f5fbf` 受孕技能专项 30/30 通过，维护者实机反馈未发现问题。
@@ -463,6 +465,8 @@ pwsh -NoProfile -Command "& ./Scripts/Test-KeyedLocalization.ps1 -Files SSC_Roma
 纯文案按受影响文件调用本脚本及既有镜像检查。发布入口在原有翻译预检后调用本脚本，随后仍执行All；本轮未调用发布或整仓回归入口，原两项镜像报告和发布All契约保持。
 
 ## 测试范围与计数
+
+2026-12-21，按欲兽分支登记的 6140 项和原生宿主从 889 增至 904 的差额推算，整仓登记为 52 套、6155 项。独立的出生兼容和禁育兼容均不计入该数。此处为登记推算，未执行整仓 All。
 
 2026-12-20，欲兽分支按 2.5.6 发布门禁的 52 套、6072 项加上 68 项欲兽 Core，推算为 52 套、6140 项。人格冷却沿用已有用例。此次实际运行范围为原生宿主，整仓总数仅供登记。以下保留历史统计。
 

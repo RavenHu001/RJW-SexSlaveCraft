@@ -14,8 +14,8 @@ internal static class Entry
     /// <summary>定位真实依赖后进入隔离宿主；专项参数只选择相关行为，避免JIT提前解析游戏引用。</summary>
     private static int Main(string[] args)
     {
-        if (args.Length < 2 || args.Length > 3 || (args.Length == 3 && args[2] != "--imprint" && args[2] != "--fertility" && args[2] != "--pregnancy" && args[2] != "--preconception" && args[2] != "--birth" && args[2] != "--birth-compat" && args[2] != "--fertility-skill" && args[2] != "--corruption-gel" && args[2] != "--trainer-assignments" && args[2] != "--desire-beast"))
-            throw new ArgumentException("repositoryRoot gameRoot [--imprint|--fertility|--pregnancy|--preconception|--birth|--birth-compat|--fertility-skill|--corruption-gel|--trainer-assignments|--desire-beast]");
+        if (args.Length < 2 || args.Length > 3 || (args.Length == 3 && args[2] != "--imprint" && args[2] != "--fertility" && args[2] != "--pregnancy" && args[2] != "--preconception" && args[2] != "--birth" && args[2] != "--birth-compat" && args[2] != "--conception-compat" && args[2] != "--fertility-skill" && args[2] != "--corruption-gel" && args[2] != "--trainer-assignments" && args[2] != "--desire-beast"))
+            throw new ArgumentException("repositoryRoot gameRoot [--imprint|--fertility|--pregnancy|--preconception|--birth|--birth-compat|--conception-compat|--fertility-skill|--corruption-gel|--trainer-assignments|--desire-beast]");
         string repo = Path.GetFullPath(args[0]), game = Path.GetFullPath(args[1]);
         // 隔离复核可显式提供本轮引用记录；默认仍使用正式记录，不自动猜测更新后的依赖目录。
         string referenceInfo = Environment.GetEnvironmentVariable("SSC_TEST_BUILD_INFO_PATH") ?? Path.Combine(repo, "1.7/BUILD-INFO.json");
@@ -138,7 +138,7 @@ internal static partial class Program
                 Console.WriteLine($"{passed}/{passed + failed} corruption-gel cases passed");
                 return failed == 0 ? 0 : 1;
             }
-            if (selection != null && selection != "--pregnancy")
+            if (selection != null && selection != "--pregnancy" && selection != "--conception-compat")
             {
                 ImprintTests(repo, harmony.Value, selection == "--fertility", selection == "--preconception",
                     selection == "--birth" ? 1 : selection == "--birth-compat" ? 2 : selection == "--fertility-skill" ? 3 : 0);
@@ -151,6 +151,12 @@ internal static partial class Program
             development = DirectXmlToObject.ObjectFromXml<HediffDef>(developmentXml.DocumentElement.SelectSingleNode("HediffDef"), false);
             DefDatabase<HediffDef>.Add(development); DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
             Require(errors.Count == 0, string.Join('\n', errors));
+            if (selection == "--conception-compat")
+            {
+                ConceptionCompatibilityTests(game, harmony.Value);
+                Console.WriteLine($"{passed}/{passed + failed} conception compatibility cases passed");
+                return failed == 0 ? 0 : 1;
+            }
             if (selection == "--pregnancy")
             {
                 PregnancyTests(repo, game, harmony.Value);

@@ -4,7 +4,7 @@
   <SSC_BodyManagement_Title>身体管理</SSC_BodyManagement_Title>
   <SSC_BodyManagement_MilkTip>开关这副身体的产奶。关闭只止住出奶，不移除永久泌乳，也不清空奶量。</SSC_BodyManagement_MilkTip>
   <SSC_BodyManagement_FertilityToggle>允许受孕</SSC_BodyManagement_FertilityToggle>
-  <SSC_BodyManagement_FertilityTip>开关这副身体是否允许受孕。妊娠期间不能关闭。</SSC_BodyManagement_FertilityTip>
+  <SSC_BodyManagement_FertilityTip>关闭时，这副身体无法受孕，包括通过生育脉冲、受孕事件或仪式受孕。开启后恢复生育，妊娠期间不能关闭。</SSC_BodyManagement_FertilityTip>
   <SSC_BodyManagement_BodyChanged>身体状态已经变了，重新查看后再操作。</SSC_BodyManagement_BodyChanged>
   <SSC_BodyManagement_CannotChange>当前无法调整生育状态。</SSC_BodyManagement_CannotChange>
   <SSC_BodyManagement_NotStarted>这副身体还没有接受过子宫开发。</SSC_BodyManagement_NotStarted>

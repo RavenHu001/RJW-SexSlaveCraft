@@ -38,6 +38,7 @@ internal static partial class Program
     private static void PregnancyTests(string repo, string game, Harmony harmony)
     {
         StageBenefitTests(harmony);
+        ConceptionControlTests();
         Current.Game.World = Bare<World>(); Current.Game.World.worldPawns = new WorldPawns();
         // xxx 静态表还读取本批未加载的众多特性/Thought；只预热这些外部引用，业务测试期间仍收集全部错误。
         bootstrap = true;

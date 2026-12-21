@@ -2,7 +2,7 @@
 <!-- AI 辅助生成：v2 定稿的 Russian Def 文案；开启态阶段通过扩展字段正常注入。 -->
 <LanguageData>
   <SSC_UterusDevelopment.label>Метка развращения (матка)</SSC_UterusDevelopment.label>
-  <SSC_UterusDevelopment.description>Отслеживает развитие матки в текущем теле. До завершения развития собственная фертильность равна нулю; после завершения её можно включить вручную.</SSC_UterusDevelopment.description>
+  <SSC_UterusDevelopment.description>Показывает степень развития матки в этом теле. До завершения развития фертильность равна нулю. После завершения её нужно включить вручную.</SSC_UterusDevelopment.description>
   <SSC_UterusDevelopment.stages.0.label>Заселение наномашин</SSC_UterusDevelopment.stages.0.label>
   <SSC_UterusDevelopment.stages.1.label>Созревающее лоно</SSC_UterusDevelopment.stages.1.label>
   <SSC_UterusDevelopment.stages.2.label>Зрелость желания</SSC_UterusDevelopment.stages.2.label>
