@@ -13,6 +13,9 @@ namespace SexSlaveCraft
         private readonly SSCConversionSubject original;
         // 一个项目只保留一个档位。这里不缓存累计价格，所有合计随完整报价一起替换。
         private readonly Dictionary<SSCConversionProjectDef, SSCConversionSelection> selected = new();
+        // 两页共用开窗时的预览。重算总价不能顺带更新另一页已经展示过的部位或档位。
+        private readonly Dictionary<SSCConversionProjectDef, (SSCConversionSelection Selection,
+            SSCConversionPreview Preview, string ReasonKey)[]> options = new();
 
         internal Map OriginalMap { get; }
         internal SSCConversionQuote Quote { get; private set; }
@@ -41,6 +44,14 @@ namespace SexSlaveCraft
         internal int? Tier(SSCConversionProjectDef project) =>
             selected.TryGetValue(project, out var selection) ? selection.Tier : null;
 
+        internal (SSCConversionSelection Selection, SSCConversionPreview Preview, string ReasonKey)[]
+            OptionsFor(SSCConversionProjectDef project)
+        {
+            if (!options.TryGetValue(project, out var rows))
+                options[project] = rows = SSCConversionUtility.GetOptions(occupant, project).ToArray();
+            return rows;
+        }
+
         // 付款前整单复核。不能静默接受调价、改档、效果变化，或把旧窗口交给另一座舱。
         internal bool Matches(Building_SSCConversionPod target, Pawn pawn)
         {
@@ -48,7 +59,8 @@ namespace SexSlaveCraft
             return pod == target && pawn == occupant && shown != null && IsCurrent &&
                 SSCConversionUtility.TryQuote(pawn, selected.Values, out var current, out _) &&
                 shown == Quote && IsCurrent && shown.PnaCost == current.PnaCost &&
-                shown.Items.SequenceEqual(current.Items);
+                shown.Items.Count == current.Items.Count &&
+                shown.Items.Zip(current.Items, (a, b) => a.Matches(b)).All(match => match);
         }
 
         /// <summary>仅在操作项目时重新核价。清空最后一项时同样走空方案判定，避免留下上一轮的工时与后效。</summary>
@@ -61,7 +73,14 @@ namespace SexSlaveCraft
             if (tier.HasValue) selected[project] = new SSCConversionSelection(project, tier.Value);
             else selected.Remove(project);
 
-            SSCConversionUtility.TryQuote(occupant, selected.Values, out var quote, out var reason);
+            if (SSCConversionUtility.TryQuote(occupant, selected.Values, out var quote, out var reason) &&
+                quote.Items.Any(item => !OptionsFor(item.Selection.Project)
+                    .Any(option => option.ReasonKey == null && option.Preview.Matches(item))))
+            {
+                // 例如同一部位更换了器官，价格和进度仍可能与旧行完全一致。
+                ReasonKey = "SSC_Pod_Changed";
+                return;
+            }
             // 报价中的项目查询可能经过其他模组的回调。即使新报价自身有效，也要再核对开窗时的舱位。
             if (!IsCurrent) return;
             Quote = quote;

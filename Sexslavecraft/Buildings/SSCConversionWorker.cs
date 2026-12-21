@@ -12,6 +12,21 @@ namespace SexSlaveCraft
     {
         internal virtual bool UsesTiers => false;
         internal abstract SSCConversionMeasure Measure { get; }
+        internal abstract string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview);
+    }
+
+    internal abstract class SSCConversionScalarWorker : SSCConversionWorker
+    {
+        internal override string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview)
+        {
+            preview = default;
+            string reason = Preview(pawn, selection, out float before, out float after);
+            if (reason != null) return reason;
+            var project = selection.Project;
+            int cost = UsesTiers ? project.tiers[selection.Tier - 1].pnaCost : project.pnaCost;
+            preview = new SSCConversionPreview(selection, Measure, before, after, cost);
+            return null;
+        }
 
         /// <summary>只读计算本项的改造前后值。失败返回语言键，不得初始化需求、意志或抵抗。</summary>
         internal abstract string Preview(Pawn pawn, SSCConversionSelection selection, out float before, out float after);
@@ -20,7 +35,7 @@ namespace SexSlaveCraft
         internal abstract void Apply(Pawn pawn, SSCConversionSelection selection);
     }
 
-    internal sealed class ConversionWorker_Corruption : SSCConversionWorker
+    internal sealed class ConversionWorker_Corruption : SSCConversionScalarWorker
     {
         internal override bool UsesTiers => true;
         internal override SSCConversionMeasure Measure => SSCConversionMeasure.Corruption;
@@ -47,7 +62,7 @@ namespace SexSlaveCraft
             => CorruptionUtility.AddCorruption(pawn, selection.Project.tiers[selection.Tier - 1].amount);
     }
 
-    internal sealed class ConversionWorker_Loyalty : SSCConversionWorker
+    internal sealed class ConversionWorker_Loyalty : SSCConversionScalarWorker
     {
         internal override SSCConversionMeasure Measure => SSCConversionMeasure.Unwavering;
 
@@ -67,7 +82,7 @@ namespace SexSlaveCraft
             => pawn.guest.Recruitable = true;
     }
 
-    internal sealed class ConversionWorker_Will : SSCConversionWorker
+    internal sealed class ConversionWorker_Will : SSCConversionScalarWorker
     {
         internal override SSCConversionMeasure Measure => SSCConversionMeasure.Will;
 
@@ -83,7 +98,7 @@ namespace SexSlaveCraft
         internal override void Apply(Pawn pawn, SSCConversionSelection selection) => pawn.guest.will = 0f;
     }
 
-    internal sealed class ConversionWorker_Resistance : SSCConversionWorker
+    internal sealed class ConversionWorker_Resistance : SSCConversionScalarWorker
     {
         internal override SSCConversionMeasure Measure => SSCConversionMeasure.Resistance;
 

@@ -134,6 +134,7 @@ internal static partial class Program
             // 印记专项只复用公共游戏夹具，不依赖先执行子宫、手术或敏感度用例来完成初始化。
             if (selection == "--corruption-gel")
             {
+                RegisterRjwPregnancies();
                 CorruptionGelTests(repo, harmony.Value);
                 Console.WriteLine($"{passed}/{passed + failed} corruption-gel cases passed");
                 return failed == 0 ? 0 : 1;
@@ -175,15 +176,7 @@ internal static partial class Program
                 Near(2.5f, development.GetModExtension<SSCUterusDevelopmentExtension>().fertileStage.fertilityFactor);
             });
             if (development == null) return 1;
-            // 独立 CLR 不加载 RJW 的旧版 UI 类型。按真实关联属性提供本批两类妊娠登记数据；
-            // IsPregnant/KnownPregnancies/HasHediff 的实际查询仍执行 RJW/原版代码。
-            var registry = new Dictionary<Type, string>();
-            foreach (var type in new[] { typeof(rjw.Hediff_HumanlikePregnancy), typeof(rjw.Hediff_BestialPregnancy) })
-                registry[type] = type.GetCustomAttributes(typeof(rjw.RJWAssociatedHediffAttribute), false)
-                    .Cast<rjw.RJWAssociatedHediffAttribute>().Single().defName;
-            SetStatic(typeof(rjw.Hediff_BasePregnancy), "_hediffOfClass", registry);
-            foreach (string name in rjw.Hediff_BasePregnancy.KnownPregnancies())
-                if (DefDatabase<HediffDef>.GetNamedSilentFail(name) == null) PregnancyDef(name);
+            RegisterRjwPregnancies();
             // 先验证正常行为，再覆盖重复／坏值与真实存档生命周期。
             InstallLactationFertilityControl(harmony.Value);
             BodyAndFertility();
@@ -242,6 +235,19 @@ internal static partial class Program
         var def = new HediffDef { defName = name, label = name, hediffClass = typeof(Hediff), maxSeverity = 1 };
         DefDatabase<HediffDef>.Add(def); return def;
     }
+    private static void RegisterRjwPregnancies()
+    {
+        // 独立 CLR 不加载 RJW 的旧版 UI 类型。按真实关联属性提供本批两类妊娠登记数据；
+        // IsPregnant/KnownPregnancies/HasHediff 的实际查询仍执行 RJW/原版代码。
+        var registry = new Dictionary<Type, string>();
+        foreach (var type in new[] { typeof(rjw.Hediff_HumanlikePregnancy), typeof(rjw.Hediff_BestialPregnancy) })
+            registry[type] = type.GetCustomAttributes(typeof(rjw.RJWAssociatedHediffAttribute), false)
+                .Cast<rjw.RJWAssociatedHediffAttribute>().Single().defName;
+        SetStatic(typeof(rjw.Hediff_BasePregnancy), "_hediffOfClass", registry);
+        foreach (string name in rjw.Hediff_BasePregnancy.KnownPregnancies())
+            if (DefDatabase<HediffDef>.GetNamedSilentFail(name) == null) PregnancyDef(name);
+    }
+
     /// <summary>为每例创建独立 ID 的真实 Pawn 和健康列表，不依赖身份组件或绑定关系。</summary>
     private static Pawn NewPawn()
     {
@@ -475,7 +481,12 @@ internal static partial class Program
     private static bool SaveDirectory(ref string __result) { __result = saveDirectory; return false; }
     /// <summary>拦截图形日志投递；预热后的 Error 纳入当前用例失败判定。</summary>
     private static bool LogBoundary(MethodBase __originalMethod, object[] __args)
-    { if (!bootstrap && __originalMethod.Name == "Error") errors.Add((string)__args[0]); return false; }
+    {
+        if (!bootstrap && (__originalMethod.Name == "Error" ||
+            __args[0] is string message && message.StartsWith("[SSC] Could not send conversion pod letter")))
+            errors.Add((string)__args[0]);
+        return false;
+    }
     /// <summary>断言条件成立，否则将具体原因交给用例报告。</summary>
     private static void Require(bool condition, string reason = "assertion failed") { if (!condition) throw new Exception(reason); }
     /// <summary>比较引用或精确值，不容忍记录、部位和开关被替换。</summary>

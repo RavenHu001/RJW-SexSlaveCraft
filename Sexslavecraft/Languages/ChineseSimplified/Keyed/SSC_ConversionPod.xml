@@ -48,7 +48,17 @@
   <SSC_Pod_Moderate>中度</SSC_Pod_Moderate>
   <SSC_Pod_Severe>重度</SSC_Pod_Severe>
   <SSC_Pod_Hours>{0} 小时</SSC_Pod_Hours>
-  <SSC_Pod_Mental>基础精神干涉</SSC_Pod_Mental>
+  <SSC_Pod_Mental>心智改造</SSC_Pod_Mental>
+  <SSC_Pod_Body>身体改造</SSC_Pod_Body>
+  <SSC_Pod_BodyAdult>身体改造仅限成年人。</SSC_Pod_BodyAdult>
+  <SSC_Pod_OrganResearch>需要先研究「纳米催情液内脏改造」。</SSC_Pod_OrganResearch>
+  <SSC_Pod_OrganIdentity>内脏开发仅限本模组性奴。</SSC_Pod_OrganIdentity>
+  <SSC_Pod_NoParts>没有需要继续开发的合格部位。</SSC_Pod_NoParts>
+  <SSC_Pod_OverCapacity>所需普通 PNA 超过舱体容量，请减少改造项目。</SSC_Pod_OverCapacity>
+  <SSC_Pod_Extremities>手足开发</SSC_Pod_Extremities>
+  <SSC_Pod_Upper>上身开发</SSC_Pod_Upper>
+  <SSC_Pod_Lower>下身开发</SSC_Pod_Lower>
+  <SSC_Pod_Organs>内脏开发</SSC_Pod_Organs>
   <SSC_Pod_Count>已选 {0} 项</SSC_Pod_Count>
   <SSC_Pod_Cost>消耗 {0} PNA</SSC_Pod_Cost>
   <SSC_Pod_Work>占舱 {0}</SSC_Pod_Work>

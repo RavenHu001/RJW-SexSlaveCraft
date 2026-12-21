@@ -8,4 +8,12 @@
   <SSC_Conversion_Will.description>Reduce current will to zero.</SSC_Conversion_Will.description>
   <SSC_Conversion_Resistance.label>Clear resistance</SSC_Conversion_Resistance.label>
   <SSC_Conversion_Resistance.description>Reduce current recruitment resistance to zero.</SSC_Conversion_Resistance.description>
+  <SSC_Conversion_Extremities.label>Hands and feet</SSC_Conversion_Extremities.label>
+  <SSC_Conversion_Extremities.description>Fully develop eligible hands and feet.</SSC_Conversion_Extremities.description>
+  <SSC_Conversion_Upper.label>Upper body</SSC_Conversion_Upper.label>
+  <SSC_Conversion_Upper.description>Fully develop the mouth and breasts where present.</SSC_Conversion_Upper.description>
+  <SSC_Conversion_Lower.label>Lower body</SSC_Conversion_Lower.label>
+  <SSC_Conversion_Lower.description>Fully develop the genitals and anus where present.</SSC_Conversion_Lower.description>
+  <SSC_Conversion_Organs.label>Internal organs</SSC_Conversion_Organs.label>
+  <SSC_Conversion_Organs.description>Fully develop the uterus and stomach. Each is checked separately.</SSC_Conversion_Organs.description>
 </LanguageData>

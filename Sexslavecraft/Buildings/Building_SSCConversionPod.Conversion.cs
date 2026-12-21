@@ -64,6 +64,7 @@ namespace SexSlaveCraft
             if (!HasConversionPower) return "SSC_Pod_NoPower";
             var fuel = GetComp<CompRefuelable>();
             var quote = draft.Quote;
+            if (quote.PnaCost > PnaCapacity) return "SSC_Pod_OverCapacity";
             if (!(fuel.Fuel >= quote.PnaCost)) return "SSC_Pod_NotEnough";
             if (!draft.IsCurrent) return "SSC_Pod_Changed";
 

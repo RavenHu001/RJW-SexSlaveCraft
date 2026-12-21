@@ -48,7 +48,17 @@
   <SSC_Pod_Moderate>Умеренные</SSC_Pod_Moderate>
   <SSC_Pod_Severe>Тяжёлые</SSC_Pod_Severe>
   <SSC_Pod_Hours>{0} ч</SSC_Pod_Hours>
-  <SSC_Pod_Mental>Базовое воздействие на психику</SSC_Pod_Mental>
+  <SSC_Pod_Mental>Разум</SSC_Pod_Mental>
+  <SSC_Pod_Body>Тело</SSC_Pod_Body>
+  <SSC_Pod_BodyAdult>Перестройка тела доступна только взрослым.</SSC_Pod_BodyAdult>
+  <SSC_Pod_OrganResearch>Сначала изучите преобразование внутренних органов с помощью PNA.</SSC_Pod_OrganResearch>
+  <SSC_Pod_OrganIdentity>Развитие внутренних органов доступно только секс-рабам SSC.</SSC_Pod_OrganIdentity>
+  <SSC_Pod_NoParts>Нет подходящих частей тела для дальнейшего развития.</SSC_Pod_NoParts>
+  <SSC_Pod_OverCapacity>Капсула не вмещает столько PNA. Выберите меньше проектов.</SSC_Pod_OverCapacity>
+  <SSC_Pod_Extremities>Кисти и стопы</SSC_Pod_Extremities>
+  <SSC_Pod_Upper>Верхняя часть тела</SSC_Pod_Upper>
+  <SSC_Pod_Lower>Нижняя часть тела</SSC_Pod_Lower>
+  <SSC_Pod_Organs>Внутренние органы</SSC_Pod_Organs>
   <SSC_Pod_Count>Выбрано: {0}</SSC_Pod_Count>
   <SSC_Pod_Cost>Расход: {0} PNA</SSC_Pod_Cost>
   <SSC_Pod_Work>Время в капсуле: {0}</SSC_Pod_Work>

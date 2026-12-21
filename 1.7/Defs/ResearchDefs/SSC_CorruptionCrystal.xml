@@ -66,4 +66,17 @@
       <li>MultiAnalyzer</li>
     </requiredResearchFacilities>
   </ResearchProjectDef>
+  <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_RES_ConversionBodyReshaping</defName>
+    <label>Physical reshaping</label>
+    <description>Crystal pulses can guide PNA to specific tissues and complete their development in a single treatment.\n\nHow to play\nOpen the Body tab in a conversion pod to develop the hands and feet, upper body, lower body or internal organs of an adult. Internal organs also require PNA internal organ reshaping research and an SSC sex slave. Both tabs share one treatment and one PNA cost.</description>
+    <techLevel>Spacer</techLevel>
+    <baseCost>3000</baseCost>
+    <tab>SSC_ResearchTabDef</tab>
+    <researchViewX>5</researchViewX>
+    <researchViewY>6.5</researchViewY>
+    <prerequisites><li>SSC_RES_CorruptionCrystalPrecisionControl</li></prerequisites>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <requiredResearchFacilities><li>MultiAnalyzer</li></requiredResearchFacilities>
+  </ResearchProjectDef>
 </Defs>

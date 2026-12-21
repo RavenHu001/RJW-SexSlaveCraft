@@ -29,6 +29,7 @@ namespace SexSlaveCraft
         internal bool CanConfigureConversion(Pawn pawn) =>
             IsResting(pawn) && HediffComp_SSCConversionRecovery.Find(pawn) == null;
 
+        internal float PnaCapacity => this.GetComp<CompRefuelable>().Props.fuelCapacity;
         internal float AvailablePna => this.GetComp<CompRefuelable>().Fuel;
 
         public override Vector3 PawnDrawOffset => Vector3.zero;

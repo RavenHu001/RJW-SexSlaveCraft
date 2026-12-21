@@ -293,6 +293,7 @@
     <Compile Include="Buildings/SSCConversionPodSizedApparel.cs" />
     <Compile Include="Buildings/SSCConversionProjectDef.cs" />
     <Compile Include="Buildings/SSCConversionWorker.cs" />
+    <Compile Include="Buildings/SSCConversionBody.cs" />
     <Compile Include="Buildings/SSCConversionUtility.cs" />
     <Compile Include="Buildings/SSCConversionPlan.cs" />
     <Compile Include="Buildings/SSCConversionLetter.cs" />

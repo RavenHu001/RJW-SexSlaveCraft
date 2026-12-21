@@ -8,4 +8,12 @@
   <SSC_Conversion_Will.description>將目前意志降至零。</SSC_Conversion_Will.description>
   <SSC_Conversion_Resistance.label>抵抗清除</SSC_Conversion_Resistance.label>
   <SSC_Conversion_Resistance.description>將目前招募抵抗降至零。</SSC_Conversion_Resistance.description>
+  <SSC_Conversion_Extremities.label>手足開發</SSC_Conversion_Extremities.label>
+  <SSC_Conversion_Extremities.description>將可開發的手、足分別補至 100%。</SSC_Conversion_Extremities.description>
+  <SSC_Conversion_Upper.label>上身開發</SSC_Conversion_Upper.label>
+  <SSC_Conversion_Upper.description>將可開發的口部、胸部分別補至 100%。</SSC_Conversion_Upper.description>
+  <SSC_Conversion_Lower.label>下身開發</SSC_Conversion_Lower.label>
+  <SSC_Conversion_Lower.description>將可開發的生殖器、後庭分別補至 100%。</SSC_Conversion_Lower.description>
+  <SSC_Conversion_Organs.label>內臟開發</SSC_Conversion_Organs.label>
+  <SSC_Conversion_Organs.description>分別檢查子宮與胃部，將符合條件的部位補至 100%。</SSC_Conversion_Organs.description>
 </LanguageData>

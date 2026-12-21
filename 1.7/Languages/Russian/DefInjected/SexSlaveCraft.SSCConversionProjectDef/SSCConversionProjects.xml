@@ -8,4 +8,12 @@
   <SSC_Conversion_Will.description>Снижает текущую волю до нуля.</SSC_Conversion_Will.description>
   <SSC_Conversion_Resistance.label>Подавление сопротивления</SSC_Conversion_Resistance.label>
   <SSC_Conversion_Resistance.description>Снижает текущее сопротивление вербовке до нуля.</SSC_Conversion_Resistance.description>
+  <SSC_Conversion_Extremities.label>Кисти и стопы</SSC_Conversion_Extremities.label>
+  <SSC_Conversion_Extremities.description>Завершить развитие всех подходящих кистей и стоп.</SSC_Conversion_Extremities.description>
+  <SSC_Conversion_Upper.label>Верхняя часть тела</SSC_Conversion_Upper.label>
+  <SSC_Conversion_Upper.description>Завершить развитие рта и груди, если они доступны.</SSC_Conversion_Upper.description>
+  <SSC_Conversion_Lower.label>Нижняя часть тела</SSC_Conversion_Lower.label>
+  <SSC_Conversion_Lower.description>Завершить развитие половых органов и ануса, если они доступны.</SSC_Conversion_Lower.description>
+  <SSC_Conversion_Organs.label>Внутренние органы</SSC_Conversion_Organs.label>
+  <SSC_Conversion_Organs.description>Завершить развитие матки и желудка. Каждый орган проверяется отдельно.</SSC_Conversion_Organs.description>
 </LanguageData>

@@ -29,10 +29,11 @@ namespace SexSlaveCraft
         private readonly Pawn pawn;
         private readonly SSCConversionDraft draft;
         private readonly SSCConversionPlan plan;
-        private readonly SSCConversionPreview[] committed;
+        private readonly SSCConversionPreview[][] paidPages;
+        private readonly ProjectRow[][] pages;
+        private int page;
         private readonly Map originalMap;
         private SSCConversionQuote Quote => plan?.Quote ?? draft?.Quote;
-        private readonly ProjectRow[] rows;
         private readonly bool powered;
         private readonly int stock;
         private Vector2 scroll;
@@ -47,11 +48,11 @@ namespace SexSlaveCraft
             internal readonly (SSCConversionSelection Selection, SSCConversionPreview Preview, string ReasonKey)[] Options;
             internal readonly int? DefaultTier;
             internal readonly bool HasTiers;
-            internal ProjectRow(Pawn pawn, SSCConversionProjectDef def)
+            internal ProjectRow(SSCConversionDraft draft, SSCConversionProjectDef def)
             {
                 Def = def;
                 HasTiers = def.tiers?.Count > 0 && def.ConfigurationError() == null;
-                Options = SSCConversionUtility.GetOptions(pawn, def).ToArray();
+                Options = draft.OptionsFor(def);
                 // 点击整行时采用首个可用档，直接点档位时则使用所点的档位。
                 // 固定价选项的 0 是有效值，只有整行都不可用时 DefaultTier 才为 null。
                 foreach (var option in Options)
@@ -87,12 +88,21 @@ namespace SexSlaveCraft
             if (plan == null)
             {
                 draft = new SSCConversionDraft(pod, pawn);
-                rows = DefDatabase<SSCConversionProjectDef>.AllDefsListForReading
+                var all = DefDatabase<SSCConversionProjectDef>.AllDefsListForReading
                     .OrderBy(def => def.displayOrder).ThenBy(def => def.defName, StringComparer.Ordinal)
-                    .Select(def => new ProjectRow(pawn, def)).ToArray();
+                    .Select(def => new ProjectRow(draft, def)).ToArray();
+                pages = new[] { all.Where(r => r.Def.category != "Body").ToArray(),
+                    all.Where(r => r.Def.category == "Body").ToArray() };
             }
-            // 界面按配置顺序显示副本，保留计划内部的写入顺序，尤其是最后处理的恶堕增量。
-            else committed = plan.Quote.Items.OrderBy(item => item.Selection.Project?.displayOrder).ToArray();
+            else
+            {
+                // 已付方案不重新枚举身体。原 Def 丢失时仍可按保存的指标归类。
+                static bool Body(SSCConversionPreview item) => item.Selection.Project?.category == "Body" ||
+                    (item.Selection.Project == null && SSCConversionUtility.IsBody(item.Measure));
+                var all = plan.Quote.Items.OrderBy(item => item.Selection.Project?.displayOrder).ToArray();
+                paidPages = new[] { all.Where(i => !Body(i)).ToArray(), all.Where(Body).ToArray() };
+                if (paidPages[0].Length == 0) page = 1;
+            }
             forcePause = true;
             absorbInputAroundWindow = true;
             closeOnCancel = true;
@@ -248,31 +258,45 @@ namespace SexSlaveCraft
         {
             Widgets.DrawBoxSolid(rect, WindowColor);
             Widgets.DrawBoxSolid(new Rect(rect.x, rect.y, rect.width, 40), HeaderColor);
-            Label(new Rect(rect.x + 14, rect.y, rect.width * .65f, 40), "SSC_Pod_Mental".Translate(), PrimaryText);
+            // 切页不触碰草稿，计数和底栏始终包含另一页。只读视图禁用没有已付项目的页。
+            float tabWidth = rect.width * .32f;
+            for (int i = 0; i < 2; i++)
+            {
+                var tab = new Rect(rect.x + i * (tabWidth + 2), rect.y, tabWidth, 40);
+                bool available = plan == null ? pages[i].Length > 0 : paidPages[i].Length > 0;
+                if (PanelButton(tab, (i == 0 ? "SSC_Pod_Mental" : "SSC_Pod_Body").Translate(), available, page == i)
+                    && page != i)
+                {
+                    page = i;
+                    scroll = Vector2.zero;
+                }
+            }
             int count = plan == null ? draft.Count : Quote.Items.Count;
             Label(new Rect(rect.x + rect.width * .66f, rect.y, rect.width * .34f - 12, 40),
                 "SSC_Pod_Count".Translate(count), count == 0 ? BodyInk : Accent, TextAnchor.MiddleRight);
 
             // 仅项目区滚动，低分辨率下切换档位时仍能看到左侧结果和底栏合计。
             Rect viewport = new(rect.x, rect.y + 42, rect.width, rect.height - 42);
-            if (plan != null)
-            {
-                DrawCommitted(viewport);
-                return;
-            }
+            var rows = pages?[page];
+            var committed = paidPages?[page];
+            int length = rows?.Length ?? committed.Length;
             float tierHeight = 0;
-            foreach (var row in rows) if (row.HasTiers) tierHeight += TierHeight;
-            float height = Mathf.Max(46, (viewport.height - tierHeight) / Mathf.Max(1, rows.Length));
-            float total = rows.Length * height + tierHeight;
+            if (rows != null)
+                foreach (var row in rows) if (row.HasTiers) tierHeight += TierHeight;
+            float height = Mathf.Max(page == 1 ? 64 : 46, (viewport.height - tierHeight) / Mathf.Max(1, length));
+            if (plan != null) height = Mathf.Min(height, 84);
+            float total = length * height + tierHeight;
             float width = viewport.width - (total > viewport.height ? 18 : 0);
             Widgets.BeginScrollView(viewport, ref scroll, new Rect(0, 0, width, total));
             try
             {
                 float y = 0;
-                foreach (var row in rows)
+                for (int i = 0; i < length; i++)
                 {
-                    float h = height + (row.HasTiers ? TierHeight : 0);
-                    DrawRow(new Rect(0, y, width, h - 2), row);
+                    float h = height + (rows?[i].HasTiers == true ? TierHeight : 0);
+                    Rect line = new(0, y, width, h - 2);
+                    if (rows != null) DrawRow(line, rows[i]);
+                    else DrawCommitted(line, committed[i]);
                     y += h;
                 }
             }
@@ -280,19 +304,29 @@ namespace SexSlaveCraft
         }
 
         // 付费后只列原项目和各自的报价。显示保存的档号，左表用原始前后值，避免读档后重算。
-        private void DrawCommitted(Rect rect)
+        private static void DrawCommitted(Rect rect, SSCConversionPreview item)
         {
-            float y = rect.y;
-            float h = Mathf.Min(72f, rect.height / committed.Length);
-            foreach (var item in committed)
+            Widgets.DrawBoxSolid(rect, SettingsPanelColor);
+            string name = item.Selection.Project == null ? "SSC_Pod_Missing".Translate() : item.Selection.Project.LabelCap;
+            if (item.Selection.Tier > 0) name += "  " + TierLabel(item.Selection.Tier);
+            DrawName(new Rect(14, rect.y, rect.width - 140, rect.height), name, PrimaryText, item);
+            Label(new Rect(rect.xMax - 116, rect.y, 104, rect.height), item.PnaCost + " PNA", Gold, TextAnchor.MiddleRight);
+        }
+
+        private static void DrawName(Rect rect, string name, Color color, SSCConversionPreview preview)
+        {
+            if (preview.Targets.NullOrEmpty())
             {
-                Widgets.DrawBoxSolid(new Rect(rect.x, y, rect.width, h - 2), SettingsPanelColor);
-                string name = item.Selection.Project == null ? "SSC_Pod_Missing".Translate() : item.Selection.Project.LabelCap;
-                if (item.Selection.Tier > 0) name += "  " + TierLabel(item.Selection.Tier);
-                Label(new Rect(rect.x + 14, y, rect.width - 140, h - 2), name, PrimaryText);
-                Label(new Rect(rect.xMax - 116, y, 104, h - 2), item.PnaCost + " PNA", Gold, TextAnchor.MiddleRight);
-                y += h;
+                Label(rect, name, color);
+                return;
             }
+            Label(new Rect(rect.x, rect.y, rect.width, rect.height - 26), name, color, TextAnchor.LowerLeft);
+            var font = Text.Font;
+            Text.Font = GameFont.Small;
+            string parts = string.Join(" · ", preview.Targets.Where(t => t != null)
+                .Select(t => t.Label + " " + SSCConversionUtility.FormatValue(preview.Measure, t.Before) + " → 100%"));
+            Label(new Rect(rect.x, rect.yMax - 26, rect.width, 24), parts, BodyInk, TextAnchor.UpperLeft);
+            Text.Font = font;
         }
 
         private static string TierLabel(int level) =>
@@ -316,8 +350,8 @@ namespace SexSlaveCraft
                 Widgets.DrawLine(corner, new Vector2(mark.x + 13, mark.y + 4), WindowColor, 2);
             }
             else if (!enabled) Widgets.DrawBoxSolid(new Rect(mark.x + 4, mark.y + 7, 8, 2), DisabledText);
-            Label(new Rect(43, rect.y, rect.width - 166, toggle.height), row.Def.LabelCap,
-                enabled ? PrimaryText : MutedInk);
+            DrawName(new Rect(43, rect.y, rect.width - 166, toggle.height), row.Def.LabelCap,
+                enabled ? PrimaryText : MutedInk, row.Options[0].Preview);
             Label(new Rect(rect.xMax - 116, rect.y, 104, toggle.height), row.DisplayCost(selected) + " PNA",
                 selected.HasValue ? Gold : enabled ? BodyInk : MutedInk, TextAnchor.MiddleRight);
             if (enabled)
@@ -388,6 +422,7 @@ namespace SexSlaveCraft
 
             // 按钮上的库存、供电用于提示。真正扣料前由原舱再次核对完整方案。
             string reason = draft.ReasonKey ?? (!powered ? "SSC_Pod_NoPower" :
+                quote.PnaCost > pod.PnaCapacity ? "SSC_Pod_OverCapacity" :
                 stock < quote.PnaCost ? "SSC_Pod_NotEnough" : null);
             if (PanelButton(start, "SSC_Pod_Start".Translate(), reason == null))
             {

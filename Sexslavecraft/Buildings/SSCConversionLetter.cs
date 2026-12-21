@@ -35,6 +35,7 @@ namespace SexSlaveCraft
                     {
                         var measure = result.Measure;
                         string label = SSCConversionUtility.MeasureLabel(measure);
+                        if (result.Target != null) label += " · " + result.Target.Label;
                         if (result.SkipReason != null)
                         {
                             skipped.Add(label + "   " + result.SkipReason.Translate());
@@ -43,7 +44,8 @@ namespace SexSlaveCraft
                         // 执行前已核对原始数值。执行后按与窗口相同的指标读取实际结果，
                         // 保留封顶和同步回调产生的变化，避免把报价里的预期值当成结算值。
                         string before = SSCConversionUtility.FormatValue(measure, result.Before);
-                        string after = SSCConversionUtility.FormatValue(measure, SSCConversionUtility.ReadValue(pawn, measure));
+                        float? value = result.Target != null ? result.Target.Read(pawn) : SSCConversionUtility.ReadValue(pawn, measure);
+                        string after = SSCConversionUtility.FormatValue(measure, value);
                         changes.Add(label + "   " + before + " → " + after);
                     }
                     // 部分成功仍只发一封，跳过原因附在同一封信里。全部失效时保留工时与费用说明。

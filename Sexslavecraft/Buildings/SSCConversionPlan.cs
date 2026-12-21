@@ -15,7 +15,7 @@ namespace SexSlaveCraft
     /// </summary>
     internal sealed class SSCConversionPlan : IExposable
     {
-        // 存档只记录稳定的项目名、档位和原报价。项目被移除时保留这一行，供结算跳过，
+        // 存档记录稳定的项目名、档位、原报价和可选的身体目标。项目被移除时保留这一行，供结算跳过，
         // 不依赖当前 XML 重新计算已付总价、执行顺序和工时。
         private sealed class SavedItem : IExposable
         {
@@ -24,6 +24,8 @@ namespace SexSlaveCraft
             private SSCConversionMeasure measure;
             private float before, after;
             private bool invalidated;
+            // 首批心智项目及旧档没有该字段。身体项目必须保留付款时的清单，不能在 Bind 时补选。
+            private List<SSCConversionTarget> targets;
 
             public SavedItem() { }
 
@@ -35,6 +37,7 @@ namespace SexSlaveCraft
                 before = item.Before;
                 after = item.After;
                 cost = item.PnaCost;
+                targets = item.Targets;
             }
 
             internal SSCConversionPreview Restore()
@@ -43,7 +46,7 @@ namespace SexSlaveCraft
                 // 不能因为读档生成了新的访客跟踪器或需求对象就重新获得写入权限。
                 var def = invalidated || project.NullOrEmpty()
                     ? null : DefDatabase<SSCConversionProjectDef>.GetNamedSilentFail(project);
-                return new SSCConversionPreview(new SSCConversionSelection(def, tier), measure, before, after, cost);
+                return new SSCConversionPreview(new SSCConversionSelection(def, tier), measure, before, after, cost, targets);
             }
 
             internal void CheckTracker(SSCConversionSubject original, Pawn pawn)
@@ -60,6 +63,7 @@ namespace SexSlaveCraft
                 Scribe_Values.Look(ref after, "after");
                 Scribe_Values.Look(ref cost, "cost");
                 Scribe_Values.Look(ref invalidated, "invalidated");
+                Scribe_Collections.Look(ref targets, "targets", LookMode.Deep);
             }
         }
 

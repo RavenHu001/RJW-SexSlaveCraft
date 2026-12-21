@@ -52,4 +52,50 @@
     <workerClass>SexSlaveCraft.ConversionWorker_Resistance</workerClass>
     <pnaCost>5</pnaCost>
   </SexSlaveCraft.SSCConversionProjectDef>
+
+  <!-- Body 决定标签页。每项按固定价结算一次，合格部位清单由对应 Worker 在报价时生成。
+       内脏项目另查内脏改造研究与 SSC 身份，子宫和胃部只要一处可开发即可选择。 -->
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Extremities</defName>
+    <label>Hands and feet</label>
+    <description>Fully develop eligible hands and feet.</description>
+    <category>Body</category>
+    <researchPrerequisite>SSC_RES_ConversionBodyReshaping</researchPrerequisite>
+    <displayOrder>50</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Extremities</workerClass>
+    <pnaCost>15</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
+
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Upper</defName>
+    <label>Upper body</label>
+    <description>Fully develop the mouth and breasts where present.</description>
+    <category>Body</category>
+    <researchPrerequisite>SSC_RES_ConversionBodyReshaping</researchPrerequisite>
+    <displayOrder>60</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Upper</workerClass>
+    <pnaCost>15</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
+
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Lower</defName>
+    <label>Lower body</label>
+    <description>Fully develop the genitals and anus where present.</description>
+    <category>Body</category>
+    <researchPrerequisite>SSC_RES_ConversionBodyReshaping</researchPrerequisite>
+    <displayOrder>70</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Lower</workerClass>
+    <pnaCost>20</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
+
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Organs</defName>
+    <label>Internal organs</label>
+    <description>Fully develop the uterus and stomach. Each is checked separately.</description>
+    <category>Body</category>
+    <researchPrerequisite>SSC_RES_ConversionBodyReshaping</researchPrerequisite>
+    <displayOrder>80</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Organs</workerClass>
+    <pnaCost>25</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
 </Defs>

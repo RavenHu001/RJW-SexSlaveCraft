@@ -48,7 +48,17 @@
   <SSC_Pod_Moderate>Moderate</SSC_Pod_Moderate>
   <SSC_Pod_Severe>Severe</SSC_Pod_Severe>
   <SSC_Pod_Hours>{0} h</SSC_Pod_Hours>
-  <SSC_Pod_Mental>Basic mental conditioning</SSC_Pod_Mental>
+  <SSC_Pod_Mental>Mind</SSC_Pod_Mental>
+  <SSC_Pod_Body>Body</SSC_Pod_Body>
+  <SSC_Pod_BodyAdult>Only adults can undergo physical reshaping.</SSC_Pod_BodyAdult>
+  <SSC_Pod_OrganResearch>Research PNA internal organ reshaping first.</SSC_Pod_OrganResearch>
+  <SSC_Pod_OrganIdentity>Internal organ development requires an SSC sex slave.</SSC_Pod_OrganIdentity>
+  <SSC_Pod_NoParts>No eligible parts need further development.</SSC_Pod_NoParts>
+  <SSC_Pod_OverCapacity>This treatment exceeds the pod’s PNA capacity. Select fewer projects.</SSC_Pod_OverCapacity>
+  <SSC_Pod_Extremities>Hands and feet</SSC_Pod_Extremities>
+  <SSC_Pod_Upper>Upper body</SSC_Pod_Upper>
+  <SSC_Pod_Lower>Lower body</SSC_Pod_Lower>
+  <SSC_Pod_Organs>Internal organs</SSC_Pod_Organs>
   <SSC_Pod_Count>Selected: {0}</SSC_Pod_Count>
   <SSC_Pod_Cost>Cost: {0} PNA</SSC_Pod_Cost>
   <SSC_Pod_Work>Pod time: {0}</SSC_Pod_Work>

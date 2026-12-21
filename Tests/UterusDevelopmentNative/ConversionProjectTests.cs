@@ -44,6 +44,8 @@ internal static partial class Program
             difficulty.unwaveringPrisoners = true;
             var research = new ResearchProjectDef { defName = "SSC_RES_CorruptionCrystalPrecisionControl", baseCost = 2500 };
             DefDatabase<ResearchProjectDef>.Add(research);
+            var reshaping = new ResearchProjectDef { defName = "SSC_RES_ConversionBodyReshaping", baseCost = 3000 };
+            DefDatabase<ResearchProjectDef>.Add(reshaping);
             var xml = new XmlDocument();
             // 只截住原版投递边界，逐项校验、实际效果读取和信件生成全部走生产路径。
             game.letterStack = new LetterStack();
@@ -204,6 +206,129 @@ internal static partial class Program
                 AccessTools.Field(typeof(Thing), "factionInt").SetValue(pod, Faction.OfPlayer);
                 AccessTools.Field(typeof(Thing), "mapIndexOrState").SetValue(pod, (sbyte)0);
                 return pod;
+            }
+
+            // 与完整宿主共用 RJW 部位绑定，独立运行时只补齐此处使用的研究和健康定义。
+            LoadRitualPartLookupDefs();
+            var training = SSCDefOf.SSC_BodyPartTraining;
+            var organs = SSCDefOf.SSC_RES_UterusDevelopment;
+            var originalBody = human.race.body;
+            var originalStomach = SSCDefOf.Stomach;
+            var flesh = AccessTools.Field(typeof(RaceProperties), "fleshType");
+            var originalFlesh = flesh.GetValue(human.race);
+            // 同胃部专项，独立宿主不加载 RJW 全套器官 Def。只在其静态初始化期间隔离无关缺件日志。
+            HashSet<BodyPartDef> mouths;
+            bootstrap = true;
+            try { mouths = (HashSet<BodyPartDef>)AccessTools.Field(typeof(rjw.Genital_Helper), "mouthBPs").GetValue(null); }
+            finally { bootstrap = false; }
+            var mouth = new BodyPartDef { defName = "PodJaw", label = "jaw", hitPoints = 15,
+                tags = new() { BodyPartTagDefOf.EatingSource } };
+            mouths.Add(mouth);
+            try
+            {
+                SSCDefOf.SSC_BodyPartTraining ??= new ResearchProjectDef { defName = "SSC_RES_BodyPartTraining", baseCost = 800 };
+                SSCDefOf.SSC_RES_UterusDevelopment ??= new ResearchProjectDef { defName = "SSC_RES_UterusDevelopment", baseCost = 2000 };
+                progress[SSCDefOf.SSC_BodyPartTraining] = float.MaxValue;
+                SSCDefOf.Stomach ??= new BodyPartDef { defName = "Stomach", label = "stomach", hitPoints = 10 };
+                var body = new BodyDef { defName = "PodBody", corePart = new BodyPartRecord { def = BodyPartDefOf.Torso } };
+                foreach (var part in new[] { BodyPartDefOf.Hand, BodyPartDefOf.Hand, mouth, SSCDefOf.Stomach })
+                    body.corePart.parts.Add(new BodyPartRecord { def = part });
+                body.ResolveReferences();
+                DefDatabase<BodyDef>.Add(body);
+                human.race.body = body;
+                var corpses = Bare<ThingCategoryDef>();
+                corpses.defName = "CorpsesHumanlike";
+                flesh.SetValue(human.race, new FleshTypeDef { defName = "Normal", isOrganic = true, corpseCategory = corpses });
+                foreach (string name in new[] { "Hand", "Oral", "Breast" })
+                    if (DefDatabase<HediffDef>.GetNamedSilentFail("SSC_Exp_" + name) == null)
+                        AddGelDef(new HediffDef { defName = "SSC_Exp_" + name, hediffClass = typeof(Hediff), maxSeverity = 1 });
+                Check("conversion retains original limbs and organs across a mixed draft, payment and reload", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    var pod = TestPod();
+                    p.guest.will = 4;
+                    var hands = Select("Extremities");
+                    var hand = DefDatabase<HediffDef>.GetNamed("SSC_Exp_Hand");
+                    var left = p.health.AddHediff(hand, body.corePart.parts[0]);
+                    left.Severity = .35f;
+                    var breast = SupplyOrgan(p, rjw.GenitalFamily.Breasts, 1);
+                    SupplyOrgan(p, rjw.GenitalFamily.Anus, 1);
+                    Require(pod.innerContainer.TryAdd(p));
+                    Require(!SSCConversionUtility.TryQuote(p, new[] { hands }, out _, out var key) && key == "SSC_Conversion_Research");
+                    progress[reshaping] = float.MaxValue;
+                    var draft = new SSCConversionDraft(pod, p);
+                    foreach (var entry in new[] { hands, will, Select("Upper"), Select("Lower") })
+                        draft.Change(entry.Project, 0);
+                    Require(draft.Matches(pod, p) && draft.Quote.PnaCost == 55 && draft.Quote.Items.Count == 4, draft.ReasonKey);
+                    Near(.35f, left.Severity);
+                    var plan = new SSCConversionPlan(p, draft.Quote);
+                    p.health.hediffSet.hediffs.Remove(breast);
+                    SupplyOrgan(p, rjw.GenitalFamily.Breasts, 1);
+                    Require(!draft.Matches(pod, p), "Same price must not authorize a replacement organ");
+                    // 心智页撤选会触发整单重算，不能重新授权身体页上未重新确认的器官。
+                    draft.Change(will.Project, null);
+                    Require(!draft.Matches(pod, p) && draft.ReasonKey == "SSC_Pod_Changed",
+                        "Editing the other tab must not accept a replacement organ");
+                    draft.Change(Select("Upper").Project, null);
+                    Require(draft.Matches(pod, p) && draft.Quote.PnaCost == 35, "Removing the stale row must restore a valid draft");
+                    plan = ReloadConversion(plan, p);
+                    Require(plan.Bind(p));
+                    pod.innerContainer.Remove(p);
+                    Release(p);
+                    conversionLetters.Clear();
+                    Require(plan.Advance(true, finishNow: true));
+                    plan.Settle(p);
+                    Require(p.guest.will == 0 && left.Severity == 1f &&
+                        p.health.hediffSet.hediffs.Count(h => h.def == hand && h.Severity == 1f) == 2);
+                    Require(p.health.hediffSet.hediffs.Any(h => h.def.defName == "SSC_Exp_Oral" && h.Severity == 1f));
+                    Require(p.health.hediffSet.hediffs.Any(h => h.def.defName == "SSC_Exp_Anus" && h.Severity == 1f));
+                    Require(p.health.hediffSet.hediffs.All(h => h.def.defName != "SSC_Exp_Breast"));
+                    Require(conversionLetters.Count == 1, string.Join('\n', errors));
+                    var letter = conversionLetters.Single();
+                    Require(letter.def == complete && letter.body.Contains("35% → 100%") &&
+                        letter.body.Contains("SSC_Pod_LetterChanged".Translate()), letter.body);
+                });
+
+                progress[reshaping] = float.MaxValue;
+                Check("conversion starts only the eligible organ and completes the original record in place", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    p.gender = Gender.Female;
+                    AttachToggleTraining(p).pawnIdentity = PawnIdentity.Slave;
+                    if (DefDatabase<HediffDef>.GetNamedSilentFail(SSCUterusDevelopmentUtility.DefName) == null)
+                        AddGelDef(new HediffDef { defName = SSCUterusDevelopmentUtility.DefName,
+                            hediffClass = typeof(Hediff_SSCUterusDevelopment), maxSeverity = 1 });
+                    SupplyOrgan(p, rjw.GenitalFamily.Vagina, 1);
+                    var uterus = Start(p, .4f);
+                    AccessTools.Field(typeof(Hediff_SSCUterusDevelopment), "offspringImprintEnabled").SetValue(uterus, true);
+                    var pregnancy = p.health.AddHediff(HediffDefOf.PregnantHuman);
+                    if (DefDatabase<HediffDef>.GetNamedSilentFail(SSCStomachDevelopmentUtility.DefName) == null)
+                        AddGelDef(new HediffDef { defName = SSCStomachDevelopmentUtility.DefName,
+                            hediffClass = typeof(Hediff_SSCStomachDevelopment), maxSeverity = 1 });
+                    var selection = new[] { Select("Organs") };
+                    Require(!SSCConversionUtility.TryQuote(p, selection, out _, out var key) && key == "SSC_Pod_OrganResearch");
+                    progress[SSCDefOf.SSC_RES_UterusDevelopment] = float.MaxValue;
+                    Require(SSCConversionUtility.TryQuote(p, selection, out var quote, out key), key);
+                    Require(quote.Items.Single().Targets.Count == 1 && SSCStomachDevelopmentUtility.Find(p) == null);
+                    Release(p);
+                    Require(SSCConversionUtility.ApplyProjects(p, quote));
+                    var record = SSCStomachDevelopmentUtility.Find(p);
+                    Require(record.IsComplete && !SSCConversionUtility.TryQuote(p, selection, out _, out _));
+                    Near(.4f, uterus.Severity);
+                    p.health.RemoveHediff(pregnancy);
+                    Require(SSCConversionUtility.TryQuote(p, selection, out quote, out key), key);
+                    Require(SSCConversionUtility.ApplyProjects(p, quote) && uterus.IsComplete &&
+                        SSCUterusDevelopmentUtility.Find(p) == uterus && uterus.OffspringImprintEnabled && !uterus.FertilityEnabled);
+                });
+            }
+            finally
+            {
+                mouths.Remove(mouth);
+                SSCDefOf.Stomach = originalStomach;
+                human.race.body = originalBody;
+                flesh.SetValue(human.race, originalFlesh);
+                SSCDefOf.SSC_BodyPartTraining = training;
+                SSCDefOf.SSC_RES_UterusDevelopment = organs;
             }
 
             Check("conversion sleep follows actual containment through blocked release", () =>
@@ -635,7 +760,7 @@ internal static partial class Program
                 on.SetValue(trader, true);
                 grid.transmitters.Add(source);
                 grid.powerComps.AddRange(new[] { source, trader });
-                var fuel = new CompRefuelable { parent = pod, props = new CompProperties_Refuelable() };
+                var fuel = new CompRefuelable { parent = pod, props = new CompProperties_Refuelable { fuelCapacity = 100 } };
                 AccessTools.Field(typeof(ThingWithComps), "comps").SetValue(pod, new List<ThingComp> { trader, fuel });
                 Require(pod.innerContainer.TryAdd(p));
                 var draft = new SSCConversionDraft(pod, p);
