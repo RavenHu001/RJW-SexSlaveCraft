@@ -14,7 +14,7 @@
   <SSC_DesireBeast_Already>这只动物已经是欲兽。</SSC_DesireBeast_Already>
   <SSC_DesireBeast_NoPath>无法走到这只动物身边。</SSC_DesireBeast_NoPath>
   <SSC_DesireBeast_Preview>永久改造，预计 {0} 天完成。成功后冷却 {1}。</SSC_DesireBeast_Preview>
-  <SSC_DesireBeast_SizeFactor>体型强化系数：×{0}</SSC_DesireBeast_SizeFactor>
+  <SSC_DesireBeast_SizeFactor>战斗强化体型系数：×{0}</SSC_DesireBeast_SizeFactor>
   <SSC_DesireBeast_TrainingFloor>可训练度保底：{0}</SSC_DesireBeast_TrainingFloor>
   <SSC_DesireBeast_AdultAgingRate>成年后生理衰老速度：{0}</SSC_DesireBeast_AdultAgingRate>
   <SSC_DesireBeast_MateForward>与{0}配种</SSC_DesireBeast_MateForward>

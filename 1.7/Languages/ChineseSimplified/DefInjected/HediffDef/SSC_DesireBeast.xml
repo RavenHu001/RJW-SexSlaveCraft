@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <SSC_Hediff_DesireBeast.label>欲兽化</SSC_Hediff_DesireBeast.label>
-  <SSC_Hediff_DesireBeast.description>体魄强健，灵性十足，精力与性欲都远比寻常野兽旺盛。即便刚刚交配过，也往往意犹未尽。无论生性如何凶悍，都能领会并服从主人的命令。</SSC_Hediff_DesireBeast.description>
+  <SSC_Hediff_DesireBeast.description>体魄强健，灵性十足，精力与性欲都远比寻常野兽旺盛。即便刚刚交配过，也往往意犹未尽。随着欲兽化加深，搬运重物也越发轻松。无论生性如何凶悍，都能领会并服从主人的命令。</SSC_Hediff_DesireBeast.description>
   <SSC_Hediff_DesireBeast.stages.0.label>初醒</SSC_Hediff_DesireBeast.stages.0.label>
   <SSC_Hediff_DesireBeast.stages.0.extraTooltip>眼中初显灵性，已能领会并听从主人的号令。</SSC_Hediff_DesireBeast.stages.0.extraTooltip>
   <SSC_Hediff_DesireBeast.stages.1.label>萌发</SSC_Hediff_DesireBeast.stages.1.label>

@@ -14,7 +14,7 @@
   <SSC_DesireBeast_Already>Это животное уже стало зверем желания.</SSC_DesireBeast_Already>
   <SSC_DesireBeast_NoPath>Нельзя подойти к этому животному.</SSC_DesireBeast_NoPath>
   <SSC_DesireBeast_Preview>Изменение навсегда. Срок в днях: около {0}. Перезарядка при успехе: {1}.</SSC_DesireBeast_Preview>
-  <SSC_DesireBeast_SizeFactor>Множитель размера тела: ×{0}</SSC_DesireBeast_SizeFactor>
+  <SSC_DesireBeast_SizeFactor>Множитель боевых бонусов от размера тела: ×{0}</SSC_DesireBeast_SizeFactor>
   <SSC_DesireBeast_TrainingFloor>Минимальная обучаемость: {0}</SSC_DesireBeast_TrainingFloor>
   <SSC_DesireBeast_AdultAgingRate>Скорость биологического старения во взрослом возрасте: {0}</SSC_DesireBeast_AdultAgingRate>
   <SSC_DesireBeast_MateForward>Спариться с {0}</SSC_DesireBeast_MateForward>

@@ -32,11 +32,13 @@
     </stages>
   </HediffDef>
 
- <!-- 每条开发记录单独提供恶堕自然衰减偏移。手、脚按单只配置，双侧可处于不同阶段。 -->
- <HediffDef ParentName="SSC_TrainingExpBase">
+  <!-- 每条开发记录单独提供恶堕自然衰减偏移。手、脚按单只配置，双侧可处于不同阶段。
+       VEF 负重按每只手或脚加固定公斤数，各档只取当前值。
+       未启用 VEF 时由 MayRequire 跳过对应条目，脚部原版 CarryingCapacity 仍独立影响搬运。 -->
+  <HediffDef ParentName="SSC_TrainingExpBase">
     <defName>SSC_Exp_Hand</defName>
     <label>恶堕化（手）</label>
-    <description>得益于炒饭智能的纳米微械，在多次色色的加持下，手上已经出现纳米微械的刻印。这双被强化的手不仅极其灵巧，在握持武器时还能提供非人的稳定性和拔枪速度。</description>
+    <description>得益于炒饭智能的纳米微械，在多次色色的加持下，手上已经出现纳米微械的刻印。这双手越发灵巧有力，提得起更重的行囊，握枪稳得出奇，拔枪更是快如闪电。</description>
     <stages Inherit="False">
       <li>
         <minSeverity>0</minSeverity>
@@ -54,6 +56,7 @@
         <statOffsets>
           <SSC_CorruptionDecayFactor>-0.01</SSC_CorruptionDecayFactor>
           <ShootingAccuracyPawn>0.03</ShootingAccuracyPawn>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">1</VEF_MassCarryCapacity>
         </statOffsets>
         <statFactors>
           <WorkSpeedGlobal>1.10</WorkSpeedGlobal>
@@ -70,6 +73,7 @@
         <statOffsets>
           <SSC_CorruptionDecayFactor>-0.02</SSC_CorruptionDecayFactor>
           <ShootingAccuracyPawn>0.06</ShootingAccuracyPawn>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">3</VEF_MassCarryCapacity>
         </statOffsets>
         <statFactors>
           <WorkSpeedGlobal>1.15</WorkSpeedGlobal>
@@ -86,6 +90,7 @@
         <statOffsets>
           <SSC_CorruptionDecayFactor>-0.03</SSC_CorruptionDecayFactor>
           <ShootingAccuracyPawn>0.10</ShootingAccuracyPawn>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">5</VEF_MassCarryCapacity>
         </statOffsets>
         <statFactors>
           <WorkSpeedGlobal>1.25</WorkSpeedGlobal>
@@ -159,7 +164,7 @@
   <HediffDef ParentName="SSC_TrainingExpBase">
     <defName>SSC_Exp_Foot</defName>
     <label>恶堕化（脚）</label>
-    <description>得益于炒饭智能的纳米微械，脚上已经出现刻印。其步伐变得轻盈且富有诱惑力，在获得极限闪避本能的同时，躯干的微械强化使得负重能力大幅提升。</description>
+    <description>得益于炒饭智能的纳米微械，脚上已经出现刻印。即使背负更重的行囊，步伐依旧轻盈而诱人，闪避时更是迅捷得惊人。</description>
     <stages Inherit="False">
       <li>
         <minSeverity>0</minSeverity>
@@ -178,7 +183,9 @@
           <SSC_CorruptionDecayFactor>-0.01</SSC_CorruptionDecayFactor>
           <MeleeDodgeChance>5</MeleeDodgeChance>
           <MoveSpeed>0.1</MoveSpeed>
-          <CarryingCapacity>5</CarryingCapacity> </statOffsets>
+          <CarryingCapacity>5</CarryingCapacity>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">2</VEF_MassCarryCapacity>
+        </statOffsets>
       </li>
       <li>
         <minSeverity>0.7</minSeverity>
@@ -191,6 +198,7 @@
           <MeleeDodgeChance>12</MeleeDodgeChance>
           <MoveSpeed>0.25</MoveSpeed>
           <CarryingCapacity>15</CarryingCapacity>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">5</VEF_MassCarryCapacity>
         </statOffsets>
       </li>
       <li>
@@ -201,7 +209,11 @@
         </capMods>
         <statOffsets>
           <SSC_CorruptionDecayFactor>-0.03</SSC_CorruptionDecayFactor>
-          <MeleeDodgeChance>20</MeleeDodgeChance> <MoveSpeed>0.4</MoveSpeed> <CarryingCapacity>30</CarryingCapacity> </statOffsets>
+          <MeleeDodgeChance>20</MeleeDodgeChance>
+          <MoveSpeed>0.4</MoveSpeed>
+          <CarryingCapacity>30</CarryingCapacity>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">10</VEF_MassCarryCapacity>
+        </statOffsets>
       </li>
     </stages>
   </HediffDef>

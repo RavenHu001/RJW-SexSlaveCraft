@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <LanguageData>
   <SSC_Exp_Hand.label>惡墮化（手）</SSC_Exp_Hand.label>
-  <SSC_Exp_Hand.description>得益於炒飯智能的奈米微械，在多次色色的加持下，手上已經出現奈米微械的刻印。這雙被強化的手不僅極其靈巧，在握持武器時還能提供非人的穩定性和拔槍速度。</SSC_Exp_Hand.description>
+  <SSC_Exp_Hand.description>得益於炒飯智能的奈米微械，在多次色色的加持下，手上已經出現奈米微械的刻印。這雙手越發靈巧有力，提得起更重的行囊，握槍穩得出奇，拔槍更是快如閃電。</SSC_Exp_Hand.description>
   <SSC_Exp_Hand.stages.0.label>開發中</SSC_Exp_Hand.stages.0.label>
   <SSC_Exp_Hand.stages.1.label>熟練</SSC_Exp_Hand.stages.1.label>
   <SSC_Exp_Hand.stages.2.label>敏感</SSC_Exp_Hand.stages.2.label>
@@ -13,7 +13,7 @@
   <SSC_Exp_Oral.stages.2.label>敏感</SSC_Exp_Oral.stages.2.label>
   <SSC_Exp_Oral.stages.3.label>刻印惡墮化</SSC_Exp_Oral.stages.3.label>
   <SSC_Exp_Foot.label>惡墮化（腳）</SSC_Exp_Foot.label>
-  <SSC_Exp_Foot.description>得益於炒飯智能的奈米微械，腳上已經出現刻印。其步伐變得輕盈且富有誘惑力，在獲得極限閃避本能的同時，軀幹的微械強化使得負重能力大幅提升。</SSC_Exp_Foot.description>
+  <SSC_Exp_Foot.description>得益於炒飯智能的奈米微械，腳上已經出現刻印。即使背負更重的行囊，步伐依舊輕盈而誘人，閃避時更是迅捷得驚人。</SSC_Exp_Foot.description>
   <SSC_Exp_Foot.stages.0.label>開發中</SSC_Exp_Foot.stages.0.label>
   <SSC_Exp_Foot.stages.1.label>熟練</SSC_Exp_Foot.stages.1.label>
   <SSC_Exp_Foot.stages.2.label>敏感</SSC_Exp_Foot.stages.2.label>

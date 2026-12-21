@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <SSC_Exp_Hand.label>Corruption Mark (Hands)</SSC_Exp_Hand.label>
-  <SSC_Exp_Hand.description>Thanks to Fried Rice Intelligence nanomachines and repeated sexual training, purple marks appear on the hands. These enhanced hands become extremely dexterous and provide inhuman stability and draw speed when handling weapons.</SSC_Exp_Hand.description>
+  <SSC_Exp_Hand.description>Thanks to Fried Rice Intelligence nanomachines and repeated sexual training, purple marks appear on the hands. Stronger, nimbler fingers can grip heavier bags, hold a weapon uncannily steady and draw it in a flash.</SSC_Exp_Hand.description>
   <SSC_Exp_Hand.stages.0.label>In Development</SSC_Exp_Hand.stages.0.label>
   <SSC_Exp_Hand.stages.1.label>Proficient</SSC_Exp_Hand.stages.1.label>
   <SSC_Exp_Hand.stages.2.label>Sensitive</SSC_Exp_Hand.stages.2.label>
@@ -13,7 +13,7 @@
   <SSC_Exp_Oral.stages.2.label>Sensitive</SSC_Exp_Oral.stages.2.label>
   <SSC_Exp_Oral.stages.3.label>Marked Corruption</SSC_Exp_Oral.stages.3.label>
   <SSC_Exp_Foot.label>Corruption Mark (Feet)</SSC_Exp_Foot.label>
-  <SSC_Exp_Foot.description>Fried Rice Intelligence nanomachines leave marks on the feet. Steps become light and seductive, granting extreme dodge instinct while reinforcing the torso to greatly increase carrying capacity.</SSC_Exp_Foot.description>
+  <SSC_Exp_Foot.description>Fried Rice Intelligence nanomachines leave marks on the feet. Even under a heavier load, each step is light and seductive, each dodge astonishingly quick.</SSC_Exp_Foot.description>
   <SSC_Exp_Foot.stages.0.label>In Development</SSC_Exp_Foot.stages.0.label>
   <SSC_Exp_Foot.stages.1.label>Proficient</SSC_Exp_Foot.stages.1.label>
   <SSC_Exp_Foot.stages.2.label>Sensitive</SSC_Exp_Foot.stages.2.label>

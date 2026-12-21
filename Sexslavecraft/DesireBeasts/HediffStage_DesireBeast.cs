@@ -46,6 +46,8 @@ namespace SexSlaveCraft
                 Template = template;
                 Stage = (HediffStage_DesireBeast)template.MemberwiseClone();
                 Stage.statOffsets = Copy(template.statOffsets, 3);
+                // 携带能力和可选的 VEF 负重沿用 XML 的固定倍率。原版已经按实际体型计算基础量，
+                // 这里只为近战、承伤两个动态倍率预留位置，体型改变时也不改写共享的搬运条目。
                 Stage.statFactors = Copy(template.statFactors, 2);
                 sharp = new(Stage.statOffsets, StatDefOf.ArmorRating_Sharp, 0f);
                 blunt = new(Stage.statOffsets, StatDefOf.ArmorRating_Blunt, 0f);

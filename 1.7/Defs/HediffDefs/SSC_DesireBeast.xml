@@ -3,7 +3,7 @@
   <HediffDef>
     <defName>SSC_Hediff_DesireBeast</defName>
     <label>欲兽化</label>
-    <description>体魄强健，灵性十足，精力与性欲都远比寻常野兽旺盛。即便刚刚交配过，也往往意犹未尽。无论生性如何凶悍，都能领会并服从主人的命令。</description>
+    <description>体魄强健，灵性十足，精力与性欲都远比寻常野兽旺盛。即便刚刚交配过，也往往意犹未尽。随着欲兽化加深，搬运重物也越发轻松。无论生性如何凶悍，都能领会并服从主人的命令。</description>
     <hediffClass>SexSlaveCraft.Hediff_DesireBeast</hediffClass>
     <defaultLabelColor>(0.878431, 0.650980, 0.839216)</defaultLabelColor>
     <isBad>false</isBad>
@@ -14,8 +14,10 @@
     <maxSeverity>1</maxSeverity>
     <stages>
       <!-- agingRateFactor 是成年后的生理年龄增速倍率。幼兽保持原速，体型不参与计算。 -->
-      <!-- 每档是总量。仅护甲、近战和减伤按当前体型缩放，原版属性列表保留固定值。 -->
-      <!-- 三种护甲共用 armorOffset。不要在 statOffsets 或 statFactors 再写同一战斗修正。 -->
+      <!-- 三类护甲共用 armorOffset，与近战、减伤一起按 sizeCurve 缩放。
+           地图携带能力和远行负重的基础值已计入体型，statFactors 只填本档完整倍率，
+           例如 1.10 表示增加 10%。首档省略即保持原值，升档后替换上一档，不逐档累乘。
+           CarryingCapacity 仍受操作能力影响。未启用 VEF 时跳过公斤负重，不改变驮运资格。 -->
       <li Class="SexSlaveCraft.HediffStage_DesireBeast">
         <minSeverity>0</minSeverity>
         <label>初醒</label>
@@ -45,6 +47,8 @@
         <totalBleedFactor>0.9</totalBleedFactor>
         <painFactor>0.9</painFactor>
         <statFactors>
+          <CarryingCapacity>1.10</CarryingCapacity>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">1.15</VEF_MassCarryCapacity>
           <InjuryHealingFactor>1.15</InjuryHealingFactor>
           <SexFrequency>1.25</SexFrequency>
         </statFactors>
@@ -79,6 +83,8 @@
         <totalBleedFactor>0.8</totalBleedFactor>
         <painFactor>0.8</painFactor>
         <statFactors>
+          <CarryingCapacity>1.25</CarryingCapacity>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">1.35</VEF_MassCarryCapacity>
           <InjuryHealingFactor>1.3</InjuryHealingFactor>
           <SexFrequency>1.5</SexFrequency>
         </statFactors>
@@ -113,6 +119,8 @@
         <totalBleedFactor>0.7</totalBleedFactor>
         <painFactor>0.7</painFactor>
         <statFactors>
+          <CarryingCapacity>1.50</CarryingCapacity>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">1.75</VEF_MassCarryCapacity>
           <InjuryHealingFactor>1.6</InjuryHealingFactor>
           <SexFrequency>2</SexFrequency>
         </statFactors>
@@ -147,6 +155,8 @@
         <totalBleedFactor>0.5</totalBleedFactor>
         <painFactor>0.6</painFactor>
         <statFactors>
+          <CarryingCapacity>2.00</CarryingCapacity>
+          <VEF_MassCarryCapacity MayRequire="oskarpotocki.vanillafactionsexpanded.core">2.50</VEF_MassCarryCapacity>
           <InjuryHealingFactor>2</InjuryHealingFactor>
           <SexFrequency>3</SexFrequency>
         </statFactors>
@@ -166,7 +176,7 @@
         <exponent>0.75</exponent>
         <minDays>0.5</minDays>
         <maxDays>10</maxDays>
-        <!-- 成长只取末点体型上限，强化使用整条曲线。 -->
+        <!-- 成长计时只取末点体型上限，战斗强化使用整条曲线。 -->
         <sizeCurve>
           <points>
             <li>(0.25, 0.5)</li>

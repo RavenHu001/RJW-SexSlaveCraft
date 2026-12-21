@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
   <SSC_Exp_Hand.label>Метка развращения (руки)</SSC_Exp_Hand.label>
-  <SSC_Exp_Hand.description>Благодаря наномашинам ИИ «Жареный рис» и повторной сексуальной дрессировке на руках появляются фиолетовые метки. Эти усиленные руки становятся чрезвычайно ловкими и обеспечивают нечеловеческую стабильность и скорость приращивания при работе с оружием.</SSC_Exp_Hand.description>
+  <SSC_Exp_Hand.description>Благодаря наномашинам ИИ «Жареный рис» и повторной сексуальной дрессировке на руках появляются фиолетовые метки. Сильные и ловкие пальцы позволяют нести более тяжёлые сумки, мгновенно выхватывать оружие и держать его без малейшей дрожи.</SSC_Exp_Hand.description>
   <SSC_Exp_Hand.stages.0.label>В разработке</SSC_Exp_Hand.stages.0.label>
   <SSC_Exp_Hand.stages.1.label>Опытная</SSC_Exp_Hand.stages.1.label>
   <SSC_Exp_Hand.stages.2.label>Чувствительная</SSC_Exp_Hand.stages.2.label>
@@ -13,7 +13,7 @@
   <SSC_Exp_Oral.stages.2.label>Чувствительная</SSC_Exp_Oral.stages.2.label>
   <SSC_Exp_Oral.stages.3.label>Метка развращения</SSC_Exp_Oral.stages.3.label>
   <SSC_Exp_Foot.label>Метка развращения (ноги)</SSC_Exp_Foot.label>
-  <SSC_Exp_Foot.description>Наномашины ИИ «Жареный рис» оставляют метки на ногах. Шаги становятся лёгкими и соблазнительными, даруя экстремальный инстинкт уклонения и укрепляя торс для значительного увеличения грузоподъёмности.</SSC_Exp_Foot.description>
+  <SSC_Exp_Foot.description>Наномашины ИИ «Жареный рис» оставляют метки на ногах. Даже с более тяжёлой ношей походка остаётся лёгкой и соблазнительной, а уклонения от ударов поражают быстротой.</SSC_Exp_Foot.description>
   <SSC_Exp_Foot.stages.0.label>В разработке</SSC_Exp_Foot.stages.0.label>
   <SSC_Exp_Foot.stages.1.label>Опытная</SSC_Exp_Foot.stages.1.label>
   <SSC_Exp_Foot.stages.2.label>Чувствительная</SSC_Exp_Foot.stages.2.label>
