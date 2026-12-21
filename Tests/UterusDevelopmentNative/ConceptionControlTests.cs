@@ -60,19 +60,15 @@ internal static partial class Program
     // 可选程序集只在显式选择时加载。宿主没有完整的世界、仪式和纹理，禁止其静态资源初始化。
     private static void ConceptionCompatibilityTests(string game, Harmony harmony)
     {
-        string cyclePath = Environment.GetEnvironmentVariable("SSC_TEST_MENSTRUATION_PATH") ??
-            Path.Combine(game, "Mods/RJW-玩法-月经周期（RJW Menstruation Cycle）/1.7/Assemblies/RJW_Menstruation.dll");
+        var womb = LoadCycleWomb(game, harmony);
         string luxPath = Environment.GetEnvironmentVariable("SSC_TEST_LUXANDRA_PATH") ??
             Path.Combine(game, "Mods/luxandra-lust-main/Current/Assemblies/LuxandraLust.dll");
-        var cycle = AssemblyLoadContext.Default.LoadFromAssemblyPath(cyclePath);
         var lux = AssemblyLoadContext.Default.LoadFromAssemblyPath(luxPath);
         string pulsePath = Environment.GetEnvironmentVariable("SSC_TEST_LUXANDRA_CYCLE_PATH") ??
             Path.GetFullPath(Path.Combine(Path.GetDirectoryName(luxPath), "../../Compatibility/Menstruation_Integrations/Assemblies/Menstruation_Integrations.dll"));
         var bridge = AssemblyLoadContext.Default.LoadFromAssemblyPath(pulsePath);
         Console.WriteLine($"Luxandra cycle bridge {bridge.ManifestModule.ModuleVersionId:N}");
-        Console.WriteLine($"Menstruation {cycle.ManifestModule.ModuleVersionId:N}, Luxandra {lux.ManifestModule.ModuleVersionId:N}");
-        var womb = cycle.GetType("RJW_Menstruation.HediffComp_Menstruation", true);
-        harmony.Patch(womb.TypeInitializer, prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+        Console.WriteLine($"Luxandra {lux.ManifestModule.ModuleVersionId:N}");
 
         Check("cycle blocks fertilization and pulse implantation without overwriting the cycle cache", () =>
         {

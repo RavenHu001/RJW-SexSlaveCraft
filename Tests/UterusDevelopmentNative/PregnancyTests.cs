@@ -37,7 +37,7 @@ internal static partial class Program
     /// <summary>先验证阶段，再加载真实妊娠 XML 和生产补丁，最后运行两类孕期及真实存档测试。</summary>
     private static void PregnancyTests(string repo, string game, Harmony harmony)
     {
-        StageBenefitTests(harmony);
+        StageBenefitTests();
         ConceptionControlTests();
         Current.Game.World = Bare<World>(); Current.Game.World.worldPawns = new WorldPawns();
         // xxx 静态表还读取本批未加载的众多特性/Thought；只预热这些外部引用，业务测试期间仍收集全部错误。
@@ -52,11 +52,11 @@ internal static partial class Program
         Check("batch4 native XML patch preserves original comps and adds exactly one pregnancy comp", () => ValidatePregnancyResources(pregnancyXml));
         PregnancyDecisionTests();
         PregnancyFlowTests(harmony);
-        PregnancySaveTests(harmony);
+        PregnancySaveTests();
     }
 
     /// <summary>使用原版 StatWorker 的 Hediff 运算，固定其他系统为空；不把期望倍率写入宿主算法。</summary>
-    private static void StageBenefitTests(Harmony harmony)
+    private static void StageBenefitTests()
     {
         human.race.lifeStageAges.Add(new LifeStageAge { minAge = 0, def = new LifeStageDef { defName = "StageAdult" } });
         foreach (var example in new[] {
@@ -170,33 +170,25 @@ internal static partial class Program
     /// <summary>覆盖首次加入和冻结待遇，包含加入前切换与旧妊娠不补发。</summary>
     private static void PregnancyDecisionTests()
     {
-        foreach (var (name, state) in new (string, int)[]
-        {
-            ("Pregnant", 0),
-            ("Pregnant", 3),
-            ("PregnantHuman", 0),
-            ("PregnantHuman", 1),
-            ("PregnantHuman", 2),
-            ("PregnantHuman", 3),
-            ("RJW_pregnancy", 0),
-            ("RJW_pregnancy", 3),
-            ("RJW_pregnancy_beast", 0),
-            ("RJW_pregnancy_beast", 3),
-        })
-            Check("batch4 first real Add freezes eligibility: " + name + "/" + state, () =>
+        // 无记录和培养中走共用判断。满级关闭由下方的迟开测试覆盖，开启则逐种验证实际挂载。
+        foreach (bool developing in new[] { false, true })
+            Check("batch4 no grant before completion: " + (developing ? "developing" : "unmodified"), () =>
             {
-                var p = NewPawn(); if (state > 0) Start(p, state == 1 ? .7f : 1f); if (state == 3) Toggle(p, true);
-                var h = NewPregnancy(p, name); Equal(state == 3, h.TryGetComp<HediffComp_SSCUterusPregnancy>().IsShortened);
-                Require(SSCUterusPregnancyUtility.IsSupported(h));
+                var p = NewPawn();
+                if (developing) Start(p, .7f);
+                Require(!NewPregnancy(p, "PregnantHuman").TryGetComp<HediffComp_SSCUterusPregnancy>().IsShortened);
             });
         foreach (string name in pregnancyNames)
             Check("batch4 PostMake never grants early and actual Add reads then-current toggle: " + name, () =>
             {
                 var p = NewPawn(); var body = Start(p, 1); var h = NewPregnancy(p, name, false);
-                Require(!h.TryGetComp<HediffComp_SSCUterusPregnancy>().IsShortened); Toggle(p, true);
-                h.PostAdd(null); Require(!h.TryGetComp<HediffComp_SSCUterusPregnancy>().IsShortened);
-                p.health.AddHediff(h, p.RaceProps.body.corePart); Require(h.TryGetComp<HediffComp_SSCUterusPregnancy>().IsShortened);
-                p.health.RemoveHediff(body); h.PostAdd(null); Require(h.TryGetComp<HediffComp_SSCUterusPregnancy>().IsShortened);
+                var comp = h.TryGetComp<HediffComp_SSCUterusPregnancy>();
+                Require(!comp.IsShortened);
+                Toggle(p, true);
+                h.PostAdd(null); Require(!comp.IsShortened);
+                p.health.AddHediff(h, p.RaceProps.body.corePart);
+                Require(SSCUterusPregnancyUtility.IsSupported(h) && comp.IsShortened);
+                p.health.RemoveHediff(body); h.PostAdd(null); Require(comp.IsShortened);
             });
         foreach (string name in new[] { "PregnantHuman", "RJW_pregnancy" })
             Check("batch4 normal existing pregnancy never gains on later enable or repeated Add: " + name, () =>

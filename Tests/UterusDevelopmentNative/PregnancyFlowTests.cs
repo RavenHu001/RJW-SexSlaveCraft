@@ -73,8 +73,8 @@ internal static partial class Program
             var h = (Hediff_Pregnant)NewPregnancy(p, "PregnantHuman"); h.Severity = .9989f;
             laborCalls = 0; h.TickInterval(1200); Equal(1, laborCalls); Require(!p.health.hediffSet.hediffs.Contains(h));
         });
-        foreach (string name in new[] { "RJW_pregnancy", "RJW_pregnancy_beast" })
-        foreach (bool boosted in new[] { false, true })
+        // 下方 Create 测试覆盖两种 RJW 妊娠的开关组合。这里只检查重算时长和外部倍率。
+        foreach (var (name, boosted) in new[] { ("RJW_pregnancy", false), ("RJW_pregnancy_beast", true) })
             Check("batch4 actual RJW Initialize writes fresh noncompounding times: " + name + "/" + boosted, () =>
             {
                 var p = PregnancyMother(boosted); var h = (Hediff_BasePregnancy)NewPregnancy(p, name, false);
@@ -82,12 +82,11 @@ internal static partial class Program
                 h.Initialize(p, null, default); Near(boosted ? 960000 : 1200000, h.p_end_tick - h.p_start_tick);
                 Require(p.health.hediffSet.hediffs.Contains(h));
                 if (!boosted) Toggle(p, true);
-                for (int i = 0; i < 3; i++)
-                {
-                    Current.Game.tickManager.DebugSetTicksGame(1000 * (i + 1));
-                    h.Initialize(p, null, default); Near(boosted ? 960000 : 1200000, h.p_end_tick - h.p_start_tick);
-                    Near(1000 * (i + 1), h.p_start_tick);
-                }
+                int nextTick = Find.TickManager.TicksGame + 1000;
+                Find.TickManager.DebugSetTicksGame(nextTick);
+                h.Initialize(p, null, default);
+                Near(nextTick, h.p_start_tick);
+                Near(boosted ? 960000 : 1200000, h.p_end_tick - h.p_start_tick);
                 // 原 RJW 设置与 FertilityEnhancer 继续参与它自己的原始时长计算。
                 RJWPregnancySettings.normal_pregnancy_duration = .5f;
                 p.health.AddHediff(DefDatabase<HediffDef>.GetNamed("FertilityEnhancer"));

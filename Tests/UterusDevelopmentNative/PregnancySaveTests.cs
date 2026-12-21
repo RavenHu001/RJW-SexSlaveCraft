@@ -1,6 +1,5 @@
 // AI 辅助生成：真正妊娠实例经 HediffSet/Scribe 恢复，不复制组件的判定算法。
 using System.Xml.Linq;
-using HarmonyLib;
 using rjw;
 using SexSlaveCraft;
 using Verse;
@@ -8,10 +7,11 @@ using Verse;
 internal static partial class Program
 {
     /// <summary>覆盖四种妊娠及旧档缺字段；RJW 时间随原 ExposeData 保存，不在加载时改写。</summary>
-    private static void PregnancySaveTests(Harmony harmony)
+    private static void PregnancySaveTests()
     {
-        foreach (string name in pregnancyNames)
-        foreach (bool boosted in new[] { false, true })
+        // 四种实际载体都要能恢复已授予的缩短效果。普通孕期按原版和 RJW 两种计时方式各验证一次。
+        foreach (var (name, boosted) in pregnancyNames.Select(name => (name, true))
+                     .Append(("PregnantHuman", false)).Append(("RJW_pregnancy", false)))
             Check("batch4 real Scribe preserves pregnancy decision and existing progress/times: " + name + "/" + boosted, () =>
             {
                 var p = NewPawn(); Start(p, 1); if (boosted) Toggle(p, true); var h = NewPregnancy(p, name);

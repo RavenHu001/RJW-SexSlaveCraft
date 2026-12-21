@@ -9,23 +9,33 @@ using Verse;
 
 internal static partial class Program
 {
+    // 两个独立兼容入口共用同一份周期程序集，跳过依赖贴图的静态初始化。
+    private static Type LoadCycleWomb(string game, Harmony harmony)
+    {
+        var path = Environment.GetEnvironmentVariable("SSC_TEST_MENSTRUATION_PATH") ??
+            Path.Combine(game, "Mods/RJW-玩法-月经周期（RJW Menstruation Cycle）/1.7/Assemblies/RJW_Menstruation.dll");
+        var cycle = AssemblyLoadContext.Default.LoadFromAssemblyPath(path);
+        Console.WriteLine($"Menstruation: {path}, MVID: {cycle.ManifestModule.ModuleVersionId:N}");
+        var womb = cycle.GetType("RJW_Menstruation.HediffComp_Menstruation", true);
+        harmony.Patch(womb.TypeInitializer, prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+        return womb;
+    }
+
     /// <summary>读取本机真实HAR／月经DLL；不启动这些Mod的整体初始化，不把适配核验当作实机。</summary>
     private static void BirthCompatibilityTests(Harmony harmony)
     {
         InitializeBirth(harmony);
         string game = Path.GetDirectoryName(typeof(Pawn).Assembly.Location);
         string harPath = Environment.GetEnvironmentVariable("SSC_TEST_HAR_PATH") ?? Path.GetFullPath(Path.Combine(game, "../../workshop/content/294100/839005762/1.7/Assemblies/AlienRace.dll"));
-        string menstruationPath = Environment.GetEnvironmentVariable("SSC_TEST_MENSTRUATION_PATH") ?? Path.Combine(game, "Mods/RJW-玩法-月经周期（RJW Menstruation Cycle）/1.7/Assemblies/RJW_Menstruation.dll");
-        Require(File.Exists(harPath) && File.Exists(menstruationPath), "Explicit HAR and menstruation DLLs are required for --birth-compat.");
         var har = AssemblyLoadContext.Default.LoadFromAssemblyPath(harPath);
-        var menstruation = AssemblyLoadContext.Default.LoadFromAssemblyPath(menstruationPath);
         Console.WriteLine($"HAR: {harPath}, MVID: {har.ManifestModule.ModuleVersionId:N}");
-        Console.WriteLine($"Menstruation: {menstruationPath}, MVID: {menstruation.ManifestModule.ModuleVersionId:N}");
-        // 游戏未加载周期贴图及外部物品定义，避免这两个类型的静态资源初始化。
-        var womb = menstruation.GetType("RJW_Menstruation.HediffComp_Menstruation", true);
+        var womb = LoadCycleWomb(game, harmony);
+        var menstruation = womb.Assembly;
         var defs = menstruation.GetType("RJW_Menstruation.VariousDefOf", true);
-        foreach (Type type in new[] { womb, defs })
-            harmony.Patch(type.TypeInitializer, prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+        harmony.Patch(defs.TypeInitializer, prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+        var pre = menstruation.GetType(SSCFertilityGenerationPatches.MenstruationType, true);
+        var add = AccessTools.Method(pre, "AddNewBaby");
+        var utility = menstruation.GetType("RJW_Menstruation.MenstruationUtility", true);
 
         Check("birth compatibility actual HAR child kind is honored only for the selected species", () =>
         {
@@ -64,12 +74,10 @@ internal static partial class Program
                 Equal(1, instructions.Count(c => c.Calls(take)));
                 Equal(0, instructions.Count(c => c.Calls(AccessTools.Method(typeof(SSCFertilityGenerationPatches), "GenerateNative"))));
                 Equal(4, PatchProcessor.GetCurrentInstructions(take).Count(c => c.Calls(AccessTools.Method(typeof(SSCFertilityGenerationPatches), "GenerateFallback"))));
-                var add = AccessTools.Method(menstruation.GetType(SSCFertilityGenerationPatches.MenstruationType, true), "AddNewBaby");
                 Equal(1, PatchProcessor.GetCurrentInstructions(add).Count(c => c.Calls(AccessTools.Method(typeof(SSCFertilityGenerationPatches), "GenerateMenstruation"))));
 
-                var mother = BirthMother(); var father = ImprintPawn();
-                Require(SSCFertilityPreconceptionUtility.TrySetSpeciesSource(SSCFertilityPreconceptionUtility.Capture(mother),
-                    SSCOffspringSpeciesSource.Partner, out string reason), reason);
+                var mother = BirthMother(species: SSCOffspringSpeciesSource.Partner);
+                var father = ImprintPawn();
                 var scope = SSCFertilityBirthUtility.Begin(mother, father, true);
                 try
                 {
@@ -77,16 +85,14 @@ internal static partial class Program
                     var baby = (Pawn)take.Invoke(null, new object[] { request, mother });
                     Equal(father.def, baby.def); Equal(Gender.Male, baby.gender); Equal(SSCImprintKind.Initial, SSCImprintUtility.GetKind(baby));
                     // 现有列表是月经自己的载体；SSC不保存/搬运胎儿，只验证原取出路径未被覆盖。
-                    var compType = menstruation.GetType(SSCFertilityGenerationPatches.MenstruationType, true);
-                    var comp = (HediffComp)Activator.CreateInstance(compType);
+                    var comp = (HediffComp)Activator.CreateInstance(pre);
                     var labor = new Hediff_LaborPushing { pawn = mother, def = HediffDefOf.PregnancyLaborPushing };
                     comp.parent = labor;
-                    AccessTools.Field(typeof(HediffWithComps), "comps").SetValue(labor, new List<HediffComp> { comp });
+                    labor.comps = new() { comp };
                     var existing = ImprintPawn(age: 0); existing.gender = Gender.Female;
-                    AccessTools.Field(compType, "babies").SetValue(comp, new List<Pawn> { existing });
+                    AccessTools.Field(pre, "babies").SetValue(comp, new List<Pawn> { existing });
                     mother.health.hediffSet.hediffs.Add(labor);
-                    harmony.Patch(AccessTools.Method(menstruation.GetType("RJW_Menstruation.MenstruationUtility", true), "ShouldCycle"),
-                        prefix: new HarmonyMethod(typeof(Program), nameof(BirthCycleBoundary)));
+                    harmony.Patch(AccessTools.Method(utility, "ShouldCycle"), prefix: new HarmonyMethod(typeof(Program), nameof(ConceptionEligible)));
                     var taken = (Pawn)take.Invoke(null, new object[] { request, mother });
                     Require(ReferenceEquals(existing, taken)); Equal(Gender.Female, taken.gender);
                     Equal(SSCImprintKind.None, SSCImprintUtility.GetKind(taken));
@@ -101,7 +107,7 @@ internal static partial class Program
             // 地图和动画，并在月经第一个外部资格查询处截断，避免依赖器官和随机数。
             var tick = menstruation.GetType("RJW_Menstruation.SexTick_Patch", true).GetMethod("Postfix");
             var tickOwner = new Harmony("SSC.Test.CycleTick");
-            var check = menstruation.GetType("RJW_Menstruation.MenstruationUtility", true).GetMethod("UsingCondom");
+            var check = utility.GetMethod("UsingCondom");
             var boundary = AccessTools.Method(typeof(Program), nameof(CountCycleTick));
             harmony.Patch(check, prefix: new HarmonyMethod(boundary));
             try
@@ -149,8 +155,7 @@ internal static partial class Program
             errors.RemoveAt(0);
             foreach (var method in new[] { tick, changed })
                 Require(Harmony.GetPatchInfo(method)?.Owners.Contains(harmony.Id) != true);
-            var real = AccessTools.Method(menstruation.GetType(SSCFertilityGenerationPatches.MenstruationType, true), "AddNewBaby");
-            Require(SSCFertilityGenerationPatches.MenstruationInstalled && Harmony.GetPatchInfo(real).Owners.Contains(harmony.Id));
+            Require(SSCFertilityGenerationPatches.MenstruationInstalled && Harmony.GetPatchInfo(add).Owners.Contains(harmony.Id));
         });
         Check("birth compatibility multiple pregnancy uses per-egg parents and both delivery paths", () =>
         {
@@ -225,13 +230,11 @@ internal static partial class Program
             var oldAnimal = (rjw.RJWSettings.bestiality_enabled, rjw.RJWPregnancySettings.bestial_pregnancy);
             var multi = SSCFertilityCycle.MultipleType;
             Require(multi != null);
-            var pre = menstruation.GetType(SSCFertilityGenerationPatches.MenstruationType, true);
             // 实际执行技能、RJW 初始化、周期归属和孕期计算。只隔离 AddNewBaby 内部依赖
             // 世界生成和绘制的部分，另一个用例验证该方法内部使用的真实生成补丁。
             harmony.Patch(AccessTools.Method(multi, "AddNewBaby"),
                 prefix: new HarmonyMethod(typeof(Program), nameof(CycleLitterBoundary)));
-            harmony.Patch(AccessTools.Method(pre, "AddNewBaby"),
-                prefix: new HarmonyMethod(typeof(Program), nameof(CycleTwinsBoundary)));
+            harmony.Patch(add, prefix: new HarmonyMethod(typeof(Program), nameof(CycleTwinsBoundary)));
             var nativeDef = HediffDefOf.PregnantHuman;
             var oldComps = nativeDef.comps;
             nativeDef.comps = new List<HediffCompProperties>(oldComps) { new HediffCompProperties { compClass = pre } };
@@ -334,6 +337,4 @@ internal static partial class Program
         AccessTools.Field(__instance.GetType(), "babies").SetValue(__instance, new List<Pawn> { baby });
         return false;
     }
-    /// <summary>隔离月经周期资格，不测试其周期算法；实际已有婴儿取出及SSC不追补路径继续执行。</summary>
-    private static bool BirthCycleBoundary(ref bool __result) { __result = true; return false; }
 }

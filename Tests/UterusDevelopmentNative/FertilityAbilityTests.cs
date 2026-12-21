@@ -69,7 +69,7 @@ internal static partial class Program
         p.health.AddHediff(vagina,p.RaceProps.body.corePart);Toggle(p,true);if(final)p.health.AddHediff(FertilitySpecializationUtility.FinalDef);
         FertilityAbilityUtility.Maintain(p);return p;
     }
-    private static (Pawn,Pawn,Ability_FertilityConception,Job) SkillRequest(bool animal = false)
+    private static (Pawn caster, Pawn target, Ability_FertilityConception ability, Job job) SkillRequest(bool animal = false)
     {
         skillPregnancyCalls=skillProcessCalls=skillNaturalCalls=skillPathStarts=skillEndCalls=0;skillContactAllowed=skillPermission=true;skillBlockPregnancy=skillRejectStart=false;skillPregnancyCallback=skillProcessCallback=skillSelectCallback=skillPolicyCallback=null;skillAppearanceCallback=null;
         var a=SkillPawn();var b=animal ? SkillAnimal() : SkillPawn(false);b.gender=animal ? Gender.Female : Gender.Male;
@@ -118,9 +118,14 @@ internal static partial class Program
     {
         InitializeBirth(harmony);
         InstallFertilityScene(harmony);
+        static void NoConception(Ability_FertilityConception ability)
+        {
+            Equal(0, skillPregnancyCalls);
+            Equal(0, ability.CooldownTicksRemaining);
+        }
         Check("fertility scene global selection approaches without a separate warmup or early effect",()=>{
             var(a,b,ability,job)=SkillRequest();skillContactAllowed=false;Require(ability.verb.ValidateTarget(b,false));Require(!ability.verb.TryStartCastOn(b,LocalTargetInfo.Invalid));
-            var toils=((IEnumerable<Toil>)AccessTools.Method(typeof(JobDriver_FertilityConception),"MakeNewToils").Invoke(a.jobs.curDriver,null)).ToList();toils[0].actor=a;toils[0].initAction();Equal(1,skillPathStarts);Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);
+            var toils=((IEnumerable<Toil>)AccessTools.Method(typeof(JobDriver_FertilityConception),"MakeNewToils").Invoke(a.jobs.curDriver,null)).ToList();toils[0].actor=a;toils[0].initAction();Equal(1,skillPathStarts);NoConception(ability);
         });
         Check("fertility scene allows a non-hostile target in a mental state through completion", () =>
         {
@@ -147,8 +152,7 @@ internal static partial class Program
             Require(caster.InMentalState && !caster.HostileTo(target));
             driver.TickScene();
             Require(caster.CurJob == null && target.CurJob == null && !driver.CompleteScene());
-            Equal(0, skillPregnancyCalls);
-            Equal(0, ability.CooldownTicksRemaining);
+            NoConception(ability);
 
             // 计时已经结束，结算前出现的实际敌意仍须撤销这次提交。
             (caster, target, ability, _) = SkillRequest();
@@ -158,8 +162,7 @@ internal static partial class Program
             Require(target.HostileTo(caster) && !ability.verb.ValidateTarget(target, false));
             Require(!driver.CompleteScene());
             driver.CleanupScene();
-            Equal(0, skillPregnancyCalls);
-            Equal(0, ability.CooldownTicksRemaining);
+            NoConception(ability);
         });
         Check("fertility scene completes once after actual scene ticks and preserves both native parents",()=>{
             var(a,b,ability,job)=SkillRequest();var d=Scene(a);d.TickScene();Require(!d.CompleteScene());Equal(0,skillPregnancyCalls);d.TickScene();d.TickScene();
@@ -168,17 +171,17 @@ internal static partial class Program
             var h=a.health.hediffSet.hediffs.OfType<HediffWithParents>().Single();Require(h.Mother==a&&h.Father==b);d.CleanupScene();d.CleanupScene();Equal(1,skillEndCalls);Require(b.CurJob==null);Equal(0,a.jobs.jobQueue.Count);
         });
         Check("fertility scene cancellation cannot submit pregnancy or cooldown",()=>{
-            var(a,b,ability,job)=SkillRequest();var d=Scene(a);d.TickScene();d.CleanupScene();Require(!d.CompleteScene());Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);Equal(0,skillEndCalls);Require(b.CurJob==null);
+            var(a,b,ability,job)=SkillRequest();var d=Scene(a);d.TickScene();d.CleanupScene();Require(!d.CompleteScene());NoConception(ability);Equal(0,skillEndCalls);Require(b.CurJob==null);
         });
         Check("fertility scene receiver ended before tracker replacement cancels completion",()=>{
-            var(a,b,ability,job)=SkillRequest();var d=Scene(a);b.jobs.curDriver.ended=true;d.TickScene();Require(!d.CompleteScene());Require(a.CurJob==null&&b.CurJob==null);Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);Equal(0,skillEndCalls);
+            var(a,b,ability,job)=SkillRequest();var d=Scene(a);b.jobs.curDriver.ended=true;d.TickScene();Require(!d.CompleteScene());Require(a.CurJob==null&&b.CurJob==null);NoConception(ability);Equal(0,skillEndCalls);
         });
         Check("fertility scene appearance cleanup exception still releases the owned receiver",()=>{
             var(a,b,ability,job)=SkillRequest();var d=Scene(a);skillAppearanceCallback=p=>{if(p==a)throw new InvalidOperationException("appearance boundary");};
-            bool threw=false;try{d.CleanupScene();}catch(InvalidOperationException){threw=true;}Require(threw);Require(b.CurJob==null);d.CleanupScene();Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);Equal(0,skillEndCalls);
+            bool threw=false;try{d.CleanupScene();}catch(InvalidOperationException){threw=true;}Require(threw);Require(b.CurJob==null);d.CleanupScene();NoConception(ability);Equal(0,skillEndCalls);
         });
         Check("fertility scene direct activation is rejected even after start before normal completion",()=>{
-            var(a,b,ability,job)=SkillRequest();Scene(a);Require(!ability.Activate(b,LocalTargetInfo.Invalid));Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);
+            var(a,b,ability,job)=SkillRequest();Scene(a);Require(!ability.Activate(b,LocalTargetInfo.Invalid));NoConception(ability);
         });
         Check("fertility scene backend rejection and duplicate finish do not start cooldown",()=>{
             var(a,b,ability,job)=SkillRequest();var d=Scene(a,true);skillBlockPregnancy=true;skillPregnancyCallback=()=>Equal(0,ability.CooldownTicksRemaining);Require(!d.CompleteScene());Require(!d.CompleteScene());Equal(1,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);
@@ -190,16 +193,16 @@ internal static partial class Program
             var(a,b,ability,job)=SkillRequest();var d=Scene(a,true);skillPregnancyCallback=()=>{var h=(Hediff_Pregnant)HediffMaker.MakeHediff(HediffDefOf.PregnantHuman,a);h.SetParents(a,b,new GeneSet());a.health.AddHediff(h);throw new InvalidOperationException("boundary");};Require(d.CompleteScene());Equal(420000,ability.CooldownTicksRemaining);
         });
         Check("fertility scene receiver personality replacement invalidates original request",()=>{
-            var(a,b,ability,job)=SkillRequest();var d=Scene(a,true);Require(SSCPersonalityRuntimeUtility.TryBeginMutation(b,out var mutation));mutation.Dispose();Require(!d.CompleteScene());Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);
+            var(a,b,ability,job)=SkillRequest();var d=Scene(a,true);AdvancePersonalityToken(b);Require(!d.CompleteScene());NoConception(ability);
         });
         Check("fertility scene permission rejection does not install receiver or conceive",()=>{
-            var(a,b,ability,job)=SkillRequest();skillPermission=false;Scene(a);Require(b.CurJob==null);Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);
+            var(a,b,ability,job)=SkillRequest();skillPermission=false;Scene(a);Require(b.CurJob==null);NoConception(ability);
         });
         Check("fertility scene permission callback replacing actor personality cannot install receiver",()=>{
-            var(a,b,ability,job)=SkillRequest();skillPolicyCallback=()=>{Require(SSCPersonalityRuntimeUtility.TryBeginMutation(a,out var mutation));mutation.Dispose();};Scene(a);Require(b.CurJob==null);Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);
+            var(a,b,ability,job)=SkillRequest();skillPolicyCallback=()=>AdvancePersonalityToken(a);Scene(a);Require(b.CurJob==null);NoConception(ability);
         });
         Check("fertility scene rejected Start cleans its own receiver without committing",()=>{
-            var(a,b,ability,job)=SkillRequest();skillRejectStart=true;Scene(a);Require(b.CurJob==null);Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);
+            var(a,b,ability,job)=SkillRequest();skillRejectStart=true;Scene(a);Require(b.CurJob==null);NoConception(ability);
         });
         Check("fertility scene replaced target work is preserved by late cleanup",()=>{
             var(a,b,ability,job)=SkillRequest();var d=Scene(a);var later=JobMaker.MakeJob(new JobDef{defName="LaterTargetCommand"});AccessTools.Field(typeof(Pawn_JobTracker),"curJob").SetValue(b.jobs,later);b.jobs.curDriver=null;d.CleanupScene();Require(b.CurJob==later);Require(!d.CompleteScene());

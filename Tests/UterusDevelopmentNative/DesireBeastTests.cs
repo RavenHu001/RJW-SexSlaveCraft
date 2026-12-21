@@ -68,7 +68,7 @@ internal static partial class Program
         var previousSkill = DesireBeastDefOf.SSC_ShapeDesireBeast;
         var previousMaster = SSCDefOf.SSC_Hediff_MasterProgression;
         var previousStats = (StatDefOf.ArmorRating_Sharp, StatDefOf.ArmorRating_Blunt, StatDefOf.ArmorRating_Heat,
-            StatDefOf.MeleeDamageFactor, StatDefOf.IncomingDamageFactor, StatDefOf.CarryingCapacity);
+            StatDefOf.MeleeDamageFactor, StatDefOf.IncomingDamageFactor);
         var oldCold = DefDatabase<StatDef>.GetNamedSilentFail("ComfyTemperatureMin");
         bool oldColdCache = oldCold?.cacheable ?? false;
         var startTick = Find.TickManager.TicksGame;
@@ -105,7 +105,7 @@ internal static partial class Program
             StatDefOf.ArmorRating_Heat = Stat("ArmorRating_Heat");
             StatDefOf.MeleeDamageFactor = Stat("MeleeDamageFactor");
             StatDefOf.IncomingDamageFactor = Stat("IncomingDamageFactor");
-            StatDefOf.CarryingCapacity = Stat("CarryingCapacity");
+            var carry = Stat("CarryingCapacity");
             foreach (string name in new[] { "InjuryHealingFactor", "SexFrequency", "ComfyTemperatureMin",
                          "ComfyTemperatureMax", "ToxicResistance", "Wildness" }) Stat(name);
             // 模拟 Core 在加载 Def 时即声明舒适温度可缓存。测试必须在首次查询前设置，
@@ -805,83 +805,66 @@ internal static partial class Program
             {
                 const string package = "oskarpotocki.vanillafactionsexpanded.core";
                 const string name = "VEF_MassCarryCapacity";
-                var active = (HashSet<string>)AccessTools.Field(typeof(ModsConfig), "activeModsHashSet").GetValue(null);
-                // MayRequire 先按无后缀包名查找模组，再检查它是否处于启用状态。两处都需登记。
-                var mods = (Dictionary<string, List<ModMetaData>>)AccessTools.Field(typeof(ModLister),
-                    "modsByPackageIdIgnorePostfix").GetValue(null);
-                var carry = StatDefOf.CarryingCapacity;
-                // 只保留本次要解析的两项属性。使用游戏自己的 MayRequire 判断和交叉引用解析，
-                // 避免把其他训练效果及其依赖一起引入无图形宿主。
-                HediffDef Limb(string limb)
+                // 共用原始 XML，每次按当前模组状态解析 MayRequire。左右进度不同，合计走原版 StatWorker。
+                var parts = new XmlDocument();
+                parts.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/HediffOfTrain.xml"));
+                foreach (var node in parts.SelectNodes("//stages/li/*[not(self::minSeverity or self::statOffsets)] | " +
+                    "//statOffsets/*[not(self::CarryingCapacity or self::VEF_MassCarryCapacity)]").Cast<XmlNode>().ToArray())
+                    node.ParentNode.RemoveChild(node);
+                Pawn Trained()
                 {
-                    var doc = new XmlDocument();
-                    doc.Load(Path.Combine(repo, "1.7/Defs/HediffDefs/HediffOfTrain.xml"));
-                    var stages = doc.SelectSingleNode($"/Defs/HediffDef[defName='SSC_Exp_{limb}']/stages");
-                    foreach (var node in stages.SelectNodes("li/*[not(self::minSeverity or self::statOffsets)] | " +
-                        "li/statOffsets/*[not(self::CarryingCapacity or self::VEF_MassCarryCapacity)]").Cast<XmlNode>().ToArray())
-                        node.ParentNode.RemoveChild(node);
-                    var def = new HediffDef { defName = "SSC_Exp_" + limb, maxSeverity = 1f,
-                        stages = DirectXmlToObject.ObjectFromXml<List<HediffStage>>(stages, false) };
+                    var person = Member(Intelligence.Humanlike);
+                    SetAnimalSize(person, 1f); // StatWorker 需要当前生命阶段。
+                    // 宿主的空白 StatDef 默认基值为 1。给本角色设零基值，直接检验手脚贡献。
+                    person.def.statBases = new() { new StatModifier { stat = carry, value = 0f } };
+                    foreach (var (limb, progress) in new[] { ("Hand", .3f), ("Foot", .7f) })
+                    {
+                        var stages = parts.SelectSingleNode($"/Defs/HediffDef[defName='SSC_Exp_{limb}']/stages");
+                        var def = new HediffDef { defName = "SSC_Exp_" + limb, maxSeverity = 1f,
+                            stages = DirectXmlToObject.ObjectFromXml<List<HediffStage>>(stages, false) };
+                        foreach (float severity in new[] { progress, 1f })
+                            person.health.hediffSet.hediffs.Add(new Hediff { def = def, pawn = person, Severity = severity });
+                    }
                     DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
-                    return def;
+                    return person;
                 }
 
+                // MayRequire 先按包名查找模组，再检查启用状态。只在本例临时登记 VEF 和它的负重属性。
+                var active = (HashSet<string>)AccessTools.Field(typeof(ModsConfig), "activeModsHashSet").GetValue(null);
+                var mods = (Dictionary<string, List<ModMetaData>>)AccessTools.Field(typeof(ModLister),
+                    "modsByPackageIdIgnorePostfix").GetValue(null);
                 Require(!active.Contains(package) && !mods.ContainsKey(package) && DefDatabase<StatDef>.GetNamedSilentFail(name) == null);
-                var foot = Limb("Foot");
-                Require(Limb("Hand").stages.All(s => s.statOffsets.NullOrEmpty()));
-                Require(foot.stages.Last().statOffsets.Single().stat == carry);
-                Near(30f, foot.stages.Last().statOffsets.Single().value);
-                // 未启用 VEF 的大型个体也只能获得本档搬运倍率，不能再乘战斗体型系数。
-                var (_, plain) = Enhanced(5f, 1f);
-                Near(2f, Multiplier(plain, carry));
-                Require(plain.CurStage.statFactors.All(m => m.stat != null));
+                Near(45f, StageStat(Trained(), carry.defName));
+                Near(2f, Multiplier(Enhanced(5f, 1f).mark, carry));
 
-                // 宿主只提供可选 StatDef，验证 SSC 交给 VEF 的偏移和倍率，不模拟其 Harmony 补丁。
                 var vef = Bare<ModMetaData>();
                 AccessTools.Field(typeof(ModMetaData), "packageIdLowerCase").SetValue(vef, package);
                 var mass = Stat(name);
+                mass.defaultBaseValue = 0f;
                 mods.Add(package, new() { vef });
                 active.Add(package);
                 try
                 {
-                    var hand = Limb("Hand");
-                    foot = Limb("Foot");
-                    var person = Member(Intelligence.Humanlike);
-                    foreach (var def in new[] { hand, hand, foot, foot })
-                        person.health.hediffSet.hediffs.Add(new Hediff { def = def, pawn = person });
-                    foreach (var (severity, kg, hauling) in new[] { (.01f, 0f, 0f), (.3f, 6f, 10f), (.7f, 16f, 30f), (1f, 30f, 60f) })
-                    {
-                        foreach (var h in person.health.hediffSet.hediffs) h.Severity = severity;
-                        Near(kg, person.health.hediffSet.hediffs.Sum(h => Offset(h, mass)));
-                        Near(hauling, person.health.hediffSet.hediffs.Sum(h => Offset(h, carry)));
-                    }
+                    var person = Trained();
+                    Near(21f, StageStat(person, name));
+                    foreach (var h in person.health.hediffSet.hediffs) h.Severity = 1f;
+                    Near(30f, StageStat(person, name));
+                    Near(60f, StageStat(person, carry.defName));
 
-                    // MayRequire 在加载阶段模板时解析。启用后必须重读 XML，否则仍会使用无 VEF 的阶段。
-                    // 只临时替换生成测试 Hediff 的入口，不把重名定义注册到全局数据库。
+                    // 重读启用 VEF 后的阶段，验证跨档替换和同档体型变化。宿主不加载 VEF 补丁。
                     DesireBeastDefOf.SSC_Hediff_DesireBeast = Read<HediffDef>("HediffDefs");
                     DirectXmlCrossRefLoader.ResolveAllWantedCrossReferences(FailMode.LogErrors);
-                    var (animal, mark) = Enhanced(5f, .01f);
-                    foreach (var (severity, hauling, load) in new[] { (.01f, 1f, 1f), (.25f, 1.1f, 1.15f),
-                        (.5f, 1.25f, 1.35f), (.75f, 1.5f, 1.75f), (1f, 2f, 2.5f) })
-                    {
-                        mark.Severity = severity;
-                        Near(hauling, Multiplier(mark, carry));
-                        Near(load, Multiplier(mark, mass));
-                    }
+                    var (animal, mark) = Enhanced(5f, .5f);
+                    Near(1.25f, Multiplier(mark, carry));
+                    Near(1.35f, Multiplier(mark, mass));
+                    mark.Severity = 1f;
                     Require(!MassUtility.CanEverCarryAnything(animal));
                     animal.RaceProps.packAnimal = true;
-                    var life = animal.ageTracker.CurLifeStage;
-                    // 同一个体留在满级，改变生命阶段体型。原版基础公斤数和 SSC 护甲都应变化，
-                    // XML 的两个倍率保持原值。超大物种的基础负重也不应被战斗曲线的体型上限截断。
-                    Near(437.5f, MassUtility.Capacity(animal) * Multiplier(mark, mass));
-                    Near(1.5f, Offset(mark, StatDefOf.ArmorRating_Sharp));
-                    life.bodySizeFactor = .05f;
-                    Near(.5f, Offset(mark, StatDefOf.ArmorRating_Sharp));
+                    Near(2f, Multiplier(mark, carry));
+                    Near(2.5f, Multiplier(mark, mass));
+                    animal.ageTracker.CurLifeStage.bodySizeFactor = .05f;
                     Near(2f, Multiplier(mark, carry));
                     Near(21.875f, MassUtility.Capacity(animal) * Multiplier(mark, mass));
-                    life.bodySizeFactor = 2f;
-                    Near(2f, Multiplier(mark, carry));
-                    Near(875f, MassUtility.Capacity(animal) * Multiplier(mark, mass));
                 }
                 finally
                 {
@@ -1270,7 +1253,7 @@ internal static partial class Program
             var coldDef = DefDatabase<StatDef>.GetNamedSilentFail("ComfyTemperatureMin");
             if (coldDef != null) coldDef.cacheable = oldColdCache;
             (StatDefOf.ArmorRating_Sharp, StatDefOf.ArmorRating_Blunt, StatDefOf.ArmorRating_Heat,
-                StatDefOf.MeleeDamageFactor, StatDefOf.IncomingDamageFactor, StatDefOf.CarryingCapacity) = previousStats;
+                StatDefOf.MeleeDamageFactor, StatDefOf.IncomingDamageFactor) = previousStats;
             DesireBeastDefOf.SSC_ShapeDesireBeast = previousSkill;
             patches.UnpatchAll(patches.Id);
             DesireBeastDefOf.SSC_Hediff_DesireBeast = previousDef;

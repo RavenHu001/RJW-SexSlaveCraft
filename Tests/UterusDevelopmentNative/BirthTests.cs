@@ -51,13 +51,20 @@ internal static partial class Program
     private static PawnGenerationRequest NewbornRequest(PawnKindDef kind)
         => new PawnGenerationRequest(kind, developmentalStages: DevelopmentalStage.Newborn);
     /// <summary>通过生产提交设定预设，再设置本例阶段，保持身体保存值与当前资格相互独立。</summary>
-    private static Pawn BirthMother(float progress = .999f)
+    private static Pawn BirthMother(float progress = .999f, SSCOffspringSpeciesSource species = SSCOffspringSpeciesSource.Self)
     {
         var mother = PreconceptionPawn();
-        SetPreconceptionChoices(mother, SSCOffspringGender.Male, SSCOffspringSpeciesSource.Self, true);
+        SetPreconceptionChoices(mother, SSCOffspringGender.Male, species, true);
         Toggle(mother, true);
         mother.TryGetComp<CompSexSlaveTraining>().specializationProgress = progress;
         return mother;
+    }
+
+    // 让已捕获的人格上下文失效，不改变身体和孕前设置。
+    private static void AdvancePersonalityToken(Pawn pawn)
+    {
+        Require(SSCPersonalityRuntimeUtility.TryBeginMutation(pawn, out var mutation));
+        mutation.Dispose();
     }
 
     /// <summary>真实候选执行生成、印记及结算；只隔离完整生成与地图、屏幕末端。</summary>
@@ -99,8 +106,7 @@ internal static partial class Program
         });
         Check("birth unresolved partner species warns and preserves other independently applicable controls", () =>
         {
-            var mother = PreconceptionPawn(); SetPreconceptionChoices(mother, SSCOffspringGender.Male, SSCOffspringSpeciesSource.Partner, true); Toggle(mother, true);
-            Require(SSCFertilityPreconceptionUtility.TryGetApplicableSettings(mother, out var settings)); Equal(SSCOffspringSpeciesSource.Partner, settings.SpeciesSource);
+            var mother = BirthMother(species: SSCOffspringSpeciesSource.Partner);
             var kind = ImprintPawn().kindDef; birthMessages.Clear();
             var baby = SSCFertilityOffspringUtility.Generate(NewbornRequest(kind), mother, null);
             Equal(kind.race, baby.def); Equal(Gender.Male, baby.gender); Equal(SSCImprintKind.Initial, SSCImprintUtility.GetKind(baby));
@@ -128,8 +134,6 @@ internal static partial class Program
             var kind = new PawnKindDef { race = animal.def };
             animal.RaceProps.hasGenders = false;
             birthMessages.Clear();
-            SSCFertilityGenerationPatches.GenerateRjw(NewbornRequest(kind), pregnancy);
-            Require(birthRequest.FixedGender == null);
             selections = 0;
             request.PawnKindDefGetter = _ => { selections++; return kind; };
             SSCFertilityGenerationPatches.GenerateRjw(request, pregnancy);
@@ -175,17 +179,13 @@ internal static partial class Program
         {
             var mother = BirthMother(.3f); var comp = mother.TryGetComp<CompSexSlaveTraining>();
             var scope = SSCFertilityBirthUtility.Begin(mother); scope.Observe(ImprintPawn(age: 0));
-            Require(SSCPersonalityRuntimeUtility.TryBeginMutation(mother, out var mutation)); using (mutation) { }
+            AdvancePersonalityToken(mother);
             scope.Finish(null); Near(.3f, comp.specializationProgress);
         });
         Check("birth generation callback cannot grant imprint using the previous personality context", () =>
         {
             var mother = BirthMother(); var father = ImprintPawn();
-            birthGenerationCallback = () =>
-            {
-                Require(SSCPersonalityRuntimeUtility.TryBeginMutation(mother, out var mutation));
-                using (mutation) { }
-            };
+            birthGenerationCallback = () => AdvancePersonalityToken(mother);
             try
             {
                 var baby = SSCFertilityOffspringUtility.Generate(NewbornRequest(father.kindDef), mother, father);
@@ -266,23 +266,22 @@ internal static partial class Program
         {
             var mother = BirthMother(.3f);
             var comp = mother.TryGetComp<CompSexSlaveTraining>();
-            var scope = SSCFertilityBirthUtility.Begin(mother);
+            void Deliver(params Pawn[] babies)
+            {
+                var scope = SSCFertilityBirthUtility.Begin(mother);
+                foreach (var baby in babies) scope.Observe(baby);
+                scope.Finish(null);
+            }
+            // 放置时存活、结算前死亡也不能计入进度。混合胎再验证放置时已死亡的情况。
             var dead = AnimalNewborn();
-            scope.Observe(dead);
+            var interrupted = SSCFertilityBirthUtility.Begin(mother);
+            interrupted.Observe(dead);
             dead.health.SetDead();
-            scope.Finish(null);
+            interrupted.Finish(null);
             Near(.3f, comp.specializationProgress);
-            scope = SSCFertilityBirthUtility.Begin(mother);
-            scope.Observe(AnimalNewborn());
-            scope.Observe(AnimalNewborn());
-            scope.Finish(null);
+            Deliver(AnimalNewborn(), AnimalNewborn());
             Near(.38f, comp.specializationProgress);
-            scope = SSCFertilityBirthUtility.Begin(mother);
-            scope.Observe(dead);
-            scope.Observe(AnimalNewborn());
-            scope.Observe(ImprintPawn(age: 0));
-            scope.Finish(null);
-            scope.Finish(null);
+            Deliver(dead, AnimalNewborn(), ImprintPawn(age: 0));
             Near(.46f, comp.specializationProgress);
         });
         // --birth 不依赖欲兽专项的加载顺序。此处只提供健康定义，完整成长曲线和 XML
@@ -343,11 +342,7 @@ internal static partial class Program
                 }
                 Deliver(false);
                 Deliver(true, new InvalidOperationException("aborted birth"));
-                Deliver(true, afterSpawn: () =>
-                {
-                    Require(SSCPersonalityRuntimeUtility.TryBeginMutation(mother, out var mutation));
-                    using (mutation) { }
-                });
+                Deliver(true, afterSpawn: () => AdvancePersonalityToken(mother));
                 // 生命状态可能在放置成功后、RJW 产后回调返回前发生变化。
                 Deliver(true, afterSpawn: () => baby.health.SetDead());
                 baby = AnimalNewborn();

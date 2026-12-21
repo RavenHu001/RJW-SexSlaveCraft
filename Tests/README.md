@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-21，[妊娠与孕母回归精简](UterusDevelopmentNative/README.md#ssc-pregnancy-regression-trim)减少 12 项默认 Core。使用已验收的 `7dabf705` 重建测试宿主，完整宿主 893/893，独立禁育兼容 3/3、出生兼容 7/7 通过。
+
 2026-12-21，[手脚恶堕化与欲兽化负重](UterusDevelopmentNative/README.md#ssc-desire-beast-carry)新增 1 项默认 Core。候选 `7dabf705` 欲兽专项 69/69、完整原生宿主 905/905 通过，另用本机 VEF 程序集核对负重结算。
 
 2026-12-21，[子宫禁育与外部受孕入口](UterusDevelopmentNative/README.md#ssc-uterus-conception-control)新增 1 项默认 Core，另有 3 项独立兼容测试。独立入口 `--conception-compat` 需要实际的月经周期、Luxandra Lust 和两者的兼容程序集。
@@ -468,7 +470,7 @@ pwsh -NoProfile -Command "& ./Scripts/Test-KeyedLocalization.ps1 -Files SSC_Roma
 
 ## 测试范围与计数
 
-2026-12-21，按欲兽分支登记的 6140 项和原生宿主从 889 增至 905 的差额推算，整仓登记为 52 套、6156 项。独立的出生兼容和禁育兼容均不计入该数。此处为登记推算，未执行整仓 All。
+2026-12-21，按上次登记的 6156 项扣除本轮精简的 12 项默认 Core，整仓登记为 52 套、6144 项。独立的出生兼容和禁育兼容均不计入该数。此处为登记推算，未执行整仓 All。
 
 2026-12-20，欲兽分支按 2.5.6 发布门禁的 52 套、6072 项加上 68 项欲兽 Core，推算为 52 套、6140 项。人格冷却沿用已有用例。此次实际运行范围为原生宿主，整仓总数仅供登记。以下保留历史统计。
 
