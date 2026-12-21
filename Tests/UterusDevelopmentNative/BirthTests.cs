@@ -262,6 +262,29 @@ internal static partial class Program
 
     private static void AnimalBirthImprintTests()
     {
+        Check("birth animal and mixed litters award eight points once even with imprint locked or a stillbirth", () =>
+        {
+            var mother = BirthMother(.3f);
+            var comp = mother.TryGetComp<CompSexSlaveTraining>();
+            var scope = SSCFertilityBirthUtility.Begin(mother);
+            var dead = AnimalNewborn();
+            scope.Observe(dead);
+            dead.health.SetDead();
+            scope.Finish(null);
+            Near(.3f, comp.specializationProgress);
+            scope = SSCFertilityBirthUtility.Begin(mother);
+            scope.Observe(AnimalNewborn());
+            scope.Observe(AnimalNewborn());
+            scope.Finish(null);
+            Near(.38f, comp.specializationProgress);
+            scope = SSCFertilityBirthUtility.Begin(mother);
+            scope.Observe(dead);
+            scope.Observe(AnimalNewborn());
+            scope.Observe(ImprintPawn(age: 0));
+            scope.Finish(null);
+            scope.Finish(null);
+            Near(.46f, comp.specializationProgress);
+        });
         // --birth 不依赖欲兽专项的加载顺序。此处只提供健康定义，完整成长曲线和 XML
         // 初值继续由 --desire-beast 读取与验证，不在分娩夹具再加载全部属性和训练定义。
         var previous = DesireBeastDefOf.SSC_Hediff_DesireBeast;

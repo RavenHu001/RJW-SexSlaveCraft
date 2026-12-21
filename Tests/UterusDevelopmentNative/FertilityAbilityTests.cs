@@ -83,9 +83,10 @@ internal static partial class Program
         var xml=new XmlDocument();foreach(string path in new[]{"1.7/Defs/JobDefs/SSC_FertilityConception.xml","1.7/Defs/AbilityDefs/SSC_FertilityConception.xml"})
         {xml.Load(Path.Combine(repo,path));foreach(XmlNode n in xml.DocumentElement.ChildNodes.OfType<XmlElement>())if(path.Contains("JobDefs"))RegisterFertility(DirectXmlToObject.ObjectFromXml<JobDef>(n,false));else RegisterFertility(DirectXmlToObject.ObjectFromXml<AbilityDef>(n,false));}
     }
-    private static void FertilityAbilityTests(string repo,Harmony harmony)
+    // 可选月经 DLL 分区也要从真实的施法完成链提交。只共用环境，不在两个分区重复跑用例。
+    private static void InstallFertilityScene(Harmony harmony)
     {
-        InitializeBirth(harmony);skillMap=Bare<Map>();
+        skillMap=Bare<Map>();
         vagina??=new HediffDef_SexPart{defName="SkillVagina",hediffClass=typeof(Hediff),genitalFamily=GenitalFamily.Vagina,genitalTags=new()};
         if(DefDatabase<HediffDef>.GetNamedSilentFail(vagina.defName)==null)DefDatabase<HediffDef>.Add(vagina);
         // 全量入口先运行旧场景；替换同一原生末端上属于Program的旧夹具前置，保留生产补丁与其他owner。
@@ -111,9 +112,54 @@ internal static partial class Program
         Patch(AccessTools.Method(typeof(Pawn_JobTracker),nameof(Pawn_JobTracker.StartJob)),nameof(SkillInstall));foreach(var m in AccessTools.GetDeclaredMethods(typeof(Pawn_JobTracker)).Where(m=>m.Name=="EndCurrentJob"))Patch(m,nameof(SkillEnd));
         Patch(AccessTools.Method(typeof(Pawn_PathFollower),nameof(Pawn_PathFollower.StartPath)),nameof(SkillStartPath));Patch(AccessTools.Method(typeof(Pawn_PathFollower),nameof(Pawn_PathFollower.StopDead)),nameof(SkillStopPath));Patch(AccessTools.Method(typeof(JobDriver),nameof(JobDriver.ReadyForNextToil)),nameof(SkillReady));Patch(AccessTools.Method(typeof(FertilitySceneUtility),"ClearAppearance"),nameof(SkillAppearance));
 
+    }
+
+    private static void FertilityAbilityTests(string repo,Harmony harmony)
+    {
+        InitializeBirth(harmony);
+        InstallFertilityScene(harmony);
         Check("fertility scene global selection approaches without a separate warmup or early effect",()=>{
             var(a,b,ability,job)=SkillRequest();skillContactAllowed=false;Require(ability.verb.ValidateTarget(b,false));Require(!ability.verb.TryStartCastOn(b,LocalTargetInfo.Invalid));
             var toils=((IEnumerable<Toil>)AccessTools.Method(typeof(JobDriver_FertilityConception),"MakeNewToils").Invoke(a.jobs.curDriver,null)).ToList();toils[0].actor=a;toils[0].initAction();Equal(1,skillPathStarts);Equal(0,skillPregnancyCalls);Equal(0,ability.CooldownTicksRemaining);
+        });
+        Check("fertility scene allows a non-hostile target in a mental state through completion", () =>
+        {
+            var (caster, target, ability, _) = SkillRequest();
+            // 只注入状态，避免完整 AI 调度替换测试中的工作。敌意、场景推进和建孕沿用生产判断。
+            var wandering = new MentalState_WanderSad { pawn = target, def = new MentalStateDef() };
+            AccessTools.Field(typeof(MentalStateHandler), "curStateInt").SetValue(target.mindState.mentalStateHandler, wandering);
+            Require(target.InMentalState && !target.HostileTo(caster) && ability.verb.ValidateTarget(target, false));
+            var driver = Scene(caster, true);
+            Require(driver.CompleteScene());
+            driver.CleanupScene();
+            Require(target.MentalState == wandering && target.CurJob == null);
+            Equal(1, skillPregnancyCalls);
+            Equal(420000, ability.CooldownTicksRemaining);
+        });
+        Check("fertility scene still stops on caster mental state or newly hostile target", () =>
+        {
+            var state = AccessTools.Field(typeof(MentalStateHandler), "curStateInt");
+            var (caster, target, ability, _) = SkillRequest();
+            var driver = Scene(caster);
+            // 对施法者用同一种非敌对状态，排除双方敌意导致中止的可能。
+            state.SetValue(caster.mindState.mentalStateHandler,
+                new MentalState_WanderSad { pawn = caster, def = new MentalStateDef() });
+            Require(caster.InMentalState && !caster.HostileTo(target));
+            driver.TickScene();
+            Require(caster.CurJob == null && target.CurJob == null && !driver.CompleteScene());
+            Equal(0, skillPregnancyCalls);
+            Equal(0, ability.CooldownTicksRemaining);
+
+            // 计时已经结束，结算前出现的实际敌意仍须撤销这次提交。
+            (caster, target, ability, _) = SkillRequest();
+            driver = Scene(caster, true);
+            state.SetValue(target.mindState.mentalStateHandler,
+                new MentalState_Berserk { pawn = target, def = new MentalStateDef() });
+            Require(target.HostileTo(caster) && !ability.verb.ValidateTarget(target, false));
+            Require(!driver.CompleteScene());
+            driver.CleanupScene();
+            Equal(0, skillPregnancyCalls);
+            Equal(0, ability.CooldownTicksRemaining);
         });
         Check("fertility scene completes once after actual scene ticks and preserves both native parents",()=>{
             var(a,b,ability,job)=SkillRequest();var d=Scene(a);d.TickScene();Require(!d.CompleteScene());Equal(0,skillPregnancyCalls);d.TickScene();d.TickScene();

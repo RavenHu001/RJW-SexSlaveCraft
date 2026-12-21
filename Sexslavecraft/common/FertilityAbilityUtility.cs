@@ -67,7 +67,7 @@ namespace SexSlaveCraft
             if (!SSCSceneHookAvailability.SharedReady || !SSCSceneHookAvailability.DriverReady(typeof(JobDriver_FertilityConception))) return false;
             if (p == null || p.Dead || p.Destroyed || !p.Spawned || p.abilities == null || SSCPersonalityRuntimeUtility.IsMutating(p)) return false;
             if (!FertilitySpecializationUtility.HasFinalState(p) || !FertilitySpecializationUtility.MeetsConditions(p, out _)) return false;
-            if (!ModsConfig.BiotechActive) { reason = "SSC_FertilitySkill_Biotech"; return false; }
+            // 无 Biotech 时由 RJW 或月经多重妊娠承接，只有实际创建原版妊娠才需要 DLC。
             if (SSCUterusDevelopmentUtility.Find(p)?.FertilityEnabled != true) { reason = "SSC_FertilitySkill_Disabled"; return false; }
             if (SSCFertilityPreconceptionUtility.HasPregnancyOrLabor(p)) { reason = "SSC_FertilitySkill_Pregnant"; return false; }
             // 只保留施法者的实际器官及明确绝育前置；目标的性别、器官及不育均不参与此查询。

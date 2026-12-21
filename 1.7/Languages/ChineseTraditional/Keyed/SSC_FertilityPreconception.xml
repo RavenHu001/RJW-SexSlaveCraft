@@ -10,7 +10,7 @@
   <SSC_Preconception_SpeciesSelf>自身</SSC_Preconception_SpeciesSelf>
   <SSC_Preconception_SpeciesPartner>對象</SSC_Preconception_SpeciesPartner>
   <SSC_Preconception_GenderTip>預設類人和動物後代的性別。無性別或性別固定的後代不受影響。</SSC_Preconception_GenderTip>
-  <SSC_Preconception_SpeciesTip>預設後代物種隨自身或對象，如人類、外星人種族；基因繼承不受影響。\n\n「受孕」以動物為目標時，選「原規則」由 RJW 決定後代物種，選「自身」或「對象」則以對應親代為主要來源。特殊雜交規則仍然生效。</SSC_Preconception_SpeciesTip>
+  <SSC_Preconception_SpeciesTip>預設後代物種隨自身或對象，如人類、外星人種族；基因繼承不受影響。\n\n「原規則」由目前的妊娠系統決定物種。選擇「自身」或「對象」時，以對應親代為主要來源。多重妊娠中每個後代按各自的雙親判定。特殊雜交規則仍然生效。</SSC_Preconception_SpeciesTip>
   <SSC_Preconception_ImprintTip>類人後代獲得「淫慾之子」初始印記，不繼承親代的分化印記。血肉動物後代出生時獲得「欲獸化」，從第一階段開始成長。</SSC_Preconception_ImprintTip>
   <SSC_Preconception_GenderLocked>孕母特化達到20%後解鎖</SSC_Preconception_GenderLocked>
   <SSC_Preconception_SpeciesLocked>孕母特化達到50%後解鎖</SSC_Preconception_SpeciesLocked>

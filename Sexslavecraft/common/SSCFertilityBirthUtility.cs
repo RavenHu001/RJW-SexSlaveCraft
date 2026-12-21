@@ -17,36 +17,30 @@ namespace SexSlaveCraft
             internal readonly Pawn Mother, Father;
             internal readonly bool HasParents;
             private readonly SSCFertilityPreconceptionContext context;
-            private readonly bool allowProgress;
-            private List<Pawn> animalOffspring;
-            private bool liveBirth, failed, ended;
+            private List<Pawn> offspring;
+            private bool failed, ended;
             private readonly HashSet<string> warnings = new HashSet<string>();
 
             /// <summary>固定原人格；同一怀胎者的嵌套出生共用根汇总，其他怀胎者独立处理。</summary>
-            internal Scope(Pawn mother, Pawn father, bool hasParents, bool allowProgress)
+            internal Scope(Pawn mother, Pawn father, bool hasParents)
             {
                 Parent = current; Mother = mother; Father = father; HasParents = hasParents;
                 Root = Parent != null && Parent.Mother == mother ? Parent.Root : this;
-                this.allowProgress = allowProgress;
                 // 分娩开始时固定凭据，不冻结开关或培养阶段。同一胎的递归调用沿用最外层身体。
                 context = Root == this ? SSCFertilityPreconceptionUtility.Capture(mother) : Root.context;
                 current = this;
             }
 
             /// <summary>
-            /// 类人培养按胎次结算，动物印记按个体结算。只收集成功放置的后代，不要求
+            /// 培养按分娩结算，动物印记按个体结算。只收集成功放置的后代，不要求
             /// Spawned，原版把后代送入远行队也算放置成功。分娩中途不改动健康或训练。
             /// </summary>
             internal void Observe(Pawn baby)
             {
                 if (ended || Mother?.RaceProps?.Humanlike != true || baby == null ||
                     baby.Dead || baby.Destroyed || baby.Discarded) return;
-                if (baby.RaceProps?.Humanlike == true)
-                {
-                    if (allowProgress) Root.liveBirth = true;
-                }
-                else if (context.Owner != null && baby.RaceProps is { Animal: true, IsFlesh: true })
-                    (Root.animalOffspring ??= new List<Pawn>()).Add(baby);
+                if (baby.RaceProps?.Humanlike == true || baby.RaceProps?.Animal == true)
+                    (Root.offspring ??= new List<Pawn>()).Add(baby);
             }
 
             /// <summary>异常不补造完成；最外层结束时才提交一次培养，之后恢复原临时上下文。</summary>
@@ -56,12 +50,15 @@ namespace SexSlaveCraft
                 ended = true;
                 if (exception != null) Root.failed = true;
                 current = Parent;
-                if (!ReferenceEquals(Root, this) || failed) return;
+                if (!ReferenceEquals(Root, this) || failed || offspring == null) return;
                 // 先按分娩时的资格赋予印记，避免同胎培养刚好解锁开关而追授。
                 // 培养本身仍只验证原组件与人格，不额外要求子宫记录或印记开关。
-                if (animalOffspring != null)
-                    SSCFertilityOffspringUtility.ApplyAnimalImprints(context, animalOffspring);
-                if (!liveBirth || Mother == null || Mother.Dead || Mother.Destroyed || Mother.Discarded ||
+                if (context.Owner?.OffspringImprintEnabled == true)
+                    SSCFertilityOffspringUtility.ApplyAnimalImprints(context, offspring);
+                // 放置和产后回调之间仍可能失去后代。以本次分娩最终至少一个活产为准，
+                // 类人、动物、混合多胎共用同一个根范围；预生成、追加胚胎均不会触发此处。
+                if (!offspring.Exists(b => !b.Dead && !b.Destroyed && !b.Discarded) ||
+                    Mother == null || Mother.Dead || Mother.Destroyed || Mother.Discarded ||
                     context.Comp == null || Mother.TryGetComp<CompSexSlaveTraining>() != context.Comp ||
                     !SSCPersonalityRuntimeUtility.IsCurrent(Mother, context.PersonalityToken)) return;
                 FertilitySpecializationUtility.TryGainProgress(Mother, .08f);
@@ -72,8 +69,8 @@ namespace SexSlaveCraft
         }
 
         /// <summary>生成预设不保存在这里；只保留出生期间的真实亲代参数和人格领取凭据。</summary>
-        internal static Scope Begin(Pawn mother, Pawn father = null, bool hasParents = false, bool allowProgress = true)
-            => new Scope(mother, father, hasParents, allowProgress);
+        internal static Scope Begin(Pawn mother, Pawn father = null, bool hasParents = false)
+            => new Scope(mother, father, hasParents);
 
         /// <summary>月经回退生成没有father参数，从正在执行的原版出生调用取得，不查绑定／伴侣。</summary>
         internal static Pawn CurrentFather(Pawn mother)

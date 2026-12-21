@@ -64,13 +64,11 @@ namespace SexSlaveCraft
         }
 
         /// <summary>
-        /// 同一兽类妊娠入口也处理普通动物生产。只有类人怀胎者需要记录本次分娩，
-        /// 兽类路径只接入后代印记，即使实际生下类人也不额外开启原有的分娩培养。
+        /// RJW 两种妊娠与可选月经多重妊娠共用整胎范围。普通动物生产不建立培养上下文。
         /// </summary>
         internal static void Prefix(rjw.Hediff_BasePregnancy __instance, out SSCFertilityBirthUtility.Scope __state)
             => __state = __instance.pawn?.RaceProps?.Humanlike == true
-                ? SSCFertilityBirthUtility.Begin(__instance.pawn, __instance.father, true,
-                    allowProgress: __instance is rjw.Hediff_HumanlikePregnancy)
+                ? SSCFertilityBirthUtility.Begin(__instance.pawn, __instance.father, true)
                 : null;
         /// <summary>克隆等前缀跳过原出生时没有活产记录；不据调用本身发放培养。</summary>
         internal static Exception Finalizer(Exception __exception, SSCFertilityBirthUtility.Scope __state)
@@ -91,7 +89,8 @@ namespace SexSlaveCraft
             var original = AccessTools.Method(typeof(PawnUtility), nameof(PawnUtility.TrySpawnHatchedOrBornPawn));
             if (codes.Count(c => c.Calls(original)) != 1)
             {
-                Log.Error($"[SSC] {__originalMethod.DeclaringType} 出生放置调用不唯一，保留原分娩，跳过活产结算。");
+                SSCPatchRegistration.RewriteCheck.Report(typeof(Harmony_FertilityRjwBirth),
+                    $"{__originalMethod.DeclaringType}.{__originalMethod.Name} 出生放置调用不唯一，保留原分娩，跳过活产结算。");
                 return codes;
             }
             foreach (var code in codes)

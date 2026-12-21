@@ -43,9 +43,18 @@ namespace SexSlaveCraft
                     // 在 Patch 前记录本次尝试，清理时也能处理注册中途抛异常的目标。
                     attempted.Add((target, hook));
                     var patch = new HarmonyMethod(hook);
+#if SSC_RW17
+                    using var check = new SSCPatchRegistration.RewriteCheck(type);
+#endif
                     harmony.Patch(target, prefix: kind == HarmonyPatchType.Prefix ? patch : null,
                         postfix: kind == HarmonyPatchType.Postfix ? patch : null,
-                        transpiler: kind == HarmonyPatchType.Transpiler ? patch : null);
+                        transpiler: kind == HarmonyPatchType.Transpiler ? patch : null,
+                        finalizer: kind == HarmonyPatchType.Finalizer ? patch : null);
+#if SSC_RW17
+                    // 可选适配依赖整组一致性。等 Harmony 完成此次安装再按原路径逐一撤回，
+                    // 避免在第三方日后重建包装器时从 Transpiler 抛错。
+                    if (check.Failure != null) throw new InvalidOperationException(check.Failure);
+#endif
                 }
 #if SSC_RW17
                 SSCPatchRegistration.Record(name, SSCPatchState.Ready);

@@ -35,6 +35,34 @@ namespace SexSlaveCraft
             lock (results) return results.OrderBy(item => item.Key, StringComparer.Ordinal).ToArray();
         }
 
+        /// <summary>
+        /// Harmony 能成功安装一个原样返回指令的 Transpiler。记录安装期间主动报告的失配，
+        /// 让调用方决定保留其余目标还是整组撤回。不要为了验证再执行一遍所有模组的 Transpiler。
+        /// 包装器重建可能同时运行旧补丁，只有正在安装的补丁类可以影响本次结果。
+        /// </summary>
+        internal sealed class RewriteCheck : IDisposable
+        {
+            [ThreadStatic] private static RewriteCheck current;
+            private readonly RewriteCheck previous;
+            private readonly Type hook;
+            internal string Failure { get; private set; }
+
+            internal RewriteCheck(Type hook)
+            {
+                this.hook = hook;
+                previous = current;
+                current = this;
+            }
+
+            internal static void Report(Type hook, string reason)
+            {
+                if (current?.hook == hook) current.Failure ??= reason;
+                Log.Error("[SSC] " + reason);
+            }
+
+            public void Dispose() => current = previous;
+        }
+
         /// <summary>使用原 Harmony owner 和程序集类型顺序安装。故障边界落在补丁类或实际驱动，最后核对日常调教的整套必要钩子。</summary>
         internal static bool InstallAnnotated(Harmony harmony, Assembly assembly)
         {
@@ -75,7 +103,14 @@ namespace SexSlaveCraft
                 }
                 complete &= Install(type.Name, () =>
                 {
+                    using var check = new RewriteCheck(type);
                     var applied = harmony.CreateClassProcessor(type).Patch();
+                    if (check.Failure != null)
+                    {
+                        // 同一个补丁类可以处理多个原版或 RJW 目标。只对失配的方法保留原指令。
+                        Record(type.Name, SSCPatchState.Fallback, stage: "Transpiler", detail: check.Failure);
+                        return null;
+                    }
                     if (applied?.Count > 0) return SSCPatchState.Ready;
                     // 空结果按跳过登记。记录原因后返回 null，让通用安装器保留这条带原因的状态。
                     Record(type.Name, SSCPatchState.Skipped, stage: "Prepare", skipReason: ResolveSkipReason(type));

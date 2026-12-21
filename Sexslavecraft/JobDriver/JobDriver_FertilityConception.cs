@@ -29,19 +29,27 @@ namespace SexSlaveCraft
         /// <summary>受方只接受实际安装它的原发起任务；读档或发起者清理后自行退出。</summary>
         internal bool ReceiverValid(Job j) => !cleaned && Current && receiverJob == j && j.loadID == receiverId;
 
-        // Tick 内只跟踪双方安全、地图与本场归属。SexTick 和减少休息值会触发回调，
-        // 每次返回仍需复查，但无需重复扫描生殖器官、孕态、特化和 RJW 种族规则。
-        private static bool Available(Pawn p) => p != null && !p.Dead && !p.Destroyed && p.Spawned &&
-            !p.Downed && !p.InMentalState && p.health.capacities.CanBeAwake;
-        private bool CanContinue => Current && Available(pawn) && Available(Partner) && Partner.Map == pawn.Map &&
-            !Partner.HostileTo(pawn) && !pawn.HostileTo(Partner) &&
+        // 双方共用身体条件。目标处于精神状态时仍需能站立、保持清醒能力，
+        // 接管前也照常检查其当前工作能否中断，不主动结束目标的精神状态。
+        private static bool PhysicallyAvailable(Pawn p) => p != null && !p.Dead && !p.Destroyed && p.Spawned &&
+            !p.Downed && p.health.capacities.CanBeAwake;
+
+        // 只有施法者必须始终受控。目标的精神状态可能通过 ForceHostileTo 产生实际敌意，
+        // 因此保留双向敌对检查，接近、互动和结算前都适用。SexTick 和减少休息值可触发
+        // 回调，返回后重查这里的条件即可，无需每 Tick 扫描器官、孕态、特化和 RJW 种族规则。
+        private bool SceneIntact => Current && PhysicallyAvailable(pawn) && !pawn.InMentalState &&
+            PhysicallyAvailable(Partner) && Partner.Map == pawn.Map &&
             (receiverJob == null || (OwnReceiver && !Partner.jobs.curDriver.ended));
+
+        // 接近和互动期间走轻量检查。抵达或结算时 CanApply 已经核对相同的双向敌意，
+        // 直接共用场景归属和身体条件，避免在一次完整检查中重复调用两次 HostileTo。
+        private bool CanContinue => SceneIntact && !Partner.HostileTo(pawn) && !pawn.HostileTo(Partner);
 
         /// <summary>抵达、接管与结算都重新检查完整资格。目标途中接到新命令时，保留该命令并
         /// 给出和选取时相同的提示。已接管后只检查外部转移状态，专属任务由 OwnReceiver 验证。</summary>
         private bool ReadyForScene()
         {
-            if (!CanContinue || !FertilityAbilityUtility.CanApply(pawn, Partner)) return false;
+            if (!SceneIntact || !FertilityAbilityUtility.CanApply(pawn, Partner)) return false;
             string reason = FertilityAbilityUtility.AnimalBusyReason(Partner, checkWork: receiverJob == null);
             if (reason != null)
             {
@@ -128,7 +136,9 @@ namespace SexSlaveCraft
             SexTick(pawn, Partner);
             if (!CanContinue) return;
             SexUtility.reduce_rest(Partner); SexUtility.reduce_rest(pawn);
-            if (CanContinue && ticks_left <= 0) { normalCompletion = true; ReadyForNextToil(); }
+            // 只有耗尽计时时才要签发完成凭据。其他 Tick 返回后由下一次步骤守卫复查；
+            // 最后一帧仍在休息值回调之后复查，不能对刚失效的场景提交成果。
+            if (ticks_left <= 0 && CanContinue) { normalCompletion = true; ReadyForNextToil(); }
         }
 
         /// <summary>认领正常完成后先处理RJW结果，再一次性提交技能；失败、重入、重复回调都不补交。</summary>

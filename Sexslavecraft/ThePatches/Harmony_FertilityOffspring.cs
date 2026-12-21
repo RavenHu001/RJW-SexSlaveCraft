@@ -47,16 +47,19 @@ namespace SexSlaveCraft
                 if (!HasArguments(add, (0, "mother", typeof(Pawn)), (1, "father", typeof(Pawn))) ||
                     !HasArguments(take, (1, "birtherThing", typeof(Thing))))
                     throw new InvalidOperationException("Unexpected birth argument layout for AddNewBaby or GetPregeneratedBaby");
+                SSCFertilityCycle.ConfigureTwins(add);
                 return new[]
                 {
                     (add, typeof(Harmony_FertilityMenstruationGeneration), HarmonyPatchType.Transpiler),
                     (take, typeof(Harmony_FertilityMenstruationFallback), HarmonyPatchType.Transpiler)
                 };
             });
+            // 独立多重妊娠使用另一套生成和放置方法，单独注册，互不撤销。
+            SSCFertilityCycle.Register(harmony);
         }
 
         /// <summary>原请求压栈后添加本入口上下文，包装器内部只调用一次原生成；匹配失败保留整段原IL。</summary>
-        internal static IEnumerable<CodeInstruction> Rewrite(IEnumerable<CodeInstruction> instructions, string wrapper,
+        internal static IEnumerable<CodeInstruction> Rewrite(IEnumerable<CodeInstruction> instructions, Type hook, string wrapper,
             CodeInstruction[] arguments, bool allowPregeneratedReplacement = false, bool multiple = false)
         {
             var codes = instructions.ToList();
@@ -67,7 +70,8 @@ namespace SexSlaveCraft
                 method.DeclaringType?.FullName == MenstruationBirthType && method.Name == "GetPregeneratedBaby")) return codes;
             if (replacement == null || count < 1 || (!multiple && count != 1))
             {
-                Log.Error("[SSC] 婴儿生成接入失败：" + wrapper + "的GeneratePawn匹配数为" + count + "；保留原生成。");
+                SSCPatchRegistration.RewriteCheck.Report(hook,
+                    $"婴儿生成接入失败，{wrapper} 的 GeneratePawn 匹配数为 {count}，保留原生成。");
                 return codes;
             }
             var result = new List<CodeInstruction>();
@@ -109,7 +113,14 @@ namespace SexSlaveCraft
         /// <summary>月经真实预生成使用其现有亲代参数，其余前后置处理仍由原方法执行。</summary>
         /// <remarks>组安装失败时，残留包装器直接调用原生成，以原参数继续。</remarks>
         internal static Pawn GenerateMenstruation(PawnGenerationRequest request, Pawn mother, Pawn father)
-            => MenstruationInstalled ? SSCFertilityOffspringUtility.Generate(request, mother, father) : PawnGenerator.GeneratePawn(request);
+            => MenstruationInstalled ? SSCFertilityOffspringUtility.Generate(request, mother, father,
+                SSCFertilityOffspringUtility.Generation.CycleBiotech) : PawnGenerator.GeneratePawn(request);
+
+        /// <summary>一胎可先后追加不同亲代的后代。这里使用本次 GenerateBaby 的亲代，
+        /// 不能用整个 Hediff.father 代替。外层保留月经模组的同卵循环和亲缘处理。</summary>
+        internal static Pawn GenerateMultiple(PawnGenerationRequest request, Pawn mother, Pawn father)
+            => SSCFertilityCycle.MultipleType != null ? SSCFertilityOffspringUtility.Generate(request, mother, father,
+                SSCFertilityOffspringUtility.Generation.CycleMultiple) : PawnGenerator.GeneratePawn(request);
 
         /// <summary>仅月经内部即时生成回退调用；已有Pawn返回路径不经过这里，不追补。</summary>
         internal static Pawn GenerateFallback(PawnGenerationRequest request, Thing birtherThing)
@@ -132,7 +143,7 @@ namespace SexSlaveCraft
 
         /// <summary>月经已替换为取出已有婴儿时不覆盖调用，其回退由独立局部补丁接通。</summary>
         internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-            => SSCFertilityGenerationPatches.Rewrite(instructions, nameof(SSCFertilityGenerationPatches.GenerateNative),
+            => SSCFertilityGenerationPatches.Rewrite(instructions, typeof(Harmony_FertilityNativeGeneration), nameof(SSCFertilityGenerationPatches.GenerateNative),
                 new[] { CodeInstruction.LoadArgument(5), CodeInstruction.LoadArgument(6) }, true);
     }
 
@@ -155,7 +166,8 @@ namespace SexSlaveCraft
 
         /// <summary>生成循环和遗传计算不动，仅向生成包装器传当前妊娠实例。</summary>
         internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-            => SSCFertilityGenerationPatches.Rewrite(instructions, nameof(SSCFertilityGenerationPatches.GenerateRjw), new[] { new CodeInstruction(OpCodes.Ldarg_0) });
+            => SSCFertilityGenerationPatches.Rewrite(instructions, typeof(Harmony_FertilityRjwGeneration),
+                nameof(SSCFertilityGenerationPatches.GenerateRjw), new[] { new CodeInstruction(OpCodes.Ldarg_0) });
     }
 
     internal static class Harmony_FertilityMenstruationGeneration
@@ -163,8 +175,16 @@ namespace SexSlaveCraft
         // AddNewBaby 是实例方法，arg.0 为 this。已验证的两位亲代对应 arg.1 和 arg.2。
         /// <summary>只包裹AddNewBaby内部生成，不改月经原双胎或遗传处理。</summary>
         internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-            => SSCFertilityGenerationPatches.Rewrite(instructions, nameof(SSCFertilityGenerationPatches.GenerateMenstruation),
+            => SSCFertilityGenerationPatches.Rewrite(instructions, typeof(Harmony_FertilityMenstruationGeneration), nameof(SSCFertilityGenerationPatches.GenerateMenstruation),
                 new[] { CodeInstruction.LoadArgument(1), CodeInstruction.LoadArgument(2) });
+    }
+
+    internal static class Harmony_FertilityMultipleGeneration
+    {
+        // 实例方法的 arg.1 是原请求，arg.2 与 arg.3 是当前双亲。
+        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+            => SSCFertilityGenerationPatches.Rewrite(instructions, typeof(Harmony_FertilityMultipleGeneration), nameof(SSCFertilityGenerationPatches.GenerateMultiple),
+                new[] { CodeInstruction.LoadArgument(2), CodeInstruction.LoadArgument(3) });
     }
 
     internal static class Harmony_FertilityMenstruationFallback
@@ -172,7 +192,7 @@ namespace SexSlaveCraft
         // GetPregeneratedBaby 是静态方法，arg.1 为实际分娩对象。只在即时生成调用处追加该参数。
         /// <summary>只包裹取出器的即时生成分支，已有婴儿返回分支保持不变。</summary>
         internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-            => SSCFertilityGenerationPatches.Rewrite(instructions, nameof(SSCFertilityGenerationPatches.GenerateFallback),
+            => SSCFertilityGenerationPatches.Rewrite(instructions, typeof(Harmony_FertilityMenstruationFallback), nameof(SSCFertilityGenerationPatches.GenerateFallback),
                 new[] { CodeInstruction.LoadArgument(1) }, multiple: true);
     }
 }

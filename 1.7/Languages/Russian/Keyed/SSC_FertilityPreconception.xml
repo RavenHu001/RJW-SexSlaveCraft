@@ -10,7 +10,7 @@
   <SSC_Preconception_SpeciesSelf>Свой</SSC_Preconception_SpeciesSelf>
   <SSC_Preconception_SpeciesPartner>Партнёра</SSC_Preconception_SpeciesPartner>
   <SSC_Preconception_GenderTip>Выберите пол потомства гуманоидов и животных. Настройка не влияет на бесполых детёнышей и тех, чей пол предопределён.</SSC_Preconception_GenderTip>
-  <SSC_Preconception_SpeciesTip>Потомство получает ваш вид или вид партнёра, например человека или инопланетной расы; наследование генов не меняется.\n\nЕсли целью «Зачатия» выбрано животное, вид потомства определяет RJW либо за основу берётся вид выбранного родителя. Особые правила гибридизации сохраняются.</SSC_Preconception_SpeciesTip>
+  <SSC_Preconception_SpeciesTip>Потомство получает ваш вид или вид партнёра, например человека или инопланетной расы; наследование генов не меняется.\n\nПо умолчанию вид определяет активная система беременности. Можно выбрать вид одного из родителей за основу. Для каждого детёныша учитываются его собственные родители. Особые правила гибридизации сохраняются.</SSC_Preconception_SpeciesTip>
   <SSC_Preconception_ImprintTip>Потомки-гуманоиды получают начальную метку «Дитя похоти» и не наследуют развитые метки родителей. У детёнышей животных из плоти и крови с рождения начинается первая стадия превращения в зверя желания.</SSC_Preconception_ImprintTip>
   <SSC_Preconception_GenderLocked>Требуется 20% развития специализации вынашивательницы</SSC_Preconception_GenderLocked>
   <SSC_Preconception_SpeciesLocked>Требуется 50% развития специализации вынашивательницы</SSC_Preconception_SpeciesLocked>

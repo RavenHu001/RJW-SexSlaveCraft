@@ -111,6 +111,7 @@
     <Compile Include="common/FertilitySpecializationUtility.cs" />
     <Compile Include="common/FertilityAbilityUtility.cs" />
     <Compile Include="common/SSCFertilityConceptionUtility.cs" />
+    <Compile Include="common/SSCFertilityCycle.cs" />
     <Compile Include="common/FertilitySceneUtility.cs" />
     <Compile Include="Comps/Ability_FertilityConception.cs" />
     <Compile Include="JobDriver/JobDriver_FertilityConception.cs" />

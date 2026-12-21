@@ -10,7 +10,7 @@
   <SSC_Preconception_SpeciesSelf>Self</SSC_Preconception_SpeciesSelf>
   <SSC_Preconception_SpeciesPartner>Partner</SSC_Preconception_SpeciesPartner>
   <SSC_Preconception_GenderTip>Choose the sex of humanlike or animal offspring. This has no effect on offspring with no sex or a fixed sex.</SSC_Preconception_GenderTip>
-  <SSC_Preconception_SpeciesTip>Choose whether offspring use your species or the partner's, such as human or an alien race; gene inheritance is unaffected.\n\nWhen targeting an animal with Conception, let RJW choose the species or select a parent as the primary source. Special hybrid rules still apply.</SSC_Preconception_SpeciesTip>
+  <SSC_Preconception_SpeciesTip>Choose whether offspring use your species or the partner's, such as human or an alien race; gene inheritance is unaffected.\n\nThe default option follows the active pregnancy system. Choosing a parent makes that parent the primary source of the offspring species. Each offspring uses its own parents. Special hybrid rules still apply.</SSC_Preconception_SpeciesTip>
   <SSC_Preconception_ImprintTip>Humanlike offspring receive the initial Child of Lust imprint without inheriting differentiated imprints from their parents. Flesh animals begin the first stage of desire beast transformation at birth.</SSC_Preconception_ImprintTip>
   <SSC_Preconception_GenderLocked>Requires 20% broodmother specialization progress</SSC_Preconception_GenderLocked>
   <SSC_Preconception_SpeciesLocked>Requires 50% broodmother specialization progress</SSC_Preconception_SpeciesLocked>

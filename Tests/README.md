@@ -1,5 +1,11 @@
 # 测试说明索引
 
+2026-12-21，[受孕技能与周期兼容复核](UterusDevelopmentNative/README.md#ssc-conception-cycle-review)新增 2 项独立兼容测试，扩展首胎预生成回归。1.7 候选 `6bb70f79` 完整原生宿主 903/903、独立出生兼容 7/7 通过。[常规实机验收记录](../Docs/Development/Completed/孕母三种妊娠兼容与受孕技能验收.md)
+
+2026-12-21，[受孕技能与目标精神状态](UterusDevelopmentNative/README.md#ssc-conception-target-mental-state)新增 2 项默认 Core。1.7 候选 `af6f5fbf` 受孕技能专项 30/30 通过，维护者实机反馈未发现问题。
+
+2026-12-20，[孕母三种妊娠机制兼容](UterusDevelopmentNative/README.md#ssc-fertility-three-systems)新增 2 项默认 Core 和 3 项独立兼容测试。1.7 候选 `1d092dcb` 完整原生宿主 901/901、独立出生兼容 5/5 通过，后续兼容修复及验收见上方记录。
+
 2026-12-20，[孕母动物目标与后代调控复核](UterusDevelopmentNative/README.md#ssc-conception-review)新增 3 项默认 Core，扩展混合亲代用例。1.7 候选 `4b8250c3` 完整原生宿主 899/899，独立出生兼容 2/2 通过。
 
 2026-12-20，[孕母受孕技能的动物目标](UterusDevelopmentNative/README.md#ssc-conception-animal-target)新增 5 项默认 Core，覆盖技能准入、受孕来源、异常回收和混合亲代后代调控。1.7 候选 `d980c762` 的技能专项 24/24、分娩 16/16、独立出生兼容 2/2 通过。

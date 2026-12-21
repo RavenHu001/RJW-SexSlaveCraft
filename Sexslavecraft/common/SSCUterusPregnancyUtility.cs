@@ -3,7 +3,7 @@ using Verse;
 
 namespace SexSlaveCraft
 {
-    /// <summary>两类已取证妊娠的局部倍率；不扫描已有妊娠或调整种族及全局身体资源属性。</summary>
+    /// <summary>原版、RJW 及月经多重妊娠的局部倍率；不扫描已有妊娠或调整种族及全局身体资源属性。</summary>
     public static class SSCUterusPregnancyUtility
     {
         public const float DurationFactor = 0.8f;
@@ -16,7 +16,8 @@ namespace SexSlaveCraft
             var type = pregnancy.GetType();
             return (type == typeof(Hediff_Pregnant) &&
                     (pregnancy.def.defName == "Pregnant" || pregnancy.def.defName == "PregnantHuman")) ||
-                (type == typeof(rjw.Hediff_HumanlikePregnancy) && pregnancy.def.defName == "RJW_pregnancy") ||
+                ((type == typeof(rjw.Hediff_HumanlikePregnancy) || type == SSCFertilityCycle.MultipleType) &&
+                    pregnancy.def.defName == "RJW_pregnancy") ||
                 (type == typeof(rjw.Hediff_BestialPregnancy) && pregnancy.def.defName == "RJW_pregnancy_beast");
         }
 

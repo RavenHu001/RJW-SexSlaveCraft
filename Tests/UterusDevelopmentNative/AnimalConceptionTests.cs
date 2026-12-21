@@ -48,7 +48,8 @@ internal static partial class Program
         if (!skillPawns.Contains(__instance.pawn)) return true;
         observedAnimalSource = __0;
         if (failAnimalGeneration) throw new InvalidOperationException("simulated litter failure");
-        var baby = SSCFertilityGenerationPatches.GenerateRjw(NewbornRequest(__instance.father.kindDef), __instance);
+        var parent = __0 == ParentSource.Father ? __instance.father : __instance.pawn;
+        var baby = SSCFertilityGenerationPatches.GenerateRjw(NewbornRequest(parent.kindDef), __instance);
         __instance.babies.Add(baby);
         skillLitterCallback?.Invoke(__instance);
         return false;
@@ -69,6 +70,40 @@ internal static partial class Program
         {
             RJWSettings.bestiality_enabled = true;
             RJWPregnancySettings.bestial_pregnancy = AnimalMode.Limited;
+            Check("conception respects RJW mode for either partner and stays on RJW when Biotech is absent", () =>
+            {
+                const string option = "UseVanillaPregnancyWithoutBiotechDLCCheck";
+                var setting = AccessTools.Field(typeof(RJWPregnancySettings), option);
+                object savedMode = setting.GetValue(null);
+                bool biotech = ModsConfig.BiotechActive;
+                try
+                {
+                    setting.SetValue(null, false);
+                    var (mother, father, ability, _) = SkillRequest();
+                    SetPreconceptionChoices(mother, SSCOffspringGender.Male, SSCOffspringSpeciesSource.Partner, true);
+                    var driver = Scene(mother, true);
+                    Require(driver.CompleteScene());
+                    var pregnancy = mother.health.hediffSet.hediffs.OfType<Hediff_HumanlikePregnancy>().Single();
+                    Require(pregnancy.father == father && observedAnimalSource == ParentSource.Father);
+                    Equal(Gender.Male, pregnancy.babies.Single().gender);
+                    Equal(0, skillPregnancyCalls);
+                    Equal(FertilityAbilityUtility.CooldownTicks, ability.CooldownTicksRemaining);
+                    driver.CleanupScene();
+                    // 切回原版只改变下次命令，不转换已保存的实例。
+                    setting.SetValue(null, true);
+                    Require(mother.health.hediffSet.hediffs.Contains(pregnancy) && !FertilityAbilityUtility.CanUse(mother, out _));
+                    SetStatic(typeof(ModsConfig), "biotechActive", false);
+                    (mother, father, ability, _) = SkillRequest(true);
+                    SetPreconceptionChoices(mother, SSCOffspringGender.Female, SSCOffspringSpeciesSource.Self, false);
+                    driver = Scene(mother, true);
+                    Require(driver.CompleteScene() && observedAnimalSource == ParentSource.Mother);
+                    var beast = mother.health.hediffSet.hediffs.OfType<Hediff_BestialPregnancy>().Single();
+                    Equal(mother.def, beast.babies.Single().def);
+                    Equal(0, skillPregnancyCalls);
+                    driver.CleanupScene();
+                }
+                finally { SetStatic(typeof(ModsConfig), "biotechActive", biotech); setting.SetValue(null, savedMode); }
+            });
             Check("conception animal admission honors age, interaction and pregnancy switches before installing receiver", () =>
             {
                 var (mother, animal, ability, _) = SkillRequest(true);

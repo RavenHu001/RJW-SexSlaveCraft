@@ -10,8 +10,11 @@ namespace SexSlaveCraft
     /// <summary>三项胎儿调控的生成消费者；身体预设与人格印记继续使用各自唯一保存源。</summary>
     internal static class SSCFertilityOffspringUtility
     {
+        internal enum Generation { Standard, CycleBiotech, CycleMultiple }
+
         /// <summary>原版及月经入口共用：读取生成时资格，生成后只授初始印记，不修改身份或绑定。</summary>
-        internal static Pawn Generate(PawnGenerationRequest request, Pawn mother, Pawn father)
+        internal static Pawn Generate(PawnGenerationRequest request, Pawn mother, Pawn father,
+            Generation generation = Generation.Standard)
         {
             var original = request;
             var context = SSCFertilityPreconceptionUtility.Capture(mother);
@@ -23,8 +26,14 @@ namespace SexSlaveCraft
                 return PawnGenerator.GeneratePawn(original);
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
 
-            bool selectSpecies = !animalPartner && settings.SpeciesSource != SSCOffspringSpeciesSource.Natural;
-            bool selectGender = settings.Gender != SSCOffspringGender.Natural;
+            bool multiple = generation == Generation.CycleMultiple;
+            bool nativeMother = generation == Generation.CycleBiotech && animalPartner &&
+                SSCFertilityCycle.SelectedMother(mother, father);
+            bool selectSpecies = nativeMother || ((!animalPartner || multiple) &&
+                settings.SpeciesSource != SSCOffspringSpeciesSource.Natural);
+            // 月经同卵循环会将首只实际性别写回后续请求，必须保留该值。
+            bool selectGender = settings.Gender != SSCOffspringGender.Natural &&
+                (generation == Generation.Standard || !request.FixedGender.HasValue);
             // KindDef 的 getter 会执行动态选种。仅在需要检查物种时求值，并将结果固定在
             // 当前新生儿的请求副本中。失格回退也复用同一次抽取，不污染下一只或共享 Def。
             if ((selectSpecies || selectGender) && request.PawnKindDefGetter != null)
@@ -36,12 +45,20 @@ namespace SexSlaveCraft
                 if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
             }
             ThingDef expectedRace = null;
-            // 动物目标在建孕时已经确定主要物种来源。此处再改 KindDef 会覆盖 RJW 的
-            // 杂交与特殊种族规则，还可能造成胎数、体型和实际物种不一致。
+            // RJW 兽类的主要亲代在建孕时已确定。月经多重妊娠则忽略该参数，每次追加时
+            // 重新选种。仅调整亲代间的选择，保留其专用杂交规则选出的第三物种。
+            if (selectSpecies && multiple && father != null && request.KindDef?.race is ThingDef race &&
+                race != mother.def && race != father.def)
+                selectSpecies = false;
             if (selectSpecies)
             {
-                Pawn source = settings.SpeciesSource == SSCOffspringSpeciesSource.Self ? mother : father;
-                if (TryResolveKind(source, request.KindDef, out PawnKindDef kind))
+                Pawn source = nativeMother || settings.SpeciesSource == SSCOffspringSpeciesSource.Self ? mother : father;
+                if (multiple && source?.RaceProps?.Animal == true && source.kindDef?.race == source.def)
+                {
+                    expectedRace = source.def;
+                    if (request.KindDef?.race != source.def) request.KindDef = source.kindDef;
+                }
+                else if (TryResolveKind(source, request.KindDef, out PawnKindDef kind))
                 {
                     expectedRace = source.def;
                     request.KindDef = kind;
