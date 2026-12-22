@@ -105,7 +105,16 @@ namespace SexSlaveCraft
 
         // 一次诱导无论档位只占一个项目。这里只预估完整疗程，断电暂停和中止进度由舱体处理。
         internal int WorkTicks => (2 + 4 * Items.Count) * GenDate.TicksPerHour;
-        internal int RecoveryTicks => (6 + 6 * Items.Count) * GenDate.TicksPerHour;
+        // 预览和出舱结算都按当前研究进度计算，已付疗程也能受益。整小时的基础时长必为偶数 tick。
+        // 中止仍按有效工时折算并向上取整。已挂载的后遗症只读自身计时器，不再查询研究。
+        internal int RecoveryTicks
+        {
+            get
+            {
+                int ticks = (6 + 6 * Items.Count) * GenDate.TicksPerHour;
+                return ResearchUtils.IsResearchFinished("SSC_RES_ConversionAftereffectControl") ? ticks / 2 : ticks;
+            }
+        }
         internal SSCConversionAftereffect Aftereffect => SSCConversionUtility.GetAftereffect(RecoveryTicks);
         internal float Hypnosis => 1f;
 

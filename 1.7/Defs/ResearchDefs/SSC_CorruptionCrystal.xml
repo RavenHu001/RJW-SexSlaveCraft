@@ -67,6 +67,19 @@
     </requiredResearchFacilities>
   </ResearchProjectDef>
   <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_RES_ConversionAftereffectControl</defName>
+    <label>Conversion aftereffect control</label>
+    <description>Gradually easing the crystal pulses at the end of treatment helps the occupant recover from overstimulation.\n\nHow to play\nAll conversion pods automatically halve the duration of overstimulation on release, even if treatment is interrupted. The shorter duration determines its severity. Pawns already recovering keep their original timers.</description>
+    <techLevel>Spacer</techLevel>
+    <baseCost>3000</baseCost>
+    <tab>SSC_ResearchTabDef</tab>
+    <researchViewX>5</researchViewX>
+    <researchViewY>5.5</researchViewY>
+    <prerequisites><li>SSC_RES_CorruptionCrystalPrecisionControl</li></prerequisites>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <requiredResearchFacilities><li>MultiAnalyzer</li></requiredResearchFacilities>
+  </ResearchProjectDef>
+  <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>SSC_RES_ConversionBodyReshaping</defName>
     <label>Physical reshaping</label>
     <description>Crystal pulses can guide PNA to specific tissues and complete their development in a single treatment.\n\nHow to play\nOpen the Body tab in a conversion pod to develop the hands and feet, upper body, lower body or internal organs of an adult. Internal organs also require PNA internal organ reshaping research and an SSC sex slave. Both tabs share one treatment and one PNA cost. With Partial Gelatinization researched, you can also gelatinize all eligible limbs at once, including those still adapting.</description>

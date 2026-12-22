@@ -1587,6 +1587,79 @@ internal static partial class Program
                 SetStatic(typeof(ModLister), "ideologyInstalled", installed);
                 SetStatic(typeof(ModsConfig), "ideologyActive", originalIdeology);
             }
+
+            // 放在旧疗程样本之后，保留历史用例的存档编号。研究定义缺失时前面的原规则仍须成立。
+            var control = new ResearchProjectDef { defName = "SSC_RES_ConversionAftereffectControl", baseCost = 3000 };
+            DefDatabase<ResearchProjectDef>.Add(control);
+            Check("conversion aftereffect control updates a paid plan through blocked release without changing existing timers", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                p.guest.Recruitable = false;
+                p.guest.resistance = 20f;
+                Require(SSCConversionUtility.TryQuote(p, new[] { resistance, loyalty }, out var quote, out _));
+                Require(quote.RecoveryTicks == 45000 && quote.Aftereffect == SSCConversionAftereffect.Moderate);
+                var plan = new SSCConversionPlan(p, quote);
+                Require(plan.Advance(true, finishNow: true));
+                plan.MarkBlocked();
+                plan = ReloadConversion(plan, p);
+                Require(plan.Bind(p) && plan.WaitingForSpace && plan.RecoveryTicks == 45000);
+
+                var recovering = Member(GuestStatus.Prisoner);
+                Release(recovering);
+                HediffComp_SSCConversionRecovery.Apply(recovering, new SSCConversionSubject(recovering), 45000);
+                var oldTimer = HediffComp_SSCConversionRecovery.Find(recovering);
+                progress[control] = float.MaxValue;
+                try
+                {
+                    // 已完工但尚未落地时仍可生效。旧报价、读档后的实际结算及阶段判断共用同一规则。
+                    Require(quote.RecoveryTicks == 22500 && quote.Aftereffect == SSCConversionAftereffect.Mild);
+                    Require(plan.RecoveryTicks == 22500 && plan.Quote.PnaCost == 15 && plan.Quote.WorkTicks == 25000);
+                    Release(p);
+                    plan.Settle(p);
+                    var timer = HediffComp_SSCConversionRecovery.Find(p);
+                    Require(timer.ticksToDisappear == 22500 && timer.parent.CurStageIndex == 0);
+                    Require(p.guest.Recruitable && p.guest.resistance == 0f);
+                    Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+                    oldTimer.parent.PostTick();
+                    Require(oldTimer.ticksToDisappear == 44999 && oldTimer.parent.CurStageIndex == 1);
+                }
+                finally { progress.Remove(control); }
+            });
+
+            Check("conversion aftereffect control scales powered abort time once and keeps the original stage boundary", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                GelUseNeed(p);
+                p.guest.Recruitable = false;
+                p.guest.will = 4f;
+                p.guest.resistance = 8f;
+                var all = new[] { Select("Corruption", 4), will, resistance, loyalty };
+                Require(SSCConversionUtility.TryQuote(p, all, out var quote, out _));
+                var plan = new SSCConversionPlan(p, quote);
+                for (int i = 0; i < 36000; i++) plan.Advance(true);
+                Require(plan.RecoveryTicks == 60000);
+                progress[control] = float.MaxValue;
+                try
+                {
+                    Require(quote.RecoveryTicks == 37500 && quote.Aftereffect == SSCConversionAftereffect.Moderate);
+                    Require(new SSCConversionPlan(p, quote).RecoveryTicks == 0);
+                    plan.Advance(false);
+                    Require(plan.RecoveryTicks == 30000);
+                    // 36001 个有效 tick 折算为 30000 又 5/6 tick，向上取整后仍高于轻度上限。
+                    plan.Advance(true);
+                    Require(plan.RecoveryTicks == 30001);
+                    plan.Abort();
+                    Release(p);
+                    plan.Settle(p);
+                    var timer = HediffComp_SSCConversionRecovery.Find(p);
+                    Require(timer.ticksToDisappear == 30001 && timer.parent.CurStageIndex == 1);
+                    timer.parent.PostTick();
+                    Require(timer.ticksToDisappear == 30000 && timer.parent.CurStageIndex == 0);
+                    Require(!p.guest.Recruitable && p.guest.will == 4f && p.guest.resistance == 8f);
+                    Near(1f, SSCCorruptionGelEffectUtility.Find(p).Severity);
+                }
+                finally { progress.Remove(control); }
+            });
         }
         finally
         {
