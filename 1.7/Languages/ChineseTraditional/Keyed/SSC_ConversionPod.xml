@@ -105,4 +105,5 @@
   <SSC_Beauty_Suppressed>活躍基因會抑制該特質。</SSC_Beauty_Suppressed>
   <SSC_Beauty_Duplicate>特質記錄重複，無法安全替換。</SSC_Beauty_Duplicate>
   <SSC_Beauty_Partial>替換中斷，未能完整恢復，請檢查目前特質。</SSC_Beauty_Partial>
+  <SSC_Beauty_Retained>仍保留但受抑制</SSC_Beauty_Retained>
 </LanguageData>

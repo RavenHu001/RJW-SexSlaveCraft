@@ -1,6 +1,7 @@
 // AI 辅助生成
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -12,6 +13,21 @@ namespace SexSlaveCraft
     /// </summary>
     internal static class SSCConversionLetter
     {
+        private static string DescribeTraits(Pawn pawn, SSCBeautyTraitResult result)
+        {
+            var labels = result.Lost.Select(k => new SSCBeautyTraitLabel(pawn, k)).ToList();
+            if (result.Target is { } target) labels.Insert(0, new SSCBeautyTraitLabel(pawn, target));
+            SSCBeautyTraitLabel.Disambiguate(labels);
+            var lines = new List<string>();
+            foreach (var entry in labels)
+            {
+                if (entry.Key != result.Target) lines.Add("− " + entry.LabelText);
+                else if (result.Suppressed) lines.Add("SSC_Beauty_Retained".Translate() + "   " + entry.LabelText);
+                else lines.Add("+ " + entry.LabelText);
+            }
+            return string.Join("\n", lines);
+        }
+
         internal static void Send(Pawn pawn, IReadOnlyList<SSCConversionResult> results, DestroyMode? interruptedBy,
             int paid, int elapsedTicks, int workTicks)
         {
@@ -40,15 +56,16 @@ namespace SexSlaveCraft
                         if (measure == SSCConversionMeasure.Specialization && result.Specialization != SexSlaveSpecializationType.None)
                             label += " · " + ITab_SexSlaveTraining.GetSpecializationName(result.Specialization);
                         if (result.SkippedTrait is { } key)
-                            label += " · " + ConversionWorker_BeautyTrait.Name(key, pawn);
+                            label += " · " + new SSCBeautyTraitLabel(pawn, key).LabelText;
                         if (result.TraitChange != null)
                         {
                             // 每次最多一项魅力塑造。中断后可能已有实际损失，必须与完全跳过区分。
-                            if (result.SkipReason == null) changes.Add(label + "   " + result.TraitChange);
+                            var details = DescribeTraits(pawn, result.TraitChange);
+                            if (result.SkipReason == null) changes.Add(label + "   " + details);
                             else
                             {
                                 interruptedTrait = label + "   " + result.SkipReason.Translate();
-                                if (result.TraitChange.Length != 0) interruptedTrait += "\n" + result.TraitChange;
+                                if (details.Length != 0) interruptedTrait += "\n" + details;
                             }
                             continue;
                         }

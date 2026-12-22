@@ -76,21 +76,24 @@ namespace SexSlaveCraft
             }
         }
 
-        // DataAtDegree 在等级消失时会回退到第一档。必须先精确匹配，重复定义也不任选其一。
-        private static bool Eligible(TraitDef def, int degree)
+        // 原版找不到等级时会回退到首档。现有记录须精确且唯一，新增候选还须排除含空档的定义。
+        internal static TraitDegreeData ExactDegree(TraitDef def, int degree, bool rejectNullEntries = false)
         {
-            if (def?.degreeDatas == null || StatDefOf.PawnBeauty == null) return false;
+            if (def?.degreeDatas == null) return null;
             TraitDegreeData found = null;
             foreach (var data in def.degreeDatas)
             {
-                if (data == null) return false;
-                if (data.degree != degree) continue;
-                if (found != null) return false;
+                if (data == null && rejectNullEntries) return null;
+                if (data?.degree != degree) continue;
+                if (found != null) return null;
                 found = data;
             }
-            return found?.statOffsets?.Any(s => s?.stat == StatDefOf.PawnBeauty &&
-                float.IsFinite(s.value) && s.value != 0f) == true;
+            return found;
         }
+
+        private static bool Eligible(TraitDef def, int degree) => StatDefOf.PawnBeauty != null &&
+            ExactDegree(def, degree, rejectNullEntries: true)?.statOffsets?.Any(s =>
+                s?.stat == StatDefOf.PawnBeauty && float.IsFinite(s.value) && s.value != 0f) == true;
 
         private static bool Protected(Trait t) => !PersonalityTraitUtility.IsPersonalityTraitDef(t.def) ||
             t.sourceGene != null || t.suppressedByTrait || t.suppressedByGene != null || t.Suppressed;
@@ -112,47 +115,68 @@ namespace SexSlaveCraft
             return SSCBeautyTraitStatus.Ready;
         }
 
-        internal static SSCBeautyTraitStatus Preview(Pawn pawn, SSCBeautyTraitKey target,
-            out SSCBeautyTraitChange change, out Trait blocker)
+        private static SSCBeautyTraitStatus CheckTarget(Pawn pawn, SSCBeautyTraitKey target, out TraitDef def)
         {
-            change = null;
-            blocker = null;
+            def = null;
             var status = Availability(pawn);
             if (status != SSCBeautyTraitStatus.Ready) return status;
-            var def = target.DefName.NullOrEmpty() ? null : DefDatabase<TraitDef>.GetNamedSilentFail(target.DefName);
+            def = target.DefName.NullOrEmpty() ? null : DefDatabase<TraitDef>.GetNamedSilentFail(target.DefName);
             if (!PersonalityTraitUtility.IsPersonalityTraitDef(def) || !Eligible(def, target.Degree))
                 return SSCBeautyTraitStatus.InvalidTarget;
-            if (SuppressedByGene(pawn, def, target.Degree)) return SSCBeautyTraitStatus.Suppressed;
+            return SuppressedByGene(pawn, def, target.Degree) ? SSCBeautyTraitStatus.Suppressed : SSCBeautyTraitStatus.Ready;
+        }
 
-            // 冲突的旧特质可能完全不涉及魅力。原版 ConflictsWith 同时检查双方声明及共享排斥标签。
-            var originals = new List<Trait>();
-            var seen = new HashSet<string>(StringComparer.Ordinal);
+        // 冲突的旧特质可能完全不涉及魅力。原版 ConflictsWith 同时检查双方声明及共享排斥标签。
+        private static SSCBeautyTraitStatus CheckConflicts(Pawn pawn, TraitDef def, int degree,
+            Dictionary<string, Trait> conflicts, out Trait blocker)
+        {
+            conflicts.Clear();
+            blocker = null;
             foreach (var t in pawn.story.traits.allTraits)
             {
                 if (t?.def == null) return SSCBeautyTraitStatus.InvalidSubject;
                 if (t.def != def && !def.ConflictsWith(t.def)) continue;
                 blocker = t;
                 if (Protected(t)) return SSCBeautyTraitStatus.Protected;
-                if (!seen.Add(t.def.defName)) return SSCBeautyTraitStatus.Duplicate;
-                if (t.def.defName.NullOrEmpty() || t.def.degreeDatas?.Count(d => d?.degree == t.Degree) != 1)
-                    return SSCBeautyTraitStatus.InvalidTarget;
-                originals.Add(t);
+                if (t.def.defName.NullOrEmpty()) return SSCBeautyTraitStatus.InvalidTarget;
+                if (!conflicts.TryAdd(t.def.defName, t)) return SSCBeautyTraitStatus.Duplicate;
+                if (ExactDegree(t.def, t.Degree) == null) return SSCBeautyTraitStatus.InvalidTarget;
             }
-            blocker = originals.Find(t => t.def == def && t.Degree == target.Degree);
-            if (blocker != null) return SSCBeautyTraitStatus.AlreadyOwned;
+            if (conflicts.TryGetValue(def.defName, out blocker) && blocker.def == def && blocker.Degree == degree)
+                return SSCBeautyTraitStatus.AlreadyOwned;
+            blocker = null;
+            return SSCBeautyTraitStatus.Ready;
+        }
+
+        internal static SSCBeautyTraitStatus Preview(Pawn pawn, SSCBeautyTraitKey target,
+            out SSCBeautyTraitChange change, out Trait blocker)
+        {
+            change = null;
+            blocker = null;
+            var status = CheckTarget(pawn, target, out var def);
+            if (status != SSCBeautyTraitStatus.Ready) return status;
+            var conflicts = new Dictionary<string, Trait>(StringComparer.Ordinal);
+            status = CheckConflicts(pawn, def, target.Degree, conflicts, out blocker);
+            if (status != SSCBeautyTraitStatus.Ready) return status;
+            var originals = conflicts.Values.ToList();
             originals.Sort((a, b) => string.CompareOrdinal(a.def.defName, b.def.defName));
             change = new SSCBeautyTraitChange(pawn, def, target, originals);
             return SSCBeautyTraitStatus.Ready;
         }
 
-        // 每次原版增删都可能触发回调。只接受已确认清单中尚未执行的原实例，绝不扩大删除范围。
-        private static bool RemainingMatches(SSCBeautyTraitChange change, int removed)
+        // 每次原版增删仍须重查。复用本次执行的字典，不重新排序、捕获人格或创建一份新的授权。
+        private static bool RemainingMatches(SSCBeautyTraitChange change, int removed, Dictionary<string, Trait> conflicts)
         {
-            if (!change.Current || Preview(change.Pawn, change.Target, out var now, out _) != SSCBeautyTraitStatus.Ready ||
-                now.Definition != change.Definition || now.Originals.Count != change.Originals.Count - removed) return false;
-            for (int i = 0; i < now.Originals.Count; i++)
-                if (!ReferenceEquals(now.Originals[i], change.Originals[i + removed]) ||
-                    now.Removed[i] != change.Removed[i + removed]) return false;
+            if (!change.Current || CheckTarget(change.Pawn, change.Target, out var def) != SSCBeautyTraitStatus.Ready ||
+                def != change.Definition) return false;
+            if (CheckConflicts(change.Pawn, def, change.Target.Degree, conflicts, out _) != SSCBeautyTraitStatus.Ready ||
+                conflicts.Count != change.Originals.Count - removed) return false;
+            for (int i = removed; i < change.Originals.Count; i++)
+            {
+                var key = change.Removed[i];
+                if (!conflicts.TryGetValue(key.DefName, out var t) || !ReferenceEquals(t, change.Originals[i]) ||
+                    t.Degree != key.Degree) return false;
+            }
             return change.Current;
         }
 
@@ -161,8 +185,9 @@ namespace SexSlaveCraft
             if (change == null || !change.Current || !applying.Add(change.Pawn)) return SSCBeautyTraitStatus.Changed;
             try
             {
-                if (!RemainingMatches(change, 0)) return SSCBeautyTraitStatus.Changed;
-                return Replace(change);
+                var conflicts = new Dictionary<string, Trait>(change.Originals.Count, StringComparer.Ordinal);
+                if (!RemainingMatches(change, 0, conflicts)) return SSCBeautyTraitStatus.Changed;
+                return Replace(change, conflicts);
             }
             catch (Exception e)
             {
@@ -173,7 +198,7 @@ namespace SexSlaveCraft
             finally { applying.Remove(change.Pawn); }
         }
 
-        private static SSCBeautyTraitStatus Replace(SSCBeautyTraitChange change)
+        private static SSCBeautyTraitStatus Replace(SSCBeautyTraitChange change, Dictionary<string, Trait> conflicts)
         {
             var traits = change.Traits;
             var added = new Trait(change.Definition, change.Target.Degree);
@@ -182,14 +207,17 @@ namespace SexSlaveCraft
             // 不能把回调新插入的冲突也当作可恢复的旧关系。
             var suppressed = traits.allTraits.Where(t => t.suppressedByTrait &&
                 change.Originals.Any(old => old.def.CanSuppress(t))).ToHashSet();
-            // 原版移除特质时会无条件移除它授予的能力。撤销新增项也走这条路径，
-            // 因此两侧都要记录原实例，即使本次没有需要替换的旧特质。
-            var affected = new List<Ability>();
-            if (abilities != null)
-                foreach (var trait in change.Originals.Append(added))
-                    if (trait.CurrentData.abilities != null)
-                        foreach (var def in trait.CurrentData.abilities)
-                            if (abilities.GetAbility(def) is { } ability && !affected.Contains(ability)) affected.Add(ability);
+            // 原版按定义去重，RemoveTrait 却会无条件删能力。旧来源优先登记，避免把旧特质
+            // 独有的能力误认成新增前已独立持有的能力。只记录永久能力，不触碰临时能力。
+            var affected = new Dictionary<AbilityDef, (Ability Original, bool TargetOnly)>();
+            void RememberAbilities(Trait trait)
+            {
+                if (abilities == null || trait.CurrentData.abilities == null) return;
+                foreach (var def in trait.CurrentData.abilities)
+                    if (abilities.GetAbility(def) is { } ability)
+                        affected.TryAdd(def, (ability, trait == added));
+            }
+            foreach (var old in change.Originals) RememberAbilities(old);
 
             int attempted = 0;
             bool applied = false;
@@ -198,11 +226,20 @@ namespace SexSlaveCraft
                 bool valid = true;
                 while (valid && attempted < change.Originals.Count)
                 {
-                    traits.RemoveTrait(change.Originals[attempted++], true);
-                    valid = RemainingMatches(change, attempted);
+                    var old = change.Originals[attempted];
+                    if (!CanChangeAbilities(change, abilities, old))
+                    {
+                        valid = false;
+                        break;
+                    }
+                    attempted++;
+                    traits.RemoveTrait(old, true);
+                    valid = RemainingMatches(change, attempted, conflicts);
                 }
-                if (valid)
+                if (valid && CanChangeAbilities(change, abilities, added))
                 {
+                    // 旧项移除的回调可能改变能力。以真正赋予前的状态为准，外部回调也可能自行撤销。
+                    RememberAbilities(added);
                     traits.GainTrait(added);
                     applied = change.Current && traits.allTraits.Contains(added) &&
                         added.def == change.Definition && added.Degree == change.Target.Degree && !Protected(added) &&
@@ -216,8 +253,20 @@ namespace SexSlaveCraft
             }
 
             if (!change.Current) return SSCBeautyTraitStatus.Changed;
-            if (!applied) RestoreRemoved(change, attempted, added, suppressed);
-            RestoreSharedAbilities(change, abilities, affected);
+            try
+            {
+                if (!applied)
+                {
+                    if (CanUndoAddition(change, added) && CanChangeAbilities(change, abilities, added))
+                        UndoAddition(traits, added);
+                    RestoreRemoved(change, attempted, suppressed, abilities);
+                }
+            }
+            finally
+            {
+                // 原版移除能力早于通知。即便后续补丁抛错，也要在原载体上核对已受影响的能力。
+                RestoreSharedAbilities(change, abilities, affected, applied);
+            }
             if (!change.Current) return SSCBeautyTraitStatus.Changed;
             if (applied) return SSCBeautyTraitStatus.Applied;
             return change.Originals.Take(attempted).All(t => traits.allTraits.Contains(t) && !Protected(t)) &&
@@ -225,17 +274,41 @@ namespace SexSlaveCraft
                 ? SSCBeautyTraitStatus.Changed : SSCBeautyTraitStatus.Partial;
         }
 
+        // 原版增删特质会直接操作 pawn 当前的能力载体。回调换掉载体后，单靠事后拒绝恢复
+        // 已经太晚。每次写入前都要检查，仍允许处理不授予能力的普通特质。
+        private static bool CanChangeAbilities(SSCBeautyTraitChange change, Pawn_AbilityTracker original, Trait trait) =>
+            change.Pawn.abilities == original || trait.CurrentData.abilities.NullOrEmpty();
+
+        // 只能撤销亲自创建且仍归原角色的同一对象。被基因接管、改档或换成同名实例时不追删。
+        private static bool CanUndoAddition(SSCBeautyTraitChange change, Trait added) =>
+            change.Current && change.Traits.allTraits.Contains(added) && added.pawn == change.Pawn &&
+            added.def == change.Definition && added.Degree == change.Target.Degree &&
+            PersonalityTraitUtility.IsPersonalityTraitDef(added.def) && added.sourceGene == null &&
+            added.suppressedByGene == null && !SuppressedByGene(change.Pawn, added.def, added.Degree);
+
+        private static void UndoAddition(TraitSet traits, Trait added)
+        {
+            // 1.7 RemoveTrait 先用 HasTrait 检查未受抑制的实例。只临时解除本次新增项的特质抑制，
+            // 仍由原版执行移除和通知。若补丁拒绝移除，恢复该标志，避免意外激活。
+            bool suppressed = added.suppressedByTrait;
+            added.suppressedByTrait = false;
+            try { traits.RemoveTrait(added, true); }
+            finally
+            {
+                if (suppressed && traits.allTraits.Contains(added)) added.suppressedByTrait = true;
+            }
+        }
+
         // 外部回调可能拒绝赋予或插入新冲突。只补回本次已移除且仍可兼容的原对象，绝不覆盖整份人格。
-        private static void RestoreRemoved(SSCBeautyTraitChange change, int attempted, Trait added, HashSet<Trait> suppressed)
+        private static void RestoreRemoved(SSCBeautyTraitChange change, int attempted, HashSet<Trait> suppressed,
+            Pawn_AbilityTracker abilities)
         {
             var traits = change.Traits;
-            if (traits.allTraits.Contains(added) && added.def == change.Definition && !Protected(added))
-                traits.RemoveTrait(added, true);
             for (int i = attempted - 1; i >= 0 && change.Current; i--)
             {
                 var old = change.Originals[i];
                 if (Protected(old) || new SSCBeautyTraitKey(old) != change.Removed[i] ||
-                    SuppressedByGene(change.Pawn, old.def, old.Degree)) continue;
+                    SuppressedByGene(change.Pawn, old.def, old.Degree) || !CanChangeAbilities(change, abilities, old)) continue;
                 var conflicts = traits.allTraits.Where(old.def.CanSuppress).ToList();
                 if (conflicts.Any(t => !suppressed.Contains(t) || !t.def.canBeSuppressed)) continue;
                 traits.GainTrait(old, conflicts.Count > 0);
@@ -243,18 +316,21 @@ namespace SexSlaveCraft
         }
 
         private static void RestoreSharedAbilities(SSCBeautyTraitChange change, Pawn_AbilityTracker tracker,
-            List<Ability> affected)
+            Dictionary<AbilityDef, (Ability Original, bool TargetOnly)> affected, bool applied)
         {
             if (affected.Count == 0 || !change.Current || change.Pawn.abilities != tracker) return;
             bool changed = false;
-            foreach (var ability in affected)
+            foreach (var (def, saved) in affected)
             {
-                var def = ability.def;
-                if (!change.Traits.allTraits.Any(t => t.CurrentData.abilities?.Contains(def) == true) &&
+                // 撤销新增项时，原先独立习得的同名能力可能没有任何特质或基因来源。
+                bool keepOriginal = !applied && saved.TargetOnly;
+                if (!keepOriginal && !change.Traits.allTraits.Any(t => t.CurrentData.abilities?.Contains(def) == true) &&
                     change.Pawn.genes?.GenesListForReading.Any(g => g.Active && g.def.abilities?.Contains(def) == true) != true)
                     continue;
                 // 原版 GainAbility 会新建实例。复用原有永久能力后，按原版入口刷新临时能力缓存。
                 int index = tracker.abilities.FindIndex(a => a.def == def);
+                var ability = saved.Original;
+                if (index >= 0 && tracker.abilities[index] == ability) continue;
                 if (index < 0) tracker.abilities.Add(ability);
                 else tracker.abilities[index] = ability;
                 changed = true;

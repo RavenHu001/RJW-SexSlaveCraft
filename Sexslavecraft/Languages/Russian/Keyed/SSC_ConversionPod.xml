@@ -105,4 +105,5 @@
   <SSC_Beauty_Suppressed>Активный ген подавляет эту черту.</SSC_Beauty_Suppressed>
   <SSC_Beauty_Duplicate>Замена невозможна из-за дублирования черт.</SSC_Beauty_Duplicate>
   <SSC_Beauty_Partial>Замена прервана. Проверьте текущие черты.</SSC_Beauty_Partial>
+  <SSC_Beauty_Retained>Сохранённая, но подавленная черта</SSC_Beauty_Retained>
 </LanguageData>

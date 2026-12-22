@@ -105,4 +105,5 @@
   <SSC_Beauty_Suppressed>An active gene suppresses this trait.</SSC_Beauty_Suppressed>
   <SSC_Beauty_Duplicate>Duplicate trait records prevent replacement.</SSC_Beauty_Duplicate>
   <SSC_Beauty_Partial>Replacement was interrupted. Check the current traits.</SSC_Beauty_Partial>
+  <SSC_Beauty_Retained>Retained but suppressed</SSC_Beauty_Retained>
 </LanguageData>

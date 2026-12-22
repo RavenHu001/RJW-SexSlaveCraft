@@ -336,7 +336,8 @@ namespace SexSlaveCraft
         {
             if (item.Measure == SSCConversionMeasure.BeautyTrait)
                 return item.Selection.TargetTrait is { } key && item.RemovedTraits != null
-                    ? "SSC_Beauty_Summary".Translate(ConversionWorker_BeautyTrait.Name(key, pawn), item.RemovedTraits.Count)
+                    ? "SSC_Beauty_Summary".Translate(SSCBeautyTraitLabel.Summary(pawn, key, item.RemovedTraits),
+                        item.RemovedTraits.Count)
                     : "SSC_Beauty_Unavailable".Translate();
             if (item.Measure == SSCConversionMeasure.Ideology)
                 return IdeologySource(item) +

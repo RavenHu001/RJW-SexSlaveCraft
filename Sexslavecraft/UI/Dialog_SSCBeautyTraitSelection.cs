@@ -14,35 +14,42 @@ namespace SexSlaveCraft
     /// <summary>选择状态只在本窗口内变化。关闭时不提交，查看已付款项目时不枚举候选或重算冲突。</summary>
     internal sealed class Dialog_SSCBeautyTraitSelection : Window
     {
-        private sealed class Entry
+        private sealed class Entry : SSCBeautyTraitLabel
         {
-            internal readonly SSCBeautyTraitKey Key;
             internal readonly string Mod;
             internal readonly bool Positive;
-            private (string Reason, SSCBeautyTraitChange Change, Trait Blocker)? preview;
-            internal readonly Trait Trait;
-            internal readonly string Name;
-            internal string Suffix = "";
+            private (string Reason, SSCBeautyTraitChange Change, SSCBeautyTraitLabel Blocker)? preview;
             internal Rect Bounds;
-            internal string LabelText => (Trait?.LabelCap ?? Name) + Suffix;
+            internal string Tip;
+            internal float TipHeight;
+            private string measured;
+            private float width;
 
-            internal Entry(Pawn pawn, SSCBeautyTraitKey key)
+            internal Entry(Pawn pawn, SSCBeautyTraitKey key) : base(pawn, key)
             {
-                Key = key;
-                Trait = Worker.Resolve(key, pawn);
                 Mod = Trait?.def.modContentPack?.Name ?? key.DefName;
-                // 排序及搜索忽略富文本。绘制时仍取原版 LabelCap，保留模组加上的颜色。
-                Name = Trait?.LabelCap.StripTags() ?? $"{key.DefName} ({key.Degree})";
                 Positive = Trait?.CurrentData.statOffsets?.Any(s => s?.stat == StatDefOf.PawnBeauty && s.value > 0) == true;
+            }
+
+            // 标签和详情标题均使用母窗口字号。只有富文本或消歧后缀变化时才重新测量。
+            internal float Width(string label)
+            {
+                if (measured != label)
+                {
+                    measured = label;
+                    width = Text.CalcSize(label).x;
+                }
+                return width;
             }
 
             // 搜索和正负筛选只读名称及偏移。可见行和“可选”筛选才需要核对角色，
             // 同一窗口内复用首次预览。确认时由草稿重新核对，不能更新原替换授权。
-            internal (string Reason, SSCBeautyTraitChange Change, Trait Blocker) Preview(Pawn pawn)
+            internal (string Reason, SSCBeautyTraitChange Change, SSCBeautyTraitLabel Blocker) Preview(Pawn pawn)
             {
                 if (preview.HasValue) return preview.Value;
                 var status = SSCBeautyTraitUtility.Preview(pawn, Key, out var change, out var blocker);
-                preview = (Worker.Reason(status), change, blocker);
+                preview = (Worker.Reason(status), change,
+                    blocker == null ? null : new SSCBeautyTraitLabel(pawn, new SSCBeautyTraitKey(blocker)));
                 return preview.Value;
             }
         }
@@ -53,7 +60,6 @@ namespace SexSlaveCraft
         private readonly SSCConversionProjectDef project;
         private readonly Entry[] entries;
         private readonly int price;
-        private readonly Dictionary<SSCBeautyTraitKey, string> tips = new();
         private readonly List<Entry> lost = new();
         private Entry gain;
 
@@ -66,7 +72,7 @@ namespace SexSlaveCraft
         private bool filterOpen;
         private Vector2 candidates, conflicts, detail;
         private Rect candidateView, conflictView;
-        private SSCBeautyTraitKey? tip, hover;
+        private Entry tip, hover;
         private bool onLeft, pinned, hovered;
         private float hoverStart;
         private const float TagHeight = 34f;
@@ -96,8 +102,7 @@ namespace SexSlaveCraft
 
             entries = SSCBeautyTraitUtility.Candidates().Select(k => new Entry(pawn, k))
                 .OrderBy(e => e.Name).ThenBy(e => e.Mod).ThenBy(e => e.Key.DefName).ThenBy(e => e.Key.Degree).ToArray();
-            foreach (var group in entries.GroupBy(e => e.Name).Where(g => g.Count() > 1))
-                foreach (var e in group) e.Suffix = $" · {e.Key.DefName} ({e.Key.Degree})";
+            SSCBeautyTraitLabel.Disambiguate(entries);
             visible = entries.ToList();
             Select(entries.FirstOrDefault(e => e.Key == previous?.Selection.TargetTrait) ?? entries.FirstOrDefault());
         }
@@ -119,6 +124,13 @@ namespace SexSlaveCraft
             lost.Clear();
             if (shown?.RemovedTraits is { } keys)
                 foreach (var key in keys) lost.Add(new Entry(pawn, key));
+            if (gain != null && lost.Count > 0)
+            {
+                // 被替换的特质可以没有魅力偏移，因此还要检查候选集合之外的重名。
+                bool wasAmbiguous = gain.Ambiguous;
+                SSCBeautyTraitLabel.Disambiguate(lost.Prepend(gain));
+                if (gain.Ambiguous != wasAmbiguous) candidateView = default;
+            }
             conflicts = Vector2.zero;
             conflictView = default;
         }
@@ -156,14 +168,14 @@ namespace SexSlaveCraft
                 Widgets.DrawBoxSolidWithOutline(left, ControlColor, DividerColor);
                 Widgets.DrawBoxSolidWithOutline(right, ControlColor, DividerColor);
                 // 浮层占用对侧区域，下面的滚动条和按钮不会同时接收输入。
-                if (!tip.HasValue || onLeft)
+                if (tip == null || onLeft)
                 {
                     if (choose == null) DrawGain(left.ContractedBy(9), true);
                     else DrawCandidates(left.ContractedBy(9));
                 }
-                if (!tip.HasValue || !onLeft) DrawChanges(right.ContractedBy(9));
+                if (tip == null || !onLeft) DrawChanges(right.ContractedBy(9));
                 if (Event.current.type == EventType.Repaint && !hovered && !pinned) ClearTip();
-                if (tip.HasValue) DrawTip(onLeft ? right : left);
+                if (tip != null) DrawTip(onLeft ? right : left);
                 DrawActions(new Rect(0, rect.yMax - 44, rect.width, 44));
             }
             finally
@@ -260,7 +272,7 @@ namespace SexSlaveCraft
             {
                 var preview = selected?.Preview(pawn);
                 string reason = (error ?? preview?.Reason ?? "SSC_Beauty_Unavailable").Translate();
-                if (preview?.Blocker is { } blocker) reason += "\n" + Worker.Name(new SSCBeautyTraitKey(blocker), pawn);
+                if (preview?.Blocker is { } blocker) reason += "\n" + blocker.LabelText;
                 Text.WordWrap = true;
                 Widgets.DrawBoxSolidWithOutline(area, PanelColor, DividerColor);
                 using (new TextTint(Loss)) Widgets.Label(area.ContractedBy(12), reason);
@@ -277,7 +289,7 @@ namespace SexSlaveCraft
         }
 
         // 沿用原版换行算法，测量和绘制使用同一字号及内边距，避免放大后标签重叠。
-        private static float TagWidth(Entry entry) => Mathf.Ceil(Text.CalcSize(entry.LabelText).x) + 2 * TagPadding;
+        private static float TagWidth(Entry entry) => Mathf.Ceil(entry.Width(entry.LabelText)) + 2 * TagPadding;
 
         private void DrawTags(Rect area, List<Entry> tags, ref Vector2 scroll, bool left)
         {
@@ -313,7 +325,7 @@ namespace SexSlaveCraft
             bool blocked = candidate && entry.Preview(pawn).Reason != null;
             Widgets.DrawBoxSolid(rect, active ? SelectedColor : CharacterCardUtility.StackElementBackground);
             if (over) Widgets.DrawHighlight(rect);
-            if (active || pinned && tip == entry.Key)
+            if (active || pinned && tip.Key == entry.Key)
                 Widgets.DrawBoxSolidWithOutline(rect, Color.clear, active ? Accent : CopperColor, 1);
             if (blocked) Widgets.DrawBoxSolid(new Rect(rect.x + 2, rect.yMax - 3, rect.width - 4, 2), Loss);
 
@@ -321,19 +333,20 @@ namespace SexSlaveCraft
             // 只在背景、边框和下划线上表达状态，避免用主题色覆盖特性文字。
             var label = new Rect(rect.x + TagPadding, rect.y, rect.width - 2 * TagPadding, rect.height);
             string text = entry.LabelText;
-            if (Text.CalcSize(text).x <= label.width) Widgets.Label(label, text);
+            float width = entry.Width(text);
+            if (width <= label.width) Widgets.Label(label, text);
             else
             {
                 // 超长富文本不能截断颜色标签，裁切显示区域，悬停仍可查看全名。
                 Widgets.BeginGroup(label);
-                try { Widgets.Label(new Rect(0, 0, Text.CalcSize(text).x + 1, label.height), text); }
+                try { Widgets.Label(new Rect(0, 0, width + 1, label.height), text); }
                 finally { Widgets.EndGroup(); }
                 TooltipHandler.TipRegion(rect, text);
             }
             if (filterOpen) return;
             bool click = Widgets.ButtonInvisible(rect);
             if (click && candidate && !active) Select(entry);
-            else if (over) Inspect(entry.Key, left, click);
+            else if (over) Inspect(entry, left, click);
         }
 
         private void ClearTip()
@@ -343,45 +356,39 @@ namespace SexSlaveCraft
             detail = Vector2.zero;
         }
 
-        private void Inspect(SSCBeautyTraitKey key, bool left, bool click)
+        private void Inspect(Entry entry, bool left, bool click)
         {
             hovered = true;
             if (pinned && !click) return;
-            if (click && pinned && tip == key) { ClearTip(); return; }
-            if (hover != key || onLeft != left)
+            if (click && pinned && tip.Key == entry.Key) { ClearTip(); return; }
+            if (hover != entry || onLeft != left)
             {
                 ClearTip();
-                hover = key;
+                hover = entry;
                 onLeft = left;
                 hoverStart = Time.realtimeSinceStartup;
             }
             if (!click && Time.realtimeSinceStartup - hoverStart < .65f) return;
-            if (!tips.ContainsKey(key))
-            {
-                var trait = Worker.Resolve(key, pawn);
-                if (trait == null) return;
-                // 原版详情会查询心情和附加效果，首次实际查看时才创建。临时特质不写入角色。
-                tips[key] = trait.TipString(pawn);
-            }
-            tip = key;
+            if (entry.Trait == null) return;
+            // 原版详情按需生成，复用标签的临时特质，不写入角色。
+            entry.Tip ??= entry.Trait.TipString(pawn);
+            tip = entry;
             pinned = click;
         }
 
         private void DrawTip(Rect area)
         {
             Widgets.DrawBoxSolidWithOutline(area, PanelColor, CopperColor);
-            var key = tip.Value;
             var header = new Rect(area.x + 1, area.y + 1, area.width - 2, 66);
             Widgets.DrawBoxSolid(header, HeaderColor);
             Widgets.DrawBoxSolid(new Rect(header.x, header.yMax, header.width, 1), CopperColor);
             var title = new Rect(header.x + 14, header.y + 5, header.width - 68, 34);
-            var name = Worker.Name(key, pawn);
-            if (Text.CalcSize(name).x <= title.width) Widgets.Label(title, name);
+            string name = tip.LabelText;
+            if (tip.Width(name) <= title.width) Widgets.Label(title, name);
             else Label(title, name.StripTags(), PrimaryText);
             // 仅详情内的来源和正文缩小一档，测高与绘制共用字号，退出浮层时自动恢复。
             using var detailFont = new TextBlock(GameFont.Small);
-            string mod = DefDatabase<TraitDef>.GetNamedSilentFail(key.DefName)?.modContentPack?.Name ?? key.DefName;
-            Label(new Rect(title.x, title.y + 33, title.width, 24), mod, SecondaryText);
+            Label(new Rect(title.x, title.y + 33, title.width, 24), tip.Mod, SecondaryText);
             if (pinned && PanelButton(new Rect(header.xMax - 42, header.y + 15, 36, 36), "×", true))
             {
                 ClearTip();
@@ -391,9 +398,11 @@ namespace SexSlaveCraft
             area = area.ContractedBy(16);
             area.yMin = header.yMax + 16;
             Text.WordWrap = true;
-            string text = tips[key];
+            string text = tip.Tip;
             float width = area.width - 18;
-            var view = new Rect(0, 0, width, Text.CalcHeight(text, width) + 8);
+            // 浮层两侧等宽且窗口固定，同一条目只在首次展开时用小号正文测高。
+            if (tip.TipHeight == 0) tip.TipHeight = Text.CalcHeight(text, width) + 8;
+            var view = new Rect(0, 0, width, tip.TipHeight);
             Widgets.BeginScrollView(area, ref detail, view);
             try { Widgets.Label(view, text); }
             finally { Widgets.EndScrollView(); Text.WordWrap = false; }
@@ -402,7 +411,7 @@ namespace SexSlaveCraft
         public override void OnCancelKeyPressed()
         {
             if (filterOpen) { filterOpen = false; Event.current.Use(); return; }
-            if (!tip.HasValue) { base.OnCancelKeyPressed(); return; }
+            if (tip == null) { base.OnCancelKeyPressed(); return; }
             ClearTip();
             Event.current.Use();
         }

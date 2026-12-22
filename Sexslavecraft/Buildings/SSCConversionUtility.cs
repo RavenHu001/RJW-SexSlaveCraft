@@ -43,7 +43,7 @@ namespace SexSlaveCraft
     internal readonly record struct SSCConversionResult(SSCConversionMeasure Measure, float Before, string SkipReason,
         SSCConversionTarget Target = null, SSCConversionBodyWorker BodyWorker = null,
         SexSlaveSpecializationType Specialization = SexSlaveSpecializationType.None, float? CompletedValue = null,
-        string IdeologyChange = null, string TraitChange = null, SSCBeautyTraitKey? SkippedTrait = null);
+        string IdeologyChange = null, SSCBeautyTraitResult TraitChange = null, SSCBeautyTraitKey? SkippedTrait = null);
 
     /// <summary>
     /// 在读取第一个选项前固定受术者。Pawn 可以原地更换人格，健康、访客、需求、训练及文化载体也可能

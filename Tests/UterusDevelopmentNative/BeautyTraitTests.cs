@@ -9,6 +9,14 @@ internal static partial class Program
 {
     // 仅在原版已经执行增删后插入一次外部变更，不代替正常增删和通知。
     private static Action<Trait> afterBeautyRemoval, afterBeautyGain;
+    private static TraitDef brokenBeautyLabel;
+
+    private static void CheckBeautyLabel(Trait __instance)
+    {
+        if (brokenBeautyLabel != null && __instance.def == brokenBeautyLabel)
+            throw new InvalidOperationException("Simulated trait label failure");
+    }
+
     private static void BeautyGainCallback(Trait __0)
     {
         var callback = afterBeautyGain;
@@ -98,7 +106,56 @@ internal static partial class Program
             Require(p.story.traits.HasTrait(charm) && p.story.traits.HasTrait(other) &&
                 !p.story.traits.HasTrait(shared) && !p.story.traits.HasTrait(plain));
             var body = conversionLetters.Single().body;
-            Require(body.Contains("+ ") && body.Count(c => c == '−') == 2, body);
+            // 夹具的三个 0 级特质显示名相同。信件中必须能区分实际获得和失去的条目。
+            Require(body.Contains("+ ") && body.Count(c => c == '−') == 2 &&
+                new[] { charm, shared, plain }.All(def => body.Contains(def.defName)), body);
+        });
+
+        Check("beauty pod settles and reports the exact key when a label mod fails after gain", () =>
+        {
+            var p = member();
+            var plan = new SSCConversionPlan(p, Quote(p, choice));
+            release(p);
+            Require(plan.Advance(true, true));
+            conversionLetters.Clear();
+            afterBeautyGain = _ => brokenBeautyLabel = charm;
+            try
+            {
+                plan.Settle(p);
+                plan.Settle(p);
+                Require(p.story.traits.HasTrait(charm) && SSCCorruptionGelEffectUtility.Find(p)?.Severity == 1f &&
+                    HediffComp_SSCConversionRecovery.Find(p) != null);
+                Require(conversionLetters.Single().body.Contains(charm.defName + " (0)"));
+            }
+            finally { brokenBeautyLabel = null; afterBeautyGain = null; }
+        });
+
+        Check("beauty pod rolls back only its suppressed addition and identifies a protected remainder", () =>
+        {
+            var p = member();
+            var plan = new SSCConversionPlan(p, Quote(p, choice));
+            release(p);
+            Require(plan.Advance(true, true));
+            var incoming = new Trait(plain);
+            afterBeautyGain = _ => p.story.traits.GainTrait(incoming, true);
+            plan.Settle(p);
+            Require(p.story.traits.allTraits.Single() == incoming && !incoming.Suppressed);
+            p.story.traits.RemoveTrait(incoming, true);
+            Require(!p.story.traits.HasTrait(charm), "a rejected trait reactivated");
+
+            // 回调接管了来源时不可绕过基因保护，也不能把受抑制的残留项报告为生效。
+            p = member();
+            plan = new SSCConversionPlan(p, Quote(p, choice));
+            release(p);
+            Require(plan.Advance(true, true));
+            conversionLetters.Clear();
+            var gene = new Gene { pawn = p, def = new GeneDef { defName = "SSC_ExternalSuppressor" } };
+            afterBeautyGain = t => t.suppressedByGene = gene;
+            plan.Settle(p);
+            var retained = p.story.traits.allTraits.Single();
+            Require(retained.def == charm && retained.suppressedByGene == gene && retained.Suppressed);
+            var body = conversionLetters.Single().body;
+            Require(body.Contains("SSC_Beauty_Retained".Translate().ToString()) && !body.Contains("+ "), body);
         });
 
         Check("beauty pod reports partial replacement once without claiming the rejected trait", () =>
@@ -190,6 +247,8 @@ internal static partial class Program
             SSCDefOf.SSC_Hediff_NanoCosmeticReaction ??= new HediffDef { defName = "SSC_Hediff_NanoCosmeticReaction" };
             patch.Patch(AccessTools.Method(typeof(Pawn), nameof(Pawn.Notify_DisabledWorkTypesChanged)),
                 prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+            patch.Patch(AccessTools.PropertyGetter(typeof(Trait), nameof(Trait.LabelCap)),
+                prefix: new HarmonyMethod(typeof(Program), nameof(CheckBeautyLabel)));
             patch.Patch(AccessTools.Method(typeof(TraitSet), nameof(TraitSet.RemoveTrait)),
                 postfix: new HarmonyMethod(typeof(Program), nameof(BeautyRemovalCallback)));
             patch.Patch(AccessTools.Method(typeof(TraitSet), nameof(TraitSet.GainTrait)),
@@ -373,6 +432,53 @@ internal static partial class Program
                     Require(p.story.traits.HasTrait(shared) && !p.story.traits.HasTrait(charm));
                     Require(p.abilities.GetAbility(skill) == original && original.CooldownTicksRemaining == 80,
                         "rolling back the new trait lost an unrelated ability");
+
+                    // 无任何特质或基因提供此能力。原版按定义去重，撤销新增项仍会删除先前独立获得的实例。
+                    p = GelConsumer();
+                    p.abilities = new Pawn_AbilityTracker(p);
+                    p.abilities.GainAbility(skill);
+                    original = p.abilities.GetAbility(skill);
+                    original.StartCooldown(70);
+                    afterBeautyGain = _ => Add(p, shared);
+                    Require(SSCBeautyTraitUtility.Apply(Prepare(p)) == Status.Changed);
+                    Require(p.abilities.GetAbility(skill) == original && original.CooldownTicksRemaining == 70,
+                        "rollback lost a pre-existing independent ability");
+
+                    p.story.traits.RemoveTrait(p.story.traits.GetTrait(shared));
+                    afterBeautyGain = t => p.story.traits.RemoveTrait(t, true);
+                    Require(SSCBeautyTraitUtility.Apply(Prepare(p)) == Status.Changed &&
+                        p.abilities.GetAbility(skill) == original, "external rejection lost an independent ability");
+
+                    afterBeautyGain = t =>
+                    {
+                        p.story.traits.RemoveTrait(t, true);
+                        p.abilities = new Pawn_AbilityTracker(p);
+                    };
+                    Require(SSCBeautyTraitUtility.Apply(Prepare(p)) == Status.Changed &&
+                        p.abilities.GetAbility(skill) == null, "an old ability leaked into a replacement tracker");
+
+                    // 回调换入的能力载体独立持有同名能力。撤销刚被抑制的新增项时不能将它一起删除。
+                    Ability replacement = null;
+                    afterBeautyGain = _ =>
+                    {
+                        p.abilities = new Pawn_AbilityTracker(p);
+                        p.abilities.GainAbility(skill);
+                        replacement = p.abilities.GetAbility(skill);
+                        replacement.StartCooldown(60);
+                        p.story.traits.GainTrait(new Trait(shared), true);
+                    };
+                    var rejected = SSCBeautyTraitUtility.Apply(Prepare(p));
+                    Require(rejected == Status.Partial && p.story.traits.allTraits.Single(t => t.def == charm).Suppressed);
+                    Require(replacement != null && p.abilities.GetAbility(skill) == replacement &&
+                        replacement.CooldownTicksRemaining == 60, "rollback removed the replacement tracker's ability");
+
+                    // 成功移除唯一授予来源时，不得把旧能力补回。
+                    charm.degreeDatas[0].abilities = null;
+                    p = GelConsumer();
+                    p.abilities = new Pawn_AbilityTracker(p);
+                    Add(p, plain);
+                    Require(SSCBeautyTraitUtility.Apply(Prepare(p)) == Status.Applied &&
+                        p.abilities.GetAbility(skill) == null);
                 }
                 finally { plain.degreeDatas[0].abilities = other.degreeDatas[0].abilities = charm.degreeDatas[0].abilities = null; }
             });
