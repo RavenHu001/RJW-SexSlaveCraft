@@ -17,8 +17,21 @@ namespace SexSlaveCraft
         internal abstract string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview);
     }
 
-    internal abstract class SSCConversionScalarWorker : SSCConversionWorker
+    /// <summary>按整项执行的项目共用此入口。身体项目另按已付款的部位逐一复核和写入。</summary>
+    internal abstract class SSCConversionSingleWorker : SSCConversionWorker
     {
+        // 输入是已复核的付款记录。结果只记录这次执行，不能把报价的预期值当成实际完成值。
+        internal abstract SSCConversionResult Apply(Pawn pawn, SSCConversionPreview item);
+    }
+
+    internal abstract class SSCConversionScalarWorker : SSCConversionSingleWorker
+    {
+        internal sealed override SSCConversionResult Apply(Pawn pawn, SSCConversionPreview item)
+        {
+            Apply(pawn, item.Selection);
+            return item.Result();
+        }
+
         internal override string Preview(Pawn pawn, SSCConversionSelection selection, out SSCConversionPreview preview)
         {
             preview = default;

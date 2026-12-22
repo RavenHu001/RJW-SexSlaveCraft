@@ -11,4 +11,8 @@
   <SSC_Conversion_NoLoyalty>Нет непоколебимой преданности, которую можно устранить.</SSC_Conversion_NoLoyalty>
   <SSC_Conversion_NoWill>Нет воли для подавления.</SSC_Conversion_NoWill>
   <SSC_Conversion_NoResistance>Нет сопротивления вербовке для подавления.</SSC_Conversion_NoResistance>
+  <SSC_Conversion_NoSpecialization>Сначала выберите специализацию в окне управления обучением.</SSC_Conversion_NoSpecialization>
+  <SSC_Conversion_SpecializationUnsupported>Капсула не поддерживает эту специализацию.</SSC_Conversion_SpecializationUnsupported>
+  <SSC_Conversion_SpecializationIneligible>Требуется секс-раб SSC, который может продолжать обучение по текущей специализации и ещё не прошёл её финализацию.</SSC_Conversion_SpecializationIneligible>
+  <SSC_Conversion_SpecializationComplete>Обучение по текущей специализации уже завершено.</SSC_Conversion_SpecializationComplete>
 </LanguageData>

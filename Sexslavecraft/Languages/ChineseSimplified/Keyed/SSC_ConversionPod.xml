@@ -78,4 +78,5 @@
   <SSC_Pod_LetterDismantled>淫堕转化舱在运行中被拆除，{0}被提前释放。选定的项目均未生效。</SSC_Pod_LetterDismantled>
   <SSC_Pod_LetterDestroyed>淫堕转化舱在运行中被摧毁，{0}被提前释放。选定的项目均未生效。</SSC_Pod_LetterDestroyed>
   <SSC_Pod_LetterProgress>中断进度　{0}%\n有效工时　{1} / {2}\n已消耗的 {3} 份普通 PNA 不会退还。</SSC_Pod_LetterProgress>
+  <SSC_Pod_Specialization>特化诱导</SSC_Pod_Specialization>
 </LanguageData>

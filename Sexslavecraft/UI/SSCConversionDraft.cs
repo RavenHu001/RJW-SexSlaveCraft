@@ -38,7 +38,7 @@ namespace SexSlaveCraft
         // 后遗症可在健康跟踪器未替换的情况下挂入。窗口绘制、改选和扣料前都核对当前状态，
         // 使旧草稿立即失效。缺电、缺料只影响启动，不阻止查看或试选。
         internal bool IsCurrent => pod.Map == OriginalMap && pod.CanConfigureConversion(occupant) &&
-            original.IsCurrent(occupant);
+            original.IsCurrent(occupant, Quote?.Items);
 
         // 0 表示已选无档项目，包含按肢体计费的凝胶化。只有 null 才表示未选。
         internal int? Tier(SSCConversionProjectDef project) =>
@@ -74,7 +74,7 @@ namespace SexSlaveCraft
             else selected.Remove(project);
 
             if (SSCConversionUtility.TryQuote(occupant, selected.Values, out var quote, out var reason) &&
-                quote.Items.Any(item => !OptionsFor(item.Selection.Project)
+                quote.Items.Any(item => !original.HasTracker(occupant, item.Measure) || !OptionsFor(item.Selection.Project)
                     .Any(option => option.ReasonKey == null && option.Preview.Matches(item))))
             {
                 // 例如同一部位更换了器官，价格和进度仍可能与旧行完全一致。

@@ -26,6 +26,8 @@ namespace SexSlaveCraft
             private bool invalidated;
             // 首批心智项目及旧档没有该字段。身体项目必须保留付款时的清单，不能在 Bind 时补选。
             private List<SSCConversionTarget> targets;
+            // 付款时的方向，旧疗程默认 None。恢复时不能从当前训练组件补选。
+            private SexSlaveSpecializationType specialization;
 
             public SavedItem() { }
 
@@ -38,6 +40,7 @@ namespace SexSlaveCraft
                 after = item.After;
                 cost = item.PnaCost;
                 targets = item.Targets;
+                specialization = item.Specialization;
             }
 
             internal SSCConversionPreview Restore()
@@ -46,7 +49,7 @@ namespace SexSlaveCraft
                 // 不能因为读档生成了新的访客跟踪器或需求对象就重新获得写入权限。
                 var def = invalidated || project.NullOrEmpty()
                     ? null : DefDatabase<SSCConversionProjectDef>.GetNamedSilentFail(project);
-                return new SSCConversionPreview(new SSCConversionSelection(def, tier), measure, before, after, cost, targets);
+                return new SSCConversionPreview(new SSCConversionSelection(def, tier), measure, before, after, cost, targets, specialization);
             }
 
             internal void CheckTracker(SSCConversionSubject original, Pawn pawn)
@@ -64,6 +67,7 @@ namespace SexSlaveCraft
                 Scribe_Values.Look(ref cost, "cost");
                 Scribe_Values.Look(ref invalidated, "invalidated");
                 Scribe_Collections.Look(ref targets, "targets", LookMode.Deep);
+                Scribe_Values.Look(ref specialization, "specialization", SexSlaveSpecializationType.None);
             }
         }
 

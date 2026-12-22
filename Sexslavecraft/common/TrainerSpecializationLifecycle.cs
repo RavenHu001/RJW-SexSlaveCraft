@@ -108,18 +108,21 @@ namespace SexSlaveCraft
             if (ordinary == null || (adding &&
                 pawn.health.hediffSet.GetFirstHediffOfDef(SSCDefOf.SSC_Hediff_TrainerOfficer) == null)) return;
 
-            // 普通标记的 0.01 初始严重度只用于游戏内显示，不能凭选择方向或
-            // 人格恢复直接产生 1% 经验。只有超过显示下限的既有严重度才视为
-            // 外部写入的实际成长，并入组件；新建标记始终以组件进度为准。
-            float markerProgress = adding || ordinary.Severity <= InitialOrdinarySeverity
-                ? 0f : NormalizeProgress(ordinary.Severity);
-            float merged = Math.Max(NormalizeProgress(comp.specializationProgress), markerProgress);
+            float merged = MergedOrdinaryProgress(comp.specializationProgress, adding ? null : ordinary);
 
             // 坏档数值限制在零至一；没有变化时不写回组件或 Hediff，
             // 使低频维护在稳定状态下保持无副作用。
             if (comp.specializationProgress != merged) comp.specializationProgress = merged;
             float severity = Math.Max(InitialOrdinarySeverity, merged);
             if (ordinary.Severity != severity) ordinary.Severity = severity;
+        }
+
+        // 预览与实际维护共用同一规则。新建标记和仅供显示的初始严重度不提供经验。
+        internal static float MergedOrdinaryProgress(float progress, Hediff ordinary)
+        {
+            float markerProgress = ordinary == null || ordinary.Severity <= InitialOrdinarySeverity
+                ? 0f : NormalizeProgress(ordinary.Severity);
+            return Math.Max(NormalizeProgress(progress), markerProgress);
         }
 
         /// <summary>先确保目标终极标记存在，再移除来源标记，避免添加失败时丢失记录。</summary>

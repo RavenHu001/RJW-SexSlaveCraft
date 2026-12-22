@@ -55,7 +55,7 @@ namespace SexSlaveCraft
                 HasTiers = def.tiers?.Count > 0 && def.ConfigurationError() == null;
                 Options = draft.OptionsFor(def);
                 // 部位清单与开窗时的报价共用生命周期。只缓存明细文字，提交和出舱仍检查实际身体。
-                Details = SSCConversionBodyWorker.Details(Options[0].Preview);
+                Details = ProjectDetails(Options[0].Preview);
                 // 点击整行时采用首个可用档，直接点档位时则使用所点的档位。
                 // 无档选项的 0 是有效值，只有整行都不可用时 DefaultTier 才为 null。
                 foreach (var option in Options)
@@ -103,7 +103,7 @@ namespace SexSlaveCraft
                 static bool Body(SSCConversionPreview item) => item.Selection.Project?.category == "Body" ||
                     (item.Selection.Project == null && SSCConversionUtility.IsBody(item.Measure));
                 var all = plan.Quote.Items.OrderBy(item => item.Selection.Project?.displayOrder)
-                    .Select(item => (Item: item, Details: SSCConversionBodyWorker.Details(item))).ToArray();
+                    .Select(item => (Item: item, Details: ProjectDetails(item))).ToArray();
                 paidPages = new[] { all.Where(i => !Body(i.Item)).ToArray(), all.Where(i => Body(i.Item)).ToArray() };
                 if (paidPages[0].Length == 0) page = 1;
             }
@@ -287,7 +287,9 @@ namespace SexSlaveCraft
             float tierHeight = 0;
             if (rows != null)
                 foreach (var row in rows) if (row.HasTiers) tierHeight += TierHeight;
-            float height = Mathf.Max(page == 1 ? 64 : 46, (viewport.height - tierHeight) / Mathf.Max(1, length));
+            bool twoLines = page == 1 || (rows != null ? rows.Any(r => !string.IsNullOrEmpty(r.Details))
+                : committed.Any(r => !string.IsNullOrEmpty(r.Details)));
+            float height = Mathf.Max(twoLines ? 64 : 46, (viewport.height - tierHeight) / Mathf.Max(1, length));
             if (plan != null) height = Mathf.Min(height, 84);
             float total = length * height + tierHeight;
             float width = viewport.width - (total > viewport.height ? 18 : 0);
@@ -305,6 +307,15 @@ namespace SexSlaveCraft
                 }
             }
             finally { Widgets.EndScrollView(); }
+        }
+
+        private static string ProjectDetails(SSCConversionPreview item)
+        {
+            if (item.Measure != SSCConversionMeasure.Specialization) return SSCConversionBodyWorker.Details(item);
+            if (item.Specialization == SexSlaveSpecializationType.None) return null;
+            return ITab_SexSlaveTraining.GetSpecializationName(item.Specialization) + "  " +
+                SSCConversionUtility.FormatValue(item.Measure, item.Before) + " → " +
+                SSCConversionUtility.FormatValue(item.Measure, item.After);
         }
 
         // 付费后只列原项目和各自的报价。显示保存的档号，左表用原始前后值，避免读档后重算。

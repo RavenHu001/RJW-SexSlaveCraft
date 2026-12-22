@@ -10,7 +10,7 @@ namespace SexSlaveCraft
         private const float ProgressPerQualifiedSex = 0.05f;
         private const float ThresholdProgress = 0.20f;
         private const float CowProgressPerMilk = 0.35f;
-        private const float InitialHediffSeverity = 0.01f;
+        internal const float InitialHediffSeverity = 0.01f;
 
         public static bool IsBusRelated(Pawn pawn)
         {

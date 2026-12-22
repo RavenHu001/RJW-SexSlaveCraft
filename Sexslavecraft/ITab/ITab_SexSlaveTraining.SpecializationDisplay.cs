@@ -34,7 +34,7 @@ namespace SexSlaveCraft
         }
 
         /// <summary>方向名称供选择按钮及终极成果列表共用，不附加完成或未开放后缀。</summary>
-        private static string GetSpecializationName(SexSlaveSpecializationType type)
+        internal static string GetSpecializationName(SexSlaveSpecializationType type)
         {
             string label;
             switch (type)

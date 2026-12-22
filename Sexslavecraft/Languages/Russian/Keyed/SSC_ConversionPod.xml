@@ -78,4 +78,5 @@
   <SSC_Pod_LetterDismantled>Капсулу развращения разобрали до завершения цикла. Из неё досрочно выпустили {0}. Ни одна из выбранных процедур не дала результата.</SSC_Pod_LetterDismantled>
   <SSC_Pod_LetterDestroyed>Капсула развращения была уничтожена до завершения цикла. Из неё досрочно выпустили {0}. Ни одна из выбранных процедур не дала результата.</SSC_Pod_LetterDestroyed>
   <SSC_Pod_LetterProgress>Прогресс на момент прерывания   {0}%\nВремя работы   {1} / {2}\nПотраченные {3} ед. обычного PNA не вернутся.</SSC_Pod_LetterProgress>
+  <SSC_Pod_Specialization>Ускорение специализации</SSC_Pod_Specialization>
 </LanguageData>

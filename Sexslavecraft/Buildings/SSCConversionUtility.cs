@@ -10,24 +10,29 @@ namespace SexSlaveCraft
     internal readonly record struct SSCConversionSelection(SSCConversionProjectDef Project, int Tier = 0);
 
     // 保留首批存档枚举值。执行时单独将可能触发其他系统的恶堕增量放在末尾。
-    internal enum SSCConversionMeasure { Unwavering, Will, Resistance, Corruption, Extremities, Upper, Lower, Organs, LimbGelatinization }
+    internal enum SSCConversionMeasure { Unwavering, Will, Resistance, Corruption, Extremities, Upper, Lower, Organs, LimbGelatinization, Specialization }
     // 正数同时对应后遗症 XML 的三个阶段，0 表示不创建 Hediff。
     internal enum SSCConversionAftereffect { None = 0, Mild = 1, Moderate = 2, Severe = 3 }
 
     // 死忠用 1 / 0 表示有无，恶堕率使用需求原值，意志和抵抗沿用原版单位。
     internal readonly record struct SSCConversionPreview(SSCConversionSelection Selection,
-        SSCConversionMeasure Measure, float Before, float After, int PnaCost, List<SSCConversionTarget> Targets = null)
+        SSCConversionMeasure Measure, float Before, float After, int PnaCost, List<SSCConversionTarget> Targets = null,
+        SexSlaveSpecializationType Specialization = SexSlaveSpecializationType.None)
     {
         // 复核时会重新枚举身体。按部位和原记录比较，不能只比较数量或列表引用。
         internal bool Matches(SSCConversionPreview other) =>
             Selection == other.Selection && Measure == other.Measure && Before == other.Before &&
-            After == other.After && PnaCost == other.PnaCost &&
+            After == other.After && PnaCost == other.PnaCost && Specialization == other.Specialization &&
             (Targets == null ? other.Targets == null : other.Targets != null && Targets.SequenceEqual(other.Targets));
+
+        internal SSCConversionResult Result(string skipReason = null, float? completedValue = null) =>
+            new(Measure, Before, skipReason, Specialization: Specialization, CompletedValue: completedValue);
     }
 
-    // 只在本次出舱时使用。成功行保留已核对的执行前值，信件在全部效果落地后读取最终值。
+    // 仅在本次出舱时使用，不写入存档。会因后续回调换方向的项目在成功对账时记录实际完成值。
     internal readonly record struct SSCConversionResult(SSCConversionMeasure Measure, float Before, string SkipReason,
-        SSCConversionTarget Target = null, SSCConversionBodyWorker BodyWorker = null);
+        SSCConversionTarget Target = null, SSCConversionBodyWorker BodyWorker = null,
+        SexSlaveSpecializationType Specialization = SexSlaveSpecializationType.None, float? CompletedValue = null);
 
     /// <summary>
     /// 在读取第一个选项前固定受术者。Pawn 可以原地更换人格，健康、访客及需求对象也可能
@@ -40,6 +45,7 @@ namespace SexSlaveCraft
         private readonly Pawn_HealthTracker health;
         private readonly Pawn_GuestTracker guest;
         private readonly Need_Corruption need;
+        private readonly CompSexSlaveTraining training;
 
         internal SSCConversionSubject(Pawn pawn)
         {
@@ -48,6 +54,7 @@ namespace SexSlaveCraft
             health = pawn.health;
             guest = pawn.guest;
             need = pawn.needs?.TryGetNeed<Need_Corruption>();
+            training = pawn.TryGetComp<CompSexSlaveTraining>();
         }
 
         internal bool IsOwner(Pawn pawn) => pawn != null && ReferenceEquals(pawn, subject) &&
@@ -59,13 +66,22 @@ namespace SexSlaveCraft
             measure switch
             {
                 SSCConversionMeasure.Corruption => ReferenceEquals(need, pawn.needs?.TryGetNeed<Need_Corruption>()),
+                SSCConversionMeasure.Specialization => training != null && ReferenceEquals(training, pawn.TryGetComp<CompSexSlaveTraining>()),
                 SSCConversionMeasure.Unwavering or SSCConversionMeasure.Will or SSCConversionMeasure.Resistance
                     => ReferenceEquals(guest, pawn.guest),
                 _ => ReferenceEquals(health, pawn.health)
             };
 
-        internal bool IsCurrent(Pawn pawn) => IsOwner(pawn) && ReferenceEquals(guest, pawn.guest) &&
-            ReferenceEquals(need, pawn.needs?.TryGetNeed<Need_Corruption>());
+        internal bool IsCurrent(Pawn pawn, IReadOnlyList<SSCConversionPreview> items = null)
+        {
+            if (!IsOwner(pawn) || !ReferenceEquals(guest, pawn.guest) ||
+                !ReferenceEquals(need, pawn.needs?.TryGetNeed<Need_Corruption>())) return false;
+            // 训练组件只约束选择了特化诱导的草稿。普通休眠和其他项目不要求拥有该组件。
+            if (items != null)
+                for (int i = 0; i < items.Count; i++)
+                    if (items[i].Measure == SSCConversionMeasure.Specialization) return HasTracker(pawn, items[i].Measure);
+            return true;
+        }
     }
 
     /// <summary>
@@ -194,7 +210,7 @@ namespace SexSlaveCraft
                 total += preview.PnaCost;
             }
             if (items.Count == 0) return false;
-            if (!subject.IsCurrent(pawn) || !CanReceiveConversion(pawn))
+            if (!subject.IsCurrent(pawn, items) || !CanReceiveConversion(pawn))
             {
                 reasonKey = "SSC_Conversion_Ineligible";
                 return false;
@@ -251,17 +267,16 @@ namespace SexSlaveCraft
                 {
                     reason = ValidateSelection(pawn, item.Selection, out var current);
                     if (reason == null && (current.Measure != item.Measure || current.Before != item.Before ||
-                        current.After != item.After || !quote.Subject.HasTracker(pawn, item.Measure)))
+                        current.After != item.After || current.Specialization != item.Specialization ||
+                        !quote.Subject.HasTracker(pawn, item.Measure)))
                         reason = "SSC_Pod_LetterChanged";
                 }
                 // 单项失效只跳过该行。原身体或人格失效则终止整批，Settle 也会拦住后续通知。
                 if (!quote.Subject.IsOwner(pawn)) break;
-                if (reason == null)
-                {
-                    ((SSCConversionScalarWorker)item.Selection.Project.Worker).Apply(pawn, item.Selection);
-                    applied = true;
-                }
-                results?.Add(new SSCConversionResult(item.Measure, item.Before, reason));
+                var result = reason == null && item.Selection.Project?.Worker is SSCConversionSingleWorker single
+                    ? single.Apply(pawn, item) : item.Result(reason ?? "SSC_Pod_LetterChanged");
+                if (result.SkipReason == null) applied = true;
+                results?.Add(result);
             }
             return applied;
         }
@@ -278,6 +293,7 @@ namespace SexSlaveCraft
             SSCConversionMeasure.Lower => "SSC_Pod_Lower",
             SSCConversionMeasure.Organs => "SSC_Pod_Organs",
             SSCConversionMeasure.LimbGelatinization => "SSC_Pod_LimbGelatinization",
+            SSCConversionMeasure.Specialization => "SSC_Pod_Specialization",
             _ => "SSC_Conversion_Invalid"
         }).Translate();
 
@@ -300,7 +316,8 @@ namespace SexSlaveCraft
                 SSCConversionMeasure.Unwavering => (v > 0 ? "Yes" : "No").Translate(),
                 SSCConversionMeasure.Corruption => v.ToStringPercent(),
                 // 临近满值时整数百分比会舍入到 100%，预览和信件都应区分仍可开发的部位。
-                _ when IsBody(measure) => v >= .995f && v < 1f ? "<" + 1f.ToStringPercent() : v.ToStringPercent(),
+                _ when IsBody(measure) || measure == SSCConversionMeasure.Specialization =>
+                    v >= .995f && v < 1f ? "<" + 1f.ToStringPercent() : v.ToStringPercent(),
                 _ => v.ToString("0.0")
             };
         }

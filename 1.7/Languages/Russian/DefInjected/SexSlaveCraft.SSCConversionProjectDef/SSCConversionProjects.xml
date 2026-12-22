@@ -18,4 +18,6 @@
   <SSC_Conversion_Organs.description>Завершить развитие матки и желудка. Каждый орган проверяется отдельно.</SSC_Conversion_Organs.description>
   <SSC_Conversion_LimbGelatinization.label>Превращение конечностей в гель</SSC_Conversion_LimbGelatinization.label>
   <SSC_Conversion_LimbGelatinization.description>Превратить в гель все подходящие руки и ноги. Если адаптация уже началась, она завершится сразу. Каждая конечность оплачивается один раз.</SSC_Conversion_LimbGelatinization.description>
+  <SSC_Conversion_Specialization.label>Ускорение специализации</SSC_Conversion_Specialization.label>
+  <SSC_Conversion_Specialization.description>Доводит прогресс текущей специализации до 100%, сохраняя прогресс остальных. Для финализации по-прежнему нужен гель личности.</SSC_Conversion_Specialization.description>
 </LanguageData>

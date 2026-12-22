@@ -110,4 +110,26 @@
     <!-- 每条合格肢体的普通 PNA 用量，整组只占一个项目。 -->
     <pnaCost>10</pnaCost>
   </SexSlaveCraft.SSCConversionProjectDef>
+  <!-- 只补满当前方向。列入白名单的方向仍须满足原培养资格，新增方向须明确开放。 -->
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Specialization</defName>
+    <label>Specialization induction</label>
+    <description>Complete ordinary training in the current specialization. Other specializations retain their progress. Finalization still requires personality gel.</description>
+    <category>Mental</category>
+    <researchPrerequisite>SSC_RES_ConversionMindReshaping</researchPrerequisite>
+    <displayOrder>60</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Specialization</workerClass>
+    <pnaCost>40</pnaCost>
+    <allowedSpecializations>
+      <li>Bus</li>
+      <li>Cow</li>
+      <li>PetCat</li>
+      <li>PetDog</li>
+      <li>PetRabbit</li>
+      <li>PetFox</li>
+      <li>TrainerOfficer</li>
+      <li>Combatant</li>
+      <li>Fertility</li>
+    </allowedSpecializations>
+  </SexSlaveCraft.SSCConversionProjectDef>
 </Defs>

@@ -18,4 +18,6 @@
   <SSC_Conversion_Organs.description>Fully develop the uterus and stomach. Each is checked separately.</SSC_Conversion_Organs.description>
   <SSC_Conversion_LimbGelatinization.label>Limb gelatinization</SSC_Conversion_LimbGelatinization.label>
   <SSC_Conversion_LimbGelatinization.description>Gelatinize all eligible arms and legs, completing any ongoing local adaptation. Each limb is charged once.</SSC_Conversion_LimbGelatinization.description>
+  <SSC_Conversion_Specialization.label>Specialization induction</SSC_Conversion_Specialization.label>
+  <SSC_Conversion_Specialization.description>Complete ordinary training in the current specialization. Other specializations retain their progress. Finalization still requires personality gel.</SSC_Conversion_Specialization.description>
 </LanguageData>

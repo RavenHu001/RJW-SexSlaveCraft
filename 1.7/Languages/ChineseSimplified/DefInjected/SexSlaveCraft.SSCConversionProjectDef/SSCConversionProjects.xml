@@ -18,4 +18,6 @@
   <SSC_Conversion_Organs.description>分别检查子宫与胃部，将符合条件的部位补至 100%。</SSC_Conversion_Organs.description>
   <SSC_Conversion_LimbGelatinization.label>四肢凝胶化</SSC_Conversion_LimbGelatinization.label>
   <SSC_Conversion_LimbGelatinization.description>将所有符合条件的手臂和腿改造为凝胶肢体。正在适应的肢体直接完成改造，每条肢体只收费一次。</SSC_Conversion_LimbGelatinization.description>
+  <SSC_Conversion_Specialization.label>特化诱导</SSC_Conversion_Specialization.label>
+  <SSC_Conversion_Specialization.description>将当前特化的普通培养进度补至 100%，保留其他方向的进度。终极化仍需人格凝胶。</SSC_Conversion_Specialization.description>
 </LanguageData>

@@ -11,4 +11,8 @@
   <SSC_Conversion_NoLoyalty>No unwavering loyalty to remove.</SSC_Conversion_NoLoyalty>
   <SSC_Conversion_NoWill>No will to clear.</SSC_Conversion_NoWill>
   <SSC_Conversion_NoResistance>No recruitment resistance to clear.</SSC_Conversion_NoResistance>
+  <SSC_Conversion_NoSpecialization>Choose a specialization in training management first.</SSC_Conversion_NoSpecialization>
+  <SSC_Conversion_SpecializationUnsupported>The pod does not support this specialization.</SSC_Conversion_SpecializationUnsupported>
+  <SSC_Conversion_SpecializationIneligible>Requires an SSC sex slave eligible for training whose current specialization has not been finalized.</SSC_Conversion_SpecializationIneligible>
+  <SSC_Conversion_SpecializationComplete>Ordinary training in this specialization is complete.</SSC_Conversion_SpecializationComplete>
 </LanguageData>

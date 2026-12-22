@@ -101,7 +101,40 @@ namespace SexSlaveCraft
             return Math.Max(0f, comp.specializationProgress - before);
         }
 
-        private static bool CanReceiveTraining(Pawn receiver, SexSlaveSpecializationType type)
+#if SSC_RW17
+        /// <summary>只读计算当前方向对账后的普通进度，不创建标记、不认领方向、不修改经验。</summary>
+        internal static float GetEffectiveProgress(Pawn pawn, CompSexSlaveTraining comp)
+        {
+            float progress = comp.specializationProgress;
+            // 让调用方拒绝坏值，不能用健康标记覆盖异常进度后继续收费。
+            if (!float.IsFinite(progress) || progress < 0f || progress > 1f) return progress;
+            var type = comp.specializationType;
+            var health = pawn.health.hediffSet;
+            if (type == SexSlaveSpecializationType.TrainerOfficer)
+            {
+                // 与 Maintain 的正序遍历一致，旧档残留多份时取最后一个普通标记。
+                var ordinary = SSCDefOf.SSC_Hediff_TrainerOfficer == null ? null :
+                    health.hediffs.FindLast(static h => h.def == SSCDefOf.SSC_Hediff_TrainerOfficer);
+                return TrainerSpecializationLifecycle.MergedOrdinaryProgress(progress, ordinary);
+            }
+
+            // 战斗员与孕母的普通标记只反映组件状态，不反向导入经验。
+            var (def, initial) = type switch
+            {
+                SexSlaveSpecializationType.Bus => (SSCDefOf.SSC_Hediff_Bus, BusSpecializationUtility.InitialHediffSeverity),
+                SexSlaveSpecializationType.Cow => (SSCDefOf.SSC_Hediff_Cow, BusSpecializationUtility.InitialHediffSeverity),
+                _ when PetSpecializationRules.IsPetSpecialization(type) =>
+                    (PetSpecializationUtility.GetBaseHediffDef(type), PetSpecializationUtility.InitialHediffSeverity),
+                _ => ((HediffDef)null, 0f)
+            };
+            var marker = def == null ? null : health.GetFirstHediffOfDef(def);
+            return marker != null && marker.Severity > initial
+                ? Math.Max(progress, CompSexSlaveTraining.NormalizeSpecializationProgress(marker.Severity)) : progress;
+        }
+#endif
+
+        // 训练与转化舱共用当前方向的持续资格。身份、当前方向和进度由调用方核对。
+        internal static bool CanReceiveTraining(Pawn receiver, SexSlaveSpecializationType type)
         {
             switch (type)
             {

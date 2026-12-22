@@ -36,6 +36,8 @@ namespace SexSlaveCraft
                         var measure = result.Measure;
                         string label = SSCConversionUtility.MeasureLabel(measure);
                         if (result.Target != null) label += " · " + result.Target.Label;
+                        if (measure == SSCConversionMeasure.Specialization && result.Specialization != SexSlaveSpecializationType.None)
+                            label += " · " + ITab_SexSlaveTraining.GetSpecializationName(result.Specialization);
                         if (result.SkipReason != null)
                         {
                             skipped.Add(label + "   " + result.SkipReason.Translate());
@@ -48,10 +50,10 @@ namespace SexSlaveCraft
                             else changes.Add(label + change);
                             continue;
                         }
-                        // 执行前已核对原始数值。执行后按与窗口相同的指标读取实际结果，
-                        // 保留封顶和同步回调产生的变化，避免把报价里的预期值当成结算值。
+                        // 特化使用对账时记录的实值，后续回调可能已切换方向或替换组件。
+                        // 原四项仍在所有效果落地后读数，保留封顶和同步回调产生的变化。
                         string before = SSCConversionUtility.FormatValue(measure, result.Before);
-                        float? value = SSCConversionUtility.ReadValue(pawn, measure);
+                        float? value = result.CompletedValue ?? SSCConversionUtility.ReadValue(pawn, measure);
                         string after = SSCConversionUtility.FormatValue(measure, value);
                         changes.Add(label + "   " + before + " → " + after);
                     }

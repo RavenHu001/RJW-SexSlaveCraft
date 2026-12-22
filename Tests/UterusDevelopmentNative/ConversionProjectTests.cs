@@ -46,6 +46,8 @@ internal static partial class Program
             DefDatabase<ResearchProjectDef>.Add(research);
             var reshaping = new ResearchProjectDef { defName = "SSC_RES_ConversionBodyReshaping", baseCost = 3000 };
             DefDatabase<ResearchProjectDef>.Add(reshaping);
+            var mind = new ResearchProjectDef { defName = "SSC_RES_ConversionMindReshaping", baseCost = 3000 };
+            DefDatabase<ResearchProjectDef>.Add(mind);
             var xml = new XmlDocument();
             // 只截住原版投递边界，逐项校验、实际效果读取和信件生成全部走生产路径。
             game.letterStack = new LetterStack();
@@ -207,6 +209,186 @@ internal static partial class Program
                 AccessTools.Field(typeof(Thing), "mapIndexOrState").SetValue(pod, (sbyte)0);
                 return pod;
             }
+
+            var specialization = Select("Specialization");
+            Check("conversion specialization respects research and whitelist, persists the paid direction and keeps other progress", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                var comp = AttachToggleTraining(p);
+                comp.pawnIdentity = PawnIdentity.Slave;
+                var pod = TestPod();
+                Require(pod.innerContainer.TryAdd(p));
+                var selection = new[] { specialization };
+                Require(!SSCConversionUtility.TryQuote(p, selection, out _, out var key) && key == "SSC_Conversion_Research");
+                progress[mind] = float.MaxValue;
+                Require(!SSCConversionUtility.TryQuote(p, selection, out _, out key) && key == "SSC_Conversion_NoSpecialization");
+                comp.SetSpecialization(SexSlaveSpecializationType.Bus);
+                comp.AddSpecializationProgress(.25f);
+                comp.SetSpecialization(SexSlaveSpecializationType.Combatant);
+                comp.AddSpecializationProgress(.45f);
+                var allowed = specialization.Project.allowedSpecializations;
+                try
+                {
+                    specialization.Project.allowedSpecializations = new() { SexSlaveSpecializationType.Bus };
+                    Require(!SSCConversionUtility.TryQuote(p, selection, out _, out key) && key == "SSC_Conversion_SpecializationUnsupported");
+                    specialization.Project.allowedSpecializations.Add(SexSlaveSpecializationType.Bus);
+                    Require(!SSCConversionUtility.TryQuote(p, selection, out _, out key) && key == "SSC_Conversion_Invalid");
+                }
+                finally { specialization.Project.allowedSpecializations = allowed; }
+                var draft = new SSCConversionDraft(pod, p);
+                draft.Change(specialization.Project, 0);
+                Require(draft.Matches(pod, p) && draft.Quote.PnaCost == 40, draft.ReasonKey);
+                Near(.45f, comp.specializationProgress);
+                var plan = ReloadConversion(new SSCConversionPlan(p, draft.Quote), p);
+                Require(plan.Bind(p) && plan.Quote.Items.Single().Specialization == SexSlaveSpecializationType.Combatant);
+                pod.innerContainer.Remove(p);
+                Release(p);
+                Require(plan.Advance(true, finishNow: true));
+                conversionLetters.Clear();
+                plan.Settle(p);
+                Near(1f, comp.specializationProgress);
+                Require(conversionLetters.Count == 1 && !CombatantSpecializationUtility.HasFinalState(p));
+                comp.SetSpecialization(SexSlaveSpecializationType.Bus);
+                Near(.25f, comp.specializationProgress);
+                comp.SetSpecialization(SexSlaveSpecializationType.Combatant);
+                Near(1f, comp.specializationProgress);
+            });
+            progress[mind] = float.MaxValue;
+            Check("conversion reads officer marker progress without maintaining or charging for finished training", () =>
+            {
+                var oldChain = SSCDefOf.ChainOfSexSlave;
+                var oldOfficer = SSCDefOf.SSC_Hediff_TrainerOfficer;
+                try
+                {
+                    var p = Member(GuestStatus.Guest);
+                    var comp = AttachToggleTraining(p);
+                    comp.pawnIdentity = PawnIdentity.Slave;
+                    comp.specializationType = SexSlaveSpecializationType.TrainerOfficer;
+                    // 直接放入旧标记，避免测试准备阶段触发挂链维护，提前抹平进度差异。
+                    SSCDefOf.ChainOfSexSlave = new HediffDef
+                    {
+                        defName = "Hediff_ChainOfSexSlave", hediffClass = typeof(Hediff_ChainOfSexSlave), maxSeverity = 1f,
+                        stages = new[] { 0f, .1f, .3f, .5f, .9f }.Select(min => new HediffStage { minSeverity = min }).ToList()
+                    };
+                    p.health.hediffSet.hediffs.Add(new Hediff_ChainOfSexSlave
+                        { def = SSCDefOf.ChainOfSexSlave, pawn = p, target = Member(GuestStatus.Guest), Severity = .95f });
+                    SSCDefOf.SSC_Hediff_TrainerOfficer = new HediffDef
+                        { defName = "SSC_Hediff_TrainerOfficer", hediffClass = typeof(Hediff), maxSeverity = 1f };
+                    var marker = new Hediff { def = SSCDefOf.SSC_Hediff_TrainerOfficer, pawn = p, Severity = .01f };
+                    p.health.hediffSet.hediffs.Add(marker);
+                    var selection = new[] { specialization };
+                    Require(SSCConversionUtility.TryQuote(p, selection, out var initial, out var key), key);
+                    Near(0f, initial.Items.Single().Before);
+                    comp.specializationProgress = .45f;
+                    marker.Severity = 1f;
+                    Require(!SSCConversionUtility.TryQuote(p, selection, out _, out key) && key == "SSC_Conversion_SpecializationComplete");
+                    Near(.45f, comp.specializationProgress);
+                    marker.Severity = .8f;
+                    Require(SSCConversionUtility.TryQuote(p, selection, out var paid, out key), key);
+                    Near(.8f, paid.Items.Single().Before);
+                    Near(.45f, comp.specializationProgress);
+                    TrainerSpecializationLifecycle.Maintain(p);
+                    Near(.8f, comp.specializationProgress);
+                    Release(p);
+                    Require(SSCConversionUtility.ApplyProjects(p, paid));
+                    Near(1f, marker.Severity);
+                }
+                finally
+                {
+                    SSCDefOf.ChainOfSexSlave = oldChain;
+                    SSCDefOf.SSC_Hediff_TrainerOfficer = oldOfficer;
+                }
+            });
+            Check("conversion letter keeps the completed specialization across later direction and training component changes", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                var comp = AttachToggleTraining(p);
+                comp.pawnIdentity = PawnIdentity.Slave;
+                comp.specializationType = SexSlaveSpecializationType.Combatant;
+                comp.specializationProgress = .45f;
+                Require(SSCConversionUtility.TryQuote(p, new[] { specialization }, out var quote, out var key), key);
+                Release(p);
+                var results = new List<SSCConversionResult>();
+                Require(SSCConversionUtility.ApplyProjects(p, quote, results));
+                Near(1f, comp.specializationProgress);
+
+                // 模拟项目执行后、催眠和后遗症回调期间的变化。两次只重建通知，不重做项目。
+                void CheckLetter()
+                {
+                    conversionLetters.Clear();
+                    SSCConversionLetter.Send(p, results, null, quote.PnaCost, quote.WorkTicks, quote.WorkTicks);
+                    var letter = conversionLetters.Single();
+                    Require(letter.def == complete && letter.body.Contains("45% → 100%"), letter.body);
+                    conversionLetters.Clear();
+                }
+                comp.SetSpecialization(SexSlaveSpecializationType.Bus);
+                CheckLetter();
+                var replacement = AttachToggleTraining(p);
+                replacement.pawnIdentity = PawnIdentity.Slave;
+                replacement.specializationType = SexSlaveSpecializationType.Combatant;
+                replacement.specializationProgress = .07f;
+                CheckLetter();
+                Near(.07f, replacement.specializationProgress);
+            });
+            Check("conversion reads legacy pet progress without writing, then completes ordinary fox training once", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                var comp = AttachToggleTraining(p);
+                comp.pawnIdentity = PawnIdentity.Slave;
+                comp.specializationType = SexSlaveSpecializationType.PetFox;
+                comp.foxResearchPointRemainder = .75d;
+                var def = PetSpecializationUtility.GetBaseHediffDef(comp.specializationType) ??
+                    AddGelDef(new HediffDef { defName = "SSC_Hediff_PetFox", hediffClass = typeof(Hediff), maxSeverity = 1f });
+                var ordinary = p.health.AddHediff(def);
+                ordinary.Severity = .8f;
+                var selection = new[] { specialization };
+                Require(SSCConversionUtility.TryQuote(p, selection, out var paid, out var key), key);
+                Near(.8f, paid.Items.Single().Before);
+                Near(0f, comp.specializationProgress);
+                Release(p);
+                ordinary.Severity = 1f;
+                Require(!SSCConversionUtility.ApplyProjects(p, paid) && comp.foxResearchPointRemainder == .75d);
+                ordinary.Severity = .8f;
+                Require(SSCConversionUtility.ApplyProjects(p, paid));
+                Near(1f, comp.specializationProgress);
+                Near(1f, ordinary.Severity);
+                Require(comp.foxResearchPointRemainder == 0d && !SSCConversionUtility.ApplyProjects(p, paid));
+            });
+            Check("conversion refuses equal-progress direction and tracker swaps without dropping other paid rows", () =>
+            {
+                var p = Member(GuestStatus.Prisoner);
+                var comp = AttachToggleTraining(p);
+                comp.pawnIdentity = PawnIdentity.Slave;
+                comp.specializationType = SexSlaveSpecializationType.Combatant;
+                comp.specializationProgress = CompSexSlaveTraining.SpecializationCompletionProgress;
+                Require(!SSCConversionUtility.TryQuote(p, new[] { specialization }, out _, out var key) &&
+                    key == "SSC_Conversion_SpecializationComplete");
+                comp.specializationProgress = .45f;
+                var pod = TestPod();
+                p.guest.will = 4;
+                Require(pod.innerContainer.TryAdd(p));
+                var draft = new SSCConversionDraft(pod, p);
+                draft.Change(specialization.Project, 0);
+                draft.Change(will.Project, 0);
+                Require(draft.Matches(pod, p), draft.ReasonKey);
+                var quote = draft.Quote;
+                comp.specializationType = SexSlaveSpecializationType.Bus;
+                Require(!draft.Matches(pod, p));
+                pod.innerContainer.Remove(p);
+                Release(p);
+                Require(SSCConversionUtility.ApplyProjects(p, quote) && p.guest.will == 0);
+                Near(.45f, comp.specializationProgress);
+                comp.specializationType = SexSlaveSpecializationType.Combatant;
+                Require(SSCConversionUtility.TryQuote(p, new[] { specialization }, out var paid, out key), key);
+                var plan = new SSCConversionPlan(p, paid);
+                var replacement = AttachToggleTraining(p);
+                replacement.pawnIdentity = PawnIdentity.Slave;
+                replacement.specializationType = comp.specializationType;
+                replacement.specializationProgress = comp.specializationProgress;
+                plan = ReloadConversion(plan, p);
+                Require(plan.Bind(p) && !SSCConversionUtility.ApplyProjects(p, plan.Quote));
+                Near(.45f, replacement.specializationProgress);
+            });
 
             // 与完整宿主共用 RJW 部位绑定，独立运行时只补齐此处使用的研究和健康定义。
             LoadRitualPartLookupDefs();

@@ -23,6 +23,7 @@ namespace SexSlaveCraft
         // 无档项目只填 pnaCost，四肢凝胶化按每条肢体计价。分档项目只在各档填写价格。
         public int pnaCost;
         public List<SSCConversionTier> tiers;
+        public List<SexSlaveSpecializationType> allowedSpecializations;
 
         private SSCConversionWorker worker;
         internal SSCConversionWorker Worker => worker;
@@ -46,6 +47,16 @@ namespace SexSlaveCraft
             if (worker == null) return "Invalid conversion worker.";
             if (researchPrerequisite == null || string.IsNullOrWhiteSpace(category))
                 return "Conversion projects require research and a category.";
+            if (worker is ConversionWorker_Specialization)
+            {
+                if (allowedSpecializations.NullOrEmpty()) return "Specialization induction requires a non-empty whitelist.";
+                for (int i = 0; i < allowedSpecializations.Count; i++)
+                {
+                    var type = allowedSpecializations[i];
+                    if (type == SexSlaveSpecializationType.None || !Enum.IsDefined(type) || allowedSpecializations.IndexOf(type) != i)
+                        return "Invalid or duplicate specialization: " + type;
+                }
+            }
             if (!worker.UsesTiers)
                 return pnaCost > 0 && tiers == null ? null : "Expected a fixed positive PNA cost and no tiers.";
             if (pnaCost != 0 || tiers == null || tiers.Count == 0)

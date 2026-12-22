@@ -9,7 +9,7 @@ namespace SexSlaveCraft
     public static class PetSpecializationUtility
     {
         private const float ThresholdProgress = 0.20f;
-        private const float InitialHediffSeverity = 0.01f;
+        internal const float InitialHediffSeverity = 0.01f;
         private const float AutoAffectionMaxDistance = 2.9f;
         // 猫的陪伴特色经验按一次成功亲昵结算；频率沿用共用的一天完成冷却。
         private const float CatAffectionProgressGain = 0.01f;

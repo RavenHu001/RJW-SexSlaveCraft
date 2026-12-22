@@ -11,4 +11,8 @@
   <SSC_Conversion_NoLoyalty>沒有可解除的死忠。</SSC_Conversion_NoLoyalty>
   <SSC_Conversion_NoWill>沒有可清除的意志。</SSC_Conversion_NoWill>
   <SSC_Conversion_NoResistance>沒有可清除的招募抵抗。</SSC_Conversion_NoResistance>
+  <SSC_Conversion_NoSpecialization>請先在調教管理中選擇特化方向。</SSC_Conversion_NoSpecialization>
+  <SSC_Conversion_SpecializationUnsupported>轉化艙未開放此特化方向。</SSC_Conversion_SpecializationUnsupported>
+  <SSC_Conversion_SpecializationIneligible>僅限符合目前特化培養條件且該方向尚未終極化的本模組性奴。</SSC_Conversion_SpecializationIneligible>
+  <SSC_Conversion_SpecializationComplete>目前特化的普通培養已完成。</SSC_Conversion_SpecializationComplete>
 </LanguageData>
