@@ -15,4 +15,8 @@
   <SSC_Conversion_SpecializationUnsupported>Капсула не поддерживает эту специализацию.</SSC_Conversion_SpecializationUnsupported>
   <SSC_Conversion_SpecializationIneligible>Требуется секс-раб SSC, который может продолжать обучение по текущей специализации и ещё не прошёл её финализацию.</SSC_Conversion_SpecializationIneligible>
   <SSC_Conversion_SpecializationComplete>Обучение по текущей специализации уже завершено.</SSC_Conversion_SpecializationComplete>
+  <SSC_Conversion_IdeologyInactive>Система идеологий в этой игре отключена.</SSC_Conversion_IdeologyInactive>
+  <SSC_Conversion_NoIdeology>У персонажа нет идеологии, которую можно сменить.</SSC_Conversion_NoIdeology>
+  <SSC_Conversion_NoOtherIdeology>В этом мире нет других доступных идеологий.</SSC_Conversion_NoOtherIdeology>
+  <SSC_Conversion_IdeologyUnavailable>Идеология недоступна</SSC_Conversion_IdeologyUnavailable>
 </LanguageData>

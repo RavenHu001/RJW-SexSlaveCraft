@@ -27,7 +27,7 @@ namespace SexSlaveCraft
             return null;
         }
 
-        internal override SSCConversionResult Apply(Pawn pawn, SSCConversionPreview item)
+        internal override SSCConversionResult Apply(Pawn pawn, SSCConversionPreview item, SSCConversionSubject subject)
         {
             var comp = pawn.TryGetComp<CompSexSlaveTraining>();
             return comp != null && comp.TryCompleteCurrentSpecialization(item.Specialization, item.Before, out float completed)

@@ -43,6 +43,11 @@ namespace SexSlaveCraft
                             skipped.Add(label + "   " + result.SkipReason.Translate());
                             continue;
                         }
+                        if (result.IdeologyChange != null)
+                        {
+                            changes.Add(label + "   " + result.IdeologyChange);
+                            continue;
+                        }
                         if (result.Target != null)
                         {
                             string change = result.BodyWorker.DescribeResult(pawn, result.Target);

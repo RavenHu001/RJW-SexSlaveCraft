@@ -20,4 +20,6 @@
   <SSC_Conversion_LimbGelatinization.description>將所有符合條件的手臂和腿改造為凝膠肢體。正在適應的肢體直接完成改造，每條肢體只收費一次。</SSC_Conversion_LimbGelatinization.description>
   <SSC_Conversion_Specialization.label>特化誘導</SSC_Conversion_Specialization.label>
   <SSC_Conversion_Specialization.description>將目前特化的普通培養進度補至 100%，保留其他方向的進度。終極化仍需人格凝膠。</SSC_Conversion_Specialization.description>
+  <SSC_Conversion_Ideology.label>文化重塑</SSC_Conversion_Ideology.label>
+  <SSC_Conversion_Ideology.description>選擇另一種文化。出艙時受術者改信該文化，確信度提升至 100%。改信會按新文化的戒律重新檢查床位和部分社會關係。</SSC_Conversion_Ideology.description>
 </LanguageData>

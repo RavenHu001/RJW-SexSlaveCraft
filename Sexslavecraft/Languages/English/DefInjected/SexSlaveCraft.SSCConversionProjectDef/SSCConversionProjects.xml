@@ -20,4 +20,6 @@
   <SSC_Conversion_LimbGelatinization.description>Gelatinize all eligible arms and legs, completing any ongoing local adaptation. Each limb is charged once.</SSC_Conversion_LimbGelatinization.description>
   <SSC_Conversion_Specialization.label>Specialization induction</SSC_Conversion_Specialization.label>
   <SSC_Conversion_Specialization.description>Complete ordinary training in the current specialization. Other specializations retain their progress. Finalization still requires personality gel.</SSC_Conversion_Specialization.description>
+  <SSC_Conversion_Ideology.label>Ideoligion reshaping</SSC_Conversion_Ideology.label>
+  <SSC_Conversion_Ideology.description>Choose another ideoligion. On release, the occupant adopts it with 100% certainty. The new precepts may affect bed assignments and some relationships.</SSC_Conversion_Ideology.description>
 </LanguageData>

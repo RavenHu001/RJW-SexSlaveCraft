@@ -28,6 +28,8 @@ namespace SexSlaveCraft
             private List<SSCConversionTarget> targets;
             // 付款时的方向，旧疗程默认 None。恢复时不能从当前训练组件补选。
             private SexSlaveSpecializationType specialization;
+            // 文化实例属于世界，按原版加载 ID 保存。读档不按名称、菜单顺序或主流文化补选。
+            private string sourceIdeoId, targetIdeoId;
 
             public SavedItem() { }
 
@@ -41,6 +43,8 @@ namespace SexSlaveCraft
                 cost = item.PnaCost;
                 targets = item.Targets;
                 specialization = item.Specialization;
+                sourceIdeoId = item.SourceIdeoId;
+                targetIdeoId = item.Selection.TargetIdeoId;
             }
 
             internal SSCConversionPreview Restore()
@@ -49,7 +53,8 @@ namespace SexSlaveCraft
                 // 不能因为读档生成了新的访客跟踪器或需求对象就重新获得写入权限。
                 var def = invalidated || project.NullOrEmpty()
                     ? null : DefDatabase<SSCConversionProjectDef>.GetNamedSilentFail(project);
-                return new SSCConversionPreview(new SSCConversionSelection(def, tier), measure, before, after, cost, targets, specialization);
+                return new SSCConversionPreview(new SSCConversionSelection(def, tier, targetIdeoId),
+                    measure, before, after, cost, targets, specialization, sourceIdeoId);
             }
 
             internal void CheckTracker(SSCConversionSubject original, Pawn pawn)
@@ -68,6 +73,12 @@ namespace SexSlaveCraft
                 Scribe_Values.Look(ref invalidated, "invalidated");
                 Scribe_Collections.Look(ref targets, "targets", LookMode.Deep);
                 Scribe_Values.Look(ref specialization, "specialization", SexSlaveSpecializationType.None);
+                // 只给文化项目追加稳定 ID。旧项目保持原格式，目标缺失时也不回退到当前第一项。
+                if (measure == SSCConversionMeasure.Ideology)
+                {
+                    Scribe_Values.Look(ref sourceIdeoId, "sourceIdeoId");
+                    Scribe_Values.Look(ref targetIdeoId, "targetIdeoId");
+                }
             }
         }
 

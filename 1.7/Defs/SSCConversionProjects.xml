@@ -110,6 +110,17 @@
     <!-- 每条合格肢体的普通 PNA 用量，整组只占一个项目。 -->
     <pnaCost>10</pnaCost>
   </SexSlaveCraft.SSCConversionProjectDef>
+  <!-- 与特化共用研究。关闭文化系统时保留定义，已付疗程可单独跳过本项。 -->
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_Ideology</defName>
+    <label>Ideoligion reshaping</label>
+    <description>Choose another ideoligion. On release, the occupant adopts it with 100% certainty. The new precepts may affect bed assignments and some relationships.</description>
+    <category>Mental</category>
+    <researchPrerequisite>SSC_RES_ConversionMindReshaping</researchPrerequisite>
+    <displayOrder>50</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_Ideology</workerClass>
+    <pnaCost>15</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
   <!-- 只补满当前方向。列入白名单的方向仍须满足原培养资格，新增方向须明确开放。 -->
   <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>SSC_Conversion_Specialization</defName>

@@ -13,7 +13,7 @@ namespace SexSlaveCraft
         private readonly SSCConversionSubject original;
         // 一个项目只保留一个档位。这里不缓存累计价格，所有合计随完整报价一起替换。
         private readonly Dictionary<SSCConversionProjectDef, SSCConversionSelection> selected = new();
-        // 两页共用开窗时的预览。重算总价不能顺带更新另一页已经展示过的部位或档位。
+        // 所有标签页共用开窗时的预览。重算总价不能顺带更新另一页已经展示过的部位或档位。
         private readonly Dictionary<SSCConversionProjectDef, (SSCConversionSelection Selection,
             SSCConversionPreview Preview, string ReasonKey)[]> options = new();
 
@@ -44,6 +44,9 @@ namespace SexSlaveCraft
         internal int? Tier(SSCConversionProjectDef project) =>
             selected.TryGetValue(project, out var selection) ? selection.Tier : null;
 
+        internal string TargetIdeoId(SSCConversionProjectDef project) =>
+            selected.TryGetValue(project, out var selection) ? selection.TargetIdeoId : null;
+
         internal (SSCConversionSelection Selection, SSCConversionPreview Preview, string ReasonKey)[]
             OptionsFor(SSCConversionProjectDef project)
         {
@@ -66,11 +69,28 @@ namespace SexSlaveCraft
         /// <summary>仅在操作项目时重新核价。清空最后一项时同样走空方案判定，避免留下上一轮的工时与后效。</summary>
         internal void Change(SSCConversionProjectDef project, int? tier)
         {
+            // 文化没有默认目标，普通的整行切换只负责撤选。
+            if (tier.HasValue && project.Worker is ConversionWorker_Ideology) return;
+            ChangeSelection(project, tier.HasValue ? new SSCConversionSelection(project, tier.Value) : null);
+        }
+
+        // 只接收打开菜单时的具体选项。已关闭菜单、换人、换载体和已移除目标均不得自动改选。
+        internal void ChooseIdeology(SSCConversionSelection choice)
+        {
+            if (!IsCurrent || !original.HasTracker(occupant, SSCConversionMeasure.Ideology) ||
+                choice.Project?.Worker is not ConversionWorker_Ideology ||
+                !options.TryGetValue(choice.Project, out var rows) ||
+                !rows.Any(row => row.ReasonKey == null && row.Selection == choice)) return;
+            ChangeSelection(choice.Project, choice);
+        }
+
+        private void ChangeSelection(SSCConversionProjectDef project, SSCConversionSelection? choice)
+        {
             // 先撤掉上一次报价。即便新人员的项目和数值完全相同，也不能沿用此窗口的选择。
             Quote = null;
             ReasonKey = "SSC_Conversion_Ineligible";
             if (!IsCurrent) return;
-            if (tier.HasValue) selected[project] = new SSCConversionSelection(project, tier.Value);
+            if (choice.HasValue) selected[project] = choice.Value;
             else selected.Remove(project);
 
             if (SSCConversionUtility.TryQuote(occupant, selected.Values, out var quote, out var reason) &&

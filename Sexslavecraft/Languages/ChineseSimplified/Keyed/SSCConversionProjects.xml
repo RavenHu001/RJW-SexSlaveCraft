@@ -15,4 +15,8 @@
   <SSC_Conversion_SpecializationUnsupported>转化舱未开放此特化方向。</SSC_Conversion_SpecializationUnsupported>
   <SSC_Conversion_SpecializationIneligible>仅限符合当前特化培养条件且该方向尚未终极化的本模组性奴。</SSC_Conversion_SpecializationIneligible>
   <SSC_Conversion_SpecializationComplete>当前特化的普通培养已完成。</SSC_Conversion_SpecializationComplete>
+  <SSC_Conversion_IdeologyInactive>当前游戏未启用文化系统。</SSC_Conversion_IdeologyInactive>
+  <SSC_Conversion_NoIdeology>受术者没有可改变的个人文化。</SSC_Conversion_NoIdeology>
+  <SSC_Conversion_NoOtherIdeology>当前世界没有其他可选文化。</SSC_Conversion_NoOtherIdeology>
+  <SSC_Conversion_IdeologyUnavailable>目标文化不可用</SSC_Conversion_IdeologyUnavailable>
 </LanguageData>

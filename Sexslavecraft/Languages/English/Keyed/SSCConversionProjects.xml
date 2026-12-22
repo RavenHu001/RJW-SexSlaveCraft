@@ -15,4 +15,8 @@
   <SSC_Conversion_SpecializationUnsupported>The pod does not support this specialization.</SSC_Conversion_SpecializationUnsupported>
   <SSC_Conversion_SpecializationIneligible>Requires an SSC sex slave eligible for training whose current specialization has not been finalized.</SSC_Conversion_SpecializationIneligible>
   <SSC_Conversion_SpecializationComplete>Ordinary training in this specialization is complete.</SSC_Conversion_SpecializationComplete>
+  <SSC_Conversion_IdeologyInactive>Ideoligions are disabled in this game.</SSC_Conversion_IdeologyInactive>
+  <SSC_Conversion_NoIdeology>This occupant has no ideoligion that can be changed.</SSC_Conversion_NoIdeology>
+  <SSC_Conversion_NoOtherIdeology>No other ideoligions are available in this world.</SSC_Conversion_NoOtherIdeology>
+  <SSC_Conversion_IdeologyUnavailable>Ideoligion unavailable</SSC_Conversion_IdeologyUnavailable>
 </LanguageData>

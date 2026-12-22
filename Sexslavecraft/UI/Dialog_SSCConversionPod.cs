@@ -1,6 +1,7 @@
 // AI 辅助生成
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -33,6 +34,7 @@ namespace SexSlaveCraft
         private readonly ProjectRow[][] pages;
         private int page;
         private readonly Map originalMap;
+        private FloatMenu ideologyMenu;
         private SSCConversionQuote Quote => plan?.Quote ?? draft?.Quote;
         private readonly bool powered;
         private readonly int stock;
@@ -48,14 +50,21 @@ namespace SexSlaveCraft
             internal readonly (SSCConversionSelection Selection, SSCConversionPreview Preview, string ReasonKey)[] Options;
             internal readonly int? DefaultTier;
             internal readonly bool HasTiers;
-            internal readonly string Details;
+            internal readonly bool ChooseCulture;
+            internal string Details;
+            internal void ClearCulture()
+            {
+                Details = IdeologySource(Options[0].Preview);
+            }
             internal ProjectRow(SSCConversionDraft draft, SSCConversionProjectDef def)
             {
                 Def = def;
                 HasTiers = def.tiers?.Count > 0 && def.ConfigurationError() == null;
                 Options = draft.OptionsFor(def);
                 // 部位清单与开窗时的报价共用生命周期。只缓存明细文字，提交和出舱仍检查实际身体。
-                Details = ProjectDetails(Options[0].Preview);
+                ChooseCulture = def.Worker is ConversionWorker_Ideology && Options[0].ReasonKey == null;
+                if (ChooseCulture) ClearCulture();
+                else Details = ProjectDetails(Options[0].Preview);
                 // 点击整行时采用首个可用档，直接点档位时则使用所点的档位。
                 // 无档选项的 0 是有效值，只有整行都不可用时 DefaultTier 才为 null。
                 foreach (var option in Options)
@@ -309,8 +318,16 @@ namespace SexSlaveCraft
             finally { Widgets.EndScrollView(); }
         }
 
+        private static string IdeologySource(SSCConversionPreview item) =>
+            ConversionWorker_Ideology.DisplayName(ConversionWorker_Ideology.Resolve(item.SourceIdeoId)) +
+            " (" + item.Before.ToStringPercent() + ")";
+
         private static string ProjectDetails(SSCConversionPreview item)
         {
+            if (item.Measure == SSCConversionMeasure.Ideology)
+                return IdeologySource(item) +
+                    " → " + ConversionWorker_Ideology.DisplayName(ConversionWorker_Ideology.Resolve(item.Selection.TargetIdeoId)) +
+                    " (" + item.After.ToStringPercent() + ")";
             if (item.Measure != SSCConversionMeasure.Specialization) return SSCConversionBodyWorker.Details(item);
             if (item.Specialization == SexSlaveSpecializationType.None) return null;
             return ITab_SexSlaveTraining.GetSpecializationName(item.Specialization) + "  " +
@@ -345,6 +362,30 @@ namespace SexSlaveCraft
         private static string TierLabel(int level) =>
             level switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", _ => level.ToString() };
 
+        // 菜单只列开窗时已预览的目标。即使只有一个，也要明确点选才计费。
+        private void OpenIdeologyMenu(ProjectRow row)
+        {
+            var entries = new List<FloatMenuOption>();
+            FloatMenu menu = null;
+            foreach (var option in row.Options)
+            {
+                var target = ConversionWorker_Ideology.Resolve(option.Selection.TargetIdeoId);
+                if (target == null) continue;
+                entries.Add(new FloatMenuOption(ConversionWorker_Ideology.DisplayName(target), () =>
+                {
+                    if (menu != ideologyMenu || !Find.WindowStack.IsOpen(menu) || !Find.WindowStack.IsOpen(this) ||
+                        Find.CurrentMap != originalMap || Scribe.mode != LoadSaveMode.Inactive ||
+                        ConversionWorker_Ideology.Resolve(option.Selection.TargetIdeoId) != target) return;
+                    draft.ChooseIdeology(option.Selection);
+                    if (draft.TargetIdeoId(row.Def) == option.Selection.TargetIdeoId)
+                        row.Details = ProjectDetails(option.Preview);
+                }, target.Icon, target.Color));
+            }
+            if (entries.Count == 0) return;
+            ideologyMenu = menu = new FloatMenu(entries);
+            Find.WindowStack.Add(menu);
+        }
+
         private void DrawRow(Rect rect, ProjectRow row)
         {
             int? selected = draft.Tier(row.Def);
@@ -363,7 +404,18 @@ namespace SexSlaveCraft
                 Widgets.DrawLine(corner, new Vector2(mark.x + 13, mark.y + 4), WindowColor, 2);
             }
             else if (!enabled) Widgets.DrawBoxSolid(new Rect(mark.x + 4, mark.y + 7, 8, 2), DisabledText);
-            DrawName(new Rect(43, rect.y, rect.width - 166, toggle.height), row.Def.LabelCap,
+            float nameWidth = rect.width - 166;
+            if (row.ChooseCulture)
+            {
+                float menuWidth = Mathf.Min(130f, nameWidth * .43f);
+                Rect choose = new(rect.xMax - 122 - menuWidth, toggle.center.y - 18, menuWidth, 36);
+                nameWidth -= menuWidth + 6;
+                toggle.xMax = choose.x;
+                if (PanelButton(choose, (selected.HasValue ? "SSC_Pod_ChangeIdeology" : "SSC_Pod_ChooseIdeology").Translate(), true))
+                    OpenIdeologyMenu(row);
+                TooltipHandler.TipRegion(choose, row.Def.description);
+            }
+            DrawName(new Rect(43, rect.y, nameWidth, toggle.height), row.Def.LabelCap,
                 enabled ? PrimaryText : MutedInk, row.Details);
             string cost = !enabled && row.Def.Worker?.UsesUnitPrice == true
                 ? "—" : row.DisplayCost(selected) + " PNA";
@@ -373,7 +425,14 @@ namespace SexSlaveCraft
             {
                 Widgets.DrawHighlightIfMouseover(toggle);
                 if (Widgets.ButtonInvisible(toggle))
-                    draft.Change(row.Def, selected.HasValue ? null : row.DefaultTier);
+                {
+                    if (row.ChooseCulture && !selected.HasValue) OpenIdeologyMenu(row);
+                    else
+                    {
+                        draft.Change(row.Def, selected.HasValue ? null : row.DefaultTier);
+                        if (row.ChooseCulture) row.ClearCulture();
+                    }
+                }
             }
             else TooltipHandler.TipRegion(toggle, row.Options[0].ReasonKey.Translate());
 

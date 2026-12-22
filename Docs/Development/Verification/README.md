@@ -16,9 +16,13 @@
 
 <a id="ssc-pod-mind-first"></a>
 
-### 淫堕转化舱 · 心智重塑第一批待实测
+### 淫堕转化舱 · 心智重塑两批复测参考
 
-[研究与特化诱导](../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-mind)已接入 1.7 开发版。候选 `4e65929f` 含[训导官进度和结果信修复](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-mind-first)。文化重塑留待第二批。
+[研究、特化诱导和文化重塑](../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-mind)已接入 1.7 开发版。候选 `e57041d1` 含[文化重塑](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-mind-second)及[训导官进度和结果信修复](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-mind-first)。2026-12-21 [常规实机反馈](../Completed/堕落结晶/README.md#ssc-pod-mind-runtime)暂未发现问题。以下场景供复测，未逐项登记结果。
+
+- 启用 Ideology 后选择、改选、取消文化，确认同名候选可以区分，取消菜单不改变选择。核对跨页混选、长名称提示与 15 PNA 单价，两项心智重塑合计 55 PNA。
+- 启动后存读档，核对原文化、目标和费用。出舱后检查个人文化、100% 确信度、派系、俘虏身份及结果信。观察原版床位、关系和需求通知是否正常。
+- 经典模式或关闭 Ideology 后只禁用文化重塑，其他可选项目仍能使用。
 
 - 研究前禁用，研究完成后旧舱可用。无方向、普通已完成、已终极化或失格时不可选。
 - 训导官普通标记已满时应禁用。若标记进度高于组件，预览应显示较高值，反复开窗不改变实际进度。

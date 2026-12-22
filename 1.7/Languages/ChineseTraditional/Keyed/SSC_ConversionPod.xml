@@ -79,4 +79,7 @@
   <SSC_Pod_LetterDestroyed>淫墮轉化艙在運行中被摧毀，{0}被提前釋放。選定的項目均未生效。</SSC_Pod_LetterDestroyed>
   <SSC_Pod_LetterProgress>中斷進度　{0}%\n有效工時　{1} / {2}\n已消耗的 {3} 份普通 PNA 不會退還。</SSC_Pod_LetterProgress>
   <SSC_Pod_Specialization>特化誘導</SSC_Pod_Specialization>
+  <SSC_Pod_ChooseIdeology>選擇文化</SSC_Pod_ChooseIdeology>
+  <SSC_Pod_ChangeIdeology>更換文化</SSC_Pod_ChangeIdeology>
+  <SSC_Pod_Ideology>文化重塑</SSC_Pod_Ideology>
 </LanguageData>

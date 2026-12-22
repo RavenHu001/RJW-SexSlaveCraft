@@ -79,4 +79,7 @@
   <SSC_Pod_LetterDestroyed>The depravity conversion pod was destroyed mid-cycle, releasing {0} early. None of the selected procedures took effect.</SSC_Pod_LetterDestroyed>
   <SSC_Pod_LetterProgress>Progress at interruption   {0}%\nActive time   {1} / {2}\nThe {3} units of standard PNA spent will not be refunded.</SSC_Pod_LetterProgress>
   <SSC_Pod_Specialization>Specialization induction</SSC_Pod_Specialization>
+  <SSC_Pod_ChooseIdeology>Choose</SSC_Pod_ChooseIdeology>
+  <SSC_Pod_ChangeIdeology>Change</SSC_Pod_ChangeIdeology>
+  <SSC_Pod_Ideology>Ideoligion reshaping</SSC_Pod_Ideology>
 </LanguageData>

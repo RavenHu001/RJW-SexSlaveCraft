@@ -1,6 +1,8 @@
 # 测试说明索引
 
-2026-12-21，[心智重塑第一批](UterusDevelopmentNative/README.md#ssc-pod-mind-first)首轮新增 3 项默认 Core，复查再补训导官进度和结果信 2 项。仓库 1.7 DLL `4e65929f` 的凝胶专项 126/126、完整原生宿主 904/904 通过，另验六份旧疗程片段。[实机待验](../Docs/Development/Verification/README.md#ssc-pod-mind-first)。
+2026-12-21，[心智重塑第二批](UterusDevelopmentNative/README.md#ssc-pod-mind-second)接入文化重塑，新增 4 项原生回归。仓库 1.7 DLL `e57041d1` 的凝胶专项 130/130、完整原生宿主 908/908 通过。[两批常规实机反馈](../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-mind-runtime)。
+
+2026-12-21，[心智重塑第一批](UterusDevelopmentNative/README.md#ssc-pod-mind-first)首轮新增 3 项默认 Core，复查再补训导官进度和结果信 2 项。仓库 1.7 DLL `4e65929f` 的凝胶专项 126/126、完整原生宿主 904/904 通过，另验六份旧疗程片段。[复测参考](../Docs/Development/Verification/README.md#ssc-pod-mind-first)。
 
 2026-12-21，[转化舱身体项目重构](UterusDevelopmentNative/README.md#ssc-pod-body-workers)新增 1 项默认 Core。1.7 DLL `30aab465` 的凝胶专项 121/121、完整原生宿主 899/899 通过。另验旧疗程片段、局部适应与伤害分担。[本机实测](../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-body-runtime)暂未发现问题。
 

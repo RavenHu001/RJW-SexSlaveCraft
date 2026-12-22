@@ -82,7 +82,7 @@
   <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>SSC_RES_ConversionMindReshaping</defName>
     <label>Mental reshaping</label>
-    <description>Use precisely timed crystal pulses to reinforce learned responses.\n\nHow to play\nSelect specialization induction on the Mental tab of a conversion pod to complete an SSC sex slave's current specialization. Choose the specialization in training management first. Finalization still requires personality gel.</description>
+    <description>Use precisely timed crystal pulses to reinforce learned responses.\n\nHow to play\nSelect specialization induction on the Mental tab of a conversion pod to complete an SSC sex slave's current specialization. Choose the specialization in training management first. Finalization still requires personality gel.\n\nWith Ideology enabled, use ideoligion reshaping on the same tab to choose a new ideoligion. The occupant adopts it with 100% certainty on release.</description>
     <techLevel>Spacer</techLevel>
     <baseCost>3000</baseCost>
     <tab>SSC_ResearchTabDef</tab>

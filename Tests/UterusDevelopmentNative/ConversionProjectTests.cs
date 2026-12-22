@@ -1422,6 +1422,171 @@ internal static partial class Program
                 p.health.RemoveHediff(recovery.parent);
                 Require(SSCConversionUtility.TryQuote(p, new[] { will }, out _, out _));
             });
+
+            // 仅补齐独立宿主缺少的 DLC、地图和显示边界。改信、确信度和疗程读档走原生产路径。
+            bool originalIdeology = ModsConfig.IdeologyActive;
+            bool installed = ModLister.IdeologyInstalled;
+            var curve = AccessTools.Field(typeof(Pawn_IdeoTracker), "pawnAgeCertaintyCurve");
+            var oldCurve = curve.GetValue(null);
+            try
+            {
+                scope.Patch(AccessTools.PropertyGetter(typeof(Find), nameof(Find.HistoryEventsManager)),
+                    prefix: new HarmonyMethod(typeof(Program), nameof(RitualHistoryBoundary)));
+                scope.Patch(AccessTools.Method(typeof(HistoryEventsManager), nameof(HistoryEventsManager.RecordEvent)),
+                    prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+                // 测试世界没有婚姻戒律、完整需求定义或地图 UI，隔离这些外部通知。
+                scope.Patch(AccessTools.Method(typeof(SpouseRelationUtility), "RemoveSpousesAsForbiddenByIdeo"),
+                    prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+                scope.Patch(AccessTools.Method(typeof(Pawn_NeedsTracker), "AddOrRemoveNeedsAsAppropriate"),
+                    prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+                var manager = game.World.ideoManager = new IdeoManager();
+                game.World.factionManager = new FactionManager();
+                var source = new Ideo { id = 11, name = "Original" };
+                var first = new Ideo { id = 12, name = "Same" };
+                var target = new Ideo { id = 13, name = "Same" };
+                var cultures = manager.IdeosListForReading;
+                cultures.AddRange(new[] { source, new Ideo { id = 14, hidden = true },
+                    new Ideo { id = 15, solid = true }, new Ideo { id = 16, classicMode = true } });
+                var culture = Select("Ideology");
+                var choice = culture with { TargetIdeoId = target.GetUniqueLoadID() };
+                progress[mind] = float.MaxValue;
+                SetStatic(typeof(ModLister), "ideologyInstalled", true);
+                // 测试种族没有原版少儿、成人阶段。固定使用原版年龄曲线的最高除数，验证正增量减半后仍能补满。
+                curve.SetValue(null, new SimpleCurve { new CurvePoint(0f, 2f), new CurvePoint(100f, 2f) });
+                scope.Patch(AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.DrawPos)),
+                    prefix: new HarmonyMethod(typeof(Program), nameof(HypnosisTestDrawPos)));
+                foreach (var method in AccessTools.GetDeclaredMethods(typeof(MoteMaker)).Where(m => m.Name == "ThrowText"))
+                    scope.Patch(method, prefix: new HarmonyMethod(typeof(Program), nameof(Skip)));
+
+                static void SetBelief(Pawn p, Ideo belief, float certainty)
+                {
+                    p.ideo ??= new Pawn_IdeoTracker(p);
+                    AccessTools.Field(typeof(Pawn_IdeoTracker), "ideo").SetValue(p.ideo, belief);
+                    AccessTools.Field(typeof(Pawn_IdeoTracker), "certaintyInt").SetValue(p.ideo, certainty);
+                }
+
+                Check("conversion ideology requires an active system and a real alternative without blocking other projects", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    p.guest.will = 4f;
+                    string Disabled() => SSCConversionUtility.GetOptions(p, culture.Project).Single().ReasonKey;
+                    SetStatic(typeof(ModsConfig), "ideologyActive", false);
+                    Require(Disabled() == "SSC_Conversion_IdeologyInactive");
+                    Require(SSCConversionUtility.TryQuote(p, new[] { will }, out _, out _));
+                    SetStatic(typeof(ModsConfig), "ideologyActive", true);
+                    Require(Disabled() == "SSC_Conversion_NoIdeology");
+                    SetBelief(p, source, .4f);
+                    manager.classicMode = true;
+                    Require(Disabled() == "SSC_Conversion_IdeologyInactive");
+                    manager.classicMode = false;
+                    Require(Disabled() == "SSC_Conversion_NoOtherIdeology");
+                    foreach (var invalid in cultures)
+                        Require(!SSCConversionUtility.TryQuote(p, new[] { culture with { TargetIdeoId = invalid.GetUniqueLoadID() } }, out _, out _));
+                    Require(!SSCConversionUtility.TryQuote(p, new[] { culture }, out _, out _));
+                });
+
+                manager.classicMode = false;
+                SetStatic(typeof(ModsConfig), "ideologyActive", true);
+                cultures.AddRange(new[] { first, target });
+                Check("conversion ideology changes a single paid target and restores it by ID despite equal names and certainty drift", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    p.ownership = new Pawn_Ownership(p);
+                    p.relations = new Pawn_RelationsTracker(p);
+                    var faction = p.Faction;
+                    SetBelief(p, source, .4f);
+                    var pod = TestPod();
+                    Require(pod.innerContainer.TryAdd(p));
+                    var draft = new SSCConversionDraft(pod, p);
+                    var options = draft.OptionsFor(culture.Project);
+                    draft.Change(culture.Project, 0);
+                    Require(options.Length == 2 && draft.Count == 0 && draft.Quote == null);
+                    Require(ConversionWorker_Ideology.DisplayName(first) != ConversionWorker_Ideology.DisplayName(target));
+                    draft.ChooseIdeology(options.Single(o => o.Selection != choice).Selection);
+                    Require(draft.Quote.PnaCost == 15 && draft.TargetIdeoId(culture.Project) == first.GetUniqueLoadID());
+                    draft.Change(culture.Project, null);
+                    Require(draft.Count == 0 && draft.Quote == null);
+                    draft.ChooseIdeology(options[0].Selection);
+                    draft.ChooseIdeology(choice);
+                    Require(draft.Matches(pod, p) && draft.Quote.PnaCost == 15 && draft.Count == 1, draft.ReasonKey);
+                    Require(p.ideo.Ideo == source && p.ideo.Certainty == .4f);
+                    cultures.Reverse();
+                    var plan = ReloadConversion(new SSCConversionPlan(p, draft.Quote), p);
+                    Require(plan.Bind(p) && plan.Quote.Items.Single().Matches(draft.Quote.Items.Single()));
+                    SetBelief(p, source, .7f);
+                    Require(pod.innerContainer.Remove(p));
+                    Release(p);
+                    Require(plan.Advance(true, finishNow: true));
+                    conversionLetters.Clear();
+                    plan.Settle(p);
+                    Require(p.ideo.Ideo == target && p.ideo.PreviousIdeos.Contains(source));
+                    Near(1f, p.ideo.Certainty);
+                    Require(p.Faction == faction && p.IsPrisonerOfColony);
+                    var body = conversionLetters.Single().body;
+                    Require(body.Contains("Original") && body.Contains("Same #13") && body.Contains(.7f.ToStringPercent()), body);
+                });
+
+                Check("conversion ideology and specialization keep separate tracker ownership across a save", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    var comp = AttachToggleTraining(p);
+                    comp.pawnIdentity = PawnIdentity.Slave;
+                    comp.SetSpecialization(SexSlaveSpecializationType.Combatant);
+                    comp.AddSpecializationProgress(.45f);
+                    SetBelief(p, source, .4f);
+                    var pod = TestPod();
+                    Require(pod.innerContainer.TryAdd(p));
+                    var draft = new SSCConversionDraft(pod, p);
+                    draft.Change(specialization.Project, 0);
+                    draft.ChooseIdeology(draft.OptionsFor(culture.Project).Single(o => o.Selection == choice).Selection);
+                    Require(draft.Matches(pod, p) && draft.Quote.PnaCost == 55 &&
+                        draft.Quote.Items.First().Measure == SSCConversionMeasure.Ideology, draft.ReasonKey);
+                    var plan = new SSCConversionPlan(p, draft.Quote);
+                    p.ideo = new Pawn_IdeoTracker(p);
+                    SetBelief(p, source, .4f);
+                    Require(!draft.Matches(pod, p));
+                    plan = ReloadConversion(plan, p);
+                    Require(plan.Bind(p) && plan.Quote.Items.First().Selection.Project == null);
+                    Require(pod.innerContainer.Remove(p));
+                    Release(p);
+                    Require(SSCConversionUtility.ApplyProjects(p, plan.Quote));
+                    Near(1f, comp.specializationProgress);
+                    Require(p.ideo.Ideo == source && p.ideo.Certainty == .4f);
+                });
+
+                Check("conversion ideology never redirects a paid row after removal, source drift or tracker replacement", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    SetBelief(p, source, .4f);
+                    p.guest.will = 4f;
+                    Require(SSCConversionUtility.TryQuote(p, new[] { choice }, out var single, out _));
+                    Require(SSCConversionUtility.TryQuote(p, new[] { choice, will }, out var mixed, out _));
+                    Release(p);
+                    SetBelief(p, first, .4f);
+                    Require(!SSCConversionUtility.ApplyProjects(p, single) && p.ideo.Ideo == first);
+                    var tracker = p.ideo;
+                    p.ideo = new Pawn_IdeoTracker(p);
+                    SetBelief(p, source, .4f);
+                    Require(!SSCConversionUtility.ApplyProjects(p, single) && p.ideo.Ideo == source);
+                    p.ideo = tracker;
+                    SetBelief(p, source, .4f);
+                    cultures.Remove(target);
+                    try
+                    {
+                        var results = new List<SSCConversionResult>();
+                        Require(SSCConversionUtility.ApplyProjects(p, mixed, results));
+                        Require(p.guest.will == 0 && p.ideo.Ideo == source && p.ideo.Certainty == .4f);
+                        Require(results.Single(r => r.Measure == SSCConversionMeasure.Ideology).SkipReason == "SSC_Conversion_IdeologyUnavailable");
+                    }
+                    finally { cultures.Add(target); }
+                });
+            }
+            finally
+            {
+                curve.SetValue(null, oldCurve);
+                SetStatic(typeof(ModLister), "ideologyInstalled", installed);
+                SetStatic(typeof(ModsConfig), "ideologyActive", originalIdeology);
+            }
         }
         finally
         {
@@ -1439,6 +1604,7 @@ internal static partial class Program
             game.World = previousWorld;
         }
     }
+
     private static void ConversionBodyFraming()
     {
         // 隔离地图和 GPU。直接使用原版渲染树的标签、绘制请求和 1.7 网格，附属物故意

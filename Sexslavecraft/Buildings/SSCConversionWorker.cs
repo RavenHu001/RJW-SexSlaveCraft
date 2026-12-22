@@ -21,12 +21,12 @@ namespace SexSlaveCraft
     internal abstract class SSCConversionSingleWorker : SSCConversionWorker
     {
         // 输入是已复核的付款记录。结果只记录这次执行，不能把报价的预期值当成实际完成值。
-        internal abstract SSCConversionResult Apply(Pawn pawn, SSCConversionPreview item);
+        internal abstract SSCConversionResult Apply(Pawn pawn, SSCConversionPreview item, SSCConversionSubject subject);
     }
 
     internal abstract class SSCConversionScalarWorker : SSCConversionSingleWorker
     {
-        internal sealed override SSCConversionResult Apply(Pawn pawn, SSCConversionPreview item)
+        internal sealed override SSCConversionResult Apply(Pawn pawn, SSCConversionPreview item, SSCConversionSubject subject)
         {
             Apply(pawn, item.Selection);
             return item.Result();

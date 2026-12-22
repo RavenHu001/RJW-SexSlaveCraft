@@ -11,9 +11,17 @@
 | 范围 | 实施记录 | 设计依据 |
 | --- | --- | --- |
 | 第 5 步 | [工业照灯、合并预览与通电泛光](#ssc-crystal-lamp-runtime) | [照灯设计](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp) |
-| 第 6 步 | [转化舱首批六步](淫堕转化舱首批实施与验收.md) | [首批机制](../../../Design/Archive/淫堕转化舱设计.md)，[躯体重塑](#ssc-pod-body-runtime)已有实机反馈，心智重塑和转化后效控制待开发 |
+| 第 6 步 | [转化舱首批六步](淫堕转化舱首批实施与验收.md) | [首批机制](../../../Design/Archive/淫堕转化舱设计.md)，[躯体重塑](#ssc-pod-body-runtime)已有实机反馈，[心智重塑](#ssc-pod-mind-runtime)两批已有实机反馈，转化后效控制待开发 |
 | 第 7 步 | [极致项圈及穿戴状态](#ssc-crystal-collar-runtime) | [项圈设计](../../../Design/Archive/堕落结晶项圈设计.md) |
 | 跨装备与催眠 | [主人免疫与催眠适应](#ssc-crystal-hypnosis-roles) | [资格和阶段效果](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-hypnosis-roles) |
+
+<a id="ssc-pod-mind-runtime"></a>
+
+## 转化舱 · 心智重塑实机反馈
+
+2026-12-21，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `e57041d1` 包含[心智重塑研究、特化诱导及文化重塑](../../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-mind)。本机已备份并同步 20 份运行文件，回读与候选一致。
+
+本次为两批合并候选的常规实机反馈。[复测场景](../../Verification/README.md#ssc-pod-mind-first)未逐项登记结果。[原生回归与旧疗程回放](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-mind-second)单独记录，未执行整仓发布门禁。
 
 <a id="ssc-pod-body-runtime"></a>
 

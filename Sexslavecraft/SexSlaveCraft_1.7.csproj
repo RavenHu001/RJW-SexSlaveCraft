@@ -296,6 +296,7 @@
     <Compile Include="Buildings/SSCConversionWorker.cs" />
     <Compile Include="Buildings/SSCConversionBody.cs" />
     <Compile Include="Buildings/SSCConversionMind.cs" />
+    <Compile Include="Buildings/SSCConversionIdeology.cs" />
     <Compile Include="Buildings/SSCConversionUtility.cs" />
     <Compile Include="Buildings/SSCConversionPlan.cs" />
     <Compile Include="Buildings/SSCConversionLetter.cs" />

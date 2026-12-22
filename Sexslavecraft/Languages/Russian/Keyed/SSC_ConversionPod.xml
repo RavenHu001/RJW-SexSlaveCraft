@@ -79,4 +79,7 @@
   <SSC_Pod_LetterDestroyed>Капсула развращения была уничтожена до завершения цикла. Из неё досрочно выпустили {0}. Ни одна из выбранных процедур не дала результата.</SSC_Pod_LetterDestroyed>
   <SSC_Pod_LetterProgress>Прогресс на момент прерывания   {0}%\nВремя работы   {1} / {2}\nПотраченные {3} ед. обычного PNA не вернутся.</SSC_Pod_LetterProgress>
   <SSC_Pod_Specialization>Ускорение специализации</SSC_Pod_Specialization>
+  <SSC_Pod_ChooseIdeology>Выбрать</SSC_Pod_ChooseIdeology>
+  <SSC_Pod_ChangeIdeology>Сменить</SSC_Pod_ChangeIdeology>
+  <SSC_Pod_Ideology>Смена идеологии</SSC_Pod_Ideology>
 </LanguageData>

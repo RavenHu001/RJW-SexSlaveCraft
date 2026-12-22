@@ -1,5 +1,15 @@
 # 子宫开发第 1～5 批原生专项
 
+<a id="ssc-pod-mind-second"></a>
+
+**心智重塑第二批 · 文化重塑**
+
+2026-12-21，[转化舱原生测试](ConversionProjectTests.cs)新增 4 项。覆盖 DLC 和经典模式、候选过滤、指定与改选、同名文化跨存档恢复、确信度自然变化、文化跟踪器替换后与特化分开结算，以及原文化变化、目标移除时跳过原项目。
+
+独立宿主保留原版 `SetIdeo` 和 `OffsetCertainty`，按原版年龄曲线的最大除数验证确信度补满，隔离历史事件、配偶关系、需求增删及地图飘字。仓库 DLL `e57041d1` 与隔离构建及宿主加载的 DLL 一致，`--corruption-gel` 130/130、完整原生宿主 908/908 通过。[常规实机反馈](../../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-mind-runtime)暂未发现问题，菜单、原版关系和需求等联动未逐项登记。
+
+**旧疗程回放。** 在隔离宿主中用本次 DLL 读取心智重塑前的 6 份疗程片段，以及第一批进行中和已失效的特化诱导各 1 份。对齐测试角色引用，旧片段比对时忽略空目标列表的表示差异，实际读入原片段。两组历史专项分别通过 121/121 和 126/126。此处仅验证疗程片段，完整殖民地存档仍待实测。
+
 <a id="ssc-pod-mind-first"></a>
 
 **心智重塑第一批 · 特化诱导复查**
@@ -8,7 +18,7 @@
 
 - 训导官普通标记已满、组件仅 45% 时拒绝报价。标记为 80% 时按 80% 报价，预览不改组件，正常维护后原报价仍可完成。初始 1% 显示值不计入经验。
 - 用真实项目结算和信件生成入口，在两者之间分别切换方向、替换同方向组件。两次通知都须报告战斗员 45% → 100%，不能误报跳过或读取新组件的 7%。
-- 用相同的六份旧疗程片段再跑旧场景 121/121 通过。另跑 TrainerIdentity 171/171、TrainerIntegration 10/10、CombatantSpecialization 49/49 和 PetSpecialization 100/100 通过。独立模型构建有 CS0649、CS8981 警告。日志位于本机 `.builds/pod-mind-fix/`。未执行整仓或发布门禁，[实机验证待进行](../../Docs/Development/Verification/README.md#ssc-pod-mind-first)。
+- 用相同的六份旧疗程片段再跑旧场景 121/121 通过。另跑 TrainerIdentity 171/171、TrainerIntegration 10/10、CombatantSpecialization 49/49 和 PetSpecialization 100/100 通过。独立模型构建有 CS0649、CS8981 警告。日志位于本机 `.builds/pod-mind-fix/`。未执行整仓或发布门禁，[实机复测参考](../../Docs/Development/Verification/README.md#ssc-pod-mind-first)。
 
 **提交前存档复核。** 从待提交源码隔离构建的 1.7 DLL 与仓库 `4e65929f` 一致。用修复前 `774aaf64` 生成一份进行中的特化诱导和一份训练组件已替换的失效方案。仅对齐测试角色引用后，新旧方案的 XML 内容一致。新 DLL 改读旧方案，正常项完成、失效项仍跳过，专项 126/126。另用新 DLL 复跑完整宿主 904/904 和六份更早的跨页、身体与心智疗程片段所在的旧场景 121/121。上述复跑不重复计数。日志及两份特化片段保存在本机 `.builds/pod-mind-submit/`。未加载玩家完整世界存档。
 
@@ -18,7 +28,7 @@
 
 - [转化舱项目回归](ConversionProjectTests.cs)新增 3 项默认 Core。读取项目 XML，复核研究与白名单、40 PNA 报价、读档完成和历史进度。宠物狐覆盖普通标记进度合并与研究余量。相同进度的方向替换、训练组件替换及其他付费项分别核对。
 - 兼容复核使用上版测试场景并补入新研究定义，改读四份无身体目标字段的旧心智方案和两份身体混选方案。仅对齐测试角色引用，保留旧项目、目标和付款数据，旧场景 121/121 通过。日志位于本机 `.builds/pod-mind/`。
-- 独立宿主未加载玩家完整世界存档，九个方向的 XML 名单已核对，未逐一实机验证。见[待验场景](../../Docs/Development/Verification/README.md#ssc-pod-mind-first)。未执行整仓或发布门禁。
+- 独立宿主未加载玩家完整世界存档，九个方向的 XML 名单已核对，未逐一实机验证。见[复测场景](../../Docs/Development/Verification/README.md#ssc-pod-mind-first)。未执行整仓或发布门禁。
 
 <a id="ssc-pod-body-workers"></a>
 
