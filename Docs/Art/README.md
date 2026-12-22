@@ -34,7 +34,7 @@
 | [宠物特化技能图标](宠物特化技能图标.md) | 驯兽的垂耳犬与手掌、贴心安抚的闭眼猫脸与爱心；原稿、128px 透明导出、提示词及本机同步记录，狗图标放大后两图均获实机认可并授权提交 |
 | [太空 PNA 武器](SSC纳米催情液武器资源.md#太空武器的-svg-导出) | 两枪采用 B 斜窗，丝鞭采用 B 分丝，待机、挥击、回落依次为 1、3、2。六张图共用[导出脚本](Source/Export-PnaSpacer.cjs)。 |
 | 太空武器旧版选稿 | [脉冲枪](SSC_PnaPulseGun/README.md) · [投射枪](SSC_PnaProjectorGun/README.md) · [丝鞭物品图](SSC_PnaSilkWhip/README.md) · [丝鞭三姿态](SSC_PnaSilkWhip/Poses.md) |
-| [SVG 贴图绘制经验](SVG贴图绘制经验/README.md) | 用项圈、反曲弓和吹箭筒拆解遮挡顺序，附试稿对照、可运行的套筒示例、游戏尺寸预览和导出方法。 |
+| [SVG 贴图绘制经验](SVG贴图绘制经验/README.md) | 项圈与中世纪武器的遮挡分解、[枪托与液窗返工](SVG贴图绘制经验/gun-joints.png)、[两代鞭束姿态](SVG贴图绘制经验/whip-poses.png)、[工业与太空武器及射针缩放](SVG贴图绘制经验/weapon-scale.png)，附可运行的套筒示例与导出方法。 |
 | [RimWorld 武器贴图绘制与导入经验](RimWorld武器贴图绘制与导入经验.md) | 小尺寸辨识、描边、构型／护木、材质、参考图、多姿态、投射物和透明导出；区分项目实测参数与通用原则 |
 | [PNA 武器与弹丸资源](SSC纳米催情液武器资源.md) | [中世纪](Source/Export-PnaMedieval.cjs)、[工业](Source/Export-PnaIndustrial.cjs)和[太空](Source/Export-PnaSpacer.cjs)的 SVG 导出脚本、源稿与运行 PNG，以及三代武器的声音和特效 |
 | [短鞭多姿态原稿选定记录（旧版）](SSC短鞭多姿态原稿选定记录.md) | 物品、待机、抽击、回落四张原稿及 256×256 对齐导出图；柄长约 80 px、统一柄部锚点，多姿态、待机 45°与触发修正已接入并实机验收 |
