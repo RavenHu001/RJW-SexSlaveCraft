@@ -241,6 +241,7 @@ namespace SexSlaveCraft
         {
             private readonly Building_SSCConversionPod pod;
             private readonly Map map;
+            private readonly long occupancyVersion;
             internal readonly Pawn Pawn;
             internal readonly PodDeviceOwner Owner;
             internal readonly PodDeviceLayout Shared;
@@ -250,6 +251,7 @@ namespace SexSlaveCraft
             {
                 this.pod = pod;
                 map = pod.Map;
+                occupancyVersion = pod.OccupancyVersion;
                 Pawn = pod.imagePawn;
                 Owner = pod.deviceOwner;
                 Shared = pod.deviceSettings.Shared(Owner);
@@ -257,7 +259,8 @@ namespace SexSlaveCraft
             }
 
             internal bool Current => Scribe.mode == LoadSaveMode.Inactive && ReferenceEquals(pod.deviceEdit, this) &&
-                pod.Map == map && pod.deviceOwner == Owner && pod.CanEditDevices(Pawn) &&
+                pod.OccupancyVersion == occupancyVersion && pod.Map == map &&
+                pod.deviceOwner == Owner && pod.CanEditDevices(Pawn) &&
                 ITab_SSCConversionPodDevices.IsOpenFor(pod);
 
             internal void Save(bool share)

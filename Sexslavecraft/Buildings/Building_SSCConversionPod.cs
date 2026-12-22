@@ -16,9 +16,26 @@ namespace SexSlaveCraft
     /// 单纯休眠始终保留基类 startTick = -1，避免 Working 把等待或休眠时间算作改造工时。
     /// 只有付款后才建立疗程。正常释放、手动中止和拆毁的统一结算见 Conversion 部分。
     /// </remarks>
-    public sealed partial class Building_SSCConversionPod : Building_Enterable
+    public sealed partial class Building_SSCConversionPod : Building_Enterable, IThingHolderEvents<Thing>
     {
         private Pawn Occupant => innerContainer.Count == 0 ? null : innerContainer[0] as Pawn;
+
+        // 只区分本次运行中的入舱经历。读档直接还原容器，初始版本 0 同样有效。
+        // 窗口、命令和取图都不跨读档保存，已付款的疗程仍由原计划绑定与结算。
+        internal long OccupancyVersion { get; private set; }
+
+        void IThingHolderEvents<Thing>.Notify_ItemAdded(Thing item) => OccupancyChanged(item);
+        void IThingHolderEvents<Thing>.Notify_ItemRemoved(Thing item) => OccupancyChanged(item);
+
+        private void OccupancyChanged(Thing item)
+        {
+            if (item is not Pawn pawn) return;
+            // 原版在实际交接后通知。先失效旧请求，再刷新肖像，避免回调复用旧草稿。
+            // 弹出受阻、指派和断电均不改变容器。取图中的资源由取图方恢复共享相机后释放。
+            OccupancyVersion++;
+            if (imagePawn != null) ClearOccupantImage();
+            SSCConversionPodSleepUtility.NotifyContainmentChanged(pawn);
+        }
 
         // 仅用于待机操作资格。运行中和等待弹出的人同样处于休眠，统一由 IsSleeping 查询。
         internal bool IsResting(Pawn pawn) => Spawned && Faction == Faction.OfPlayer && !Working && plan == null && !releasing &&
@@ -214,6 +231,7 @@ namespace SexSlaveCraft
                     foreach (var command in ConversionCommands(plan, occupant)) yield return command;
                     yield break;
                 }
+                long version = OccupancyVersion;
                 if (IsResting(occupant))
                 {
                     var start = new Command_Action
@@ -225,7 +243,7 @@ namespace SexSlaveCraft
                         groupable = false,
                         action = () =>
                         {
-                            if (Map == Find.CurrentMap && CanConfigureConversion(occupant))
+                            if (version == OccupancyVersion && Map == Find.CurrentMap && CanConfigureConversion(occupant))
                                 Find.WindowStack.Add(new Dialog_SSCConversionPod(this, occupant));
                         }
                     };
@@ -240,7 +258,7 @@ namespace SexSlaveCraft
                     defaultDesc = "SSC_Pod_EjectDesc".Translate(occupant.LabelShortCap),
                     icon = ContentFinder<Texture2D>.Get("UI/Commands/PodEject"),
                     groupable = false,
-                    action = () => Eject(occupant)
+                    action = () => { if (version == OccupancyVersion) Eject(occupant); }
                 };
             }
             else if (selectedPawn is Pawn pending)

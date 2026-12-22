@@ -10,6 +10,7 @@ namespace SexSlaveCraft
     {
         private readonly Building_SSCConversionPod pod;
         private readonly Pawn occupant;
+        private readonly long occupancyVersion;
         private readonly SSCConversionSubject original;
         // 一个项目只保留一个档位。这里不缓存累计价格，所有合计随完整报价一起替换。
         private readonly Dictionary<SSCConversionProjectDef, SSCConversionSelection> selected = new();
@@ -30,6 +31,7 @@ namespace SexSlaveCraft
         {
             this.pod = pod;
             this.occupant = occupant;
+            occupancyVersion = pod.OccupancyVersion;
             OriginalMap = pod.Map;
             original = new SSCConversionSubject(occupant);
         }
@@ -37,7 +39,8 @@ namespace SexSlaveCraft
         // 同一个 Pawn 仍在原舱也可能已经换过人格或需求对象；反过来，原角色也可能已经出舱。
         // 后遗症可在健康跟踪器未替换的情况下挂入。窗口绘制、改选和扣料前都核对当前状态，
         // 使旧草稿立即失效。缺电、缺料只影响启动，不阻止查看或试选。
-        internal bool IsCurrent => pod.Map == OriginalMap && pod.CanConfigureConversion(occupant) &&
+        internal bool IsCurrent => pod.OccupancyVersion == occupancyVersion && pod.Map == OriginalMap &&
+            pod.CanConfigureConversion(occupant) &&
             original.IsCurrent(occupant, Quote?.Items);
 
         // 0 表示已选无档项目，包含按肢体计费的凝胶化。只有 null 才表示未选。

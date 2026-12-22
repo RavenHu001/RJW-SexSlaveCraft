@@ -142,10 +142,15 @@ namespace SexSlaveCraft
             }
         }
 
-        protected override bool ApplyTarget(Pawn pawn, SSCConversionTarget target, Func<bool> current) =>
-            TrainingExpUtility.TryApplyExperienceToPart(pawn, target.Part,
-                DefDatabase<HediffDef>.GetNamedSilentFail(target.DefName), 1f - target.Before, current) &&
-            current() && target.FindResult(pawn)?.Severity >= 1f;
+        protected override bool ApplyTarget(Pawn pawn, SSCConversionTarget target, Func<bool> current)
+        {
+            // MakeHediff 和初始 Severity 都可能触发回调。同一部位仍在，也可能已换器官或新增开发记录。
+            // 只在写入前比对已付目标，成功后进度本就应当改变，不能再要求与付款时相等。
+            bool CanWrite() => current() && Candidates(pawn, target).FirstOrDefault() == target && current();
+            return TrainingExpUtility.TryApplyExperienceToPart(pawn, target.Part,
+                DefDatabase<HediffDef>.GetNamedSilentFail(target.DefName), 1f - target.Before, CanWrite) &&
+                current() && target.FindResult(pawn)?.Severity >= 1f;
+        }
     }
 
     internal sealed class ConversionWorker_Extremities : ConversionWorker_Training

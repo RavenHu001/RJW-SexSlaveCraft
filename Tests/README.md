@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-21，[转化舱入舱与开发目标复核](UterusDevelopmentNative/README.md#ssc-pod-occupancy)新增一项并扩展两项原生回归。仓库 1.7 DLL `0d4cf968` 的凝胶专项 133/133、完整宿主 911/911 通过。[常规实机反馈](../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-occupancy-runtime)。
+
 2026-12-21，[转化后效控制](UterusDevelopmentNative/README.md#ssc-pod-recovery)新增两项回归。仓库 1.7 DLL `2aca3c23` 的凝胶专项 132/132、完整原生宿主 910/910 通过，另回放 8 份旧疗程片段。[常规实机反馈](../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-recovery-runtime)。
 
 2026-12-21，[心智重塑第二批](UterusDevelopmentNative/README.md#ssc-pod-mind-second)接入文化重塑，新增 4 项原生回归。仓库 1.7 DLL `e57041d1` 的凝胶专项 130/130、完整原生宿主 908/908 通过。[两批常规实机反馈](../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-mind-runtime)。

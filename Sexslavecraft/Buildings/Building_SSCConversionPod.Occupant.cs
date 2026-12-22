@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 
 namespace SexSlaveCraft
 {
-    public sealed partial class Building_SSCConversionPod : IThingHolderEvents<Thing>
+    public sealed partial class Building_SSCConversionPod
     {
         // 取景缩放只影响离屏相机能容纳的范围。最终显示比例另算，避免扩大取景时小人跟着变小。
         private const int CaptureSize = 512;
@@ -156,6 +156,7 @@ namespace SexSlaveCraft
             var renderer = CameraTextureRenderer.Current;
             if (camera == null || camera.targetTexture != null || renderer == null) return;
 
+            long version = OccupancyVersion;
             float oldSize = camera.orthographicSize;
             Rect oldRect = camera.rect;
             Vector3 oldPosition = camera.transform.position;
@@ -250,7 +251,8 @@ namespace SexSlaveCraft
                 camera.rect = oldRect;
                 // 首次取图可能刚刚创建了渲染树。失败也记下本次身份和根节点，
                 // 只显示充液舱体，等外观失效或换人再取图，避免每帧反复读回。
-                bool stillInside = Spawned && ReferenceEquals(Occupant, pawn);
+                // RenderPawn 的外部回调可能让同一人离舱后又返回，旧图不能交给新一轮入舱。
+                bool stillInside = version == OccupancyVersion && Spawned && ReferenceEquals(Occupant, pawn);
                 if (!ready || !stillInside) ClearOccupantImage();
                 if (stillInside)
                 {
@@ -301,19 +303,6 @@ namespace SexSlaveCraft
             transform = Matrix4x4.Translate(new Vector3(dx / CanvasSize, ChamberLayerStep, dz / CanvasSize + OccupantAnchorZ));
             transform.m00 = transform.m22 = scale;
             return true;
-        }
-
-        // Building_Enterable 使用 ThingOwner<Thing>。实际移出才释放，TryDrop 找不到落点时仍显示原图。
-        // 原版在更新 holdingOwner 后发出通知。指派、搬运、开工和断电都无需主动切换。
-        void IThingHolderEvents<Thing>.Notify_ItemAdded(Thing item)
-        {
-            if (item is Pawn pawn) SSCConversionPodSleepUtility.NotifyContainmentChanged(pawn);
-        }
-
-        void IThingHolderEvents<Thing>.Notify_ItemRemoved(Thing item)
-        {
-            if (ReferenceEquals(item, imagePawn)) ClearOccupantImage();
-            if (item is Pawn pawn) SSCConversionPodSleepUtility.NotifyContainmentChanged(pawn);
         }
 
         public override void Notify_MyMapRemoved()

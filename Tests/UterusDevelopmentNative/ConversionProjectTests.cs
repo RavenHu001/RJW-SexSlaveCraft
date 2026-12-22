@@ -608,6 +608,41 @@ internal static partial class Program
                         SSCUterusDevelopmentUtility.Find(p) == uterus && uterus.OffspringImprintEnabled && !uterus.FertilityEnabled);
                 });
 
+                Check("conversion rejects an organ swapped during development creation and still completes its neighbors", () =>
+                {
+                    var p = Member(GuestStatus.Prisoner);
+                    var original = SupplyOrgan(p, rjw.GenitalFamily.Breasts, 1);
+                    Require(SSCConversionUtility.TryQuote(p, new[] { Select("Upper") }, out var paid, out var key), key);
+                    Release(p);
+                    var exp = DefDatabase<HediffDef>.GetNamed("SSC_Exp_Breast");
+                    var originalClass = exp.hediffClass;
+                    var originalComps = exp.comps;
+                    Hediff replacement = null;
+                    var results = new List<SSCConversionResult>();
+                    try
+                    {
+                        // 宿主的简化经验 Def 默认没有组件。按正式定义启用组件，在新记录入表前替换同部位器官。
+                        exp.hediffClass = typeof(HediffWithComps);
+                        exp.comps = new() { new HediffCompProperties { compClass = typeof(PodHediffCallback) } };
+                        PodHediffCallback.OnMake = _ =>
+                        {
+                            p.health.hediffSet.hediffs.Remove(original);
+                            replacement = SupplyOrgan(p, rjw.GenitalFamily.Breasts, 1);
+                        };
+                        Require(SSCConversionUtility.ApplyProjects(p, paid, results));
+                    }
+                    finally
+                    {
+                        PodHediffCallback.OnMake = null;
+                        exp.hediffClass = originalClass;
+                        exp.comps = originalComps;
+                    }
+                    Require(replacement != null && replacement.Part == original.Part && p.health.hediffSet.hediffs.Contains(replacement));
+                    Require(results.Single(r => r.Target.DefName == exp.defName).SkipReason == "SSC_Pod_LetterChanged");
+                    Require(p.health.hediffSet.hediffs.All(h => h.def != exp));
+                    Require(p.health.hediffSet.hediffs.Any(h => h.def.defName == "SSC_Exp_Oral" && h.Severity == 1f));
+                });
+
                 Check("conversion rechecks the original process after making the permanent limb", () =>
                 {
                     var p = Member(GuestStatus.Prisoner);
@@ -621,8 +656,8 @@ internal static partial class Program
                     var originalComps = gelArm.comps;
                     try
                     {
-                        gelArm.comps = new() { new HediffCompProperties { compClass = typeof(PodLimbCallback) } };
-                        PodLimbCallback.OnMake = created =>
+                        gelArm.comps = new() { new HediffCompProperties { compClass = typeof(PodHediffCallback) } };
+                        PodHediffCallback.OnMake = created =>
                         {
                             if (created.Part != limbs[0]) return;
                             wasActive = GelatinizationProcessUtility.IsActive(local);
@@ -633,7 +668,7 @@ internal static partial class Program
                     }
                     finally
                     {
-                        PodLimbCallback.OnMake = null;
+                        PodHediffCallback.OnMake = null;
                         gelArm.comps = originalComps;
                     }
                     Require(wasActive && GelatinizationProcessUtility.IsActive(replacement));
@@ -677,11 +712,24 @@ internal static partial class Program
                     pod.SelectedPawn = null;
                     Require(pod.innerContainer.TryAdd(p) && p.Suspended && !p.Awake());
                     Require(refreshes is [true]);
+                    // 无 GPU 的宿主只放入已取图的归属和设备草稿，验证释放无需下一帧绘制。
+                    var image = AccessTools.Field(typeof(Building_SSCConversionPod), "imagePawn");
+                    var editor = AccessTools.Field(typeof(Building_SSCConversionPod), "deviceEdit");
+                    var settings = new SSCConversionPodDeviceSettings(game);
+                    image.SetValue(pod, p);
+                    AccessTools.Field(typeof(Building_SSCConversionPod), "deviceSettings").SetValue(pod, settings);
+                    AccessTools.Field(typeof(Building_SSCConversionPod), "deviceOwner").SetValue(pod, PodDeviceOwner.Capture(p));
+                    var edit = pod.BeginDeviceEdit();
+                    long version = pod.OccupancyVersion;
                     blockedConversionPawn = p;
                     Require(!pod.innerContainer.TryDrop(p, default, pod.Map, ThingPlaceMode.Near, out _));
                     Require(!p.Awake() && refreshes is [true]);
+                    Require(pod.OccupancyVersion == version && image.GetValue(pod) == p && editor.GetValue(pod) == edit);
                     Require(pod.innerContainer.Remove(p) && p.Awake() && !SSCConversionPodSleepUtility.IsSleeping(p));
                     Require(refreshes is [true, false]);
+                    Require(pod.OccupancyVersion != version && image.GetValue(pod) == null && editor.GetValue(pod) == null);
+                    edit.Save(false);
+                    Require(settings.Revision == 0);
                 }
                 finally
                 {
@@ -893,6 +941,16 @@ internal static partial class Program
                         draft.Quote.PnaCost == 15 && draft.Quote.WorkTicks == 6 * GenDate.TicksPerHour);
                 Near(.35f, need.CurLevel);
                 Require(p.guest.will == 4f);
+
+                // 两次容器变更之间不查询草稿，模拟同一回调内离舱后立即返回。原报价仍不能扣款。
+                Require(draft.Matches(pod, p));
+                Require(pod.innerContainer.Remove(p) && pod.innerContainer.TryAdd(p));
+                Require(!draft.IsCurrent && !draft.Matches(pod, p) && pod.TryStartConversion(p, draft) == "SSC_Pod_Changed");
+                draft.Change(will.Project, 0);
+                Require(draft.Quote == null && !pod.Working);
+                draft = new SSCConversionDraft(pod, p);
+                draft.Change(induction.Project, 3);
+                Require(draft.Matches(pod, p));
 
                 var other = Member(GuestStatus.Prisoner);
                 other.guest.will = 4f;
@@ -1891,7 +1949,7 @@ internal static partial class Program
         return false;
     }
 
-    private sealed class PodLimbCallback : HediffComp
+    private sealed class PodHediffCallback : HediffComp
     {
         internal static Action<Hediff> OnMake;
         public override void CompPostMake() => OnMake?.Invoke(parent);
