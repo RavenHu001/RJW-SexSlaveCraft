@@ -1,5 +1,15 @@
 # 子宫开发第 1～5 批原生专项
 
+<a id="ssc-beauty-traits"></a>
+
+**魅力特质塑造 · 第一批特质处理**
+
+2026-12-21，RimWorld 1.7.5041 rev1065。[特质处理逻辑](../../Sexslavecraft/common/SSCBeautyTraitUtility.cs)由[新增的 9 项用例](BeautyTraitTests.cs)通过 `--corruption-gel` 执行。使用真实 TraitSet 与能力冷却，最小特质定义模拟模组条目，隔离无界面宿主的工作通知及图标加载。在增删回调中测试清单替换、重入、换人格、新互斥及恢复边界。复核时在原候选 `8351c29d` 复现两种回滚问题。修复后撤销新增项保留其他来源的共享能力及冷却，恢复旧项只允许重新抑制原有条目。清单仅含待移除项，兼容特质的增减与列表顺序不应改变授权。
+
+- 仓库及隔离候选 `e735a910` 与两个原生宿主的 DLL 哈希一致。凝胶专项 142/142，完整原生宿主 920/920（含前述专项），[医美专项](../CosmeticNative/README.md) 55/55。
+- [人格特质迁移模型](../PersonalityTraits/README.md)以 `SscUterusBoundary=true` 编译 1.7 源码分支，167/167 通过。该模型用于验证既有规则，不加载候选 DLL。
+- [研究、窗口和疗程接入](../../Docs/Design/淫堕转化舱后续研究与改造.md#ssc-pod-charm)留待第二批。未执行游戏内验收、整档回放或发布门禁。
+
 <a id="ssc-pod-occupancy"></a>
 
 **转化舱 · 入舱与开发目标复核**

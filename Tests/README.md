@@ -1,5 +1,7 @@
 # 测试说明索引
 
+2026-12-21，[魅力特质塑造第一批](UterusDevelopmentNative/README.md#ssc-beauty-traits)新增 9 项原生回归。1.7 DLL `e735a910` 的凝胶专项 142/142、完整原生宿主 920/920、医美专项 55/55 通过。人格迁移 1.7 模型 167/167 通过。游戏入口待第二批接入。
+
 2026-12-21，[转化舱入舱与开发目标复核](UterusDevelopmentNative/README.md#ssc-pod-occupancy)新增一项并扩展两项原生回归。仓库 1.7 DLL `0d4cf968` 的凝胶专项 133/133、完整宿主 911/911 通过。[常规实机反馈](../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-occupancy-runtime)。
 
 2026-12-21，[转化后效控制](UterusDevelopmentNative/README.md#ssc-pod-recovery)新增两项回归。仓库 1.7 DLL `2aca3c23` 的凝胶专项 132/132、完整原生宿主 910/910 通过，另回放 8 份旧疗程片段。[常规实机反馈](../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-recovery-runtime)。

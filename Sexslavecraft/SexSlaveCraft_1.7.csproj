@@ -350,6 +350,7 @@
   <!-- AI 辅助生成：医美功能仅编入 1.7，不改变冻结的 1.6 编译清单。 -->
   <ItemGroup>
     <Compile Include="common/SSCCosmeticUtility.cs" />
+    <Compile Include="common/SSCBeautyTraitUtility.cs" />
     <Compile Include="Recipe/Recipe_BeautyEnhancement.cs" />
     <Compile Include="Recipe/SurgeryOutcome_CosmeticFailure.cs" />
     <Compile Include="ThePatches/Harmony_CosmeticSurgeryAdmission.cs" />

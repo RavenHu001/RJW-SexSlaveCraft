@@ -139,8 +139,12 @@ namespace SexSlaveCraft
         /// <summary>检查条目是否具有有效定义且不属于性奴或空壳派生状态；基因来源由调用方另行筛选。</summary>
         private static bool IsPersonalityTrait(Trait trait)
         {
-            return trait?.def != null && trait.def.defName != SlaveTraitName && trait.def.defName != ExtractedTraitName;
+            return IsPersonalityTraitDef(trait?.def);
         }
+
+        // 尚未赋予的候选也按同一规则排除身份和空壳标记。基因来源仍须在实例上判断。
+        internal static bool IsPersonalityTraitDef(TraitDef def) =>
+            def != null && def.defName != SlaveTraitName && def.defName != ExtractedTraitName;
 
         /// <summary>判断条目是否为需要保留的宿主基因特质或性奴派生状态。</summary>
         private static bool IsRetainedTrait(Trait trait)
