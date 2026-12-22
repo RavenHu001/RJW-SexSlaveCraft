@@ -11,9 +11,17 @@
 | 范围 | 实施记录 | 设计依据 |
 | --- | --- | --- |
 | 第 5 步 | [工业照灯、合并预览与通电泛光](#ssc-crystal-lamp-runtime) | [照灯设计](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp) |
-| 第 6 步 | [转化舱首批六步](淫堕转化舱首批实施与验收.md) | [首批机制](../../../Design/Archive/淫堕转化舱设计.md)，[三项扩展](../../../Design/淫堕转化舱后续研究与改造.md)待开发 |
+| 第 6 步 | [转化舱首批六步](淫堕转化舱首批实施与验收.md) | [首批机制](../../../Design/Archive/淫堕转化舱设计.md)，[躯体重塑](#ssc-pod-body-runtime)已有实机反馈，心智重塑和转化后效控制待开发 |
 | 第 7 步 | [极致项圈及穿戴状态](#ssc-crystal-collar-runtime) | [项圈设计](../../../Design/Archive/堕落结晶项圈设计.md) |
 | 跨装备与催眠 | [主人免疫与催眠适应](#ssc-crystal-hypnosis-roles) | [资格和阶段效果](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-hypnosis-roles) |
+
+<a id="ssc-pod-body-runtime"></a>
+
+## 转化舱 · 躯体重塑实机反馈
+
+2026-12-21，维护者反馈本机测试目前未发现问题。测试使用 RimWorld 1.7.5041 rev1065 的开发候选 `4265ffb9`（DLL `30aab465`），包含[躯体重塑](../../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-body)两批功能及逐部位结算重构。本机已备份并同步 17 份运行文件。
+
+本次记录为合并候选的常规实机反馈。[两批复测场景](../../Verification/README.md#ssc-pod-body-second)未逐项确认。[自动回归及旧疗程片段兼容核对](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-workers)单独记录，未执行整仓发布门禁。
 
 ## 研究与加工
 

@@ -16,9 +16,9 @@
 
 <a id="ssc-pod-body-second"></a>
 
-### 淫堕转化舱 · 躯体重塑第二批
+### 淫堕转化舱 · 躯体重塑第二批复测参考
 
-1.7 开发候选 `30aab465` 包含两批功能和身体项目重构。见[四肢凝胶化规则](../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-limbs)、[第二批回归](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-second)及[重构与旧疗程片段核对](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-workers)。完整旧档与界面待实机核查。
+1.7 开发候选 `30aab465` 包含两批功能和身体项目重构。见[四肢凝胶化规则](../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-limbs)、[第二批回归](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-second)及[重构与旧疗程片段核对](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-workers)。2026-12-21 [常规实机反馈](../Completed/堕落结晶/README.md#ssc-pod-body-runtime)暂未发现问题。下列两批场景保留供后续复测，未逐项登记实机结果。
 
 - 旧档舱体保留原库存，上限提高到 200。两项研究均完成后检查身体页第五行、适应中标记和多肢长名单。四类开发加四条合格肢体应收 115 份，工时 22 小时，恢复 36 小时。
 - 检查切页、关闭重开及读档后的明细。新窗口应反映当前候选，已付窗口仍显示原目标、适应标记和原单价。
@@ -27,9 +27,9 @@
 
 <a id="ssc-pod-body-first"></a>
 
-### 淫堕转化舱 · 躯体重塑第一批
+### 淫堕转化舱 · 躯体重塑第一批复测参考
 
-1.7 开发候选 `5e40ccff`，见[设计范围](../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-body)及[自动回归](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-first)。尚未同步到游戏目录或取得实机反馈。
+1.7 开发候选 `5e40ccff`，见[设计范围](../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-body)及[自动回归](../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-first)。第一批功能随重构候选一同测试，未单独验收旧 DLL。
 
 - 在已有舱体上核对研究解锁。来回切换「心智改造」「身体改造」，核对恶堕档位、部位明细、总费用和工时。跨页超出容量时应提示减少项目，第一批上限 100 份，第二批上限 200 份。
 - 混选后存读档，查看已付方案并完成出舱。核对左右部位、缺肢和已完成部位，确认原有生产开关保留，结果信、催眠及后遗症只结算一次。

@@ -9,7 +9,7 @@
 - 新用例在创建永久手臂的 `CompPostMake` 回调中替换同一部位的局部适应过程。原候选 `4f80ffb2` 会在创建前就结束旧过程，专项 120/121。新候选复核原目标后跳过被替换的部位，保留新过程，另一条手臂照常完成。
 - 一次性兼容核对使用重构前保存的四份原版 Scribe 疗程片段，分别来自专项与完整宿主中的跨页混选、手足开发与四肢凝胶化同选。新旧输出逐字节一致。隔离宿主改读旧文件后，两组运行均通过，计数不另加。片段与日志位于本地 `.builds/pod-refactor/`。
 - 提交前另用四份尚无 `targets` 字段的心智疗程片段复核旧档。只将受术者引用对齐到本轮测试角色，原项目、费用、工时、失效标记和阶段保持不变。运行中、已完工、已撤销及需求对象被替换的方案均按原规则处理，专项 121/121 通过。记录位于本地 `.builds/pod-refactor/mental-review/`，未加载玩家的完整世界存档。
-- 共用肢体判定另跑 [Gelatinization](../Gelatinization/README.md) 277/277、[PnaSpacerNative](../PnaSpacerNative/README.md) 88/88 通过。未执行整仓发布门禁。[完整游戏存档与窗口显示待实机核查](../../Docs/Development/Verification/README.md#ssc-pod-body-second)。
+- 共用肢体判定另跑 [Gelatinization](../Gelatinization/README.md) 277/277、[PnaSpacerNative](../PnaSpacerNative/README.md) 88/88 通过。未执行整仓发布门禁。[重构候选实机反馈与复测范围](../../Docs/Development/Verification/README.md#ssc-pod-body-second)。
 
 <a id="ssc-pod-body-second"></a>
 
@@ -20,7 +20,7 @@
 - 手足开发与四肢凝胶化混选，核对研究、按条报价、项目工时、原版 Scribe、局部适应完成、全身状态保留与结果信。
 - 缺肢、普通义肢及已有永久凝胶的肢体不收费。同价替换局部适应实例后，旧报价不可付款，已付方案跳过被替换的实例，也不追加后来恢复资格的肢体。
 - 永久结果类型异常时拒绝新报价。已付方案保留受影响的临时过程，其他肢体仍可成功。补齐结果后核对无剩余目标和后续手足开发。
-- 宿主使用测试身体、精简健康定义及全身状态标记，模拟地图放置和信件接收。从舱体 XML 读取容量，使用原版补料验证库存封顶和默认补料目标均为 200 份。四类开发加四条肢体按项目配置合计 115 份。未执行整仓发布门禁。[窗口、旧档和实际健康效果待实机核查](../../Docs/Development/Verification/README.md#ssc-pod-body-second)。
+- 宿主使用测试身体、精简健康定义及全身状态标记，模拟地图放置和信件接收。从舱体 XML 读取容量，使用原版补料验证库存封顶和默认补料目标均为 200 份。四类开发加四条肢体按项目配置合计 115 份。未执行整仓发布门禁。[窗口、旧档和实际健康效果复测参考](../../Docs/Development/Verification/README.md#ssc-pod-body-second)。
 
 <a id="ssc-pod-body-first"></a>
 
@@ -31,7 +31,7 @@
 - 跨页改选复核在原候选 `34015444` 上复现问题。器官替换后，撤选心智页项目会接受同价的新器官。现按开窗时的选项核对重算结果，移除失效项目后可继续提交其余项目。此检查并入原有混选用例。
 - 混选手足、上身、下身和意志清除。更换同类器官使旧报价失效。按原已付方案读档，核对左右手、口部和后庭生效，新器官跳过，结果同信送达。部位缺少标签时使用定义名，避免出舱信件生成失败。
 - 孕期只启动并补满胃部，结束妊娠后原地补满已有子宫记录，保留后代印记预设和关闭的生育开关。
-- 宿主使用测试种族和原版 Scribe，模拟地图放置与信件接收。未执行整仓发布门禁。[窗口、研究与实际存档待实机核查](../../Docs/Development/Verification/README.md#ssc-pod-body-first)。
+- 宿主使用测试种族和原版 Scribe，模拟地图放置与信件接收。未执行整仓发布门禁。[窗口、研究与实际存档复测参考](../../Docs/Development/Verification/README.md#ssc-pod-body-first)。
 
 <a id="ssc-pregnancy-regression-trim"></a>
 
