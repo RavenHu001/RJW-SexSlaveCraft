@@ -11,7 +11,8 @@
 | 范围 | 实施记录 | 设计依据 |
 | --- | --- | --- |
 | 第 5 步 | [工业照灯、合并预览与通电泛光](#ssc-crystal-lamp-runtime) | [照灯设计](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp) |
-| 第 6 步 | [转化舱首批六步](淫堕转化舱首批实施与验收.md) | [首批机制](../../../Design/Archive/淫堕转化舱设计.md)，[躯体重塑](#ssc-pod-body-runtime)、[心智重塑](#ssc-pod-mind-runtime)、[转化后效控制](#ssc-pod-recovery-runtime)和[魅力特质塑造](#ssc-pod-charm-runtime)均已有实机反馈，另见[入舱与开发目标复核](#ssc-pod-occupancy-runtime) |
+| 第 6 步 | [转化舱首批六步](淫堕转化舱首批实施与验收.md) | [首批机制](../../../Design/Archive/淫堕转化舱设计.md)，随 2.5.6 正式发布 |
+| 第 6 步扩展 | [四项研究实施与验收](淫堕转化舱扩展实施与验收.md) | 2026-12-22 完成本阶段开发。[项目与价格](../../../Design/Archive/淫堕转化舱后续研究与改造.md) · [复测场景](淫堕转化舱扩展实施与验收.md#ssc-pod-rechecks) |
 | 第 7 步 | [极致项圈及穿戴状态](#ssc-crystal-collar-runtime) | [项圈设计](../../../Design/Archive/堕落结晶项圈设计.md) |
 | 跨装备与催眠 | [主人免疫与催眠适应](#ssc-crystal-hypnosis-roles) | [资格和阶段效果](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-hypnosis-roles) |
 
@@ -21,7 +22,7 @@
 
 2026-12-22，维护者复测修复版 `5b33591e`，目前未发现问题。提交前核对本机与仓库的 1.7 DLL、构建记录和四语资源共 6 个文件，哈希一致。[异常恢复与名称显示回归](../../../../Tests/UterusDevelopmentNative/README.md#ssc-beauty-pod-rollback)另记。外部回调、完整旧档和改色模组组合未逐项登记实机结果。
 
-2026-12-22，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `2e58aa26` 已接入[魅力特质塑造](../../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-charm)。选择窗按原版特性标签排列，沿用转化舱字号，详情正文和模组来源使用小号字体。提交前核对 16 个改动的运行文件，本机与仓库一致。
+2026-12-22，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `2e58aa26` 已接入[魅力特质塑造](../../../Design/Archive/淫堕转化舱后续研究与改造.md#ssc-pod-charm)。选择窗按原版特性标签排列，沿用转化舱字号，详情正文和模组来源使用小号字体。提交前核对 16 个改动的运行文件，本机与仓库一致。
 
 本次记录常规实机反馈，未逐项登记分辨率、改色模组及完整旧档组合。[自动回归和旧疗程片段回放](../../../../Tests/UterusDevelopmentNative/README.md#ssc-beauty-pod)按候选版本另记。
 
@@ -29,33 +30,33 @@
 
 ## 转化舱 · 入舱与开发目标复核实机反馈
 
-2026-12-21，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `0d4cf968` 在写入开发进度前复核原器官，并按[实际进出舱](../../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-future)使旧报价、设备编辑和人物图失效。本机已同步 1.7 DLL 和构建信息，回读哈希与候选一致。
+2026-12-21，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `0d4cf968` 在写入开发进度前复核原器官，并按[实际进出舱](../../../Design/Archive/淫堕转化舱后续研究与改造.md#ssc-pod-future)使旧报价、设备编辑和人物图失效。本机已同步 1.7 DLL 和构建信息，回读哈希与候选一致。
 
-本次为常规实机反馈，[复测场景](../../Verification/README.md#ssc-pod-occupancy)未逐项登记结果。[原生回归与旧疗程回放](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-occupancy)单独记录，未执行整仓发布门禁。
+本次为常规实机反馈，[复测场景](淫堕转化舱扩展实施与验收.md#ssc-pod-occupancy)未逐项登记结果。[原生回归与旧疗程回放](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-occupancy)单独记录，未执行整仓发布门禁。
 
 <a id="ssc-pod-recovery-runtime"></a>
 
 ## 转化舱 · 转化后效控制实机反馈
 
-2026-12-21，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `2aca3c23` 已接入[转化后效控制](../../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-recovery)。本机已备份并同步 7 份运行文件，回读与候选一致。
+2026-12-21，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `2aca3c23` 已接入[转化后效控制](../../../Design/Archive/淫堕转化舱后续研究与改造.md#ssc-pod-recovery)。本机已备份并同步 7 份运行文件，回读与候选一致。
 
-本次为常规实机反馈，[复测场景](../../Verification/README.md#ssc-pod-recovery)未逐项登记结果。[原生回归及跨版本存档片段验证](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-recovery)单独记录，未执行整仓发布门禁。
+本次为常规实机反馈，[复测场景](淫堕转化舱扩展实施与验收.md#ssc-pod-recovery)未逐项登记结果。[原生回归及跨版本存档片段验证](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-recovery)单独记录，未执行整仓发布门禁。
 
 <a id="ssc-pod-mind-runtime"></a>
 
 ## 转化舱 · 心智重塑实机反馈
 
-2026-12-21，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `e57041d1` 包含[心智重塑研究、特化诱导及文化重塑](../../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-mind)。本机已备份并同步 20 份运行文件，回读与候选一致。
+2026-12-21，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `e57041d1` 包含[心智重塑研究、特化诱导及文化重塑](../../../Design/Archive/淫堕转化舱后续研究与改造.md#ssc-pod-mind)。本机已备份并同步 20 份运行文件，回读与候选一致。
 
-本次为两批合并候选的常规实机反馈。[复测场景](../../Verification/README.md#ssc-pod-mind-first)未逐项登记结果。[原生回归与旧疗程回放](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-mind-second)单独记录，未执行整仓发布门禁。
+本次为两批合并候选的常规实机反馈。[复测场景](淫堕转化舱扩展实施与验收.md#ssc-pod-mind-first)未逐项登记结果。[原生回归与旧疗程回放](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-mind-second)单独记录，未执行整仓发布门禁。
 
 <a id="ssc-pod-body-runtime"></a>
 
 ## 转化舱 · 躯体重塑实机反馈
 
-2026-12-21，维护者反馈本机测试目前未发现问题。测试使用 RimWorld 1.7.5041 rev1065 的开发候选 `4265ffb9`（DLL `30aab465`），包含[躯体重塑](../../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-body)两批功能及逐部位结算重构。本机已备份并同步 17 份运行文件。
+2026-12-21，维护者反馈本机测试目前未发现问题。测试使用 RimWorld 1.7.5041 rev1065 的开发候选 `4265ffb9`（DLL `30aab465`），包含[躯体重塑](../../../Design/Archive/淫堕转化舱后续研究与改造.md#ssc-pod-body)两批功能及逐部位结算重构。本机已备份并同步 17 份运行文件。
 
-本次记录为合并候选的常规实机反馈。[两批复测场景](../../Verification/README.md#ssc-pod-body-second)未逐项确认。[自动回归及旧疗程片段兼容核对](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-workers)单独记录，未执行整仓发布门禁。
+本次记录为合并候选的常规实机反馈。[两批复测场景](淫堕转化舱扩展实施与验收.md#ssc-pod-body-second)未逐项确认。[自动回归及旧疗程片段兼容核对](../../../../Tests/UterusDevelopmentNative/README.md#ssc-pod-body-workers)单独记录，未执行整仓发布门禁。
 
 ## 研究与加工
 

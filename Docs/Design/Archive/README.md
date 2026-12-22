@@ -1,5 +1,7 @@
 # 已交付设计与历史方案
 
+2026-12-22，第 16.2 项[转化舱后续研究与改造](淫堕转化舱后续研究与改造.md)完成本阶段开发。四项研究属于 2.5.6 之后的 1.7 开发版。[实施与验收](../../Development/Completed/堕落结晶/淫堕转化舱扩展实施与验收.md) · [远期设想](../未来内容开发规划.md#ssc-pod-future-options)
+
 2026-12-20，第 40 项[塑造欲兽与动物改造](主人主动能力与动物改造开发规划.md)完成开发并通过常规实机验收。[六批开发与验收](主人主动能力与动物改造开发规划.md#ssc-animal-delivery) · [指挥资格复查与 RJW 缓存处理](主人主动能力与动物改造开发规划.md#ssc-animal-order-fixes) · [后续联测](../../Development/Verification/README.md#ssc-desire-beast-followup)。[第 56 项动物直接指挥框架](../动物直接指挥框架独立化规划.md)单独保留为远期可选方案。
 
 第 55 项的[科技树与任务新手引导简中定稿](../../Development/Reference/History/科技树与任务新手引导简中定稿.md)保留了 32 条更新前后的文案及来源。[四语实施与核对](../../Development/Completed/新手引导/科技树与任务四语引导.md)
@@ -8,7 +10,7 @@
 
 2026-12-17，第 6、7 项的[囚犯奴性爆发与无主性奴属性设计](囚犯奴性爆发与无主性奴属性设计.md)通过实机验收并归档，随 PR #57 合入 `main`。[四批实施与验收](../../Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)
 
-2026-12-16，第 16.2 项的[堕落结晶七步设计](堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages)、[转化舱首批](淫堕转化舱设计.md)与[极致项圈](堕落结晶项圈设计.md)已归档。按[实施索引](../../Development/Completed/堕落结晶/README.md)查阅 PR #55 和 PR #56 的分批记录。转化舱的[三项扩展研究](../淫堕转化舱后续研究与改造.md)及[其他候选用途](../未来内容开发规划.md#ssc-crystal-future)继续留在当前规划。
+2026-12-16，第 16.2 项的[堕落结晶七步设计](堕落结晶与跨时代应用设计草案.md#ssc-crystal-development-stages)、[转化舱首批](淫堕转化舱设计.md)与[极致项圈](堕落结晶项圈设计.md)已归档。按[实施索引](../../Development/Completed/堕落结晶/README.md)查阅 PR #55 和 PR #56 的分批记录。[其他候选用途](../未来内容开发规划.md#ssc-crystal-future)继续留在当前规划。
 
 随 2.5.6 发布的 2.5.5 开发里程碑中，[书籍催眠首批设计](书籍催眠首批开发规划.md)已归档。分批实施与验收见[开发里程碑完成索引](../../Development/Completed/README.md#ssc-255-completed)。
 

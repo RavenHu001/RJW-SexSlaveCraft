@@ -12,7 +12,9 @@
 
 1.7 主线在[2.5.5 开发版](Releases/2.5.5/2.5.5发布说明.md)基础上扩展结晶科技、囚犯奴性爆发与无主属性。按[双语说明](Releases/2.5.6/2.5.6发布说明.md) → [开发归并](Releases/2.5.6/2.5.6开发归并核对.md) → [分批验证](Releases/2.5.6/2.5.6版本验证.md)阅读。
 
-[新手引导](Development/Completed/新手引导/README.md)收录科技树、初始任务和来信的四语改动。PR #56 合入的照灯、转化舱首批、项圈及催眠适应见[结晶实施索引](Development/Completed/堕落结晶/README.md#ssc-crystal-followup)。第 6、7 项[囚犯奴性爆发与无主属性](Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)已通过实机验收并随 PR #57 合入主线。[转化舱扩展](Design/淫堕转化舱后续研究与改造.md)仍在[当前专项规划](Design/README.md#当前专项规划)中。
+[新手引导](Development/Completed/新手引导/README.md)收录科技树、初始任务和来信的四语改动。PR #56 合入的照灯、转化舱首批、项圈及催眠适应见[结晶实施索引](Development/Completed/堕落结晶/README.md#ssc-crystal-followup)。第 6、7 项[囚犯奴性爆发与无主属性](Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)已通过实机验收并随 PR #57 合入主线。
+
+**2.5.6 之后的开发版**于 2026-12-22 完成转化舱本阶段开发。查阅[四项研究与定价](Design/Archive/淫堕转化舱后续研究与改造.md)、[扩展实施与验收](Development/Completed/堕落结晶/淫堕转化舱扩展实施与验收.md)和[远期设想](Design/未来内容开发规划.md#ssc-pod-future-options)。
 
 ## 按用途选择入口
 
