@@ -50,6 +50,8 @@ namespace SexSlaveCraft
                 SSCFertilityCycle.ConfigureTwins(add);
                 return new[]
                 {
+                    (add, typeof(SSCFertilityGenerationScope), HarmonyPatchType.Prefix),
+                    (add, typeof(SSCFertilityGenerationScope), HarmonyPatchType.Finalizer),
                     (add, typeof(Harmony_FertilityMenstruationGeneration), HarmonyPatchType.Transpiler),
                     (take, typeof(Harmony_FertilityMenstruationFallback), HarmonyPatchType.Transpiler)
                 };
@@ -133,6 +135,11 @@ namespace SexSlaveCraft
     [HarmonyAfter("RJW_Menstruation", "rimworld.erdelf.alien_race.main")]
     internal static class Harmony_FertilityNativeGeneration
     {
+        internal static void Prefix(Thing birtherThing, Pawn father, out SSCFertilityGenerationScope __state)
+            => __state = new SSCFertilityGenerationScope(birtherThing as Pawn, father, "Biotech");
+        internal static Exception Finalizer(Exception __exception, SSCFertilityGenerationScope __state)
+            => SSCFertilityGenerationScope.Finalizer(__exception, __state);
+
         internal static MethodBase TargetMethod() => SSCFertilityGenerationPatches.NativeTarget();
         internal static bool Prepare()
         {
@@ -150,6 +157,11 @@ namespace SexSlaveCraft
     [HarmonyPatch]
     internal static class Harmony_FertilityRjwGeneration
     {
+        internal static void Prefix(rjw.Hediff_BasePregnancy __instance, out SSCFertilityGenerationScope __state)
+            => __state = new SSCFertilityGenerationScope(__instance.pawn, __instance.father, __instance.GetType().Name, __instance);
+        internal static Exception Finalizer(Exception __exception, SSCFertilityGenerationScope __state)
+            => SSCFertilityGenerationScope.Finalizer(__exception, __state);
+
         internal static MethodBase TargetMethod()
         {
             var target = AccessTools.DeclaredMethod(typeof(rjw.Hediff_BasePregnancy), "GenerateBabies",
@@ -177,6 +189,42 @@ namespace SexSlaveCraft
         internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             => SSCFertilityGenerationPatches.Rewrite(instructions, typeof(Harmony_FertilityMenstruationGeneration), nameof(SSCFertilityGenerationPatches.GenerateMenstruation),
                 new[] { CodeInstruction.LoadArgument(1), CodeInstruction.LoadArgument(2) });
+    }
+
+    /// <summary>只观察两条真实杂交选择，不重跑概率、配置或亲代选择。后段 Nymph 兜底不作杂交。</summary>
+    internal static class Harmony_FertilityHybridChoice
+    {
+        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
+        {
+            var codes = instructions.ToList();
+            var extension = AccessTools.DeclaredMethod(__originalMethod.DeclaringType, "GetHybrid", new[] { typeof(Pawn), typeof(Pawn) });
+            // GetHybrid 包含玩家覆盖与种族扩展。RaceGroupDef 在 Nymph 检查前仅有一次按列表选 Kind。
+            int start = codes.FindIndex(c => c.opcode == OpCodes.Ldstr && (string)c.operand == "MotherKindDef");
+            int end = codes.FindIndex(c => c.opcode == OpCodes.Ldstr && (string)c.operand == "Nymph");
+            var choices = codes.Where((c, i) => i > start && i < end && c.opcode == OpCodes.Call &&
+                c.operand is MethodInfo m && m.DeclaringType == typeof(GenCollection) &&
+                m.Name == nameof(GenCollection.RandomElement) && m.ReturnType == typeof(PawnKindDef)).ToList();
+            if (extension?.ReturnType != typeof(PawnKindDef) || codes.Count(c => c.Calls(extension)) != 1 ||
+                start < 0 || choices.Count != 1)
+            {
+                SSCPatchRegistration.RewriteCheck.Report(typeof(Harmony_FertilityHybridChoice),
+                    "BabyPawnKindDecider hybrid selection changed");
+                return codes;
+            }
+            var record = AccessTools.Method(typeof(SSCFertilityGenerationScope), nameof(SSCFertilityGenerationScope.RecordHybrid));
+            var result = new List<CodeInstruction>();
+            foreach (var code in codes)
+            {
+                result.Add(code);
+                if (!code.Calls(extension) && code != choices[0]) continue;
+                result.Add(new CodeInstruction(OpCodes.Dup));
+                result.Add(CodeInstruction.LoadArgument(0));
+                result.Add(CodeInstruction.LoadArgument(1));
+                result.Add(CodeInstruction.LoadArgument(2));
+                result.Add(new CodeInstruction(OpCodes.Call, record));
+            }
+            return result;
+        }
     }
 
     internal static class Harmony_FertilityMultipleGeneration

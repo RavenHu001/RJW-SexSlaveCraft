@@ -1,5 +1,17 @@
 # 子宫开发第 1～5 批原生专项
 
+<a id="ssc-offspring-species"></a>
+
+**孕母物种指定与诊断**
+
+2026-12-22，RimWorld 1.7.5041 rev1065，仓库 1.7 开发 DLL `2139674d`。重新构建并核对测试加载的 DLL 哈希。完整原生宿主 928/928 通过，两个可选兼容专项独立执行。单独执行 `--birth` 18/18、`--birth-compat` 8/8、`--fertility-skill` 30/30、`--preconception` 10/10、`--conception-compat` 3/3 通过。
+
+- [分娩](BirthTests.cs)新增 1 项默认 Core，验证失格但物种正确时不提示，物种不符时按原因去重，外部覆盖另行提示，开发者日志在生成循环结束后读取基因型。
+- [独立出生兼容](BirthCompatibilityTests.cs)扩展已有 HAR 测试，验证亲代类型错配、特殊类型排除和同种殖民者优先。新增 1 项，调用实际月经选种方法，对比 Nymph 兜底与 RJW 杂交规则选中相同人类类型时的处理，并检查嵌套异常退出与同卵后代。
+- 自动测试隔离完整地图和婴儿生成器，使用构造的 HAR 身体与角色类型。未执行整仓发布门禁。
+
+维护者另行确认[鼠族实机测试通过](../../Docs/Development/Completed/孕母三种妊娠兼容与受孕技能验收.md#ssc-offspring-species-runtime)。7 条后代生成记录均符合「自身」预设，含鼠族与人类、马的跨物种受孕。
+
 2026-12-22，转化舱扩展完成本阶段开发。[实施与验收](../../Docs/Development/Completed/堕落结晶/淫堕转化舱扩展实施与验收.md)汇总各批反馈及复测场景。下列记录保留各候选当时的测试范围和结果。
 
 <a id="ssc-beauty-pod-rollback"></a>

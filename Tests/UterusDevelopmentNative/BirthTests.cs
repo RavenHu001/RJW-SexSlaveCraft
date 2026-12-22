@@ -10,7 +10,8 @@ internal static partial class Program
 {
     private static PawnGenerationRequest birthRequest;
     private static bool birthSpawnSucceeded;
-    private static Action birthGenerationCallback;
+    private static Action<Pawn> birthGenerationCallback;
+    private static List<string> birthTraces;
     private static readonly List<string> birthMessages = new();
 
     /// <summary>只准备独立分区所需玩家及临产定义，不依赖先执行其他用例。</summary>
@@ -39,7 +40,7 @@ internal static partial class Program
         var kind = request.KindDef;
         var baby = ImprintPawn(age: 0); baby.def = kind.race; baby.kindDef = kind;
         baby.gender = request.FixedGender ?? Gender.Female;
-        birthGenerationCallback?.Invoke();
+        birthGenerationCallback?.Invoke(baby);
         __result = baby;
         return false;
     }
@@ -103,6 +104,45 @@ internal static partial class Program
             var natural = PreconceptionPawn(); Toggle(natural, true); request.FixedGender = Gender.Female;
             baby = SSCFertilityOffspringUtility.Generate(request, natural, father);
             Equal(father.def, baby.def); Equal(Gender.Female, baby.gender); Equal(SSCImprintKind.None, SSCImprintUtility.GetKind(baby));
+        });
+        Check("birth species feedback distinguishes inactive selection from an override and logs final xenotype", () =>
+        {
+            var mother = BirthMother(.3f);
+            var father = ImprintPawn();
+            var prefs = (PrefsData)AccessTools.Field(typeof(Prefs), "data").GetValue(null);
+            bool previous = prefs.devMode;
+            birthMessages.Clear();
+            birthTraces = new();
+            var scope = new SSCFertilityGenerationScope(mother, father, "Biotech");
+            try
+            {
+                prefs.devMode = false;
+                Pawn Generate(Pawn parent) => SSCFertilityGenerationPatches.GenerateNative(NewbornRequest(parent.kindDef), mother, father);
+                Generate(mother);
+                Equal(0, birthMessages.Count);
+                Generate(father);
+                Generate(father);
+                Equal(1, birthMessages.Count);
+                prefs.devMode = true;
+                mother.health.AddHediff(FertilitySpecializationUtility.FinalDef);
+                birthGenerationCallback = b => b.def = father.def;
+                var baby = Generate(father);
+                Equal(mother.kindDef, birthRequest.KindDef);
+                Equal(2, birthMessages.Count);
+                Require(birthMessages[0] != birthMessages[1]);
+                Equal(0, birthTraces.Count);
+                baby.genes = new Pawn_GeneTracker(baby);
+                AccessTools.Field(typeof(Pawn_GeneTracker), "xenotype").SetValue(baby.genes, new XenotypeDef { defName = "AfterGeneration" });
+                scope.Finish(null);
+                Require(birthTraces.Single().Contains("AfterGeneration") && birthTraces.Single().Contains("result=Overridden"));
+            }
+            finally
+            {
+                scope.Finish(new InvalidOperationException());
+                prefs.devMode = previous;
+                birthGenerationCallback = null;
+                birthTraces = null;
+            }
         });
         Check("birth unresolved partner species warns and preserves other independently applicable controls", () =>
         {
@@ -185,7 +225,7 @@ internal static partial class Program
         Check("birth generation callback cannot grant imprint using the previous personality context", () =>
         {
             var mother = BirthMother(); var father = ImprintPawn();
-            birthGenerationCallback = () => AdvancePersonalityToken(mother);
+            birthGenerationCallback = _ => AdvancePersonalityToken(mother);
             try
             {
                 var baby = SSCFertilityOffspringUtility.Generate(NewbornRequest(father.kindDef), mother, father);

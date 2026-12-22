@@ -101,12 +101,15 @@ namespace SexSlaveCraft
                     typeof(PawnGenerationRequest), typeof(Pawn), typeof(Pawn), typeof(List<Trait>), typeof(int));
                 if (generate.GetParameters()[1].Name != "mother" || generate.GetParameters()[2].Name != "father")
                     throw new InvalidOperationException("Unexpected GenerateBaby parent order");
+                var add = SSCOptionalPatchGroup.RequireTarget(multiple, "AddNewBaby", typeof(bool), false, typeof(Pawn), typeof(Pawn));
                 var birth = SSCOptionalPatchGroup.RequireTarget(multiple, "GiveBirth", typeof(void), false);
                 var human = SSCOptionalPatchGroup.RequireTarget(multiple, "HumanlikeBirth", typeof(void), false, typeof(Pawn));
                 var animal = SSCOptionalPatchGroup.RequireTarget(multiple, "BestialBirth", typeof(void), false, typeof(Pawn));
                 var hook = typeof(Harmony_FertilityRjwBirth);
                 return new[]
                 {
+                    (add, typeof(SSCFertilityGenerationScope), HarmonyPatchType.Prefix),
+                    (add, typeof(SSCFertilityGenerationScope), HarmonyPatchType.Finalizer),
                     (generate, typeof(Harmony_FertilityMultipleGeneration), HarmonyPatchType.Transpiler),
                     (birth, hook, HarmonyPatchType.Prefix),
                     (birth, hook, HarmonyPatchType.Finalizer),
@@ -114,7 +117,18 @@ namespace SexSlaveCraft
                     (animal, hook, HarmonyPatchType.Transpiler)
                 };
             });
-            if (installed) MultipleType = multiple;
+            if (!installed) return;
+            MultipleType = multiple;
+            // 选种方法变化时仅失去杂交证明，仍保留多重妊娠、亲代预设和分娩适配。
+            SSCOptionalPatchGroup.Install(harmony, "RJW Menstruation hybrid selection", () =>
+            {
+                var decide = SSCOptionalPatchGroup.RequireTarget(multiple.Assembly.GetType("RJW_Menstruation.PregnancyCommon"),
+                    "BabyPawnKindDecider", typeof(PawnKindDef), true, typeof(Pawn), typeof(Pawn), typeof(bool));
+                if (decide.GetParameters()[0].Name != "mother" || decide.GetParameters()[1].Name != "father" ||
+                    decide.GetParameters()[2].Name != "noAnimalsFromHumanlikes")
+                    throw new InvalidOperationException("Unexpected BabyPawnKindDecider argument layout");
+                return new[] { (decide, typeof(Harmony_FertilityHybridChoice), HarmonyPatchType.Transpiler) };
+            });
         }
 
         /// <summary>无周期、禁用种族或无对应组件时沿用 RJW。若接口调用在创建前失败可以安全

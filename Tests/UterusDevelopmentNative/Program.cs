@@ -482,6 +482,8 @@ internal static partial class Program
     /// <summary>拦截图形日志投递；预热后的 Error 纳入当前用例失败判定。</summary>
     private static bool LogBoundary(MethodBase __originalMethod, object[] __args)
     {
+        if (birthTraces != null && __args[0] is string trace && trace.StartsWith("[SSC Fertility] "))
+            birthTraces.Add(trace);
         if (!bootstrap && (__originalMethod.Name == "Error" ||
             __args[0] is string message && message.StartsWith("[SSC] Could not send conversion pod letter")))
             errors.Add((string)__args[0]);

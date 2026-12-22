@@ -55,6 +55,23 @@ internal static partial class Program
             Require(SSCFertilityOffspringUtility.TryResolveKind(source, original, out var kind)); Equal(child, kind);
             childField.SetValue(reproduction, original);
             Require(SSCFertilityOffspringUtility.TryResolveKind(source, original, out kind)); Equal(source.kindDef, kind);
+            // HAR 身体保留了人类 Kind，且子代配置缺失。先验证排除特殊类型，再验证殖民者优先。
+            childField.SetValue(reproduction, null);
+            source.kindDef = original;
+            var kinds = DefDatabase<PawnKindDef>.AllDefsListForReading;
+            int start = kinds.Count;
+            try
+            {
+                kinds.Add(new PawnKindDef { defName = "A_NymphColonist", race = race });
+                kinds.Add(new CreepJoinerFormKindDef { defName = "B_Colonist", race = race });
+                Require(!SSCFertilityOffspringUtility.TryResolveKind(source, original, out _));
+                kinds.Add(child);
+                Require(SSCFertilityOffspringUtility.TryResolveKind(source, original, out kind)); Equal(child, kind);
+                var colonist = new PawnKindDef { defName = "RatkinColonist", race = race };
+                kinds.Add(colonist);
+                Require(SSCFertilityOffspringUtility.TryResolveKind(source, original, out kind)); Equal(colonist, kind);
+            }
+            finally { kinds.RemoveRange(start, kinds.Count - start); }
         });
         Check("birth compatibility actual menstruation replacement retains existing babies and fallback applies current controls", () =>
         {
@@ -184,11 +201,54 @@ internal static partial class Program
             Equal(Gender.Male, baby.gender);
             request.FixedGender = Gender.Female;
             Equal(Gender.Female, SSCFertilityGenerationPatches.GenerateMultiple(request, mother, animal).gender);
-            // 同一次妊娠的追加父方不能沿用上一只的物种。特殊第三物种也不由 SSC 覆盖。
+            // 同一次妊娠的追加父方不能沿用上一只的物种。
             var other = ImprintPawn();
             Equal(other.def, SSCFertilityGenerationPatches.GenerateMultiple(request, mother, other).def);
-            var hybrid = ImprintPawn().kindDef;
-            Equal(hybrid.race, SSCFertilityGenerationPatches.GenerateMultiple(NewbornRequest(hybrid), mother, animal).def);
+        });
+        Check("birth compatibility only a witnessed hybrid survives species control for this egg", () =>
+        {
+            var mother = BirthMother();
+            var father = ImprintPawn();
+            var colonist = new PawnKindDef { defName = "BoundaryColonist", race = human };
+            var rule = new rjw.RaceGroupDef { defName = "BoundaryHybrid", hybridRaceParents = new() { mother.def.defName, father.def.defName },
+                hybridChildKindDef = new() { colonist.defName } };
+            var kinds = DefDatabase<PawnKindDef>.AllDefsListForReading;
+            var groups = DefDatabase<rjw.RaceGroupDef>.AllDefsListForReading;
+            var decide = AccessTools.Method(menstruation.GetType("RJW_Menstruation.PregnancyCommon", true), "BabyPawnKindDecider");
+            var record = AccessTools.Method(typeof(SSCFertilityGenerationScope), "RecordHybrid");
+            Equal(2, PatchProcessor.GetCurrentInstructions(decide).Count(c => c.Calls(record)));
+            var multiple = menstruation.GetType("RJW_Menstruation.Hediff_MultiplePregnancy", true);
+            var hooks = Harmony.GetPatchInfo(AccessTools.Method(multiple, "AddNewBaby"));
+            Require(hooks.Prefixes.Any(p => p.owner == harmony.Id) && hooks.Finalizers.Any(p => p.owner == harmony.Id));
+            Pawn Generate() => SSCFertilityGenerationPatches.GenerateMultiple(NewbornRequest(colonist), mother, father);
+            var saved = PawnKindDefOf.Colonist;
+            kinds.Add(colonist);
+            var scope = new SSCFertilityGenerationScope(mother, father, "multiple");
+            try
+            {
+                // 两边都只有 Nymph。真实月经方法会兜底到 Colonist，SSC 仍应按设定选母方物种。
+                PawnKindDefOf.Colonist = colonist;
+                mother.kindDef.defName = "MotherNymph";
+                father.kindDef.defName = "FatherNymph";
+                Equal(colonist, decide.Invoke(null, new object[] { mother, father, false }));
+                Equal(mother.def, Generate().def);
+                // 加入实际杂交规则后，同一 Colonist 结果必须保留。
+                groups.Add(rule);
+                Equal(colonist, decide.Invoke(null, new object[] { mother, father, false }));
+                Equal(human, Generate().def);
+                var nested = new SSCFertilityGenerationScope(mother, father, "nested");
+                try { Equal(mother.def, Generate().def); }
+                finally { nested.Finish(new InvalidOperationException()); }
+                Equal(human, Generate().def);
+            }
+            finally
+            {
+                scope.Finish(null);
+                PawnKindDefOf.Colonist = saved;
+                kinds.Remove(colonist);
+                groups.Remove(rule);
+            }
+            Equal(mother.def, Generate().def);
         });
         Check("birth compatibility actual menstruation delivery counts animal litter once only after successful placement", () =>
         {

@@ -117,6 +117,7 @@
     <Compile Include="JobDriver/JobDriver_FertilityConception.cs" />
     <Compile Include="common/SSCFertilityPreconceptionUtility.cs" />
     <Compile Include="common/SSCFertilityOffspringUtility.cs" />
+    <Compile Include="common/SSCFertilityGenerationScope.cs" />
     <Compile Include="common/SSCFertilityBirthUtility.cs" />
     <Compile Include="ThePatches/Harmony_FertilityOffspring.cs" />
     <Compile Include="ThePatches/Harmony_FertilityBirth.cs" />

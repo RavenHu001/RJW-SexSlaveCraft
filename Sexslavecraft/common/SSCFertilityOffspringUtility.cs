@@ -11,6 +11,7 @@ namespace SexSlaveCraft
     internal static class SSCFertilityOffspringUtility
     {
         internal enum Generation { Standard, CycleBiotech, CycleMultiple }
+        internal enum SpeciesResult { Inactive, Hybrid, Unchanged, Unresolved, Overridden, Applied }
 
         /// <summary>原版及月经入口共用：读取生成时资格，生成后只授初始印记，不修改身份或绑定。</summary>
         internal static Pawn Generate(PawnGenerationRequest request, Pawn mother, Pawn father,
@@ -21,14 +22,19 @@ namespace SexSlaveCraft
             // 查询不创建身体记录，不保留受孕时授权；每次真实生成只读取一次当前可用项。
             bool animalPartner = father?.RaceProps?.Animal == true;
             if (mother?.RaceProps?.Humanlike != true || (father != null && !animalPartner && father.RaceProps?.Humanlike != true) ||
-                !request.AllowedDevelopmentalStages.Newborn() ||
-                !SSCFertilityPreconceptionUtility.TryGetApplicableSettings(mother, out var settings))
+                !request.AllowedDevelopmentalStages.Newborn())
                 return PawnGenerator.GeneratePawn(original);
+            if (Scribe.mode != LoadSaveMode.Inactive || mother.Dead || mother.Destroyed || mother.Discarded)
+                return PawnGenerator.GeneratePawn(original);
+            bool eligible = SSCFertilityPreconceptionUtility.TryGetApplicableSettings(mother, out var settings);
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
 
             bool multiple = generation == Generation.CycleMultiple;
+            var preset = context.Owner.OffspringSpeciesSource;
+            bool inactive = preset != SSCOffspringSpeciesSource.Natural && settings.SpeciesSource == SSCOffspringSpeciesSource.Natural;
+            if (!eligible && !inactive) return PawnGenerator.GeneratePawn(original);
             bool nativeMother = generation == Generation.CycleBiotech && animalPartner &&
-                SSCFertilityCycle.SelectedMother(mother, father);
+                eligible && SSCFertilityCycle.SelectedMother(mother, father);
             bool selectSpecies = nativeMother || ((!animalPartner || multiple) &&
                 settings.SpeciesSource != SSCOffspringSpeciesSource.Natural);
             // 月经同卵循环会将首只实际性别写回后续请求，必须保留该值。
@@ -45,12 +51,9 @@ namespace SexSlaveCraft
                 if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
             }
             ThingDef expectedRace = null;
-            // RJW 兽类的主要亲代在建孕时已确定。月经多重妊娠则忽略该参数，每次追加时
-            // 重新选种。仅调整亲代间的选择，保留其专用杂交规则选出的第三物种。
-            if (selectSpecies && multiple && father != null && request.KindDef?.race is ThingDef race &&
-                race != mother.def && race != father.def)
-                selectSpecies = false;
-            if (selectSpecies)
+            // 预设仅向本次实际命中的杂交规则让位。第三物种也可能是月经找不到合适 Kind 的兜底。
+            bool hybrid = selectSpecies && multiple && SSCFertilityGenerationScope.IsHybrid(mother, father, request.KindDef);
+            if (selectSpecies && !hybrid)
             {
                 Pawn source = nativeMother || settings.SpeciesSource == SSCOffspringSpeciesSource.Self ? mother : father;
                 if (multiple && source?.RaceProps?.Animal == true && source.kindDef?.race == source.def)
@@ -63,7 +66,6 @@ namespace SexSlaveCraft
                     expectedRace = source.def;
                     request.KindDef = kind;
                 }
-                else Warn(mother, "SSC_Birth_SpeciesUnavailable");
             }
             // 原版优先读取请求的 FixedGender，随后才处理 kind、种族强制性别和无性别。
             // 只覆盖能自由选性别的最终物种；原生限制优先时也不提示“调控失败”。
@@ -74,8 +76,22 @@ namespace SexSlaveCraft
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
             Pawn baby = PawnGenerator.GeneratePawn(request);
             if (baby == null || !SSCFertilityPreconceptionUtility.IsCurrent(context)) return baby;
-            if ((expectedRace != null && baby.def != expectedRace) ||
-                (setGender && baby.RaceProps?.hasGenders != false && baby.gender != request.FixedGender))
+            SpeciesResult outcome = (inactive, hybrid, selectSpecies) switch
+            {
+                (true, _, _) => SpeciesResult.Inactive,
+                (_, true, _) => SpeciesResult.Hybrid,
+                (_, _, false) => SpeciesResult.Unchanged,
+                _ when expectedRace == null => SpeciesResult.Unresolved,
+                _ when baby.def != expectedRace => SpeciesResult.Overridden,
+                _ => SpeciesResult.Applied
+            };
+            SSCFertilityGenerationScope.Trace(mother, baby, preset, original, request, outcome);
+            if (outcome == SpeciesResult.Inactive && baby.def != (preset == SSCOffspringSpeciesSource.Self ? mother : father)?.def)
+                Warn(mother, "SSC_Birth_SpeciesInactive");
+            else if (outcome == SpeciesResult.Unresolved) Warn(mother, "SSC_Birth_SpeciesUnavailable");
+            else if (outcome == SpeciesResult.Overridden) Warn(mother, "SSC_Birth_SpeciesOverridden");
+            if (setGender && baby.RaceProps?.hasGenders != false && baby.gender != request.FixedGender &&
+                SSCFertilityPreconceptionUtility.IsCurrent(context))
                 Warn(mother, "SSC_Birth_ResultMismatch");
             // 可见消息也会经过外部回调；不能据旧人格的选项继续向婴儿授予印记。
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return baby;
@@ -119,7 +135,7 @@ namespace SexSlaveCraft
             if (failed) Warn(context.Pawn, "SSC_Birth_ImprintUnavailable");
         }
 
-        /// <summary>保留同物种请求，检查HAR子代kind，再用该亲代kind；不随机取同race第一个定义。</summary>
+        /// <summary>优先保留已知同种类型。仅在亲代类型错配且没有 HAR 子代类型时查库。</summary>
         internal static bool TryResolveKind(Pawn source, PawnKindDef original, out PawnKindDef result)
         {
             result = null;
@@ -135,8 +151,27 @@ namespace SexSlaveCraft
                 if (child?.race == source.def) result = child;
                 else if (source.kindDef?.race == source.def) result = source.kindDef;
                 else if (source.def == ThingDefOf.Human && PawnKindDefOf.Colonist?.race == source.def) result = PawnKindDefOf.Colonist;
+                else result = FindOrdinaryKind(source.def);
             }
             return result?.race == source.def;
+        }
+
+        private static PawnKindDef FindOrdinaryKind(ThingDef race)
+        {
+            PawnKindDef best = null;
+            int bestRank = int.MaxValue;
+            foreach (var kind in DefDatabase<PawnKindDef>.AllDefsListForReading)
+            {
+                if (kind.race != race || kind is CreepJoinerFormKindDef || kind.isBoss || kind.factionLeader ||
+                    kind.trader || kind.hostileToAll || string.IsNullOrEmpty(kind.defName) ||
+                    kind.defName.Contains("Nymph", StringComparison.OrdinalIgnoreCase)) continue;
+                int rank = kind.defName.EndsWith("Colonist", StringComparison.OrdinalIgnoreCase) ? 0 :
+                    kind.defName.Contains("Colonist", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+                if (rank > bestRank || (rank == bestRank && string.CompareOrdinal(kind.defName, best.defName) >= 0)) continue;
+                best = kind;
+                bestRank = rank;
+            }
+            return best;
         }
 
         /// <summary>只读取可选HAR字段，普通ThingDef缺字段时返回空，不安装新依赖或改写配置。</summary>
@@ -146,7 +181,8 @@ namespace SexSlaveCraft
         /// <summary>调控失败保留原生成，用可见提示说明；同次分娩同原因不重复刷消息。</summary>
         internal static void Warn(Pawn mother, string reasonKey)
         {
-            if (mother == null || !SSCFertilityBirthUtility.ShouldWarn(mother, reasonKey)) return;
+            if (mother == null || !SSCFertilityGenerationScope.ShouldWarn(mother, reasonKey) ||
+                !SSCFertilityBirthUtility.ShouldWarn(mother, reasonKey)) return;
             Messages.Message("SSC_Birth_ControlUnapplied".Translate(mother.LabelShort, reasonKey.Translate()),
                 mother, MessageTypeDefOf.RejectInput, false);
         }
