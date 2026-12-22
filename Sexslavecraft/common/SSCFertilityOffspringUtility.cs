@@ -30,6 +30,8 @@ namespace SexSlaveCraft
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
 
             bool multiple = generation == Generation.CycleMultiple;
+            // 身体保留玩家的选择，settings 只含生成时仍有资格使用的项。失格时继续观察实际结果，
+            // 用于区分未生效与主动选择自然遗传，不能拿保存值重新授权。
             var preset = context.Owner.OffspringSpeciesSource;
             bool inactive = preset != SSCOffspringSpeciesSource.Natural && settings.SpeciesSource == SSCOffspringSpeciesSource.Natural;
             if (!eligible && !inactive) return PawnGenerator.GeneratePawn(original);
@@ -55,6 +57,7 @@ namespace SexSlaveCraft
             bool hybrid = selectSpecies && multiple && SSCFertilityGenerationScope.IsHybrid(mother, father, request.KindDef);
             if (selectSpecies && !hybrid)
             {
+                // 物种指定只调整这只新生儿的 Kind。亲代基因、异种基因型及同卵复制仍由原生成流程处理。
                 Pawn source = nativeMother || settings.SpeciesSource == SSCOffspringSpeciesSource.Self ? mother : father;
                 if (multiple && source?.RaceProps?.Animal == true && source.kindDef?.race == source.def)
                 {
@@ -76,6 +79,8 @@ namespace SexSlaveCraft
             if (!SSCFertilityPreconceptionUtility.IsCurrent(context)) return PawnGenerator.GeneratePawn(original);
             Pawn baby = PawnGenerator.GeneratePawn(request);
             if (baby == null || !SSCFertilityPreconceptionUtility.IsCurrent(context)) return baby;
+            // 找不到同种 Kind 时保留原请求。已指定 Kind 却生成了其他物种时，单独报告生成结果被覆盖。
+            // 验收以婴儿实际的 ThingDef 为准，基因型或混血标志不能说明物种指定是否成功。
             SpeciesResult outcome = (inactive, hybrid, selectSpecies) switch
             {
                 (true, _, _) => SpeciesResult.Inactive,
@@ -140,6 +145,8 @@ namespace SexSlaveCraft
         {
             result = null;
             if (source?.def?.race?.Humanlike != true) return false;
+            // HAR 亲代的 kindDef 可能仍指向 Human。以身体 def 为准，逐个核对候选的 race，
+            // 避免将错配的亲代类型直接写回请求。
             if (original?.race == source.def) result = original;
             else
             {
@@ -156,6 +163,7 @@ namespace SexSlaveCraft
             return result?.race == source.def;
         }
 
+        /// <summary>同种常规类型的最后回退。优先殖民者类型，同级按定义名排序，避免依赖加载顺序或消耗随机数。</summary>
         private static PawnKindDef FindOrdinaryKind(ThingDef race)
         {
             PawnKindDef best = null;

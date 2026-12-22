@@ -101,6 +101,8 @@ namespace SexSlaveCraft
                     typeof(PawnGenerationRequest), typeof(Pawn), typeof(Pawn), typeof(List<Trait>), typeof(int));
                 if (generate.GetParameters()[1].Name != "mother" || generate.GetParameters()[2].Name != "father")
                     throw new InvalidOperationException("Unexpected GenerateBaby parent order");
+                // 月经在 AddNewBaby 中先选一次物种，再逐只调用 GenerateBaby。范围须覆盖整个外层调用，
+                // 否则进入第一只的生成器时已错过选种，或在同卵循环中途丢失本次杂交记录。
                 var add = SSCOptionalPatchGroup.RequireTarget(multiple, "AddNewBaby", typeof(bool), false, typeof(Pawn), typeof(Pawn));
                 var birth = SSCOptionalPatchGroup.RequireTarget(multiple, "GiveBirth", typeof(void), false);
                 var human = SSCOptionalPatchGroup.RequireTarget(multiple, "HumanlikeBirth", typeof(void), false, typeof(Pawn));
@@ -119,7 +121,8 @@ namespace SexSlaveCraft
             });
             if (!installed) return;
             MultipleType = multiple;
-            // 选种方法变化时仅失去杂交证明，仍保留多重妊娠、亲代预设和分娩适配。
+            // 记录杂交结果的补丁单独安装。若月经更新后无法匹配选种方法，多重妊娠和分娩适配仍可用。
+            // 缺少杂交记录时继续执行亲代预设，不能仅凭物种与双亲不同就跳过预设。
             SSCOptionalPatchGroup.Install(harmony, "RJW Menstruation hybrid selection", () =>
             {
                 var decide = SSCOptionalPatchGroup.RequireTarget(multiple.Assembly.GetType("RJW_Menstruation.PregnancyCommon"),

@@ -199,6 +199,7 @@ namespace SexSlaveCraft
             var codes = instructions.ToList();
             var extension = AccessTools.DeclaredMethod(__originalMethod.DeclaringType, "GetHybrid", new[] { typeof(Pawn), typeof(Pawn) });
             // GetHybrid 包含玩家覆盖与种族扩展。RaceGroupDef 在 Nymph 检查前仅有一次按列表选 Kind。
+            // Nymph 替换也会调用 RandomElement<PawnKindDef>。限定区间并要求唯一匹配，避免把兜底记为杂交。
             int start = codes.FindIndex(c => c.opcode == OpCodes.Ldstr && (string)c.operand == "MotherKindDef");
             int end = codes.FindIndex(c => c.opcode == OpCodes.Ldstr && (string)c.operand == "Nymph");
             var choices = codes.Where((c, i) => i > start && i < end && c.opcode == OpCodes.Call &&
@@ -217,6 +218,8 @@ namespace SexSlaveCraft
             {
                 result.Add(code);
                 if (!code.Calls(extension) && code != choices[0]) continue;
+                // 栈顶是月经刚选出的 Kind。复制一份交给观察器，原值留给月经继续处理。
+                // 双亲按外层 BabyPawnKindDecider 的母、父顺序读取，内部 GetHybrid 的实参顺序相反。
                 result.Add(new CodeInstruction(OpCodes.Dup));
                 result.Add(CodeInstruction.LoadArgument(0));
                 result.Add(CodeInstruction.LoadArgument(1));

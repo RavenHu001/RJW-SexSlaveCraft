@@ -44,6 +44,7 @@ namespace SexSlaveCraft
         internal void Finish(Exception error)
         {
             if (current != this) return;
+            // 即使本次生成抛错，也要先恢复外层。嵌套生成可能使用同一对双亲，按双亲查找无法区分两次调用。
             current = previous;
             // 此时原版及月经已处理 SetXenotypeDirect、混血标志和同卵复制。
             if (error != null || traces == null) return;
@@ -66,7 +67,7 @@ namespace SexSlaveCraft
             PawnGenerationRequest original, PawnGenerationRequest request, SSCFertilityOffspringUtility.SpeciesResult outcome)
         {
             if (current == null || current.mother != mother || !Prefs.DevMode) return;
-            // 不为诊断执行动态 getter。
+            // 动态 getter 可能再次抽取物种。日志只读取已经固定的 Kind，避免开发者模式改变生成结果。
             static string Kind(PawnGenerationRequest r) => r.PawnKindDefGetter != null ? "dynamic" : r.KindDef?.defName ?? "-";
             (current.traces ??= new()).Add((baby,
                 $"preset={preset} original={Kind(original)} requested={Kind(request)} result={outcome}"));
@@ -79,12 +80,16 @@ namespace SexSlaveCraft
             return current.warnings.Add(key);
         }
 
+        // biotech 对应月经选种方法的 noAnimalsFromHumanlikes 参数。月经的 Biotech 预生成传 true，
+        // 多重妊娠传 false。这里区分本次调用路径，不能改用全局的 ModsConfig.BiotechActive。
         internal static void RecordHybrid(PawnKindDef kind, Pawn mother, Pawn father, bool biotech)
         {
             if (!biotech && current != null && current.mother == mother && current.father == father)
                 current.hybrid = kind;
         }
 
+        // 同一个 Colonist 既可能来自杂交表，也可能是 Nymph 无可用替代时的保底。
+        // 本次规则选中的第三物种还须与最终请求一致。允许月经在同种内替换 Kind。
         internal static bool IsHybrid(Pawn mother, Pawn father, PawnKindDef kind) =>
             father != null && kind?.race != null && kind.race != mother.def && kind.race != father.def &&
             current != null && current.mother == mother && current.father == father && current.hybrid?.race == kind.race;
