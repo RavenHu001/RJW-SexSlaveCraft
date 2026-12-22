@@ -23,7 +23,159 @@ internal static partial class Program
         callback?.Invoke(__0);
     }
 
-    private static void BeautyTraitTests()
+    // 复用转化舱的真实项目 XML、殖民地、研究、信件和 Scribe 环境，以及第一批的特质夹具。
+    private static void BeautyPodTests(Func<Pawn> member, Func<Building_SSCConversionPod> testPod,
+        Action<Pawn> release, Action unlock, SSCConversionProjectDef project, SSCConversionSelection will,
+        TraitDef charm, TraitDef plain, TraitDef shared, TraitDef other)
+    {
+        var key = new SSCBeautyTraitKey(charm.defName, 0);
+        var choice = new SSCConversionSelection(project, TargetTrait: key);
+        void Add(Pawn p, TraitDef def) => p.story.traits.GainTrait(new Trait(def));
+        SSCConversionQuote Quote(Pawn p, params SSCConversionSelection[] choices)
+        {
+            Require(SSCConversionUtility.TryQuote(p, choices, out var quote, out var reason), reason);
+            return quote;
+        }
+
+        Check("beauty pod requires research and explicit choice, keeps confirmed objects through mixed requotes", () =>
+        {
+            var p = member();
+            p.guest.will = 4;
+            var pod = testPod();
+            Require(pod.innerContainer.TryAdd(p));
+            Require(ConversionWorker_BeautyTrait.Availability(p, project) == "SSC_Conversion_Research");
+            unlock();
+            Require(!SSCConversionUtility.TryQuote(p, new[] { new SSCConversionSelection(project) }, out _, out _));
+            Require(!SSCConversionUtility.TryQuote(p, new[] { will with { TargetTrait = key } }, out _, out _));
+            Add(p, plain);
+            var draft = new SSCConversionDraft(pod, p);
+            draft.Change(project, 0);
+            Require(draft.Count == 0 && draft.OptionsFor(project).Length == 0);
+            var shown = Quote(p, choice).Items.Single();
+            Require(draft.ChooseTrait(shown) && draft.Matches(pod, p));
+            Add(p, other);
+            p.story.traits.allTraits.Reverse();
+            draft.Change(will.Project, 0);
+            Require(draft.Matches(pod, p) && draft.Count == 2 && draft.Quote.PnaCost == 20);
+            Require(draft.Quote.Items.Last().TraitChange == shown.TraitChange);
+            Add(p, shared);
+            draft.Change(will.Project, null);
+            Require(draft.Quote == null && !draft.ChooseTrait(shown) && !draft.Matches(pod, p));
+            var updated = Quote(p, choice).Items.Single();
+            Require(draft.ChooseTrait(updated) && draft.Matches(pod, p));
+            p.story.traits.RemoveTrait(updated.TraitChange.Originals.First(), true);
+            Add(p, plain);
+            Require(!draft.Matches(pod, p));
+            draft.Change(will.Project, 0);
+            Require(draft.Quote == null);
+            draft.Change(project, null);
+            Require(draft.ConfirmedTrait == null && draft.Matches(pod, p));
+            Require(pod.innerContainer.Remove(p) && pod.innerContainer.TryAdd(p));
+            Require(!draft.ChooseTrait(Quote(p, choice).Items.Single()));
+        });
+
+        unlock();
+        Check("beauty pod retains zero degree and multiple conflicts through blocked release, pays once and reports actual changes", () =>
+        {
+            var p = member();
+            Add(p, shared);
+            Add(p, plain);
+            var quote = Quote(p, choice);
+            Require(quote.PnaCost == 15 && quote.WorkTicks == 6 * GenDate.TicksPerHour &&
+                quote.Items.Single().RemovedTraits.Count == 2);
+            var plan = new SSCConversionPlan(p, quote);
+            Require(plan.Advance(true, true));
+            plan.MarkBlocked();
+            plan = ReloadConversion(plan, p);
+            Add(p, other);
+            p.story.traits.allTraits.Reverse();
+            plan = ReloadConversion(plan, p);
+            Require(plan.Bind(p) && plan.WaitingForSpace && plan.Quote.Items.Single().Selection == choice);
+            release(p);
+            conversionLetters.Clear();
+            plan.Settle(p);
+            plan.Settle(p);
+            Require(p.story.traits.HasTrait(charm) && p.story.traits.HasTrait(other) &&
+                !p.story.traits.HasTrait(shared) && !p.story.traits.HasTrait(plain));
+            var body = conversionLetters.Single().body;
+            Require(body.Contains("+ ") && body.Count(c => c == '−') == 2, body);
+        });
+
+        Check("beauty pod reports partial replacement once without claiming the rejected trait", () =>
+        {
+            var p = member();
+            Add(p, plain);
+            var plan = new SSCConversionPlan(p, Quote(p, choice));
+            var incoming = new TraitDef { defName = "SSC_Interruption",
+                degreeDatas = new() { new TraitDegreeData { label = "interruption" } },
+                conflictingTraits = new() { plain, charm } };
+            afterBeautyRemoval = _ => Add(p, incoming);
+            try
+            {
+                release(p);
+                Require(plan.Advance(true, true));
+                conversionLetters.Clear();
+                plan.Settle(p);
+                plan.Settle(p);
+                var letter = conversionLetters.Single();
+                var body = letter.body;
+                // 部分写入已经改变角色，不能同时宣称全部失效或把它列为未执行。
+                Require(letter.def == LetterDefOf.NeutralEvent &&
+                    !body.Contains("SSC_Pod_LetterNoChanges".Translate(p.LabelShort)) &&
+                    !body.Contains("SSC_Pod_LetterSkipped".Translate()) &&
+                    body.Contains("SSC_Beauty_Partial".Translate().ToString()) && body.Contains("− ") &&
+                    !body.Contains("+ ") && p.story.traits.allTraits.Single().def == incoming, body);
+            }
+            finally { afterBeautyRemoval = null; }
+        });
+
+        Check("beauty pod distinguishes a confirmed empty list from missing fields or an unloaded trait", () =>
+        {
+            foreach (string field in new[] { null, "targetTrait/degree", "removedTraits", "targetTrait/defName" })
+            {
+                var p = member();
+                var plan = ReloadConversion(new SSCConversionPlan(p, Quote(p, choice)), p, doc =>
+                {
+                    if (field == null) return;
+                    var node = doc.SelectSingleNode("//" + field);
+                    if (field.EndsWith("defName")) node.InnerText = "RemovedMod";
+                    else node.ParentNode.RemoveChild(node);
+                });
+                Require(plan.Bind(p), field);
+                release(p);
+                Require(SSCConversionUtility.ApplyProjects(p, plan.Quote) == (field == null), field);
+                Require(p.story.traits.HasTrait(charm) == (field == null), field);
+            }
+        });
+
+        Check("beauty pod refuses changed conflicts, same-key replacements and swapped trackers without blocking other paid rows", () =>
+        {
+            foreach (string drift in new[] { "added", "removed", "same", "tracker" })
+            {
+                var p = member();
+                Add(p, plain);
+                p.guest.will = 5;
+                var plan = new SSCConversionPlan(p, Quote(p, choice, will));
+                if (drift == "added") Add(p, shared);
+                else
+                {
+                    if (drift == "tracker") p.story = new Pawn_StoryTracker(p);
+                    else p.story.traits.RemoveTrait(p.story.traits.GetTrait(plain), true);
+                    if (drift != "removed") Add(p, plain);
+                }
+                if (drift == "same" || drift == "tracker") plan = ReloadConversion(plan, p);
+                Require(plan.Bind(p));
+                release(p);
+                var results = new List<SSCConversionResult>();
+                Require(SSCConversionUtility.ApplyProjects(p, plan.Quote, results));
+                Require(p.guest.will == 0 && !p.story.traits.HasTrait(charm) &&
+                    results.Single(r => r.Measure == SSCConversionMeasure.BeautyTrait).SkipReason != null, drift);
+            }
+        });
+    }
+
+    private static void BeautyTraitTests(Func<Pawn> member, Func<Building_SSCConversionPod> testPod,
+        Action<Pawn> release, Action unlock, SSCConversionProjectDef project, SSCConversionSelection will)
     {
         var patch = new Harmony("ssc.tests.conversion.beauty");
         var flesh = AccessTools.Field(typeof(RaceProperties), "fleshType");
@@ -75,6 +227,8 @@ internal static partial class Program
                 Require(status == Status.Ready, status.ToString());
                 return plan;
             }
+
+            BeautyPodTests(member, testPod, release, unlock, project, will, charm, plain, shared, other);
 
             Check("beauty candidates use real signed and zero degrees, reject missing, malformed and non-beauty entries", () =>
             {

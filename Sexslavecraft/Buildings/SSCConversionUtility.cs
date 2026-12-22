@@ -8,23 +8,26 @@ namespace SexSlaveCraft
 {
     // 无档项目使用 0。分档项目从 1 开始，缺失档位不自动替玩家选择第一档。
     internal readonly record struct SSCConversionSelection(SSCConversionProjectDef Project, int Tier = 0,
-        string TargetIdeoId = null);
+        string TargetIdeoId = null, SSCBeautyTraitKey? TargetTrait = null);
 
     // 保留首批存档枚举值。执行时单独将可能触发其他系统的恶堕增量放在末尾。
-    internal enum SSCConversionMeasure { Unwavering, Will, Resistance, Corruption, Extremities, Upper, Lower, Organs, LimbGelatinization, Specialization, Ideology }
+    internal enum SSCConversionMeasure { Unwavering, Will, Resistance, Corruption, Extremities, Upper, Lower, Organs, LimbGelatinization, Specialization, Ideology, BeautyTrait }
     // 正数同时对应后遗症 XML 的三个阶段，0 表示不创建 Hediff。
     internal enum SSCConversionAftereffect { None = 0, Mild = 1, Moderate = 2, Severe = 3 }
 
     // 死忠用 1 / 0 表示有无，恶堕率使用需求原值，意志和抵抗沿用原版单位。
     internal readonly record struct SSCConversionPreview(SSCConversionSelection Selection,
         SSCConversionMeasure Measure, float Before, float After, int PnaCost, List<SSCConversionTarget> Targets = null,
-        SexSlaveSpecializationType Specialization = SexSlaveSpecializationType.None, string SourceIdeoId = null)
+        SexSlaveSpecializationType Specialization = SexSlaveSpecializationType.None, string SourceIdeoId = null,
+        IReadOnlyList<SSCBeautyTraitKey> RemovedTraits = null, SSCBeautyTraitChange TraitChange = null)
     {
         // 文化按原、目标两个实例锁定。确信度自然变化不影响目标或固定价格。
         internal bool SameEffect(SSCConversionPreview other) =>
             Selection == other.Selection && Measure == other.Measure && SourceIdeoId == other.SourceIdeoId &&
             (Measure == SSCConversionMeasure.Ideology || Before == other.Before) &&
-            After == other.After && Specialization == other.Specialization;
+            After == other.After && Specialization == other.Specialization &&
+            (Measure != SSCConversionMeasure.BeautyTrait || RemovedTraits != null && other.RemovedTraits != null &&
+                RemovedTraits.SequenceEqual(other.RemovedTraits) && TraitChange?.SameObjects(other.TraitChange) == true);
 
         // 付款前还须核价并逐个比对身体目标。付款后沿用原价，身体项目按原目标逐个复核。
         internal bool Matches(SSCConversionPreview other) =>
@@ -32,14 +35,15 @@ namespace SexSlaveCraft
             (Targets == null ? other.Targets == null : other.Targets != null && Targets.SequenceEqual(other.Targets));
 
         internal SSCConversionResult Result(string skipReason = null, float? completedValue = null) =>
-            new(Measure, Before, skipReason, Specialization: Specialization, CompletedValue: completedValue);
+            new(Measure, Before, skipReason, Specialization: Specialization, CompletedValue: completedValue,
+                SkippedTrait: Selection.TargetTrait);
     }
 
     // 仅在本次出舱时使用，不写入存档。会因后续回调换方向的项目在成功对账时记录实际完成值。
     internal readonly record struct SSCConversionResult(SSCConversionMeasure Measure, float Before, string SkipReason,
         SSCConversionTarget Target = null, SSCConversionBodyWorker BodyWorker = null,
         SexSlaveSpecializationType Specialization = SexSlaveSpecializationType.None, float? CompletedValue = null,
-        string IdeologyChange = null);
+        string IdeologyChange = null, string TraitChange = null, SSCBeautyTraitKey? SkippedTrait = null);
 
     /// <summary>
     /// 在读取第一个选项前固定受术者。Pawn 可以原地更换人格，健康、访客、需求、训练及文化载体也可能
@@ -54,6 +58,7 @@ namespace SexSlaveCraft
         private readonly Need_Corruption need;
         private readonly CompSexSlaveTraining training;
         private readonly Pawn_IdeoTracker ideology;
+        private readonly TraitSet traits;
 
         internal SSCConversionSubject(Pawn pawn)
         {
@@ -64,6 +69,7 @@ namespace SexSlaveCraft
             need = pawn.needs?.TryGetNeed<Need_Corruption>();
             training = pawn.TryGetComp<CompSexSlaveTraining>();
             ideology = pawn.ideo;
+            traits = pawn.story?.traits;
         }
 
         internal bool IsOwner(Pawn pawn) => pawn != null && ReferenceEquals(pawn, subject) &&
@@ -76,6 +82,7 @@ namespace SexSlaveCraft
             {
                 SSCConversionMeasure.Corruption => ReferenceEquals(need, pawn.needs?.TryGetNeed<Need_Corruption>()),
                 SSCConversionMeasure.Specialization => training != null && ReferenceEquals(training, pawn.TryGetComp<CompSexSlaveTraining>()),
+                SSCConversionMeasure.BeautyTrait => traits != null && ReferenceEquals(traits, pawn.story?.traits),
                 SSCConversionMeasure.Ideology => ideology != null && ReferenceEquals(ideology, pawn.ideo),
                 SSCConversionMeasure.Unwavering or SSCConversionMeasure.Will or SSCConversionMeasure.Resistance
                     => ReferenceEquals(guest, pawn.guest),
@@ -130,7 +137,11 @@ namespace SexSlaveCraft
     internal static class SSCConversionUtility
     {
         // 即使读档时项目 Def 已移除，仍能按原指标识别身体项目。后续新增心智指标不依赖枚举顺序。
-        internal static bool IsBody(SSCConversionMeasure measure) => measure is SSCConversionMeasure.Extremities
+        internal static bool IsBody(SSCConversionMeasure measure) =>
+            measure == SSCConversionMeasure.BeautyTrait || UsesBodyTargets(measure);
+
+        // 身体页也有整项生效的特质。只有实际按部位处理的项目才有 Targets 和部位百分比。
+        private static bool UsesBodyTargets(SSCConversionMeasure measure) => measure is SSCConversionMeasure.Extremities
             or SSCConversionMeasure.Upper or SSCConversionMeasure.Lower or SSCConversionMeasure.Organs
             or SSCConversionMeasure.LimbGelatinization;
 
@@ -159,6 +170,8 @@ namespace SexSlaveCraft
         internal static IEnumerable<(SSCConversionSelection Selection, SSCConversionPreview Preview, string ReasonKey)>
             GetOptions(Pawn pawn, SSCConversionProjectDef project)
         {
+            // 选择窗按需生成候选。通用档位枚举不能为玩家指定默认特质。
+            if (project?.Worker is ConversionWorker_BeautyTrait) yield break;
             if (project?.Worker is ConversionWorker_Ideology culture)
             {
                 var empty = new SSCConversionSelection(project);
@@ -188,7 +201,7 @@ namespace SexSlaveCraft
         }
 
         // 空原因表示可用。不能仅依赖窗口禁用选项，直接传入未知定义、越界档位或未解锁项目也必须拒绝。
-        private static string CheckSelection(Pawn pawn, SSCConversionSelection selection)
+        internal static string CheckSelection(Pawn pawn, SSCConversionSelection selection)
         {
             var project = selection.Project;
             if (project == null || string.IsNullOrEmpty(project.defName) ||
@@ -196,7 +209,8 @@ namespace SexSlaveCraft
                 project.ConfigurationError() != null) return "SSC_Conversion_Invalid";
             if (!project.researchPrerequisite.IsFinished) return "SSC_Conversion_Research";
             if (!CanReceiveConversion(pawn)) return "SSC_Conversion_Ineligible";
-            if (selection.TargetIdeoId != null && project.Worker.Measure != SSCConversionMeasure.Ideology)
+            if (selection.TargetTrait.HasValue && project.Worker.Measure != SSCConversionMeasure.BeautyTrait ||
+                selection.TargetIdeoId != null && project.Worker.Measure != SSCConversionMeasure.Ideology)
                 return "SSC_Conversion_Invalid";
             int tier = selection.Tier;
             if (project.Worker.UsesTiers ? tier < 1 || tier > project.tiers.Count : tier != 0)
@@ -217,7 +231,7 @@ namespace SexSlaveCraft
         /// 窗口还需保留打开时的舱位与受术者，在提交前核对，不能用新报价授权旧窗口。
         /// </summary>
         internal static bool TryQuote(Pawn pawn, IEnumerable<SSCConversionSelection> selections,
-            out SSCConversionQuote quote, out string reasonKey)
+            out SSCConversionQuote quote, out string reasonKey, SSCConversionPreview? confirmedTrait = null)
         {
             quote = null;
             reasonKey = "SSC_Conversion_Empty";
@@ -246,6 +260,16 @@ namespace SexSlaveCraft
                     reasonKey = "SSC_Conversion_Invalid";
                     return false;
                 }
+                // 改选其他项目只能验证既有授权，不能顺带把新预览换进已确认的特质行。
+                if (preview.Measure == SSCConversionMeasure.BeautyTrait && confirmedTrait is { } approved)
+                {
+                    if (!approved.Matches(preview))
+                    {
+                        reasonKey = "SSC_Pod_Changed";
+                        return false;
+                    }
+                    preview = approved;
+                }
                 items.Add(preview);
                 total += preview.PnaCost;
             }
@@ -260,6 +284,7 @@ namespace SexSlaveCraft
             {
                 SSCConversionMeasure.Corruption => int.MaxValue,
                 // 枚举只在末尾追加，文化先于特化执行，后者须按改信后的实际资格复核。
+                SSCConversionMeasure.BeautyTrait => int.MaxValue - 2,
                 SSCConversionMeasure.Specialization => int.MaxValue - 1,
                 _ => (int)m
             };
@@ -280,7 +305,7 @@ namespace SexSlaveCraft
             foreach (var item in quote.Items)
             {
                 if (!Current()) break;
-                if (IsBody(item.Measure))
+                if (UsesBodyTargets(item.Measure))
                 {
                     // 只对已付款的部位逐个复核。缺少清单的旧档或损坏行不能重新选择目标。
                     if (item.Targets.NullOrEmpty())
@@ -339,6 +364,7 @@ namespace SexSlaveCraft
             SSCConversionMeasure.LimbGelatinization => "SSC_Pod_LimbGelatinization",
             SSCConversionMeasure.Specialization => "SSC_Pod_Specialization",
             SSCConversionMeasure.Ideology => "SSC_Pod_Ideology",
+            SSCConversionMeasure.BeautyTrait => "SSC_Pod_BeautyTrait",
             _ => "SSC_Conversion_Invalid"
         }).Translate();
 
@@ -361,7 +387,7 @@ namespace SexSlaveCraft
                 SSCConversionMeasure.Unwavering => (v > 0 ? "Yes" : "No").Translate(),
                 SSCConversionMeasure.Corruption => v.ToStringPercent(),
                 // 临近满值时整数百分比会舍入到 100%，预览和信件都应区分仍可开发的部位。
-                _ when IsBody(measure) || measure == SSCConversionMeasure.Specialization =>
+                _ when UsesBodyTargets(measure) || measure == SSCConversionMeasure.Specialization =>
                     v >= .995f && v < 1f ? "<" + 1f.ToStringPercent() : v.ToStringPercent(),
                 _ => v.ToString("0.0")
             };

@@ -22,4 +22,6 @@
   <SSC_Conversion_Specialization.description>將目前特化的普通培養進度補至 100%，保留其他方向的進度。終極化仍需人格凝膠。</SSC_Conversion_Specialization.description>
   <SSC_Conversion_Ideology.label>文化重塑</SSC_Conversion_Ideology.label>
   <SSC_Conversion_Ideology.description>選擇另一種文化。出艙時受術者改信該文化，確信度提升至 100%。改信會按新文化的戒律重新檢查床位和部分社會關係。</SSC_Conversion_Ideology.description>
+  <SSC_Conversion_BeautyTrait.label>魅力特質塑造</SSC_Conversion_BeautyTrait.label>
+  <SSC_Conversion_BeautyTrait.description>選擇一項影響魅力的特質。出艙時獲得該特質，替換清單中的互斥特質。無法替換基因賦予或受抑制的特質。</SSC_Conversion_BeautyTrait.description>
 </LanguageData>

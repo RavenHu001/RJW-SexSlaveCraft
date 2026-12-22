@@ -31,6 +31,7 @@ namespace SexSlaveCraft
                 {
                     var changes = new List<string>();
                     var skipped = new List<string>();
+                    string interruptedTrait = null;
                     foreach (var result in results)
                     {
                         var measure = result.Measure;
@@ -38,6 +39,19 @@ namespace SexSlaveCraft
                         if (result.Target != null) label += " · " + result.Target.Label;
                         if (measure == SSCConversionMeasure.Specialization && result.Specialization != SexSlaveSpecializationType.None)
                             label += " · " + ITab_SexSlaveTraining.GetSpecializationName(result.Specialization);
+                        if (result.SkippedTrait is { } key)
+                            label += " · " + ConversionWorker_BeautyTrait.Name(key, pawn);
+                        if (result.TraitChange != null)
+                        {
+                            // 每次最多一项魅力塑造。中断后可能已有实际损失，必须与完全跳过区分。
+                            if (result.SkipReason == null) changes.Add(label + "   " + result.TraitChange);
+                            else
+                            {
+                                interruptedTrait = label + "   " + result.SkipReason.Translate();
+                                if (result.TraitChange.Length != 0) interruptedTrait += "\n" + result.TraitChange;
+                            }
+                            continue;
+                        }
                         if (result.SkipReason != null)
                         {
                             skipped.Add(label + "   " + result.SkipReason.Translate());
@@ -71,8 +85,9 @@ namespace SexSlaveCraft
                     else
                     {
                         def = LetterDefOf.NeutralEvent;
-                        sections.Add("SSC_Pod_LetterNoChanges".Translate(name));
+                        sections.Add((interruptedTrait == null ? "SSC_Pod_LetterNoChanges" : "SSC_Pod_LetterDone").Translate(name));
                     }
+                    if (interruptedTrait != null) sections.Add(interruptedTrait);
                     if (skipped.Count > 0)
                         sections.Add("SSC_Pod_LetterSkipped".Translate() + "\n" + string.Join("\n", skipped));
                     sections.Add("SSC_Pod_LetterCost".Translate(paid, Hours(elapsedTicks)));

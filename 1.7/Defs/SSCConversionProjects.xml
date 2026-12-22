@@ -143,4 +143,15 @@
       <li>Fertility</li>
     </allowedSpecializations>
   </SexSlaveCraft.SSCConversionProjectDef>
+  <!-- 每次仅选一个目标。按整项计费，冲突数量不增加耗材或工时。 -->
+  <SexSlaveCraft.SSCConversionProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_Conversion_BeautyTrait</defName>
+    <label>Beauty trait shaping</label>
+    <description>Choose one trait that affects beauty. On release, it replaces the listed conflicting traits. Gene-granted and suppressed traits cannot be replaced.</description>
+    <category>Body</category>
+    <researchPrerequisite>SSC_RES_BeautyTraitShaping</researchPrerequisite>
+    <displayOrder>100</displayOrder>
+    <workerClass>SexSlaveCraft.ConversionWorker_BeautyTrait</workerClass>
+    <pnaCost>15</pnaCost>
+  </SexSlaveCraft.SSCConversionProjectDef>
 </Defs>

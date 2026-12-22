@@ -105,4 +105,20 @@
     <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
     <requiredResearchFacilities><li>MultiAnalyzer</li></requiredResearchFacilities>
   </ResearchProjectDef>
+  <ResearchProjectDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>SSC_RES_BeautyTraitShaping</defName>
+    <label>Beauty trait shaping</label>
+    <description>Guide PNA with crystal pulses to reshape features associated with a personality trait.\n\nHow to play\nOn the Body tab of a conversion pod, select one trait that affects beauty. Review any conflicting traits before confirming. The full trait takes effect on release and follows the personality during transfer.</description>
+    <techLevel>Ultra</techLevel>
+    <baseCost>4000</baseCost>
+    <tab>SSC_ResearchTabDef</tab>
+    <researchViewX>6</researchViewX>
+    <researchViewY>6.5</researchViewY>
+    <prerequisites>
+      <li>SSC_RES_ConversionBodyReshaping</li>
+      <li>SSC_RES_PNACosmeticApplication</li>
+    </prerequisites>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <requiredResearchFacilities><li>MultiAnalyzer</li></requiredResearchFacilities>
+  </ResearchProjectDef>
 </Defs>

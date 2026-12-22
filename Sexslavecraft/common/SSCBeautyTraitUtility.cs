@@ -46,6 +46,13 @@ namespace SexSlaveCraft
             Removed = Array.AsReadOnly(originals.Select(t => new SSCBeautyTraitKey(t)).ToArray());
         }
 
+        // 存档阶段不能调用 Preview。只核对原对象是否还在，防止同名替换通过读档获得授权。
+        internal bool OriginalsPresent => Traits.allTraits != null && Originals.Select((t, i) =>
+            Traits.allTraits.Contains(t) && t.def != null && new SSCBeautyTraitKey(t) == Removed[i]).All(v => v);
+
+        internal bool SameObjects(SSCBeautyTraitChange other) => other != null && Current && other.Current &&
+            Pawn == other.Pawn && Definition == other.Definition && Originals.SequenceEqual(other.Originals);
+
         internal bool Current => Scribe.mode == LoadSaveMode.Inactive && !Pawn.Destroyed && !Pawn.Dead &&
             ReferenceEquals(health, Pawn.health) && ReferenceEquals(Traits, Pawn.story?.traits) &&
             SSCPersonalityRuntimeUtility.IsCurrent(Pawn, personality) && !SSCPersonalityRuntimeUtility.IsMutating(Pawn);
@@ -93,11 +100,8 @@ namespace SexSlaveCraft
                 g.def.suppressedTraits?.Any(s => s.def == def && s.degree == degree) == true) == true;
 
         // 预览时角色可能还在容器内。不能沿用要求 Spawned 且只能将 Beauty 提高一档的医美入口。
-        internal static SSCBeautyTraitStatus Preview(Pawn pawn, SSCBeautyTraitKey target,
-            out SSCBeautyTraitChange change, out Trait blocker)
+        internal static SSCBeautyTraitStatus Availability(Pawn pawn)
         {
-            change = null;
-            blocker = null;
             if (Scribe.mode != LoadSaveMode.Inactive || !SSCCosmeticUtility.IsLiving(pawn) ||
                 pawn.story?.traits?.allTraits == null || pawn.health?.hediffSet == null ||
                 !pawn.RaceProps.Humanlike || !pawn.RaceProps.IsFlesh || pawn.DevelopmentalStage != DevelopmentalStage.Adult ||
@@ -105,6 +109,16 @@ namespace SexSlaveCraft
             if (SSCDefOf.SSC_Hediff_NanoCosmeticReaction is { } reaction && pawn.health.hediffSet.HasHediff(reaction))
                 return SSCBeautyTraitStatus.Recovering;
 
+            return SSCBeautyTraitStatus.Ready;
+        }
+
+        internal static SSCBeautyTraitStatus Preview(Pawn pawn, SSCBeautyTraitKey target,
+            out SSCBeautyTraitChange change, out Trait blocker)
+        {
+            change = null;
+            blocker = null;
+            var status = Availability(pawn);
+            if (status != SSCBeautyTraitStatus.Ready) return status;
             var def = target.DefName.NullOrEmpty() ? null : DefDatabase<TraitDef>.GetNamedSilentFail(target.DefName);
             if (!PersonalityTraitUtility.IsPersonalityTraitDef(def) || !Eligible(def, target.Degree))
                 return SSCBeautyTraitStatus.InvalidTarget;

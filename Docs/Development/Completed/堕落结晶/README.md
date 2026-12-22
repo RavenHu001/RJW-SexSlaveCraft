@@ -11,9 +11,17 @@
 | 范围 | 实施记录 | 设计依据 |
 | --- | --- | --- |
 | 第 5 步 | [工业照灯、合并预览与通电泛光](#ssc-crystal-lamp-runtime) | [照灯设计](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-lamp) |
-| 第 6 步 | [转化舱首批六步](淫堕转化舱首批实施与验收.md) | [首批机制](../../../Design/Archive/淫堕转化舱设计.md)，[躯体重塑](#ssc-pod-body-runtime)、[心智重塑](#ssc-pod-mind-runtime)和[转化后效控制](#ssc-pod-recovery-runtime)均已有实机反馈，另见[入舱与开发目标复核](#ssc-pod-occupancy-runtime) |
+| 第 6 步 | [转化舱首批六步](淫堕转化舱首批实施与验收.md) | [首批机制](../../../Design/Archive/淫堕转化舱设计.md)，[躯体重塑](#ssc-pod-body-runtime)、[心智重塑](#ssc-pod-mind-runtime)、[转化后效控制](#ssc-pod-recovery-runtime)和[魅力特质塑造](#ssc-pod-charm-runtime)均已有实机反馈，另见[入舱与开发目标复核](#ssc-pod-occupancy-runtime) |
 | 第 7 步 | [极致项圈及穿戴状态](#ssc-crystal-collar-runtime) | [项圈设计](../../../Design/Archive/堕落结晶项圈设计.md) |
 | 跨装备与催眠 | [主人免疫与催眠适应](#ssc-crystal-hypnosis-roles) | [资格和阶段效果](../../../Design/Archive/堕落结晶与跨时代应用设计草案.md#ssc-crystal-hypnosis-roles) |
+
+<a id="ssc-pod-charm-runtime"></a>
+
+## 转化舱 · 魅力特质塑造实机反馈
+
+2026-12-22，维护者反馈本机测试目前未发现问题。RimWorld 1.7.5041 rev1065 开发候选 `2e58aa26` 已接入[魅力特质塑造](../../../Design/淫堕转化舱后续研究与改造.md#ssc-pod-charm)。选择窗按原版特性标签排列，沿用转化舱字号，详情正文和模组来源使用小号字体。提交前核对 16 个改动的运行文件，本机与仓库一致。
+
+本次记录常规实机反馈，未逐项登记分辨率、改色模组及完整旧档组合。[自动回归和旧疗程片段回放](../../../../Tests/UterusDevelopmentNative/README.md#ssc-beauty-pod)按候选版本另记。
 
 <a id="ssc-pod-occupancy-runtime"></a>
 

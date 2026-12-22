@@ -24,6 +24,7 @@ namespace SexSlaveCraft
         private static readonly Color MutedInk = Color.Lerp(DisabledText, SecondaryText, .8f);
         private static readonly Color Gold = Color.Lerp(CopperColor, PrimaryText, .55f);
         private static readonly Color Online = new(.63f, .83f, .74f);
+        internal const GameFont PodFont = GameFont.Medium;
         private const float TierHeight = 54f;
         private const float ButtonPadding = 4f;
         private readonly Building_SSCConversionPod pod;
@@ -51,20 +52,29 @@ namespace SexSlaveCraft
             internal readonly int? DefaultTier;
             internal readonly bool HasTiers;
             internal readonly bool ChooseCulture;
+            internal readonly bool ChooseTrait;
+            internal readonly string TraitReason;
             internal string Details;
             internal void ClearCulture()
             {
                 Details = IdeologySource(Options[0].Preview);
             }
-            internal ProjectRow(SSCConversionDraft draft, SSCConversionProjectDef def)
+            internal ProjectRow(SSCConversionDraft draft, SSCConversionProjectDef def, Pawn pawn)
             {
                 Def = def;
                 HasTiers = def.tiers?.Count > 0 && def.ConfigurationError() == null;
+                // 特质行没有默认选择，也不为显示固定价扫描全局的 TraitDef。
+                if (def.Worker is ConversionWorker_BeautyTrait)
+                {
+                    ChooseTrait = true;
+                    TraitReason = ConversionWorker_BeautyTrait.Availability(pawn, def);
+                    return;
+                }
                 Options = draft.OptionsFor(def);
                 // 部位清单与开窗时的报价共用生命周期。只缓存明细文字，提交和出舱仍检查实际身体。
                 ChooseCulture = def.Worker is ConversionWorker_Ideology && Options[0].ReasonKey == null;
                 if (ChooseCulture) ClearCulture();
-                else Details = ProjectDetails(Options[0].Preview);
+                else Details = ProjectDetails(Options[0].Preview, pawn);
                 // 点击整行时采用首个可用档，直接点档位时则使用所点的档位。
                 // 无档选项的 0 是有效值，只有整行都不可用时 DefaultTier 才为 null。
                 foreach (var option in Options)
@@ -102,7 +112,7 @@ namespace SexSlaveCraft
                 draft = new SSCConversionDraft(pod, pawn);
                 var all = DefDatabase<SSCConversionProjectDef>.AllDefsListForReading
                     .OrderBy(def => def.displayOrder).ThenBy(def => def.defName, StringComparer.Ordinal)
-                    .Select(def => new ProjectRow(draft, def)).ToArray();
+                    .Select(def => new ProjectRow(draft, def, pawn)).ToArray();
                 pages = new[] { all.Where(r => r.Def.category != "Body").ToArray(),
                     all.Where(r => r.Def.category == "Body").ToArray() };
             }
@@ -112,7 +122,7 @@ namespace SexSlaveCraft
                 static bool Body(SSCConversionPreview item) => item.Selection.Project?.category == "Body" ||
                     (item.Selection.Project == null && SSCConversionUtility.IsBody(item.Measure));
                 var all = plan.Quote.Items.OrderBy(item => item.Selection.Project?.displayOrder)
-                    .Select(item => (Item: item, Details: ProjectDetails(item))).ToArray();
+                    .Select(item => (Item: item, Details: ProjectDetails(item, pawn))).ToArray();
                 paidPages = new[] { all.Where(i => !Body(i.Item)).ToArray(), all.Where(i => Body(i.Item)).ToArray() };
                 if (paidPages[0].Length == 0) page = 1;
             }
@@ -141,7 +151,7 @@ namespace SexSlaveCraft
             bool wrap = Text.WordWrap;
             try
             {
-                Text.Font = GameFont.Medium;
+                Text.Font = PodFont;
                 Text.WordWrap = false;
                 Widgets.DrawBoxSolid(rect, WindowColor);
                 DrawHeader(new Rect(0, 0, rect.width, 46));
@@ -160,7 +170,7 @@ namespace SexSlaveCraft
             }
         }
 
-        private static void Label(Rect rect, string text, Color color, TextAnchor align = TextAnchor.MiddleLeft)
+        internal static void Label(Rect rect, string text, Color color, TextAnchor align = TextAnchor.MiddleLeft)
         {
             var font = Text.Font;
             var anchor = Text.Anchor;
@@ -322,8 +332,12 @@ namespace SexSlaveCraft
             ConversionWorker_Ideology.DisplayName(ConversionWorker_Ideology.Resolve(item.SourceIdeoId)) +
             " (" + item.Before.ToStringPercent() + ")";
 
-        private static string ProjectDetails(SSCConversionPreview item)
+        private static string ProjectDetails(SSCConversionPreview item, Pawn pawn)
         {
+            if (item.Measure == SSCConversionMeasure.BeautyTrait)
+                return item.Selection.TargetTrait is { } key && item.RemovedTraits != null
+                    ? "SSC_Beauty_Summary".Translate(ConversionWorker_BeautyTrait.Name(key, pawn), item.RemovedTraits.Count)
+                    : "SSC_Beauty_Unavailable".Translate();
             if (item.Measure == SSCConversionMeasure.Ideology)
                 return IdeologySource(item) +
                     " → " + ConversionWorker_Ideology.DisplayName(ConversionWorker_Ideology.Resolve(item.Selection.TargetIdeoId)) +
@@ -336,12 +350,16 @@ namespace SexSlaveCraft
         }
 
         // 付费后只列原项目和各自的报价。显示保存的档号，左表用原始前后值，避免读档后重算。
-        private static void DrawCommitted(Rect rect, SSCConversionPreview item, string details)
+        private void DrawCommitted(Rect rect, SSCConversionPreview item, string details)
         {
             Widgets.DrawBoxSolid(rect, SettingsPanelColor);
             string name = item.Selection.Project == null ? "SSC_Pod_Missing".Translate() : item.Selection.Project.LabelCap;
             if (item.Selection.Tier > 0) name += "  " + TierLabel(item.Selection.Tier);
-            DrawName(new Rect(14, rect.y, rect.width - 140, rect.height), name, PrimaryText, details);
+            bool trait = item.Measure == SSCConversionMeasure.BeautyTrait;
+            DrawName(new Rect(14, rect.y, rect.width - (trait ? 242 : 140), rect.height), name, PrimaryText, details);
+            if (trait && PanelButton(new Rect(rect.xMax - 220, rect.center.y - 18, 96, 36),
+                "SSC_Beauty_View".Translate(), true))
+                OpenTraits(null, item);
             Label(new Rect(rect.xMax - 116, rect.y, 104, rect.height), item.PnaCost + " PNA", Gold, TextAnchor.MiddleRight);
         }
 
@@ -378,7 +396,7 @@ namespace SexSlaveCraft
                         ConversionWorker_Ideology.Resolve(option.Selection.TargetIdeoId) != target) return;
                     draft.ChooseIdeology(option.Selection);
                     if (draft.TargetIdeoId(row.Def) == option.Selection.TargetIdeoId)
-                        row.Details = ProjectDetails(option.Preview);
+                        row.Details = ProjectDetails(option.Preview, pawn);
                 }, target.Icon, target.Color));
             }
             if (entries.Count == 0) return;
@@ -386,10 +404,35 @@ namespace SexSlaveCraft
             Find.WindowStack.Add(menu);
         }
 
+        private void OpenTraits(ProjectRow row, SSCConversionPreview? paid = null)
+        {
+            bool Current() => Scribe.mode == LoadSaveMode.Inactive && Find.WindowStack.IsOpen(this) &&
+                Find.CurrentMap == originalMap && pod.Map == originalMap &&
+                (plan == null ? draft.CanChooseTrait : pod.HoldsPlan(plan, pawn) && plan.Running && Quote.Subject.IsOwner(pawn));
+            if (!Current()) return;
+            bool Choose(SSCConversionPreview shown)
+            {
+                if (!Current() || row == null || !draft.ChooseTrait(shown)) return false;
+                row.Details = ProjectDetails(shown, pawn);
+                return true;
+            }
+            Find.WindowStack.Add(new Dialog_SSCBeautyTraitSelection(pawn, row?.Def, paid ?? draft?.ConfirmedTrait,
+                Current, paid.HasValue ? null : Choose));
+        }
+
+        // 16 × 16 勾选框。用相互重叠的小方块连成勾，避免两段旋转细线在折角处断开。
+        internal static void DrawSelectionTick(Rect box)
+        {
+            float x = Mathf.Round(box.x) + 2;
+            float y = Mathf.Round(box.y) + 10;
+            for (int i = -4; i <= 6; i++)
+                Widgets.DrawBoxSolid(new Rect(x + 4 + i, y - Mathf.Abs(i), 2, 2), WindowColor);
+        }
+
         private void DrawRow(Rect rect, ProjectRow row)
         {
             int? selected = draft.Tier(row.Def);
-            bool enabled = row.DefaultTier.HasValue;
+            bool enabled = row.ChooseTrait ? row.TraitReason == null : row.DefaultTier.HasValue;
             Widgets.DrawBoxSolid(rect, selected.HasValue ? Highlight : enabled ? SettingsPanelColor : ControlColor);
             if (selected.HasValue) Widgets.DrawBoxSolid(new Rect(rect.x, rect.y, 3, rect.height), Accent);
             Rect toggle = new(rect.x, rect.y, rect.width, rect.height - (row.HasTiers ? TierHeight : 0));
@@ -397,22 +440,22 @@ namespace SexSlaveCraft
             Rect mark = new(rect.x + 15, Mathf.Floor(toggle.center.y) - 8, 16, 16);
             Widgets.DrawBoxSolidWithOutline(mark, selected.HasValue ? Accent : WindowColor,
                 selected.HasValue ? Accent : enabled ? SecondaryText : DividerColor, 1);
-            if (selected.HasValue)
-            {
-                var corner = new Vector2(mark.x + 7, mark.y + 11);
-                Widgets.DrawLine(new Vector2(mark.x + 3, mark.y + 7), corner, WindowColor, 2);
-                Widgets.DrawLine(corner, new Vector2(mark.x + 13, mark.y + 4), WindowColor, 2);
-            }
+            if (selected.HasValue) DrawSelectionTick(mark);
             else if (!enabled) Widgets.DrawBoxSolid(new Rect(mark.x + 4, mark.y + 7, 8, 2), DisabledText);
             float nameWidth = rect.width - 166;
-            if (row.ChooseCulture)
+            if (row.ChooseCulture || row.ChooseTrait && enabled)
             {
                 float menuWidth = Mathf.Min(130f, nameWidth * .43f);
                 Rect choose = new(rect.xMax - 122 - menuWidth, toggle.center.y - 18, menuWidth, 36);
                 nameWidth -= menuWidth + 6;
                 toggle.xMax = choose.x;
-                if (PanelButton(choose, (selected.HasValue ? "SSC_Pod_ChangeIdeology" : "SSC_Pod_ChooseIdeology").Translate(), true))
-                    OpenIdeologyMenu(row);
+                string action = row.ChooseTrait ? (selected.HasValue ? "SSC_Beauty_Change" : "SSC_Beauty_Choose")
+                    : (selected.HasValue ? "SSC_Pod_ChangeIdeology" : "SSC_Pod_ChooseIdeology");
+                if (PanelButton(choose, action.Translate(), true))
+                {
+                    if (row.ChooseTrait) OpenTraits(row);
+                    else OpenIdeologyMenu(row);
+                }
                 TooltipHandler.TipRegion(choose, row.Def.description);
             }
             DrawName(new Rect(43, rect.y, nameWidth, toggle.height), row.Def.LabelCap,
@@ -426,15 +469,17 @@ namespace SexSlaveCraft
                 Widgets.DrawHighlightIfMouseover(toggle);
                 if (Widgets.ButtonInvisible(toggle))
                 {
-                    if (row.ChooseCulture && !selected.HasValue) OpenIdeologyMenu(row);
+                    if (row.ChooseTrait && !selected.HasValue) OpenTraits(row);
+                    else if (row.ChooseCulture && !selected.HasValue) OpenIdeologyMenu(row);
                     else
                     {
                         draft.Change(row.Def, selected.HasValue ? null : row.DefaultTier);
                         if (row.ChooseCulture) row.ClearCulture();
+                        if (row.ChooseTrait) row.Details = null;
                     }
                 }
             }
-            else TooltipHandler.TipRegion(toggle, row.Options[0].ReasonKey.Translate());
+            else TooltipHandler.TipRegion(toggle, (row.TraitReason ?? row.Options[0].ReasonKey).Translate());
 
             // 整行按钮只占上半行，档位有独立的点击区域，避免一次点击先撤选又选中。
             if (!row.HasTiers) return;
@@ -455,7 +500,7 @@ namespace SexSlaveCraft
         }
 
         // 只替换本窗口的按钮外观。禁用时不注册点击区域，仍由外层显示档位或启动受限的原因。
-        private static bool PanelButton(Rect rect, string text, bool enabled, bool selected = false)
+        internal static bool PanelButton(Rect rect, string text, bool enabled, bool selected = false)
         {
             bool active = enabled && GUI.enabled;
             bool hover = active && Mouse.IsOver(rect);

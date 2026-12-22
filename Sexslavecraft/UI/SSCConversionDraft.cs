@@ -18,6 +18,22 @@ namespace SexSlaveCraft
         private readonly Dictionary<SSCConversionProjectDef, (SSCConversionSelection Selection,
             SSCConversionPreview Preview, string ReasonKey)[]> options = new();
 
+        internal SSCConversionPreview? ConfirmedTrait { get; private set; }
+
+        // 未选时 Quote 还没有特质行，子窗口仍须核对开窗时的原始载体。
+        internal bool CanChooseTrait => IsCurrent && original.HasTracker(occupant, SSCConversionMeasure.BeautyTrait);
+
+        internal bool ChooseTrait(SSCConversionPreview shown)
+        {
+            var choice = shown.Selection;
+            if (!CanChooseTrait || choice.Project?.Worker is not ConversionWorker_BeautyTrait ||
+                !SSCConversionUtility.TryQuote(occupant, new[] { choice }, out var current, out _) ||
+                !shown.Matches(current.Items[0]) || !CanChooseTrait) return false;
+            ConfirmedTrait = shown;
+            ChangeSelection(choice.Project, choice);
+            return true;
+        }
+
         internal Map OriginalMap { get; }
         internal SSCConversionQuote Quote { get; private set; }
         internal string ReasonKey { get; private set; } = "SSC_Conversion_Empty";
@@ -72,8 +88,9 @@ namespace SexSlaveCraft
         /// <summary>仅在操作项目时重新核价。清空最后一项时同样走空方案判定，避免留下上一轮的工时与后效。</summary>
         internal void Change(SSCConversionProjectDef project, int? tier)
         {
-            // 文化没有默认目标，普通的整行切换只负责撤选。
-            if (tier.HasValue && project.Worker is ConversionWorker_Ideology) return;
+            // 文化和魅力特质没有默认目标，普通的整行切换只负责撤选。
+            if (tier.HasValue && project.Worker is ConversionWorker_Ideology or ConversionWorker_BeautyTrait) return;
+            if (!tier.HasValue && project == ConfirmedTrait?.Selection.Project) ConfirmedTrait = null;
             ChangeSelection(project, tier.HasValue ? new SSCConversionSelection(project, tier.Value) : null);
         }
 
@@ -96,9 +113,16 @@ namespace SexSlaveCraft
             if (choice.HasValue) selected[project] = choice.Value;
             else selected.Remove(project);
 
-            if (SSCConversionUtility.TryQuote(occupant, selected.Values, out var quote, out var reason) &&
-                quote.Items.Any(item => !original.HasTracker(occupant, item.Measure) || !OptionsFor(item.Selection.Project)
-                    .Any(option => option.ReasonKey == null && option.Preview.Matches(item))))
+            bool WasShown(SSCConversionPreview item)
+            {
+                if (!original.HasTracker(occupant, item.Measure)) return false;
+                // TryQuote 已对比特质清单并保留原预览。其余项目沿用开窗时的选项。
+                if (item.Measure == SSCConversionMeasure.BeautyTrait) return ConfirmedTrait.HasValue;
+                return OptionsFor(item.Selection.Project)
+                    .Any(option => option.ReasonKey == null && option.Preview.Matches(item));
+            }
+            if (SSCConversionUtility.TryQuote(occupant, selected.Values, out var quote, out var reason, ConfirmedTrait) &&
+                !quote.Items.All(WasShown))
             {
                 // 例如同一部位更换了器官，价格和进度仍可能与旧行完全一致。
                 ReasonKey = "SSC_Pod_Changed";

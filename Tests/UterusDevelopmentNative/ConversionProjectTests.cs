@@ -48,6 +48,8 @@ internal static partial class Program
             DefDatabase<ResearchProjectDef>.Add(reshaping);
             var mind = new ResearchProjectDef { defName = "SSC_RES_ConversionMindReshaping", baseCost = 3000 };
             DefDatabase<ResearchProjectDef>.Add(mind);
+            var shaping = new ResearchProjectDef { defName = "SSC_RES_BeautyTraitShaping", baseCost = 4000 };
+            DefDatabase<ResearchProjectDef>.Add(shaping);
             var xml = new XmlDocument();
             // 只截住原版投递边界，逐项校验、实际效果读取和信件生成全部走生产路径。
             game.letterStack = new LetterStack();
@@ -1718,6 +1720,9 @@ internal static partial class Program
                 }
                 finally { progress.Remove(control); }
             });
+
+            BeautyTraitTests(() => Member(GuestStatus.Prisoner), TestPod, Release,
+                () => progress[shaping] = float.MaxValue, Select("BeautyTrait").Project, will);
         }
         finally
         {
@@ -1955,12 +1960,19 @@ internal static partial class Program
         public override void CompPostMake() => OnMake?.Invoke(parent);
     }
 
-    private static SSCConversionPlan ReloadConversion(SSCConversionPlan plan, Pawn pawn)
+    private static SSCConversionPlan ReloadConversion(SSCConversionPlan plan, Pawn pawn, Action<XmlDocument> edit = null)
     {
         string path = Path.Combine(saveDirectory, "conversion-" + ++nextId + ".xml");
         Scribe.saver.InitSaving(path, "Conversion");
         Scribe_Deep.Look(ref plan, "plan");
         Scribe.saver.FinalizeSaving();
+        if (edit != null)
+        {
+            var xml = new XmlDocument();
+            xml.Load(path);
+            edit(xml);
+            xml.Save(path);
+        }
         SSCConversionPlan loaded = null;
         Scribe.loader.InitLoading(path);
         var directory = (LoadedObjectDirectory)AccessTools.Field(typeof(CrossRefHandler), "loadedObjectDirectory")

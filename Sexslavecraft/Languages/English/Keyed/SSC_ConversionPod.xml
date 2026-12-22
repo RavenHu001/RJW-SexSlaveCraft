@@ -82,4 +82,27 @@
   <SSC_Pod_ChooseIdeology>Choose</SSC_Pod_ChooseIdeology>
   <SSC_Pod_ChangeIdeology>Change</SSC_Pod_ChangeIdeology>
   <SSC_Pod_Ideology>Ideoligion reshaping</SSC_Pod_Ideology>
+  <SSC_Pod_BeautyTrait>Beauty trait shaping</SSC_Pod_BeautyTrait>
+  <SSC_Beauty_Choose>Choose</SSC_Beauty_Choose>
+  <SSC_Beauty_Change>Change</SSC_Beauty_Change>
+  <SSC_Beauty_View>View</SSC_Beauty_View>
+  <SSC_Beauty_Summary>{0} · Traits replaced ×{1}</SSC_Beauty_Summary>
+  <SSC_Beauty_All>All</SSC_Beauty_All>
+  <SSC_Beauty_Available>Available</SSC_Beauty_Available>
+  <SSC_Beauty_Positive>Positive</SSC_Beauty_Positive>
+  <SSC_Beauty_Negative>Negative</SSC_Beauty_Negative>
+  <SSC_Beauty_Search>Trait or mod</SSC_Beauty_Search>
+  <SSC_Beauty_Empty>No matching traits</SSC_Beauty_Empty>
+  <SSC_Beauty_Gain>Gain</SSC_Beauty_Gain>
+  <SSC_Beauty_Lose>Will lose ({0})</SSC_Beauty_Lose>
+  <SSC_Beauty_Replace>Replace traits ({0})</SSC_Beauty_Replace>
+  <SSC_Beauty_Confirm>Confirm selection</SSC_Beauty_Confirm>
+  <SSC_Beauty_Subject>Requires an adult humanlike with a living flesh body and traits.</SSC_Beauty_Subject>
+  <SSC_Beauty_Recovering>Wait for cosmetic treatment recovery to finish.</SSC_Beauty_Recovering>
+  <SSC_Beauty_Unavailable>The trait or degree is unavailable.</SSC_Beauty_Unavailable>
+  <SSC_Beauty_Owned>Already has this trait.</SSC_Beauty_Owned>
+  <SSC_Beauty_Protected>Cannot replace a protected or suppressed trait.</SSC_Beauty_Protected>
+  <SSC_Beauty_Suppressed>An active gene suppresses this trait.</SSC_Beauty_Suppressed>
+  <SSC_Beauty_Duplicate>Duplicate trait records prevent replacement.</SSC_Beauty_Duplicate>
+  <SSC_Beauty_Partial>Replacement was interrupted. Check the current traits.</SSC_Beauty_Partial>
 </LanguageData>

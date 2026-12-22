@@ -15,6 +15,29 @@ namespace SexSlaveCraft
     /// </summary>
     internal sealed class SSCConversionPlan : IExposable
     {
+        // 只存稳定键。等级以十进制文本显式写出，缺字段和解析失败都不能被当作合法的 0 级。
+        private sealed class SavedTrait : IExposable
+        {
+            private string defName, degree;
+
+            public SavedTrait() { }
+            internal SavedTrait(SSCBeautyTraitKey key)
+            {
+                defName = key.DefName;
+                degree = key.Degree.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            internal SSCBeautyTraitKey? Key => !defName.NullOrEmpty() &&
+                int.TryParse(degree, System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out int value) ? new(defName, value) : null;
+
+            public void ExposeData()
+            {
+                Scribe_Values.Look(ref defName, "defName");
+                Scribe_Values.Look(ref degree, "degree");
+            }
+        }
+
         // 存档记录稳定的项目名、档位、原报价和可选的身体目标。项目被移除时保留这一行，供结算跳过，
         // 不依赖当前 XML 重新计算已付总价、执行顺序和工时。
         private sealed class SavedItem : IExposable
@@ -30,6 +53,8 @@ namespace SexSlaveCraft
             private SexSlaveSpecializationType specialization;
             // 文化实例属于世界，按原版加载 ID 保存。读档不按名称、菜单顺序或主流文化补选。
             private string sourceIdeoId, targetIdeoId;
+            private SavedTrait targetTrait;
+            private List<SavedTrait> removedTraits;
 
             public SavedItem() { }
 
@@ -45,21 +70,45 @@ namespace SexSlaveCraft
                 specialization = item.Specialization;
                 sourceIdeoId = item.SourceIdeoId;
                 targetIdeoId = item.Selection.TargetIdeoId;
+                if (item.Selection.TargetTrait is { } key)
+                {
+                    targetTrait = new SavedTrait(key);
+                    removedTraits = item.RemovedTraits?.Select(t => new SavedTrait(t)).ToList();
+                }
             }
 
-            internal SSCConversionPreview Restore()
+            internal SSCConversionPreview Restore(Pawn pawn)
             {
                 // 保留行、档位和费用。已失效的行与已移除的 Def 走同一条跳过路径，
                 // 不能因为读档生成了新的访客跟踪器或需求对象就重新获得写入权限。
                 var def = invalidated || project.NullOrEmpty()
                     ? null : DefDatabase<SSCConversionProjectDef>.GetNamedSilentFail(project);
+                if (measure == SSCConversionMeasure.BeautyTrait)
+                {
+                    var key = targetTrait?.Key;
+                    var removed = removedTraits?.All(t => t?.Key != null) == true
+                        ? removedTraits.Select(t => t.Key.Value).ToArray() : null;
+                    SSCBeautyTraitChange change = null;
+                    // 仅首次绑定可重建运行期引用。缺失清单不同于确认过的空清单。
+                    if (def?.Worker is not ConversionWorker_BeautyTrait || !key.HasValue || removed == null ||
+                        SSCBeautyTraitUtility.Preview(pawn, key.Value, out change, out _) != SSCBeautyTraitStatus.Ready ||
+                        !removed.SequenceEqual(change.Removed))
+                    {
+                        invalidated = true;
+                        change = null;
+                    }
+                    return new(new(def, tier, TargetTrait: key), measure, before, after, cost,
+                        RemovedTraits: removed, TraitChange: change);
+                }
                 return new SSCConversionPreview(new SSCConversionSelection(def, tier, targetIdeoId),
                     measure, before, after, cost, targets, specialization, sourceIdeoId);
             }
 
-            internal void CheckTracker(SSCConversionSubject original, Pawn pawn)
+            internal void CheckTracker(SSCConversionSubject original, Pawn pawn, SSCConversionPreview item)
             {
-                if (!original.HasTracker(pawn, measure)) invalidated = true;
+                if (!original.HasTracker(pawn, measure) ||
+                    measure == SSCConversionMeasure.BeautyTrait && item.TraitChange?.OriginalsPresent != true)
+                    invalidated = true;
             }
 
             public void ExposeData()
@@ -78,6 +127,11 @@ namespace SexSlaveCraft
                 {
                     Scribe_Values.Look(ref sourceIdeoId, "sourceIdeoId");
                     Scribe_Values.Look(ref targetIdeoId, "targetIdeoId");
+                }
+                if (measure == SSCConversionMeasure.BeautyTrait)
+                {
+                    Scribe_Deep.Look(ref targetTrait, "targetTrait");
+                    Scribe_Collections.Look(ref removedTraits, "removedTraits", LookMode.Deep);
                 }
             }
         }
@@ -138,7 +192,8 @@ namespace SexSlaveCraft
                 if (!Quote.Subject.IsOwner(subject))
                     savedPhase = SSCConversionPhase.Revoked;
                 else
-                    foreach (var item in items) item.CheckTracker(Quote.Subject, subject);
+                    for (int i = 0; i < items.Count; i++)
+                        items[i].CheckTracker(Quote.Subject, subject, Quote.Items[i]);
             }
             Scribe_References.Look(ref subject, "subject");
             Scribe_Collections.Look(ref items, "items", LookMode.Deep);
@@ -161,7 +216,7 @@ namespace SexSlaveCraft
                 if (items.NullOrEmpty() || items.Any(i => i == null) || workTicks <= 0 ||
                     elapsedTicks < 0 || elapsedTicks > workTicks || paid <= 0) return false;
                 Quote = new SSCConversionQuote(new SSCConversionSubject(subject),
-                    items.Select(item => item.Restore()).ToList(), paid);
+                    items.Select(item => item.Restore(subject)).ToList(), paid);
             }
             return Quote.Subject.IsOwner(subject);
         }

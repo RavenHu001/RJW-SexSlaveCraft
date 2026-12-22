@@ -22,4 +22,6 @@
   <SSC_Conversion_Specialization.description>Доводит прогресс текущей специализации до 100%, сохраняя прогресс остальных. Для финализации по-прежнему нужен гель личности.</SSC_Conversion_Specialization.description>
   <SSC_Conversion_Ideology.label>Смена идеологии</SSC_Conversion_Ideology.label>
   <SSC_Conversion_Ideology.description>Выберите другую идеологию. При выходе из капсулы персонаж примет её с уверенностью 100%. Новые заповеди могут повлиять на выбор кровати и некоторые отношения.</SSC_Conversion_Ideology.description>
+  <SSC_Conversion_BeautyTrait.label>Формирование черт красоты</SSC_Conversion_BeautyTrait.label>
+  <SSC_Conversion_BeautyTrait.description>Выберите одну черту, влияющую на красоту. При выходе из капсулы она заменит перечисленные несовместимые черты. Подавленные черты и черты от генов заменить нельзя.</SSC_Conversion_BeautyTrait.description>
 </LanguageData>

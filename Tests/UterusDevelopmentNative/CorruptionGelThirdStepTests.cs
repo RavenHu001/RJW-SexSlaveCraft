@@ -263,7 +263,6 @@ internal static partial class Program
             GelFourthStepTests(repo, harmony);
             MeditationDecorationTests(repo, harmony);
             ConversionProjectTests(repo);
-            BeautyTraitTests();
         }
         finally
         {

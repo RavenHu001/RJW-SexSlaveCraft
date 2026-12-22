@@ -82,4 +82,27 @@
   <SSC_Pod_ChooseIdeology>Выбрать</SSC_Pod_ChooseIdeology>
   <SSC_Pod_ChangeIdeology>Сменить</SSC_Pod_ChangeIdeology>
   <SSC_Pod_Ideology>Смена идеологии</SSC_Pod_Ideology>
+  <SSC_Pod_BeautyTrait>Формирование черт красоты</SSC_Pod_BeautyTrait>
+  <SSC_Beauty_Choose>Выбрать</SSC_Beauty_Choose>
+  <SSC_Beauty_Change>Изменить</SSC_Beauty_Change>
+  <SSC_Beauty_View>Список</SSC_Beauty_View>
+  <SSC_Beauty_Summary>{0} · Заменяемых черт — {1}</SSC_Beauty_Summary>
+  <SSC_Beauty_All>Все</SSC_Beauty_All>
+  <SSC_Beauty_Available>Доступные</SSC_Beauty_Available>
+  <SSC_Beauty_Positive>Повышают</SSC_Beauty_Positive>
+  <SSC_Beauty_Negative>Снижают</SSC_Beauty_Negative>
+  <SSC_Beauty_Search>Черта или мод</SSC_Beauty_Search>
+  <SSC_Beauty_Empty>Нет подходящих черт</SSC_Beauty_Empty>
+  <SSC_Beauty_Gain>Новая черта</SSC_Beauty_Gain>
+  <SSC_Beauty_Lose>Будут утрачены ({0})</SSC_Beauty_Lose>
+  <SSC_Beauty_Replace>Заменить ({0})</SSC_Beauty_Replace>
+  <SSC_Beauty_Confirm>Подтвердить</SSC_Beauty_Confirm>
+  <SSC_Beauty_Subject>Требуется взрослый живой гуманоид из плоти и крови с доступными чертами.</SSC_Beauty_Subject>
+  <SSC_Beauty_Recovering>Восстановление после косметической процедуры ещё не завершено.</SSC_Beauty_Recovering>
+  <SSC_Beauty_Unavailable>Черта или её уровень недоступны.</SSC_Beauty_Unavailable>
+  <SSC_Beauty_Owned>Такая черта уже есть.</SSC_Beauty_Owned>
+  <SSC_Beauty_Protected>Нельзя заменить защищённую или подавленную черту.</SSC_Beauty_Protected>
+  <SSC_Beauty_Suppressed>Активный ген подавляет эту черту.</SSC_Beauty_Suppressed>
+  <SSC_Beauty_Duplicate>Замена невозможна из-за дублирования черт.</SSC_Beauty_Duplicate>
+  <SSC_Beauty_Partial>Замена прервана. Проверьте текущие черты.</SSC_Beauty_Partial>
 </LanguageData>
