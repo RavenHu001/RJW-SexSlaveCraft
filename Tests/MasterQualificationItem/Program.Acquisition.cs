@@ -24,6 +24,14 @@ internal static partial class Program
             Check(list.SelectSingleNode("li[text()='MechSerumResurrector']") != null);
             list.RemoveChild(list.SelectSingleNode($"li[text()='{ModuleName}']"));
             Check(options.InnerXml == original);
+            // FSF Better Exploration Loot 替换神殿根类型，保留复活液组。
+            if (IsFrozenRuntime) return;
+            options.ParentNode.Attributes["Class"].Value = "ThingSetMaker_RandomOption";
+            ApplySources(defs);
+            string applied = defs.OuterXml;
+            ApplySources(defs);
+            Check(defs.OuterXml == applied && ModuleOption(options) != null);
+            Check(options.SelectNodes("li").Count == 2);
         });
         Run("Core 普通房间采用单件神器等效权重 0.002，命中一个", () => {
             var defs = Fixture(false); var options = Options(defs, RoomName); string original = options.InnerXml;
@@ -59,7 +67,9 @@ internal static partial class Program
         });
         Run("Core 必需目标缺失报告失败，不能悄悄失去遗迹入口", () => {
             var defs = Fixture(false); var node = defs.SelectSingleNode($"/Defs/ThingSetMakerDef[defName='{TempleName}']");
-            node.ParentNode.RemoveChild(node); Check(!ApplyPatch(LoadPatch().SelectSingleNode("/Patch/Operation"), defs));
+            node.ParentNode.RemoveChild(node);
+            Check(!ApplyAllSources(defs));
+            if (!IsFrozenRuntime) Check(ModuleOption(Options(defs, RoomName)) != null);
         });
     }
 
@@ -105,7 +115,15 @@ internal static partial class Program
     }
     private static XmlDocument LoadPatch()
     { var doc = new XmlDocument(); doc.Load(SscTestPaths.Combine(root, "Patches/SSC_MasterQualificationSources.xml")); return doc; }
-    private static void ApplySources(XmlDocument defs) => Check(ApplyPatch(LoadPatch().SelectSingleNode("/Patch/Operation"), defs));
+    private static bool IsFrozenRuntime => Path.GetFileName(Path.TrimEndingDirectorySeparator(SscTestPaths.RuntimeRoot(root))) == "1.6";
+    private static void ApplySources(XmlDocument defs) => Check(ApplyAllSources(defs));
+    private static bool ApplyAllSources(XmlDocument defs)
+    {
+        bool success = true;
+        foreach (XmlNode operation in LoadPatch().SelectNodes("/Patch/Operation"))
+            success &= ApplyPatch(operation, defs);
+        return success;
+    }
 
     /// <summary>仅实现本文件使用的 XML 操作子集，核对 XPath 和追加语义；原版 Apply 另由实库审计执行。</summary>
     private static bool ApplyPatch(XmlNode operation, XmlDocument defs)

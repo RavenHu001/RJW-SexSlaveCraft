@@ -84,7 +84,7 @@ try {
         }
         return $instance
     }
-    $nativePatch = Native-Patch $patch.SelectSingleNode('/Patch/Operation')
+    $nativePatches = foreach ($operation in $patch.SelectNodes('/Patch/Operation')) { Native-Patch $operation }
     Record 'Native patch constructors and exact field types'
 
     # Core-only 与含 Ideology 两种输入分别执行真正的 Apply，不使用测试夹具或另写 XML 补丁器。
@@ -103,7 +103,9 @@ try {
         }
         $before = @{}
         foreach ($node in $defs.SelectNodes('/Defs/ThingSetMakerDef')) { $before[[string]$node.defName] = $node.OuterXml }
-        Require ($nativePatch.Apply($defs)) "Native Apply failed (Ideology=$includeBetter)"
+        foreach ($nativePatch in $nativePatches) {
+            Require ($nativePatch.Apply($defs)) "Native Apply failed (Ideology=$includeBetter)"
+        }
         $targets = @('MapGen_AncientTempleContents','MapGen_AncientComplexRoomLoot_Default')
         if ($includeBetter) { $targets += @('MapGen_AncientComplexRoomLoot_Better','MapGen_AncientComplex_SecurityCrate') }
         foreach ($name in $targets) {
