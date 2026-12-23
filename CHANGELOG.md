@@ -1,5 +1,18 @@
 # 更新日志 / Changelog — SexSlaveCraft（TieJin 接续版 / TieJin continuation）
 
+## [2.5.7] — 2026-12-22 — 开发版 / In development
+
+从 `v2.5.6` 之后到 `fcf89134`，共 53 个非合并提交、1 个合并提交、445 条净文件变更。当前正式版仍为 2.5.6。
+
+- 主人达到「掌控」后可塑造欲兽。新增五阶成长、直接指挥、PNA 适应和供给，增强手足与欲兽负重。
+- 淫堕转化舱增加四项研究、八种改造。心智和身体项目可跨页组合，容量提高到 200 份普通 PNA。
+- 孕母适配三种妊娠，修复多胎、物种指定与周期兼容。多人奴性爆发避开忙碌角色，修正调教员占用和撤信重试。
+- 反曲弓替代轻弩，更新三代 PNA 武器、部分弹体和四台发烟设备的美术。修复配置和渲染初始化问题。
+
+RimWorld 1.7 gains direct control of Desire Beasts, carrying bonuses, four pod research projects and eight additional treatments. Broodmothers now support three pregnancy systems. Simultaneous breakdowns respect trainer reservations. A recurve bow replaces the light crossbow, with new art for PNA weapons, projectiles and emitters.
+
+[English](Docs/Releases/2.5.7/2.5.7发布说明.md#english) · [中文](Docs/Releases/2.5.7/2.5.7发布说明.md#中文) · [归并核对](Docs/Releases/2.5.7/2.5.7开发归并核对.md) · [分批验证](Docs/Releases/2.5.7/2.5.7版本验证.md)
+
 ## [2.5.6] — 2026-12-18 — 正式版 / Release
 
 从 2.5.5 登记提交 `4a701619` 后至 `c7949827`，共 76 个非合并提交、2 个合并提交、450 条净变更。[正式包](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6) 一并交付 2.5.5 的书籍、结晶加工、衰减与绑定修正。1.7 使用 SSC 2.5.6，1.6 保留 SSC 2.4.1。[双语说明](Docs/Releases/2.5.6/2.5.6发布说明.md) · [开发归并](Docs/Releases/2.5.6/2.5.6开发归并核对.md) · [分批验证](Docs/Releases/2.5.6/2.5.6版本验证.md)

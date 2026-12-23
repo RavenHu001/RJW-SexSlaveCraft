@@ -1,14 +1,56 @@
 # RJW-SexSlaveCraft Complete Player Guide
 
-**RimWorld 1.7 · SSC 2.5.6.** This release includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6)
+**RimWorld 1.7 · SSC 2.5.7 development guide.** The stable package contains SSC 2.5.6 for 1.7 and SSC 2.4.1 for 1.6. [Download 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6)
 
-[2.5.6 Crystal facilities, collars and prisoners](#ssc-256) · [2.5.5 Books, crystals and decay](#ssc-255) · [Submission breakdowns](#ssc-breakdown-retry) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+[2.5.7 Desire Beasts and pods](#ssc-257) · [2.5.6 Crystal facilities, collars and prisoners](#ssc-256) · [2.5.5 Books, crystals and decay](#ssc-255) · [Submission breakdowns](#ssc-breakdown-retry) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+
+<a id="ssc-257"></a>
+
+## 2.5.7 development · Desire Beasts and Conversion Pods
+
+- **Command a Desire Beast.** At the Command stage, have your Master approach a tame, flesh-bodied animal in your colony and use **Shape Desire Beast**. Right-click to order hauling while undrafted. Draft the animal to move, attack, rescue or capture. Direct orders bypass training requirements. Autonomous work still requires vanilla training. Success starts a five-day cooldown.
+- **Combine treatments.** With Biotech, research **Targeted Control of Depravity Crystals** and check the four follow-up projects. Existing pods hold 200 regular PNA. Choose from six mental and six physical treatments across both tabs, then review the total cost and recovery time.
+- **Manage a Broodmother.** Conception supports vanilla, RJW and menstrual cycle pregnancies, including eligible adult animal targets. Only success triggers the seven-day cooldown.
+- **Handle simultaneous Submission Breakdowns.** Invitations skip busy trainers. Approval reserves the trainer for that session. Unbound pawns seek the nearest eligible trainer within 15 cells. Bound pawns ask only their Master.
+
+### Growth and control
+
+Command requires 40 Master experience. Shaping takes three seconds and costs no research or materials. Look for the mark on the map or animal roster. Larger animals generally take longer to progress through the five stages. Growth improves combat, armor, healing and PNA adaptation. Aging slows in adulthood. Select a single undrafted adult beast for manual RJW commands on eligible targets.
+
+Fully developing both hands and feet adds 60 points of carrying capacity on the map and 30 kg of caravan capacity with Vanilla Expanded Framework. At the final stage a beast has a ×2 carrying capacity factor on the map. With Vanilla Expanded Framework the caravan mass capacity factor reaches ×2.5. Vanilla pack animal eligibility stays the same.
+
+Check the path, load, available beds and reservations. Drafted animals may temporarily leave their pens. Roping, caravan departure and map exit take priority. Releasing the animal or losing control invalidates queued orders. Progress persists, so you can draft it again after taming it.
+
+### Eight additional treatments and aftereffect control
+
+[Admission rules and the four original treatments](#ssc-256) still apply. For example, Hands and feet plus Limb gelatinization on four eligible limbs costs 15 + 4 × 10 = **55 regular PNA**. The two projects take 10 hours and require 18 hours of recovery. Conversion aftereffect control automatically reduces this to 9 hours. It also halves recovery after cancellation.
+
+| Research | Treatment | Regular PNA | Selection and result |
+| --- | --- | ---: | --- |
+| Mental reshaping | Specialization induction | 40 | Choose one of the nine paths first. Completes ordinary training on that path. Finalization still requires Personality Gel |
+| Mental reshaping | Ideoligion reshaping | 15 | Requires Ideology. Confirm the new faith for conversion at 100% certainty |
+| Physical reshaping | Hands and feet | 15 | Complete development on eligible hands and feet |
+| Physical reshaping | Upper body | 15 | Complete oral and breast development |
+| Physical reshaping | Lower body | 20 | Complete genital and anal development |
+| Physical reshaping | Internal organs | 25 | Also requires PNA internal organ reshaping. Flat fee for an adult SSC slave with an eligible uterus, stomach or both |
+| Physical reshaping | Limb gelatinization | 10 per limb | Also requires Partial Gelatinization. Finish adaptation on eligible limbs. Missing, artificial and permanently converted limbs are skipped |
+| Beauty trait shaping | Beauty trait shaping | 15 | Pick one trait. Preview and confirm removal of conflicting traits. The new trait travels with the personality |
+
+Physical projects require an adult. Payment is due at startup and cancellation gives no refund. Invalid projects are skipped at completion. Losing the original subject or personality cancels treatment.
+
+### Conception and requests
+
+A non-hostile mental state alone no longer prevents targeting. With the cycle mod set to BaseRJW, RJW settings determine the pregnancy system. RJW, menstrual cycle and Luxandra Lust checks now respect uterine fertility controls during fertilization, implantation and event selection. Species selection preserves explicit hybrids and leaves gene inheritance alone. Each qualifying delivery with at least one live humanlike or animal offspring grants eight percentage points of progress, once per litter. Imprint settings can turn eligible animal offspring into Desire Beasts at birth.
+
+Invitations skip normal, approved and self-training sessions, other RJW interactions and both Binding Ritual participants. A letter leaves half an in-game hour to respond before invitations resume. Invitations are normally an hour apart, or two hours while approval is pending. Repeat invitations to the same target take two hours. An invitee has a one-hour cooldown shared across all requesting pawns. Approved trainers stay reserved across reloads.
+
+[2.5.7 development notes](Docs/Releases/2.5.7/2.5.7发布说明.md#english)
 
 <a id="ssc-256"></a>
 
 ## 2.5.6 · Crystal facilities, collars and colony prisoners
 
-**Your first Master.** Select a free colonist with no Master qualification, imprint or SSC role. Right-click the Seed of Desire on the ground and choose **Use Seed of Desire**. In **Training → Overview**, set the role to **Master**. Open the **SexSlaveCraft** research tab and research **Training**. The first quest, delivery letter and all 30 research descriptions include a **How to play** section.
+**Your first Master.** Select a free colonist with no Master qualification, imprint or SSC role. Right-click the Seed of Desire on the ground and choose **Use Seed of Desire**. In **Training → Overview**, set the role to **Master**. Open the **SexSlaveCraft** research tab and research **Training**. The first quest, delivery letter and all 30 research descriptions in 2.5.6 include a **How to play** section.
 
 Open **SexSlaveCraft** in the Architect menu for the ornament, lamp and pod. See [crystal processing](#ssc-255) for the first research step.
 
@@ -30,7 +72,7 @@ Once occupied, select projects and preview the outcome, materials, duration and 
 | Clear unwavering loyalty | Remove loyalty without changing prisoner status | 10 |
 | Clear will or resistance | Set the selected value to zero. Each can be selected independently. | 5 each |
 
-For N projects, treatment takes 2 + 4 × N in-game hours and full recovery takes 6 + 6 × N hours. All four take 18 hours followed by 30 hours of recovery. Valid projects take effect on successful release. Cancelling after startup forfeits materials and skips the projects. Both outcomes leave the original subject at 100% hypnosis. Cancelling scales recovery to work performed, with no recovery time at zero progress. Stasis pauses recovery. Further treatment must wait until recovery ends. Completion and destruction send letters. Manual cancellation is silent.
+For N projects, treatment takes 2 + 4 × N in-game hours and full recovery takes 6 + 6 × N hours. Before aftereffect control, the four original projects take 18 hours followed by 30 hours of recovery. Valid projects take effect on successful release. Cancelling after startup forfeits materials and skips the projects. Both outcomes leave the original subject at 100% hypnosis. Cancelling scales recovery to work performed, with no recovery time at zero progress. Stasis pauses recovery. Further treatment must wait until recovery ends. Completion and destruction send letters. Manual cancellation is silent.
 
 ### Setting up a Depravity Crystal Collar
 
@@ -57,7 +99,7 @@ Remote injection fills the wearer’s PNA load to 100% and replenishes any exist
 | Submission Breakdown, 24 in-game hours | When the breakdown ends, even if no Training took place | The next breakdown. If Corruption stays at 100%, the next eligible check after cooldown can trigger another breakdown. |
 | Daily Training, 9 in-game hours | When a daily or approved session grants its regular rewards | Daily Training only. Missing the letter does not start this timer. The letter and the Binding Ritual remain available during this cooldown if their other conditions are met. |
 
-**If no letter arrives**, keep an eligible trainer awake, undrafted and free to take a job within 15 tiles. Let any forced orders finish. Check access, reservations and both pawns’ permissions. A bonded pawn can only ask their own Master. Wait for the pawn to finish eating, sleeping or interacting. After a request is declined or cancelled, another request during the same breakdown must wait at least 1.5 in-game hours.
+**If no letter arrives**, keep an eligible trainer awake, undrafted and free to take a job within 15 tiles. Let any forced orders finish. Check access, reservations and both pawns’ permissions. A bonded pawn can only ask their own Master. Wait for the pawn to finish eating, sleeping or interacting. Declining a request or leaving range normally delays the next check by 3,750 ticks (1.5 in-game hours). In 2.5.7, if another breakdown draws the trainer out of range while approval is pending, the letter is withdrawn and the next check can occur after 150 ticks.
 
 <a id="ssc-prisoner-breakdown"></a>
 
@@ -1863,6 +1905,8 @@ This section records the audited code behavior and known limitations.
 
 ## 23. Research Tree
 
+Version 2.5.7 has 34 research projects. Targeted Control of Depravity Crystals and its four follow-up projects require Biotech. [Pod treatments and costs](#ssc-257)
+
 **2.4.10 adds Rabbit and Fox and revises Cat and Dog passives.** [Download 2.4.10 revision](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.4.10-r2)
 
 In version 2.3.7, Cat selection requires SSC Sex Slave identity, completed Training and Cat research, and no final Cat, Dog or Rabbit specialization. A bound master and a chain stage are not selection requirements. Completed daily Training or full Binding Rituals give the current ordinary pet path shared progress. A current ordinary Cat additionally gains 1 percentage point from successful affection toward its actual bound master while idle nearby, using the existing 60,000-tick (one-day) cooldown. Completed ordinary training, any final pet specialization, or a different current direction blocks this reward; Dog affection grants no progress. The v2.4.9 Cat gains movement speed and melee dodge. In 2.4.10, the movement factors at 20%, 50% and final are ×1.08, ×1.16 and ×1.25. Hunting Stealth factors are ×1.40, ×1.70 and ×2.00 before the vanilla curve. Dog gains Plant Work Speed factors of ×1.10, ×1.20, ×1.30 and ×1.40 at 20%, 50%, 80% and final, alongside taming and training bonuses. Cat/Dog progress uses one decimal place and reads "Training complete; ready to finalize" at the shared 0.999 threshold. Hover for personality-gel extraction, sculpting-table processing and implantation steps; ordinary completion does not directly grant a final ability. Final bonuses, abilities and affection remain after switching directions. In RimWorld 1.7 in 2.4.10, final Cat, Dog, Rabbit and Fox specializations are mutually exclusive. Ordinary direction changes retain historical progress.
@@ -1901,6 +1945,10 @@ Ordinary affection automatically discovers the actual bound master within about 
 | depravity crystal processing | 800 | Body-part Training | Crystals, necklaces and meditation ornaments |
 | depravity crystal activation | 1,200 | depravity crystal processing, Electricity | Depravity Crystal Lamp |
 | targeted control of depravity crystals | 2,500 | depravity crystal activation, Cryptosleep casket + high-tech bench and multi-analyzer | Conversion Pod (requires Biotech) |
+| Physical reshaping | 3,000 | Targeted Control of Depravity Crystals, Biotech, high-tech bench and multi-analyzer | Four body development projects and limb gelatinization |
+| Mental reshaping | 3,000 | Targeted Control of Depravity Crystals, Biotech, high-tech bench and multi-analyzer | Specialization induction and ideoligion reshaping |
+| Conversion aftereffect control | 3,000 | Targeted Control of Depravity Crystals, Biotech, high-tech bench and multi-analyzer | Halves recovery time |
+| Beauty trait shaping | 4,000 | Physical reshaping, PNA cosmetic application, Biotech, high-tech bench and multi-analyzer | Select a Beauty trait in a pod |
 | precision integration of depravity crystals | 3,500 | depravity crystal processing, Advanced fabrication + high-tech bench and multi-analyzer | Depravity Crystal Collar |
 | PNA cosmetic application | 1,500 | Basic PNA Applications, Sterile materials | Cosmetic surgery, Medical 8; not required for the cultural ritual |
 | Broodmother | 1,200 | Personality Editing, PNA internal organ reshaping | Broodmother specialization |
@@ -2193,7 +2241,7 @@ Scoped in-game acceptance exists for these features; unreported language/mod com
 
 New selection/reselection requires SSC Slave Chain stage 3 and completed uterine development. Lower stages alone add no suspension of existing progress or achievements; body/direction/final-effect eligibility still applies. Invalid conditions retain progress/achievements while their effects pause.
 
-Eligible Training, teaching, playing and live births use their respective progression paths. Teaching time counts even if the student gains no skill XP. Live births settle once per birth scope; failed/stillbirth results do not award progress, and repeated completion cannot claim twice.
+Eligible Training, teaching, playing and live births use their respective progression paths. Teaching time counts even if the student gains no skill XP. Each litter with at least one humanlike or animal offspring alive at the end of delivery grants eight percentage points. Pre-generation alone and entirely stillborn litters grant no progress.
 
 Ordinary stages begin at 0/20%/50%/80%/completion, ending in Complete Broodmother; Gel processing yields Ultimate Broodmother. Fertility, pregnancy duration, education/play efficiency and Beauty depend on effective eligibility. Beauty at 50%/80%/completion is +0.5/+1/+1.5; final Beauty is +2. Ordinary and final effects do not stack with each other; imprint Beauty can add separately. Pregnancy shortening reuses the uterine mechanism without retroactive awards or repeated initialization.
 
@@ -2204,7 +2252,7 @@ Specialization progress and achievements follow personality; uterine development
 | Setting | Unlock | Ownership/application |
 | --- | --- | --- |
 | Offspring sex | Broodmother 20% | Uterine body; read on actual generation |
-| Species source | Broodmother 50% | Human/HAR species Kind selection; native genes/xenotypes remain |
+| Species source | Broodmother 50% | Choose offspring species while preserving explicit hybrids and native gene and xenotype inheritance |
 | Initial-imprint preset | Ordinary completion | Seventh personal boolean ability; saved only in the uterine Hediff, default off |
 
 Choices can be prepared with fertility off but do not bypass application eligibility. Pregnancy/labor prohibits edits; loss of eligibility preserves choices without creating missing carriers. Old menus revalidate the original pawn, Comp, personality and uterus.
@@ -2213,7 +2261,7 @@ Actual generation reads current eligibility and choices while retaining native g
 
 ### Final Conception ability
 
-Select an eligible adult, non-hostile humanlike target on the same map. The caster approaches and starts the shared scene; only normal completion submits pregnancy to the caster through the existing backend. Success starts a seven-day cooldown. Pregnancy retains but disables the ability. Target sex/fertility is not a natural-pairing filter; native body, SSC permission and job conditions remain, and protected work is not forcibly replaced.
+Select an eligible non-hostile adult humanlike or animal target on the same map. The caster approaches and starts the shared scene; only normal completion submits pregnancy to the caster through the existing backend. Success starts a seven-day cooldown. Pregnancy retains but disables the ability. Target sex/fertility is not a natural-pairing filter; native body, SSC permission and job conditions remain, and protected work is not forcibly replaced.
 
 Interruption, failed start and changed personality/job do not grant conception or success cooldown. Natural conception is isolated only for this exact scene. Unfinished sessions are canceled on load without resumption/replayed settlement. Successful cooldown uses an absolute deadline that follows personality; pregnancy keeps its backend. The earlier standalone cast and separate follow-up design are removed.
 

@@ -1,5 +1,9 @@
 # 玩家阅读入口 / Player documentation
 
+**SSC 2.5.7 开发版**的欲兽、转化舱新研究、孕母与多人奴性爆发见[简明指南](../../读我，玩法介绍.md#ssc-257)和[费用与规则](../../机制详解.md#ssc-257)。使用正式包时请从下方 2.5.6 开始阅读。
+
+**SSC 2.5.7 is in development.** See the [quick guide](../../QUICK_START_EN.md#ssc-257) and [full rules](../../PLAYER_GUIDE_EN.md#ssc-257) for the new features. For the stable download, start with 2.5.6 below.
+
 **SSC 2.5.6 正式版**面向 RimWorld 1.7，同包为 RimWorld 1.6 保留 SSC 2.4.1。
 
 **SSC 2.5.6** targets RimWorld 1.7. The same download includes SSC 2.4.1 for RimWorld 1.6.

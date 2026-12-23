@@ -8,13 +8,19 @@
 
 [下载 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6) · [版本说明](Releases/2.5.6/2.5.6发布说明.md) · [正式发布验证](Releases/2.5.6/2.5.6版本验证.md#ssc-256-release) · [完成索引](Development/Completed/README.md#ssc-256-completed) · [历史版本](Releases/README.md)
 
+## 2.5.7 开发版
+
+1. 玩家先看[中英双语简介](模组介绍.md)和[本版玩法](../机制详解.md#ssc-257)，涵盖欲兽、转化舱、孕母和多人奴性爆发。
+2. 维护者依次核对[开发说明](Releases/2.5.7/2.5.7发布说明.md)、[提交和路径](Releases/2.5.7/2.5.7开发归并核对.md)及[分批验证](Releases/2.5.7/2.5.7版本验证.md)。
+3. 查阅[已完成开发](Development/Completed/README.md#ssc-257-completed)、[待复核场景](Development/Verification/README.md#ssc-257-open-checks)或[后续规划](Design/README.md#当前专项规划)。
+
+转化舱于 2026-12-22 完成本阶段开发。查阅[四项研究与定价](Design/Archive/淫堕转化舱后续研究与改造.md)、[扩展实施与验收](Development/Completed/堕落结晶/淫堕转化舱扩展实施与验收.md)和[远期设想](Design/未来内容开发规划.md#ssc-pod-future-options)。
+
 ## 2.5.6 功能与开发记录
 
 1.7 主线在[2.5.5 开发版](Releases/2.5.5/2.5.5发布说明.md)基础上扩展结晶科技、囚犯奴性爆发与无主属性。按[双语说明](Releases/2.5.6/2.5.6发布说明.md) → [开发归并](Releases/2.5.6/2.5.6开发归并核对.md) → [分批验证](Releases/2.5.6/2.5.6版本验证.md)阅读。
 
 [新手引导](Development/Completed/新手引导/README.md)收录科技树、初始任务和来信的四语改动。PR #56 合入的照灯、转化舱首批、项圈及催眠适应见[结晶实施索引](Development/Completed/堕落结晶/README.md#ssc-crystal-followup)。第 6、7 项[囚犯奴性爆发与无主属性](Development/Completed/奴性爆发/囚犯奴性爆发与无主属性实施与验收.md)已通过实机验收并随 PR #57 合入主线。
-
-**2.5.6 之后的开发版**于 2026-12-22 完成转化舱本阶段开发。查阅[四项研究与定价](Design/Archive/淫堕转化舱后续研究与改造.md)、[扩展实施与验收](Development/Completed/堕落结晶/淫堕转化舱扩展实施与验收.md)和[远期设想](Design/未来内容开发规划.md#ssc-pod-future-options)。
 
 ## 按用途选择入口
 
@@ -37,7 +43,7 @@
 ## 三条阅读路线
 
 - **新玩家**：[模组介绍](模组介绍.md) → [快速入门](../读我，玩法介绍.md) → [机制详解](../机制详解.md)。英文路线见 [English reading order](Players/README.md#english-reading-order)。
-- **接手开发**：[开发协作约定](../AGENTS.md) → [开发规范与历史参考](Development/Reference/README.md) → [2.5.6 接手顺序](Development/README.md#ssc-256-reading-order)。实施与验收见[完成记录](Development/Completed/README.md#ssc-256-completed)，独立复测见[待验收](Development/Verification/README.md)，未完需求见[当前规划](Design/README.md#当前专项规划)。
+- **接手开发**：[开发协作约定](../AGENTS.md) → [开发规范与历史参考](Development/Reference/README.md) → [2.5.7 接手顺序](Development/README.md#ssc-257-reading-order)。实施与验收见[完成记录](Development/Completed/README.md#ssc-257-completed)，独立复测见[待验收](Development/Verification/README.md)，未完需求见[当前规划](Design/README.md#当前专项规划)。
 - **维护发布流程**：[2.5.6 正式发布验证](Releases/2.5.6/2.5.6版本验证.md#ssc-256-release) → [构建与打包](Maintenance/发布与打包.md) → [测试索引](../Tests/README.md)。本次只整理文档时按[文档维护约定](Maintenance/文档维护约定.md#移动与链接检查)检查。
 
 ## 目录与状态

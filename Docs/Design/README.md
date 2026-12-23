@@ -1,8 +1,8 @@
 # SSC 未来开发清单
 
-当前基线为 SSC 2.5.6（2026-12-18 正式发布，含 2.5.5 开发内容）。以下从第 1～57 项中列出仍待分析、设计、开发或排查的工作。
+当前开发版为 SSC 2.5.7，公开基线为 2.5.6。第 40 项欲兽、第 16.2 项转化舱扩展、第 11 项妊娠兼容与第 7 项多人奴性爆发的本轮实现已归档。下表只列仍待分析、设计、开发或排查的工作。
 
-[2.5.6 正式发布范围](../Releases/2.5.6/2.5.6发布说明.md#中文) · [2.5.6 完成索引](../Development/Completed/README.md#ssc-256-completed) · [已完成需求清单](Archive/已交付开发索引与历史更新.md#ssc-completed-requirements) · [待验收事项](../Development/Verification/README.md#当前专项) · [需求编号与开发沿革](未来内容开发规划.md) · [文档总索引](../README.md)
+[2.5.6 正式发布范围](../Releases/2.5.6/2.5.6发布说明.md#中文) · [2.5.7 完成索引](../Development/Completed/README.md#ssc-257-completed) · [已完成需求清单](Archive/已交付开发索引与历史更新.md#ssc-completed-requirements) · [待验收事项](../Development/Verification/README.md#当前专项) · [需求编号与开发沿革](未来内容开发规划.md) · [文档总索引](../README.md)
 
 <a id="尚未完成的范围"></a>
 

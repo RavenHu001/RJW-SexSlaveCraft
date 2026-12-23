@@ -1,16 +1,29 @@
 # RJW-SexSlaveCraft Quick Start Guide
 
-**RimWorld 1.7 · SSC 2.5.6.** This release includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6)
+**RimWorld 1.7 · SSC 2.5.7 development guide.** The stable package contains SSC 2.5.6 for 1.7 and SSC 2.4.1 for 1.6. [Download 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6)
 
-[2.5.6 Crystal facilities, collars and prisoners](#ssc-256) · [2.5.5 Books, crystals and decay](#ssc-255) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+[2.5.7 Desire Beasts and pods](#ssc-257) · [2.5.6 Crystal facilities, collars and prisoners](#ssc-256) · [2.5.5 Books, crystals and decay](#ssc-255) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
+
+<a id="ssc-257"></a>
+
+## 2.5.7 development · Desire Beasts and Conversion Pods
+
+- **Command a Desire Beast.** At the Command stage, have your Master approach a tame, flesh-bodied animal in your colony and use **Shape Desire Beast**. Right-click to order hauling while undrafted. Draft the animal to move, attack, rescue or capture. Direct orders bypass training requirements. Autonomous work still requires vanilla training. Success starts a five-day cooldown.
+- **Combine treatments.** With Biotech, research **Targeted Control of Depravity Crystals** and check the four follow-up projects. Existing pods hold 200 regular PNA. Choose from six mental and six physical treatments across both tabs, then review the total cost and recovery time.
+- **Manage a Broodmother.** Conception supports vanilla, RJW and menstrual cycle pregnancies, including eligible adult animal targets. Only success triggers the seven-day cooldown.
+- **Handle simultaneous Submission Breakdowns.** Invitations skip busy trainers. Approval reserves the trainer for that session. Unbound pawns seek the nearest eligible trainer within 15 cells. Bound pawns ask only their Master.
+
+[Costs and controls](PLAYER_GUIDE_EN.md#ssc-257)
+
+[2.5.7 development notes](Docs/Releases/2.5.7/2.5.7发布说明.md#english)
 
 <a id="ssc-256"></a>
 
 ## 2.5.6 · Crystal facilities, collars and prisoners
 
-**Your first Master.** Select a free colonist with no Master qualification, imprint or SSC role. Right-click the Seed of Desire on the ground and choose **Use Seed of Desire**. In **Training → Overview**, set the role to **Master**. Open the **SexSlaveCraft** research tab and research **Training**. The first quest, delivery letter and all 30 research descriptions include a **How to play** section.
+**Your first Master.** Select a free colonist with no Master qualification, imprint or SSC role. Right-click the Seed of Desire on the ground and choose **Use Seed of Desire**. In **Training → Overview**, set the role to **Master**. Open the **SexSlaveCraft** research tab and research **Training**. The first quest, delivery letter and all 30 research descriptions in 2.5.6 include a **How to play** section.
 
-- Open **SexSlaveCraft** in Architect. Preview the lamp’s coverage before building. With Biotech, the conversion pod offers free stasis and four optional treatments. Check the PNA cost and recovery time before starting.
+- Open **SexSlaveCraft** in Architect. Preview the lamp’s coverage before building. With Biotech, the conversion pod offers free stasis and four basic treatments. Check the PNA cost and recovery time before starting.
 - A new crystal collar maintains Corruption and blocks new breakdowns. Enable active hypnosis or allow breakdowns separately. Remote PNA injection uses the collar’s own charges.
 - Colony prisoners now appear in the risk alert. Approved sessions can start unbound progression. A new bond requires a Binding Ritual.
 
@@ -816,7 +829,7 @@ Behavior restrictions now sit directly below identity controls. Scoped in-game a
 
 - **Seventh specialization: Broodmother.** New selection/reselection requires Chain stage 3 and completed uterine development. Eligible Training, teaching, playing and live births advance development, unlocking staged benefits and Beauty; Gel processing provides the final form. Lower stages alone do not newly suspend existing achievements; other current eligibility still applies.
 - **Preconception presets:** sex, species source and the initial-imprint preset unlock at 20%, 50% and ordinary completion. Settings belong to the uterine body, can be prepared with fertility off, and cannot change during pregnancy/labor. They apply only on actual generation, not to existing offspring, genes or litter size.
-- **Conception:** the final form selects an eligible adult, non-hostile humanlike target on the same map, approaches and completes a shared scene before committing pregnancy to the caster. Success starts a seven-day cooldown; interruption grants neither conception nor success cooldown. Pregnancy retains but disables the ability; unfinished scenes are canceled on load.
+- **Conception:** the final form selects an eligible non-hostile adult humanlike or animal target on the same map, approaches and completes a shared scene before committing pregnancy to the caster. Success starts a seven-day cooldown; interruption grants neither conception nor success cooldown. Pregnancy retains but disables the ability; unfinished scenes are canceled on load.
 - **Personality imprints:** Seed routing, first-new-binding differentiation, role locks and stat effects follow each form's rules. Imprints follow personality transfer; the initial form itself grants no SSC role/Chain. Current Masters cannot undergo personality extraction; old gels retain existing compatibility.
 - **Frequency sources:** five PNA factors span ×1.10 to ×2; five completed body paths add a combined +0.50 offset. These compose with sensitivity and imprint factors; disabling personal sensitivity leaves other valid sources active.
 - **Hollow needs:** the completed state disables Joy, Comfort, Beauty, Outdoors, Indoors and RoomSize. Other needs/effects remain.

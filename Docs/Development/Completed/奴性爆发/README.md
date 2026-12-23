@@ -1,5 +1,7 @@
 # 第 7 项奴性爆发完成索引
 
+本轮多人发作修复归入 [SSC 2.5.7 开发版](../../../Releases/2.5.7/2.5.7版本验证.md)。
+
 <a id="ssc-breakdown-training-priority"></a>
 
 ## 多人奴性爆发与调教优先级

@@ -1,5 +1,7 @@
 # 测试说明索引
 
+[SSC 2.5.7 分批验证](../Docs/Releases/2.5.7/2.5.7版本验证.md)按候选区分欲兽、PNA、孕母、转化舱和奴性爆发的回归及实机反馈。此次开发归并只做静态核对，未执行整仓发布门禁。
+
 2026-12-22，[调教请求重试、候选搜索与占用检查](UterusDevelopmentNative/README.md#ssc-breakdown-training-priority)补充 3 项默认 Core。1.7 开发 DLL `a12d8346` 的印记与发作专项 139/139、完整原生宿主 938/938 通过。[多人实机验收记录](../Docs/Development/Completed/奴性爆发/README.md#ssc-breakdown-training-priority)
 
 2026-12-22，[多人奴性爆发与调教优先级](UterusDevelopmentNative/README.md#ssc-breakdown-training-priority)新增 7 项默认 Core。1.7 开发 DLL `f81084e3` 的印记与发作专项 136/136、完整原生宿主 935/935 通过。[多人实机验收记录](../Docs/Development/Completed/奴性爆发/README.md#ssc-breakdown-training-priority)

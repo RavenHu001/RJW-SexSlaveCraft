@@ -4,7 +4,7 @@
 
 **SSC 2.5.4 于 2026-11-29 正式发布。** 完整门禁通过 52 套、6014/6014 项。 [下载 2.5.4](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4) · [发布归档](../Releases/2.5.4/2.5.4版本验证.md#ssc-254-release)
 
-维护基线为 SSC 2.5.6 正式版，1.6／Common 保留 SSC 2.4.1。
+当前维护 1.7 的 [SSC 2.5.7 开发版](../Releases/2.5.7/2.5.7版本验证.md)，正式基线为 SSC 2.5.6，1.6／Common 保留 SSC 2.4.1。
 
 [文档总索引](../README.md) · [开发资料](../Development/README.md) · [发布索引](../Releases/README.md) · [文档维护约定](文档维护约定.md)
 

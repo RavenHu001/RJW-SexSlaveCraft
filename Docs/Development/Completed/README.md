@@ -2,7 +2,15 @@
 
 本目录保存实现、修复与分批验收。当前正式基线为 SSC 2.5.6。尚未关闭的具体核查见[待验收](../Verification/README.md#当前专项)，后续需求见[当前规划](../../Design/README.md#当前专项规划)。阅读顺序为主题索引、实施与验收、归档设计及版本验证。
 
-## 2.5.6 之后的开发版
+<a id="ssc-257-completed"></a>
+
+## 2.5.7 开发版已完成范围
+
+[开发归并](../../Releases/2.5.7/2.5.7开发归并核对.md) · [分批验证](../../Releases/2.5.7/2.5.7版本验证.md) · [另行复核](../Verification/README.md#ssc-257-open-checks)
+
+2026-12-20，[欲兽六批开发](../../Design/Archive/主人主动能力与动物改造开发规划.md#ssc-animal-delivery)完成常规实机验收，随 PR #58 合入。后续修正[指挥资格与菜单](../../Design/Archive/主人主动能力与动物改造开发规划.md#ssc-animal-order-fixes)，增强[手足与欲兽负重](../../../机制详解.md#ssc-257)。
+
+2026-12-20，[三代 PNA 武器与弹体](../../Art/SSC纳米催情液武器资源.md)和[四台发烟设备](../../Art/README.md#ssc-emitter-art)完成美术更新与实机核对。
 
 2026-12-22，[多人奴性爆发与调教优先级](奴性爆发/README.md#ssc-breakdown-training-priority)实机测试未发现问题，已完成本轮验收。
 

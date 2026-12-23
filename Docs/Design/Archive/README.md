@@ -1,6 +1,8 @@
 # 已交付设计与历史方案
 
-2026-12-22，第 16.2 项[转化舱后续研究与改造](淫堕转化舱后续研究与改造.md)完成本阶段开发。四项研究属于 2.5.6 之后的 1.7 开发版。[实施与验收](../../Development/Completed/堕落结晶/淫堕转化舱扩展实施与验收.md) · [远期设想](../未来内容开发规划.md#ssc-pod-future-options)
+[SSC 2.5.7 完成索引](../../Development/Completed/README.md#ssc-257-completed)列出各批交付与验证。远期改造、独立动物指挥模组和特化重构保留在[未来开发清单](../README.md)。
+
+2026-12-22，第 16.2 项[转化舱后续研究与改造](淫堕转化舱后续研究与改造.md)完成本阶段开发。四项研究属于 SSC 2.5.7 开发版。[实施与验收](../../Development/Completed/堕落结晶/淫堕转化舱扩展实施与验收.md) · [远期设想](../未来内容开发规划.md#ssc-pod-future-options)
 
 2026-12-20，第 40 项[塑造欲兽与动物改造](主人主动能力与动物改造开发规划.md)完成开发并通过常规实机验收。[六批开发与验收](主人主动能力与动物改造开发规划.md#ssc-animal-delivery) · [指挥资格复查与 RJW 缓存处理](主人主动能力与动物改造开发规划.md#ssc-animal-order-fixes) · [后续联测](../../Development/Verification/README.md#ssc-desire-beast-followup)。[第 56 项动物直接指挥框架](../动物直接指挥框架独立化规划.md)单独保留为远期可选方案。
 

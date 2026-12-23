@@ -2,9 +2,9 @@
 
 2.5.4 的调教适配、催眠、场末结算和零阶指派的分批验收已登记。其余兼容或逐语显示的核查按本页原范围跟踪。[版本验证](../../Releases/2.5.4/2.5.4版本验证.md)
 
-当前基线为 **SSC 2.5.6 正式版**。本页继续跟踪各专项尚未独立确认的范围。[正式发布归档](../../Releases/2.5.6/2.5.6版本验证.md#ssc-256-release)
+当前开发版为 **SSC 2.5.7**，正式基线为 **SSC 2.5.6**。本页继续跟踪各专项尚未独立确认的范围。[正式发布归档](../../Releases/2.5.6/2.5.6版本验证.md#ssc-256-release)
 
-[开发入口](../README.md) · [完成索引](../Completed/README.md#ssc-256-completed) · [当前规划](../../Design/README.md#当前专项规划) · [测试说明](../../../Tests/README.md)
+[开发入口](../README.md) · [完成索引](../Completed/README.md#ssc-257-completed) · [当前规划](../../Design/README.md#当前专项规划) · [测试说明](../../../Tests/README.md)
 
 ## 推荐阅读顺序
 
@@ -13,6 +13,12 @@
 3. 已关闭记录从[完成索引](../Completed/README.md)查阅，原入口中的历史部署与验收摘录已移至[验收索引历史摘录](../Reference/History/索引沿革/验收索引历史摘录.md)。
 
 ## 当前专项
+
+<a id="ssc-257-open-checks"></a>
+
+### 2.5.7 兼容复核
+
+先查[分批验证](../../Releases/2.5.7/2.5.7版本验证.md)。[孕母](#ssc-fertility-cycle-followup)与[欲兽](#ssc-desire-beast-followup)保留下列组合复测，转化舱的第三方特质、长译文与旧疗程按[复测参考](../Completed/堕落结晶/淫堕转化舱扩展实施与验收.md#ssc-pod-rechecks)选择。各批已通过的常规场景见[完成索引](../Completed/README.md#ssc-257-completed)。
 
 <a id="ssc-fertility-cycle-followup"></a>
 
