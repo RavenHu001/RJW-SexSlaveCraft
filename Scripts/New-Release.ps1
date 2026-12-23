@@ -192,11 +192,11 @@ try {
         [IO.File]::WriteAllText($documentPath, $content, [Text.UTF8Encoding]::new($false))
     }
     @"
-SexSlaveCraft $version (TieJin Modify) / RimWorld 1.6 + 1.7 development
+SexSlaveCraft $version (TieJin Modify) / RimWorld 1.6 + 1.7
 
 1.6 使用冻结的 $($baseline.version) 基线；1.7 当前二进制来源：$($buildInfo.binaryOrigin)。
 游戏按 LoadFolders.xml 选择 Common 和对应版本目录，不要合并两个版本文件夹。
-本包通过目录、哈希及 .NET 9 机制回归；1.7 游戏内加载、功能及存读档验证尚未完成。
+本包通过目录、哈希及 .NET 9 和 .NET 10 自动回归检查。打包过程未启动游戏或测试存读档。
 
 安装：退出游戏，将 ZIP 中的 RJW-SexSlaveCraft-TieJin-Modify 文件夹放入 RimWorld/Mods。
 更新旧版时先将旧模组文件夹移出 Mods，再放入本版，避免遗留已删除的文件。
@@ -209,7 +209,7 @@ Enable Harmony, RimJobWorld and this mod; see the included guides for compatibil
 Game and third-party mod DLLs are not included. See CHANGELOG.md for release notes.
 RimWorld selects Common and the matching version folder via LoadFolders.xml; keep them separate.
 1.6 retains the frozen $($baseline.version) baseline. 1.7 binary origin: $($buildInfo.binaryOrigin).
-The .NET 9 regression suite does not establish in-game 1.7 compatibility; in-game validation is pending.
+The package passed automated checks on .NET 9 and .NET 10. Packaging did not launch the game or test saves.
 "@ | Set-Content -LiteralPath (Join-Path $modRoot 'INSTALL.txt') -Encoding utf8NoBOM
 
     # 每个有效载荷文件均记录大小和哈希，便于定位缺失/损坏资源。清单不计算自身哈希。
