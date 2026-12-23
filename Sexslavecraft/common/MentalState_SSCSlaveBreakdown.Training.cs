@@ -17,8 +17,9 @@ namespace SexSlaveCraft
         internal enum TrainingDecision { None, FormOwnerless, FormBound, BindOwnerless, AdvanceOwnerless, AdvanceBound }
         // Success 先表示原任务已通过普通收益的完成判定，正式阶段和结果反馈由精神状态退出时提交。
         private enum EpisodeResult { None, Success, Failure }
-        // 拒绝、失效和任务失败共用的重申请间隔，与训练组件的日常冷却独立。
+        // 拒绝与普通失效使用完整间隔。其他发作造成的冲突只等待一轮扫描。
         private const int RequestInterval = 3750;
+        private const int TrainerScanInterval = 150;
         private const float RequestRadius = 15f;
         private RequestPhase requestPhase;
         private TrainingDecision approvedDecision;
@@ -31,6 +32,7 @@ namespace SexSlaveCraft
         private int requestId = -1;
         private int trainingJobId = -1;
         private long nextRequestAt;
+        private long nextTrainerScanAt;
         // 只记录本场批准是否加过一小时。实际的倒计时由原版组件独立保存。
         private bool trainingExtended;
         private long legacyOriginalDeadline = -1;
@@ -75,6 +77,9 @@ namespace SexSlaveCraft
                 // 已有绑定的旧批准只有原主继续调教一种结果。无链旧批准交由派发守卫撤销。
                 if (boundEpisode && HasApprovedTraining && approvedDecision == TrainingDecision.None)
                     approvedDecision = TrainingDecision.AdvanceBound;
+                if (requestTrainer != null && HasApprovedTraining)
+                    SSCSlaveBreakdownGameComponent.Current?.RestoreApproval(requestTrainer, this,
+                        requestPhase == RequestPhase.Dispatched && requestTrainer.jobs?.curJob?.loadID == trainingJobId);
             }
         }
 
@@ -106,10 +111,7 @@ namespace SexSlaveCraft
                 !ProgressionEducationCompatibility.ShouldDeferAutomaticTraining(pawn, false) &&
                 Trainjudge.TryCanBeFuckedWithReason(pawn, out _, skipReason: true);
 
-        // 保留玩家指令、排队工作及不可随意打断的任务，允许接管空闲和可打断的原版工作。
-        private static bool AvailableToTeach(Pawn trainer)
-            => trainer.jobs?.jobQueue.Count == 0 &&
-                (trainer.CurJob == null || (!trainer.CurJob.playerForced && trainer.CurJob.def.casualInterruptible));
+        private bool TrainerInOtherEpisode => OccupancyOf(requestTrainer, this) == PartnerOccupancy.OtherEpisode;
 
         // 进食、睡觉和既有互动仍可完成。特批只接管本场游荡或空闲受方。
         internal bool CanReceiveBreakdownTraining => !HasBehaviorJob && !pawn.Downed && !pawn.Drafted &&
@@ -168,8 +170,8 @@ namespace SexSlaveCraft
 
         // 如果调教员也是本场邀约的对象，可以先批准。邀约收尾后的完整可达性和预约检查仍在派发前执行。
         private bool CanWaitForInvitedTrainer() => invitation?.Partner == requestTrainer &&
-            invitation?.OccupiesPartner(pawn) == true && TrainerEligible(requestTrainer) &&
-            requestTrainer.Position.InHorDistOf(pawn.Position, RequestRadius);
+            TrainerEligible(requestTrainer) && requestTrainer.Position.InHorDistOf(pawn.Position, RequestRadius) &&
+            OccupancyOf(requestTrainer, this) == PartnerOccupancy.OwnInvitation;
 
         internal void Decide(ChoiceLetter_SSCBreakdownTraining letter, TrainingDecision decision)
         {
@@ -183,11 +185,14 @@ namespace SexSlaveCraft
             if (!CanApprove(letter, decision))
             {
                 // 主人暂时不可用时，已打开的旧对话也不能消费仍然有效的原请求。
-                // 无链分支沿用原有撤销规则，在申请间隔后重新寻找可用调教员。
-                if (!boundEpisode && IsPendingDecision(letter)) CancelTrainingRequest();
+                // 另一场特批或求用暂时占用时也保留无链信件，其余无链失效仍按原规则撤销。
+                if (!boundEpisode && IsPendingDecision(letter) &&
+                    OccupancyOf(requestTrainer, this) is not (PartnerOccupancy.OtherEpisode or PartnerOccupancy.OwnInvitation))
+                    CancelTrainingRequest();
                 return;
             }
-            if (!IsPendingDecision(letter) || !TrainerIdentityCurrent || !CanUseDecision(decision)) return;
+            if (!IsPendingDecision(letter) || !TrainerIdentityCurrent || !CanUseDecision(decision) ||
+                SSCSlaveBreakdownGameComponent.Current?.TryClaimTrainer(requestTrainer, this) != true) return;
             // 先消费这次按钮权限。关闭信件会触发原版回调，重复点击也不会启动第二个 Job。
             // 等下一个状态 tick 再派发，允许在游戏暂停时稳妥保存已批准的决定。
             approvedDecision = decision;
@@ -215,7 +220,7 @@ namespace SexSlaveCraft
                 // 当前驱动不再属于批准时，撤销原任务。原期限内仍可游荡并在冷却后重提。
                 if (!OwnsTrainingJob(requestTrainer, requestTrainer?.CurJob) ||
                     requestTrainer.jobs.curDriver is not JobDriver_Training)
-                    CancelTrainingRequest();
+                    CancelTrainingRequest(retrySoon: TrainerInOtherEpisode);
                 else ExtendStartedTraining();
                 return;
             }
@@ -225,13 +230,22 @@ namespace SexSlaveCraft
             {
                 // 有链请求随同一个主人保留到期限。征召、离图、距离或忙碌只影响 CanApprove，
                 // 旧人格或旧绑定则使信件失效。批准一旦提交，下一段逻辑仍按现有规则处理派发失败。
-                bool trainerStillApplies = boundEpisode ? requestTrainer == BoundOwner :
-                    TrainerEligible(requestTrainer) && requestTrainer.Position.InHorDistOf(pawn.Position, RequestRadius);
-                if (ActiveLetter == null || !TrainerIdentityCurrent || !trainerStillApplies) CancelTrainingRequest();
+                if (ActiveLetter == null || !TrainerIdentityCurrent ||
+                    (boundEpisode ? requestTrainer != BoundOwner : !TrainerEligible(requestTrainer)))
+                    CancelTrainingRequest();
+                // 仅距离不再合格时区分原因。被另一场带走也撤回旧信，短暂等待后可另找调教员。
+                else if (!boundEpisode && !requestTrainer.Position.InHorDistOf(pawn.Position, RequestRadius))
+                    CancelTrainingRequest(retrySoon: TrainerInOtherEpisode);
                 return;
             }
             if (requestPhase == RequestPhase.Approved)
             {
+                // 读档时旧版本的重复批准不能在原调教员空闲后重新生效。
+                if (SSCSlaveBreakdownGameComponent.Current?.HoldsApproval(requestTrainer, this) != true)
+                {
+                    CancelTrainingRequest(retrySoon: true);
+                    return;
+                }
                 // 发作小人或调教员可能仍在已开场的互动中。先等精确的原互动结束，再检查预约及任务占用。
                 if (!TrainerIdentityCurrent || !CanUseDecision(approvedDecision) || !TrainerEligible(requestTrainer) ||
                     !requestTrainer.Position.InHorDistOf(pawn.Position, RequestRadius))
@@ -239,7 +253,7 @@ namespace SexSlaveCraft
                     CancelTrainingRequest();
                     return;
                 }
-                if (!CanReceiveBreakdownTraining) return;
+                if (!CanReceiveBreakdownTraining || TrainerInOtherEpisode) return;
                 if (!CanApproach(requestTrainer) || !AvailableToTeach(requestTrainer))
                 {
                     CancelTrainingRequest();
@@ -248,19 +262,26 @@ namespace SexSlaveCraft
                 DispatchApprovedTraining();
                 return;
             }
-            // 发信期间不申请预约。通过信件批准后，才由现有训练驱动认领占用。
-            if (!CanReceiveBreakdownTraining || now < nextRequestAt || !pawn.IsHashIntervalTick(150, delta) ||
-                !SSCSceneHookAvailability.CanStartDaily(false)) return;
+            if (pawn.IsHashIntervalTick(TrainerScanInterval, delta)) TryOfferTraining(now);
+        }
+
+        // 行为树可能先于分散到各角色的状态 tick 选中求用。两个入口共享扫描节流，发信不占用调教员。
+        internal void TryOfferTraining(int now)
+        {
+            if (requestPhase != RequestPhase.None || now < nextRequestAt || now < nextTrainerScanAt ||
+                !CanRequestTraining || !CanReceiveBreakdownTraining || !SSCSceneHookAvailability.CanStartDaily(false)) return;
+            nextTrainerScanAt = (long)now + TrainerScanInterval;
             var def = DefDatabase<LetterDef>.GetNamedSilentFail("SSC_BreakdownTrainingRequest");
             if (def == null || Find.LetterStack == null) return;
-            // 有链只询问实际主人。主人尚不可用时继续游荡，等待下一轮检查。
-            // 无链角色沿用按距离扫描调教员，两个分支共用同一种选择信。
-            Pawn trainer = boundEpisode ? BoundOwner : pawn.Map.mapPawns.FreeColonistsSpawned.OrderBy(other =>
-                other.Position.DistanceToSquared(pawn.Position)).FirstOrDefault(other => AvailableToTeach(other) && CanApproach(other));
-            if (trainer == null || !CanRequestTraining || requestPhase != RequestPhase.None) return;
-            // 路径、预约和身体兼容查询可能触发回调。选定主人后再检查当前发作及请求槽。
-            if (boundEpisode && (!AvailableToTeach(trainer) || !CanApproach(trainer) ||
-                !CanRequestTraining || requestPhase != RequestPhase.None)) return;
+            // 有链只询问原主人。无链先筛半径，再从近到远做占用和寻路检查，同距离沿用地图名单顺序。
+            IntVec3 origin = pawn.Position;
+            Pawn trainer = boundEpisode ? BoundOwner : pawn.Map.mapPawns.FreeColonistsSpawned
+                .Where(other => other != pawn && other.Position.InHorDistOf(origin, RequestRadius))
+                .OrderBy(other => other.Position.DistanceToSquared(origin))
+                .FirstOrDefault(other => AvailableToTeach(other) && CanApproach(other));
+            if (trainer == null || (boundEpisode && (!AvailableToTeach(trainer) || !CanApproach(trainer)))) return;
+            // 路径、预约和身体兼容查询可能触发回调，发信前再检查当前发作及请求槽。
+            if (!CanRequestTraining || requestPhase != RequestPhase.None) return;
             var letter = (ChoiceLetter_SSCBreakdownTraining)LetterMaker.MakeLetter(
                 "SSC_BreakdownRequest_Label".Translate(), "SSC_BreakdownRequest_Text".Translate(pawn.LabelShort, trainer.LabelShort),
                 def, new LookTargets(pawn, trainer));
@@ -279,6 +300,8 @@ namespace SexSlaveCraft
             requestWasPrisoner = pawn.IsPrisonerOfColony;
             requestId = letter.ID;
             requestPhase = RequestPhase.Waiting;
+            // 先给玩家半游戏小时答复，不能缩短上一次实际互动留下的冷却。
+            nextInvitationAt = Math.Max(nextInvitationAt, (long)SSCSlaveBreakdown.Now + GenDate.TicksPerHour / 2);
         }
 
         private void DispatchApprovedTraining()
@@ -358,18 +381,19 @@ namespace SexSlaveCraft
             if (episodeResult == EpisodeResult.Success && !ending) EndCurrentState();
         }
 
-        private void CancelTrainingRequest()
+        private void CancelTrainingRequest(bool retrySoon = false)
         {
             ChoiceLetter_SSCBreakdownTraining letter = requestPhase == RequestPhase.Waiting ? ActiveLetter : null;
             Pawn trainer = requestTrainer;
             int jobId = trainingJobId;
             // 先撤销自己的引用，原版删信和清理 Job 的同步回调只能看到失效的授权。
             requestPhase = RequestPhase.None;
+            SSCSlaveBreakdownGameComponent.Current?.ReleaseApproval(trainer, this);
             approvedDecision = TrainingDecision.None;
             requestId = trainingJobId = -1;
             if (!ending)
             {
-                nextRequestAt = (long)SSCSlaveBreakdown.Now + RequestInterval;
+                nextRequestAt = (long)SSCSlaveBreakdown.Now + (retrySoon ? TrainerScanInterval : RequestInterval);
                 if (trainingExtended)
                 {
                     // 先收回额外时长再清理任务，允许本轮按原时长立即结束。

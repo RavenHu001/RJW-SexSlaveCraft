@@ -1,5 +1,9 @@
 # 测试说明索引
 
+2026-12-22，[调教请求重试、候选搜索与占用检查](UterusDevelopmentNative/README.md#ssc-breakdown-training-priority)补充 3 项默认 Core。1.7 开发 DLL `a12d8346` 的印记与发作专项 139/139、完整原生宿主 938/938 通过。[多人实机验收记录](../Docs/Development/Completed/奴性爆发/README.md#ssc-breakdown-training-priority)
+
+2026-12-22，[多人奴性爆发与调教优先级](UterusDevelopmentNative/README.md#ssc-breakdown-training-priority)新增 7 项默认 Core。1.7 开发 DLL `f81084e3` 的印记与发作专项 136/136、完整原生宿主 935/935 通过。[多人实机验收记录](../Docs/Development/Completed/奴性爆发/README.md#ssc-breakdown-training-priority)
+
 2026-12-22，[孕母物种指定与诊断](UterusDevelopmentNative/README.md#ssc-offspring-species)新增 1 项默认 Core、1 项独立出生兼容用例。1.7 开发 DLL `2139674d` 的完整原生宿主 928/928、独立出生兼容 8/8、禁育兼容 3/3 通过。[鼠族同种与跨物种实机验收通过](../Docs/Development/Completed/孕母三种妊娠兼容与受孕技能验收.md#ssc-offspring-species-runtime)。
 
 2026-12-22，[魅力特质塑造异常恢复与名称显示](UterusDevelopmentNative/README.md#ssc-beauty-pod-rollback)同步版 `5b33591e` 的凝胶专项 149/149、完整原生宿主 927/927、医美 55/55、人格迁移 1.7 模型 167/167 通过。另回放修复前 19 份疗程片段，原专项 147/147 通过。[常规实机复测暂未发现问题](../Docs/Development/Completed/堕落结晶/README.md#ssc-pod-charm-runtime)。
@@ -491,6 +495,10 @@ pwsh -NoProfile -Command "& ./Scripts/Test-KeyedLocalization.ps1 -Files SSC_Roma
 纯文案按受影响文件调用本脚本及既有镜像检查。发布入口在原有翻译预检后调用本脚本，随后仍执行All；本轮未调用发布或整仓回归入口，原两项镜像报告和发布All契约保持。
 
 ## 测试范围与计数
+
+2026-12-22，复核后新增 3 项默认 Core，印记与发作专项从 136 项增至 139 项，完整原生宿主从 935 项增至 938 项。专项包含在完整宿主内，套件与 Special 名单不变，未重算整仓总数。
+
+2026-12-22，本轮新增 7 项默认 Core，印记与发作专项从 129 项增至 136 项，完整原生宿主从 928 项增至 935 项。专项已计入宿主总数。套件和 Special 名单不变，未重算整仓总数。
 
 2026-12-21，按上次登记的 6156 项扣除本轮精简的 12 项默认 Core，整仓登记为 52 套、6144 项。独立的出生兼容和禁育兼容均不计入该数。此处为登记推算，未执行整仓 All。
 

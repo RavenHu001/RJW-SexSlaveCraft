@@ -69,6 +69,7 @@ namespace SexSlaveCraft
             invitation = null;
             FinishOpening();
             behaviorJobId = behaviorIssuedAt = -1;
+            if (completedInvitation?.Installed == true) RecordInvitationEnd(owner);
             // 原版可先把当前工作挂回队列，再清理驱动。只取消本场任务，保留玩家和其他模块的队列。
             try
             {
@@ -184,9 +185,12 @@ namespace SexSlaveCraft
                 // 实际发起者完成求用时，沿目标 A 找回保存预约和接收任务的发作。
                 state = MentalState_SSCSlaveBreakdown.CurrentFor(job.targetA.Pawn);
             if (state?.OwnsBehaviorJob(job) != true) return;
-            // 发起端正常完成后，原 RJW 接收端本来也会返回 Succeeded。只有真实开场过的成功可保留这一结果。
-            bool invitationSucceeded = condition == JobCondition.Succeeded &&
-                __instance.curDriver is JobDriver_SexBaseInitiator driver && state.InvitationFor(job)?.HasStarted(driver) == true;
+            // StartJob 返回前可能同步结束。原版在预约失败时也已写入 curJob，只有实际开场才能提前认作接单。
+            var invitation = state.InvitationFor(job);
+            bool started = invitation != null && __instance.curDriver is JobDriver_SexBaseInitiator driver &&
+                invitation.HasStarted(driver);
+            if (started) invitation.Installed = true;
+            bool invitationSucceeded = condition == JobCondition.Succeeded && started;
             __state = (state, job.loadID, invitationSucceeded, null);
         }
 

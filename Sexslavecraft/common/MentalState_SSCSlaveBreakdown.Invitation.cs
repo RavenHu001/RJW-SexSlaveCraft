@@ -12,9 +12,10 @@ namespace SexSlaveCraft
 {
     public sealed partial class MentalState_SSCSlaveBreakdown
     {
-        // 实际提出时开始共用冷却。拒绝和成功接单另外按对象记各自的截止时间。
-        private const int InvitationInterval = GenDate.TicksPerHour / 2;
-        private const int TargetCooldown = GenDate.TicksPerHour;
+        // 提出时开始保底冷却。已接单的邀约从两端收尾时重新计时，包含接单后中断。
+        private const int InvitationInterval = GenDate.TicksPerHour;
+        private const int TargetCooldown = 2 * GenDate.TicksPerHour;
+        private int CurrentInvitationInterval => requestPhase == RequestPhase.Waiting ? TargetCooldown : InvitationInterval;
         // 搜索节流供原版行为树多次重查使用。空搜索不写正式冷却，节流本身也不必随档恢复。
         private const int InvitationScanInterval = 150;
         internal const float InvitationRadius = 15f;
@@ -31,13 +32,14 @@ namespace SexSlaveCraft
         internal bool SelectingInvitation { get; set; }
 
         // 等待选择信时仍可邀约；已接受的候选从返回给原版的那一刻起，占用与开场相同的任务槽。
-        private bool CanSeekInvitation => openingPhase == OpeningPhase.Wander && !HasApprovedTraining &&
+        internal bool CanSeekInvitation => SSCSlaveBreakdown.Now >= nextInvitationAt &&
+            openingPhase == OpeningPhase.Wander && !HasApprovedTraining &&
             !HasBehaviorJob && pawn.CurJob == null && CanIssueBehavior;
 
         internal bool TryBeginInvitationScan()
         {
             int now = SSCSlaveBreakdown.Now;
-            if (SelectingInvitation || now < nextInvitationAt || now < nextInvitationScanAt || !CanSeekInvitation)
+            if (SelectingInvitation || now < nextInvitationScanAt || !CanSeekInvitation)
                 return false;
             nextInvitationScanAt = (long)now + InvitationScanInterval;
             foreach (Pawn stale in invitationCooldowns.Where(entry => entry.Key.Destroyed || entry.Value <= now)
@@ -59,7 +61,7 @@ namespace SexSlaveCraft
                 return false;
             Area area = pawn.playerSettings?.EffectiveAreaRestrictionInPawnCurrentMap;
             if (area != null && area.TrueCount != 0 && !area[partner.Position]) return false;
-            if (!SSCBreakdownInvitation.InInvitationRoom(pawn, partner)) return false;
+            if (!SSCBreakdownInvitation.InInvitationRoom(pawn, partner) || !CanTakeInvitation(partner)) return false;
             return !partner.HostileTo(pawn) && !pawn.HostileTo(partner) &&
                 (!partner.IsDesignatedHero() || RJWSettings.RPG_hero_control_AI_sex) &&
                 SSCBreakdownInvitation.IsAllowed(pawn, partner);
@@ -70,23 +72,24 @@ namespace SexSlaveCraft
         {
             job = null;
             int now = SSCSlaveBreakdown.Now;
-            if (now < nextInvitationAt || !CanSeekInvitation || !CanInvite(partner)) return false;
+            if (!CanSeekInvitation || !CanInvite(partner)) return false;
             if ((accepted && (SSCBreakdownInvitation.WaitDef == null || JobDriver_SSCBreakdownInvitedUse.Def == null)) ||
                 !SSCBreakdownInvitation.HasCompatibleInteraction(partner, pawn) ||
-                !SSCPersonalityRuntimeUtility.IsCurrent(partner, personality) || !CanSeekInvitation) return false;
+                !SSCPersonalityRuntimeUtility.IsCurrent(partner, personality) || !CanSeekInvitation ||
+                !CanTakeInvitation(partner)) return false;
 
             // 配对回调可能让受邀者移到同一大房间的远处。囚犯登记答复前复查两项空间条件，
             // 失效时不消耗双方冷却。登记后允许绕路接近，开场前只持续复查房间。
             if (pawn.IsPrisonerOfColony && (!pawn.Position.InHorDistOf(partner.Position, InvitationRadius) ||
                 !SSCBreakdownInvitation.InInvitationRoom(pawn, partner))) return false;
-            nextInvitationAt = (long)now + InvitationInterval;
             if (!accepted)
             {
-                invitationCooldowns[partner] = (long)now + TargetCooldown;
+                RecordInvitationEnd(partner);
                 return true;
             }
 
             // 行为树只返回当前小人的任务。求用先装本人的等待，追踪器完成安装后立刻在对方身上派发。
+            nextInvitationAt = (long)now + CurrentInvitationInterval;
             invitation = new SSCBreakdownInvitation(partner, personality);
             job = invitation.CreateWait(pawn);
             behaviorIssuedAt = now;
@@ -167,33 +170,35 @@ namespace SexSlaveCraft
                     return;
                 }
                 if (invitation != accepted || behaviorJobId >= 0) return;
-                // 身体和许可查询可能触发同步回调，只复核参与者和这次的等待，不检查受邀方原任务。
+                // 等待安装和许可查询都可能同步换工作或批准另一封信。必须在 StartJob 清旧任务之前拦截。
+                var runtime = SSCSlaveBreakdownGameComponent.Current;
                 if (HasApprovedTraining || !CanIssueBehavior || !accepted.CanPrepareInRoom(pawn) ||
-                    !accepted.OwnsWait(pawn, pawn.CurJob))
+                    !accepted.OwnsWait(pawn, pawn.CurJob) || !CanTakeInvitation(actor) || !runtime.BeginInvitation(actor))
                 {
                     CancelIfCurrentInvitation(accepted);
                     return;
                 }
 
                 // StartJob 会立即预约并可能进入 Toil。先持久化发起任务编号，回调才能识别这次授权。
-                Job job = JobMaker.MakeJob(def, pawn);
-                SetBehaviorJob(job);
-                int id = behaviorJobId;
                 bool installed = false;
                 try
                 {
+                    Job job = JobMaker.MakeJob(def, pawn);
+                    SetBehaviorJob(job);
+                    int id = behaviorJobId;
                     actor.jobs.StartJob(job, JobCondition.InterruptForced, preToilReservationsCanFail: true);
                     installed = actor.CurJob?.loadID == id;
                 }
                 finally
                 {
+                    runtime.EndInvitation(actor);
                     // 预约失败或兼容回调在安装中抛错时也释放本场，保留已经发生的邀约冷却。
-                    if (!installed && invitation == accepted && OwnsBehaviorJobId(id)) CancelInvitation();
+                    if (!installed && invitation == accepted) CancelInvitation();
                 }
                 // 接受提示对应实际安装。预约、原生初始化失败或同场撤销时，等待由上面的清理释放。
                 if (installed && invitation == accepted)
                 {
-                    invitationCooldowns[actor] = (long)SSCSlaveBreakdown.Now + TargetCooldown;
+                    accepted.Installed = true;
                     MoteMaker.ThrowText(pawn.DrawPos, pawn.Map,
                         "SSC_BreakdownInvitedUse_Accepted".Translate(actor.LabelShort).ToString(), 3f);
                 }
@@ -203,6 +208,16 @@ namespace SexSlaveCraft
 
         internal static bool CanReachInvitedUse(Pawn actor, Pawn subject)
             => !subject.IsForbidden(actor) && actor.CanReach(subject, PathEndMode.OnCell, Danger.Some);
+
+        // 明确拒绝从答复时开始冷却。接单后不论正常结束或途中中断，都从收尾时开始。
+        private void RecordInvitationEnd(Pawn actor)
+        {
+            long now = SSCSlaveBreakdown.Now;
+            nextInvitationAt = Math.Max(nextInvitationAt, now + CurrentInvitationInterval);
+            if (actor == null || actor.Destroyed) return;
+            invitationCooldowns[actor] = now + TargetCooldown;
+            SSCSlaveBreakdownGameComponent.Current?.RecordInvitationEnd(actor, now + InvitationInterval);
+        }
 
         private void CancelInvitation()
         {
@@ -234,7 +249,11 @@ namespace SexSlaveCraft
                 LookMode.Value, ref cooldownPawns, ref cooldownDeadlines, logNullErrors: false);
             Scribe_Deep.Look(ref invitation, "sscBreakdownInvitation");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
                 invitationCooldowns ??= new Dictionary<Pawn, long>();
+                // 旧档沿用已登记的发起任务编号。只恢复等待但没有派发的候选不记对象冷却。
+                if (invitation != null) invitation.Installed = behaviorJobId >= 0;
+            }
         }
     }
 
@@ -247,6 +266,7 @@ namespace SexSlaveCraft
 
         // partner 始终是受邀对象。求用时该角色在 RJW 中是发起者，实际接收者是发作小人。
         private Pawn partner;
+        internal bool Installed;
         // 接收 Job 可以先于发起 Job 恢复或消失。编号和反向目标共同定位这次安装。
         private int receiverJobId = -1;
         private object personality;
@@ -324,8 +344,6 @@ namespace SexSlaveCraft
         }
 
         internal bool HasReceiver(Pawn subject) => receiverJobId >= 0 && Receiver(subject)?.job?.loadID == receiverJobId;
-        internal bool OccupiesPartner(Pawn subject)
-            => partner != null && MentalState_SSCSlaveBreakdown.CurrentFor(subject)?.InvitationFor(partner.CurJob) == this;
 
         internal bool CanDispatchInvitedUse(Pawn subject)
             => CanPrepareInRoom(subject) && subject.Awake() && partner.Awake() &&

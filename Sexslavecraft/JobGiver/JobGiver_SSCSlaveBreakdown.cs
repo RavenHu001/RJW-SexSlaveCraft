@@ -87,7 +87,11 @@ namespace SexSlaveCraft
             if (state?.TryBeginInvitationScan() != true) return ThinkResult.NoJob;
             // 候选查询可以同步重入原版的任务选择；只有最外层搜索负责作答、记冷却和派发。
             state.SelectingInvitation = true;
-            try { return TryInvite(pawn, state); }
+            try
+            {
+                state.TryOfferTraining(SSCSlaveBreakdown.Now);
+                return state.CanSeekInvitation ? TryInvite(pawn, state) : ThinkResult.NoJob;
+            }
             finally { state.SelectingInvitation = false; }
         }
 

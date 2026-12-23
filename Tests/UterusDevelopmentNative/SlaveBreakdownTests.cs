@@ -21,6 +21,7 @@ internal static partial class Program
     private static readonly List<(Pawn Pawn, string Type, SSCImprintKind Imprint, bool InBreakdown)> breakdownLetters = new();
     private static readonly List<Pawn> breakdownFailureLetters = new();
     private static Pawn reachableBreakdownTrainer;
+    private static Func<Pawn, bool> breakdownTrainerQuery;
     private static bool breakdownRollSucceeds;
     private static int breakdownRolls;
     private static int breakdownEnslavementAttempts;
@@ -332,6 +333,8 @@ internal static partial class Program
             boundary.Patch(AccessTools.Method(typeof(MentalStateHandler), nameof(MentalStateHandler.TryStartMentalState)),
                 transpiler: new HarmonyMethod(typeof(Program), nameof(InsertBreakdownStartInterruption)));
             boundary.Patch(receiveLetter, prefix: new HarmonyMethod(typeof(Program), nameof(CaptureBreakdownLetter)) { priority = Priority.First });
+            Prefix(AccessTools.Method(typeof(LetterStack), nameof(LetterStack.ReceiveLetter),
+                new[] { typeof(Letter), typeof(string), typeof(int), typeof(bool) }), nameof(ReceiveBreakdownRequest));
 
             void Case(string name, Action action)
             {
@@ -347,6 +350,7 @@ internal static partial class Program
                     breakdownFailureLetters.Clear();
                     Find.LetterStack.LettersListForReading.Clear();
                     reachableBreakdownTrainer = null;
+                    breakdownTrainerQuery = null;
                     breakdownRooms = null;
                     duringBreakdownPairQuery = null;
                     breakdownRollSucceeds = false;
@@ -1694,7 +1698,7 @@ internal static partial class Program
                 state.MentalStateTick(1);
                 Require(!state.HasBehaviorJob && subject.CurJob == null && actor.CurJob == null && invitedUseDispatches == 0);
                 breakdownRooms[actor.Position] = room;
-                SetBreakdownTick(2250);
+                SetBreakdownTick(3500);
                 subject.jobs.StartJob(RecordInvitedUse(state, actor));
                 Require(invitedUseDispatches == 1 && actor.jobs.curDriver is JobDriver_SSCBreakdownInvitedUse);
                 string path = SaveBreakdown(new SlaveBreakdownSaveFixture(subject, SSCMod.settings));
@@ -1706,7 +1710,7 @@ internal static partial class Program
                 restored.MentalStateTick(1);
                 Require(!restored.HasBehaviorJob && subject.CurJob == null && actor.CurJob == null);
                 breakdownRooms[actor.Position] = room;
-                SetBreakdownTick(3500);
+                SetBreakdownTick(6000);
                 Require(restored.TryBeginInvitationScan() && !restored.CanInvite(actor));
             });
 
@@ -1747,6 +1751,247 @@ internal static partial class Program
                 }
             });
 
+            Case("invited use skips training on both sides and rechecks protected work before dispatch", () =>
+            {
+                var (subject, need) = BreakdownPawn();
+                var (actor, _) = BreakdownPawn(PawnIdentity.Master);
+                var (target, _) = BreakdownPawn();
+                var state = StartWanderingBreakdown(subject, need);
+                Job wait = RecordInvitedUse(state, actor);
+
+                // 搜索之后、等待任务装上之前开始仪式。保留实际 JobDef 和驱动，宿主不运行仪式地图。
+                foreach (string file in new[] { "JobDriver_Training", "JobDriver_TrainingReceiver",
+                    "JobDriver_SelfTraining", "JobDriver_RitualTraining" })
+                {
+                    var xml = new XmlDocument();
+                    xml.Load(Path.Combine(repo, "1.7/Defs/JobDef", file + ".xml"));
+                    var def = DirectXmlToObject.ObjectFromXml<JobDef>(xml.DocumentElement.SelectSingleNode("JobDef"), false);
+                    actor.jobs.curJob = JobMaker.MakeJob(def, target);
+                    actor.jobs.curDriver = (JobDriver)Activator.CreateInstance(def.driverClass);
+                    actor.jobs.curDriver.job = actor.CurJob;
+                    actor.jobs.curDriver.pawn = actor;
+                    Require(!state.CanInvite(actor), file);
+                }
+                Job ritual = actor.CurJob;
+                subject.jobs.StartJob(wait);
+                Require(actor.CurJob == ritual && invitedUseDispatches == 0 && invitationMotes == 0);
+                Require(subject.CurJob == null && !state.HasBehaviorJob && !runtime.RecentlyInvited(actor));
+            });
+
+            Case("binding ritual roles stay protected between jobs and release when leaving the lord", () =>
+            {
+                var (subject, need) = BreakdownPawn();
+                var state = StartWanderingBreakdown(subject, need);
+                var (master, _) = BreakdownPawn(PawnIdentity.Master);
+                var (target, _) = BreakdownPawn(PawnIdentity.Slave);
+                var lord = new Verse.AI.Group.Lord();
+                var ritual = Bare<LordJob_Ritual>();
+                ritual.lord = lord;
+                AccessTools.Field(typeof(Verse.AI.Group.Lord), "curJob").SetValue(lord, ritual);
+                var precept = Bare<Precept_Ritual>();
+                precept.behavior = new RitualBehaviorWorker_Cosmetic(new RitualBehaviorDef { defName = "SSC_BindingRitualBehavior" });
+                AccessTools.Field(typeof(LordJob_Ritual), "ritual").SetValue(ritual, precept);
+                var roles = Bare<RitualRoleAssignments>();
+                AccessTools.Field(typeof(RitualRoleAssignments), "forcedRoles").SetValue(roles,
+                    new Dictionary<string, Pawn> { ["master"] = master, ["slave"] = target });
+                AccessTools.Field(typeof(LordJob_Ritual), "assignments").SetValue(ritual, roles);
+                var pawnLord = AccessTools.Field(typeof(Pawn), "lord");
+                pawnLord.SetValue(master, lord);
+                pawnLord.SetValue(target, lord);
+                Require(!state.CanInvite(master) && !state.CanInvite(target));
+                pawnLord.SetValue(master, null);
+                pawnLord.SetValue(target, null);
+                Require(state.CanInvite(master) && state.CanInvite(target));
+            });
+
+            Case("the first wandering invitation gives an available owner a training request first", () =>
+            {
+                var (subject, need) = BreakdownPawn(PawnIdentity.Slave);
+                var (owner, _) = BreakdownPawn(PawnIdentity.Master);
+                Hediff_ChainOfSexSlave.AddToPawn(subject, owner).Severity = .5f;
+                var state = StartWanderingBreakdown(subject, need);
+                reachableBreakdownTrainer = owner;
+                var offer = new ThinkNode_SSCSlaveBreakdownInvitation().TryIssueJobPackage(subject, default);
+                var letter = Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_SSCBreakdownTraining>().Single();
+                Require(offer.Job == null && state.IsPendingDecision(letter) && CanApprove(state, letter));
+                Require(!state.TryRecordInvitation(owner, SSCPersonalityRuntimeUtility.Capture(owner), true, out _));
+            });
+
+            Case("one trainer holds only one approval across save, dispatch and cancellation", () =>
+            {
+                var (a, needA) = BreakdownPawn();
+                var (b, needB) = BreakdownPawn();
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                reachableBreakdownTrainer = trainer;
+                var first = StartWanderingBreakdown(a, needA);
+                var other = StartWanderingBreakdown(b, needB);
+                var letter = InstallBreakdownRequest(other, b, trainer, requestDef);
+                first.Decide(InstallBreakdownRequest(first, a, trainer, requestDef), TrainingDecision.FormOwnerless);
+                Require(first.HasApprovedTraining && !other.CanInvite(trainer) && !CanApprove(other, letter));
+                // 已经打开的第二封信也不能重复批准或因暂时占用被消费。
+                other.Decide(letter, TrainingDecision.FormOwnerless);
+                Require(other.IsPendingDecision(letter) && !other.HasApprovedTraining);
+                string path = SaveBreakdown(new SlaveBreakdownSaveFixture(a, SSCMod.settings));
+                // 局部存档宿主复用同一个 Game。清掉读档前的运行时索引，验证原批准能自行重建占用。
+                runtime.ReleaseApproval(trainer, first);
+                Require(other.CanInvite(trainer) && CanApprove(other, letter));
+                LoadBreakdown(path, a, trainer);
+                first = (MentalState_SSCSlaveBreakdown)a.MentalState;
+                Require(first.HasApprovedTraining && !other.CanInvite(trainer) && !CanApprove(other, letter));
+                var driver = StartApprovedJob(first, trainer);
+                trainer.jobs.curJob = driver.job;
+                trainer.jobs.curDriver = driver;
+                Require(!other.CanInvite(trainer));
+                first.MentalStateTick(1);
+                Require(first.HasApprovedTraining && trainer.CurJob == driver.job);
+                trainer.jobs.EndCurrentJob(JobCondition.InterruptForced, startNewJob: false);
+                first.MentalStateTick(1);
+                Require(!first.HasApprovedTraining && other.CanInvite(trainer) && CanApprove(other, letter));
+                other.Decide(letter, TrainingDecision.FormOwnerless);
+                Require(other.HasApprovedTraining);
+            });
+
+            Case("simultaneous invitations cannot replace a partner or consume a competing training request", () =>
+            {
+                var (a, needA) = BreakdownPawn();
+                var (b, needB) = BreakdownPawn();
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                reachableBreakdownTrainer = trainer;
+                var first = StartWanderingBreakdown(a, needA);
+                var other = StartWanderingBreakdown(b, needB);
+                var letter = InstallBreakdownRequest(other, b, trainer, requestDef);
+                SetBreakdownTick(2250);
+                var wait = RecordInvitedUse(other, trainer);
+                beforeInvitedUseStart = () => Require(!other.CanInvite(trainer) && !CanApprove(other, letter));
+                a.jobs.StartJob(RecordInvitedUse(first, trainer));
+                Job original = trainer.CurJob;
+                b.jobs.StartJob(wait);
+                Require(invitedUseDispatches == 1 && original == trainer.CurJob && !other.HasBehaviorJob);
+                other.Decide(letter, TrainingDecision.FormOwnerless);
+                Require(other.IsPendingDecision(letter));
+                trainer.jobs.EndCurrentJob(JobCondition.InterruptForced, startNewJob: false);
+                Require(!other.CanInvite(trainer) && CanApprove(other, letter));
+            });
+
+            Case("a competing invitation taking the trainer out of range allows another request after one scan", () =>
+            {
+                var (a, needA) = BreakdownPawn();
+                var (b, needB) = BreakdownPawn();
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                var (replacement, _) = BreakdownPawn(PawnIdentity.Master);
+                var position = AccessTools.Field(typeof(Thing), "positionInt");
+                position.SetValue(a, new IntVec3(10, 0, 5));
+                position.SetValue(trainer, new IntVec3(20, 0, 5));
+                position.SetValue(b, new IntVec3(30, 0, 5));
+                position.SetValue(replacement, new IntVec3(11, 0, 5));
+                reachableBreakdownTrainer = trainer;
+                var first = StartWanderingBreakdown(a, needA);
+                var other = StartWanderingBreakdown(b, needB);
+                var letter = InstallBreakdownRequest(first, a, trainer, requestDef);
+                b.jobs.StartJob(RecordInvitedUse(other, trainer));
+                Job original = trainer.CurJob;
+                first.MentalStateTick(1);
+                Require(first.IsPendingDecision(letter) && !CanApprove(first, letter));
+                position.SetValue(trainer, b.Position);
+                first.MentalStateTick(1);
+                Require(!first.IsPendingDecision(letter) && !Find.LetterStack.LettersListForReading.Contains(letter));
+                Require(trainer.CurJob == original && other.HasBehaviorJob);
+                reachableBreakdownTrainer = replacement;
+                SetBreakdownTick(1149);
+                first.TryOfferTraining(1149);
+                Require(!Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_SSCBreakdownTraining>().Any());
+                SetBreakdownTick(1150);
+                first.TryOfferTraining(1150);
+                var fresh = Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_SSCBreakdownTraining>().Single();
+                first.Decide(letter, TrainingDecision.FormOwnerless);
+                Require(fresh.Trainer == replacement && first.IsPendingDecision(fresh) && trainer.CurJob == original);
+            });
+
+            Case("ordinary distance loss still charges the full interval even when the applicant invited the trainer", () =>
+            {
+                var (subject, need) = BreakdownPawn();
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                var position = AccessTools.Field(typeof(Thing), "positionInt");
+                position.SetValue(subject, IntVec3.Zero);
+                position.SetValue(trainer, IntVec3.East);
+                reachableBreakdownTrainer = trainer;
+                var state = StartWanderingBreakdown(subject, need);
+                var letter = InstallBreakdownRequest(state, subject, trainer, requestDef);
+                SetBreakdownTick(2250);
+                subject.jobs.StartJob(RecordInvitedUse(state, trainer));
+                position.SetValue(trainer, new IntVec3(16, 0, 0));
+                state.MentalStateTick(1);
+                Require(!state.IsPendingDecision(letter) && state.HasBehaviorJob);
+                Equal(6000L, (long)BreakdownField("nextRequestAt").GetValue(state));
+            });
+
+            Case("unbound training filters distant candidates before eligibility and offers the nearest reachable trainer", () =>
+            {
+                var (subject, need) = BreakdownPawn();
+                var (outside, _) = BreakdownPawn(PawnIdentity.Master);
+                var (edge, _) = BreakdownPawn(PawnIdentity.Master);
+                var (near, _) = BreakdownPawn(PawnIdentity.Master);
+                var (blocked, _) = BreakdownPawn(PawnIdentity.Master);
+                var position = AccessTools.Field(typeof(Thing), "positionInt");
+                position.SetValue(subject, IntVec3.Zero);
+                position.SetValue(outside, new IntVec3(16, 0, 0));
+                position.SetValue(edge, new IntVec3(15, 0, 0));
+                position.SetValue(near, new IntVec3(4, 0, 0));
+                position.SetValue(blocked, IntVec3.East);
+                var state = StartWanderingBreakdown(subject, need);
+                var checkedPawns = new HashSet<Pawn>();
+                breakdownTrainerQuery = candidate => { checkedPawns.Add(candidate); return false; };
+                state.TryOfferTraining(1000);
+                Require(checkedPawns.SetEquals(new[] { edge, near, blocked }), "only local trainers should reach the path check");
+                SetBreakdownTick(1150);
+                breakdownTrainerQuery = candidate => candidate == near || candidate == edge;
+                state.TryOfferTraining(1150);
+                var letter = Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_SSCBreakdownTraining>().Single();
+                Require(letter.Trainer == near && state.IsPendingDecision(letter));
+                // 该调教员自行离开，撤销沿用完整冷却。
+                position.SetValue(near, outside.Position);
+                state.MentalStateTick(1);
+                Require(!state.IsPendingDecision(letter));
+                Equal(4900L, (long)BreakdownField("nextRequestAt").GetValue(state));
+            });
+
+            Case("a legacy duplicate approval cannot displace dispatched training or charge a full rejection interval", () =>
+            {
+                var (a, needA) = BreakdownPawn();
+                var (b, needB) = BreakdownPawn();
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                reachableBreakdownTrainer = trainer;
+                var first = StartWanderingBreakdown(a, needA);
+                var other = StartWanderingBreakdown(b, needB);
+                other.Decide(InstallBreakdownRequest(other, b, trainer, requestDef), TrainingDecision.FormOwnerless);
+                string path = SaveBreakdown(new SlaveBreakdownSaveFixture(b, SSCMod.settings));
+                // 旧版本未登记跨发作占用，在已派发的场次上再恢复旧批准。
+                runtime.ReleaseApproval(trainer, other);
+                first.Decide(InstallBreakdownRequest(first, a, trainer, requestDef), TrainingDecision.FormOwnerless);
+                var driver = StartApprovedJob(first, trainer);
+                trainer.jobs.curJob = driver.job;
+                trainer.jobs.curDriver = driver;
+                LoadBreakdown(path, b, trainer);
+                other = (MentalState_SSCSlaveBreakdown)b.MentalState;
+                other.MentalStateTick(1);
+                Require(!other.HasApprovedTraining && runtime.HoldsApproval(trainer, first) && trainer.CurJob == driver.job);
+                Equal(1150L, (long)BreakdownField("nextRequestAt").GetValue(other));
+            });
+
+            Case("approval during partner lookup invalidates the invitation before consuming cooldown", () =>
+            {
+                var (a, needA) = BreakdownPawn();
+                var (b, needB) = BreakdownPawn();
+                var (trainer, _) = BreakdownPawn(PawnIdentity.Master);
+                reachableBreakdownTrainer = trainer;
+                var first = StartWanderingBreakdown(a, needA);
+                var other = StartWanderingBreakdown(b, needB);
+                var letter = InstallBreakdownRequest(first, a, trainer, requestDef);
+                duringBreakdownPairQuery = () => first.Decide(letter, TrainingDecision.FormOwnerless);
+                Require(!other.TryRecordInvitation(trainer, SSCPersonalityRuntimeUtility.Capture(trainer), true, out _));
+                Require(first.HasApprovedTraining && !other.HasBehaviorJob && other.TryBeginInvitationScan());
+            });
+
             Case("invitation deadlines distinguish the shared wait from a refusal or an accepted target", () =>
             {
                 var (pawn, need) = BreakdownPawn();
@@ -1759,39 +2004,47 @@ internal static partial class Program
                 position.SetValue(second, new IntVec3(16, 0, 0));
                 Require(state.TryBeginInvitationScan());
                 Require(state.CanInvite(first) && !state.CanInvite(second));
-                // An empty scan is throttled, but leaves the 1,250-tick invitation cooldown untouched.
+                // 空搜索只节流 150 tick。拒绝后同一发作者换人和再次询问原对象的截止时间不同。
                 SetBreakdownTick(1150);
                 Require(state.TryBeginInvitationScan());
                 Require(state.TryRecordInvitation(first, SSCPersonalityRuntimeUtility.Capture(first), false, out Job rejected));
                 Require(rejected == null && !state.HasBehaviorJob);
+                var (other, otherNeed) = BreakdownPawn();
+                var otherState = StartWanderingBreakdown(other, otherNeed);
+                position.SetValue(other, IntVec3.Zero);
 
                 position.SetValue(second, new IntVec3(1, 0, 0));
-                SetBreakdownTick(2399);
-                Require(!state.TryBeginInvitationScan());
-                SetBreakdownTick(2400);
-                Require(state.TryBeginInvitationScan() && !state.CanInvite(first) && state.CanInvite(second));
                 SetBreakdownTick(3649);
-                Require(!state.CanInvite(first));
+                Require(!state.TryBeginInvitationScan() && !otherState.CanInvite(first));
                 SetBreakdownTick(3650);
+                Require(otherState.CanInvite(first));
+                Require(state.TryBeginInvitationScan() && !state.CanInvite(first) && state.CanInvite(second));
+                SetBreakdownTick(6149);
+                Require(!state.CanInvite(first));
+                SetBreakdownTick(6150);
                 Require(state.CanInvite(first));
 
                 pawn.jobs.StartJob(RecordInvitedUse(state, first));
                 Require(first.jobs.curDriver is JobDriver_SSCBreakdownInvitedUse);
+                Require(!otherState.CanInvite(first));
+                SetBreakdownTick(9000);
                 first.jobs.EndCurrentJob(JobCondition.InterruptForced, startNewJob: false);
                 Require(!state.HasBehaviorJob && !state.CanInvite(first));
-                string path = SaveBreakdown(new SlaveBreakdownSaveFixture(pawn, SSCMod.settings));
+                Require(!otherState.CanInvite(first) && otherState.CanInvite(second));
+                string path = SaveBreakdown(new SlaveBreakdownSaveFixture(pawn, SSCMod.settings) { Runtime = runtime });
                 var (loaded, _) = BreakdownPawn();
                 position.SetValue(loaded, IntVec3.Zero);
-                LoadBreakdown(path, loaded, first);
+                var restoredRuntime = LoadBreakdown(path, loaded, first).Runtime;
                 var restored = (MentalState_SSCSlaveBreakdown)loaded.MentalState;
 
-                SetBreakdownTick(4899);
-                Require(!restored.TryBeginInvitationScan());
-                SetBreakdownTick(4900);
+                SetBreakdownTick(11499);
+                Require(!restored.TryBeginInvitationScan() && restoredRuntime.RecentlyInvited(first));
+                SetBreakdownTick(11500);
+                Require(!restoredRuntime.RecentlyInvited(first) && otherState.CanInvite(first));
                 Require(restored.TryBeginInvitationScan() && !restored.CanInvite(first) && restored.CanInvite(second));
-                SetBreakdownTick(6149);
+                SetBreakdownTick(13999);
                 Require(!restored.CanInvite(first));
-                SetBreakdownTick(6150);
+                SetBreakdownTick(14000);
                 Require(restored.CanInvite(first));
             });
 
@@ -1806,7 +2059,10 @@ internal static partial class Program
                     reachableBreakdownTrainer = trainer;
                     var state = StartWanderingBreakdown(pawn, need);
                     var letter = InstallBreakdownRequest(state, pawn, trainer, requestDef);
-                    // A pending letter leaves the invitation slot free.
+                    // 留出答复窗口，待批信本身不长期占位。
+                    SetBreakdownTick(2249);
+                    Require(!state.TryBeginInvitationScan());
+                    SetBreakdownTick(2250);
                     Require(state.TryBeginInvitationScan());
                     pawn.jobs.StartJob(RecordInvitedUse(state, partner));
                     var driver = (JobDriver_SSCBreakdownInvitedUse)partner.jobs.curDriver;
@@ -1829,7 +2085,7 @@ internal static partial class Program
                     Require(!state.HasBehaviorJob && pawn.CurJob == null && partner.CurJob == null);
                     Require(state.CanReceiveBreakdownTraining && state.HasApprovedTraining);
                     Equal(started ? JobCondition.Succeeded : JobCondition.Incompletable, receiverOutcome.GetValueOrDefault());
-                    SetBreakdownTick(2250);
+                    SetBreakdownTick(7250);
                     Require(!state.TryBeginInvitationScan());
                 }
             });
@@ -1940,6 +2196,7 @@ internal static partial class Program
                 reachableBreakdownTrainer = actor;
                 var state = StartWanderingBreakdown(subject, need);
                 var requestLetter = InstallBreakdownRequest(state, subject, actor, requestDef);
+                SetBreakdownTick(2250);
                 Job wait = RecordInvitedUse(state, actor);
                 subject.jobs.StartJob(wait);
                 Equal(1, invitedUseDispatches);
@@ -1979,6 +2236,10 @@ internal static partial class Program
                 Require(restored.InvitedUseReceiverFor(receiver) != null && actor.jobs.curDriver == driver);
                 actor.jobs.EndCurrentJob(JobCondition.Succeeded, startNewJob: false);
                 Require(!restored.HasBehaviorJob && loaded.CurJob == null && actor.CurJob == null);
+                SetBreakdownTick(7249);
+                Require(!restored.TryBeginInvitationScan());
+                SetBreakdownTick(7250);
+                Require(restored.TryBeginInvitationScan());
             });
 
             Case("failed second dispatch releases the first wait without replacing unrelated work", () =>
@@ -1997,7 +2258,7 @@ internal static partial class Program
                     actor.CurJob == work && !state.HasBehaviorJob);
 
                 // An integration StartJob hook can throw after the wait has already been installed.
-                SetBreakdownTick(2250);
+                SetBreakdownTick(3500);
                 var error = new InvalidOperationException("fixture StartJob failure");
                 beforeInvitedUseStart = () => throw error;
                 bool propagated = false;
@@ -2007,6 +2268,14 @@ internal static partial class Program
                     actor.CurJob == work && !state.HasBehaviorJob);
                 Equal(1, invitedUseDispatches);
                 Equal(0, invitationMotes);
+
+                // 原版在写入 curJob 后才检查预约。此时同步失败不能给受邀方记一次接单。
+                SetBreakdownTick(6000);
+                beforeInvitedUseStart = null;
+                rejectInvitedUseDispatch = false;
+                invitedUseOnInstalled = _ => actor.jobs.EndCurrentJob(JobCondition.QueuedNoLongerValid, startNewJob: false);
+                subject.jobs.StartJob(RecordInvitedUse(state, actor));
+                Require(!state.HasBehaviorJob && subject.CurJob == null && state.CanInvite(actor) && invitationMotes == 0);
             });
 
             Case("immediate dispatch replaces forced work and can install the receiver synchronously without clearing queues", () =>
@@ -2099,13 +2368,14 @@ internal static partial class Program
                 reachableBreakdownTrainer = actor;
                 var state = StartWanderingBreakdown(subject, need);
                 var letter = InstallBreakdownRequest(state, subject, actor, requestDef);
+                SetBreakdownTick(2250);
                 RecordInvitedUse(state, actor);
 
                 state.Decide(letter, TrainingDecision.FormOwnerless);
                 Require(state.HasApprovedTraining && !state.HasBehaviorJob && state.CanReceiveBreakdownTraining);
                 Require(actor.CurJob == null && actor.jobs.jobQueue.Count == 0 && subject.CurJob == null);
                 Equal(0, invitedUseDispatches);
-                SetBreakdownTick(2250);
+                SetBreakdownTick(7250);
                 Require(!state.TryBeginInvitationScan());
             });
 
@@ -3040,6 +3310,14 @@ internal static partial class Program
         return false;
     }
 
+    // 宿主不初始化相机、音效及归档界面，保留生产入口创建的原信和原版信堆。
+    private static bool ReceiveBreakdownRequest(LetterStack __instance, Letter __0)
+    {
+        if (__0 is not ChoiceLetter_SSCBreakdownTraining request || !breakdownPawns.Contains(request.Subject)) return true;
+        __instance.LettersListForReading.Add(request);
+        return false;
+    }
+
     private static bool CaptureBreakdownLetter(TaggedString label, LookTargets lookTargets)
     {
         if (lookTargets.targets?.FirstOrDefault().Thing is not Pawn pawn || !breakdownPawns.Contains(pawn)) return true;
@@ -3218,6 +3496,11 @@ internal static partial class Program
     // 宿主没有寻路网格。使用原版 LetterMaker、信堆和点击，从已找到调教员的边界驱动申请。
     private static bool BreakdownTrainerBoundary(Pawn __0, ref bool __result)
     {
+        if (breakdownTrainerQuery != null)
+        {
+            __result = breakdownTrainerQuery(__0);
+            return false;
+        }
         if (__0 != reachableBreakdownTrainer || __0 == null) return true;
         __result = true;
         return false;
@@ -3266,6 +3549,7 @@ internal static partial class Program
 
 public sealed class SlaveBreakdownSaveFixture : IExposable
 {
+    public SSCSlaveBreakdownGameComponent Runtime;
     private readonly Pawn pawn;
     public readonly SSCSettings Settings;
     public ChoiceLetter_SSCBreakdownTraining Request;
@@ -3283,5 +3567,6 @@ public sealed class SlaveBreakdownSaveFixture : IExposable
         pawn.health.hediffSet.ExposeData();
         pawn.mindState.mentalStateHandler.ExposeData();
         Scribe_Deep.Look(ref Request, "request");
+        Scribe_Deep.Look(ref Runtime, "runtime", Current.Game);
     }
 }

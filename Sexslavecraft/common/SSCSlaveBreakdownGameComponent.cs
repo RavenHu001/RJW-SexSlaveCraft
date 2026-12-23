@@ -1,5 +1,6 @@
 // AI 辅助生成：将实际满值的启动移到该 tick 的任务及印记结算之后。
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -62,6 +63,73 @@ namespace SexSlaveCraft
 
         internal static SSCSlaveBreakdownGameComponent Current
             => Verse.Current.Game?.GetComponent<SSCSlaveBreakdownGameComponent>();
+
+        // 批准只随申请人的精神状态保存。此索引在批准和读档时登记，结束时只撤销自己的记录。
+        private readonly Dictionary<Pawn, MentalState_SSCSlaveBreakdown> approvals = new();
+        private readonly HashSet<Pawn> installingInvitations = new();
+
+        internal bool ClaimedByOther(Pawn trainer, MentalState_SSCSlaveBreakdown requester = null)
+        {
+            if (installingInvitations.Contains(trainer)) return true;
+            if (!approvals.TryGetValue(trainer, out var owner)) return false;
+            if (owner == MentalState_SSCSlaveBreakdown.CurrentFor(owner.pawn) && owner.HasApprovedTraining)
+                return owner != requester;
+            approvals.Remove(trainer);
+            return false;
+        }
+
+        internal bool TryClaimTrainer(Pawn trainer, MentalState_SSCSlaveBreakdown owner)
+        {
+            if (trainer == null || ClaimedByOther(trainer, owner)) return false;
+            approvals[trainer] = owner;
+            return true;
+        }
+
+        // 旧存档可能有多个批准。优先保留实际派发的原任务，否则保留先恢复的决定。
+        internal void RestoreApproval(Pawn trainer, MentalState_SSCSlaveBreakdown owner, bool ownsCurrentJob)
+        {
+            // MentalStateHandler 可能稍后才回填状态的 pawn，恢复期间仅比较调教员和保存的任务归属。
+            if (ownsCurrentJob || !approvals.ContainsKey(trainer))
+                approvals[trainer] = owner;
+        }
+
+        internal bool HoldsApproval(Pawn trainer, MentalState_SSCSlaveBreakdown owner)
+            => trainer != null && approvals.TryGetValue(trainer, out var current) && current == owner;
+
+        internal void ReleaseApproval(Pawn trainer, MentalState_SSCSlaveBreakdown owner)
+        {
+            if (HoldsApproval(trainer, owner)) approvals.Remove(trainer);
+        }
+
+        // StartJob 会先清旧任务，清理回调可能再次询问行为树。新任务装好后由实际驱动保护。
+        internal bool BeginInvitation(Pawn actor) => installingInvitations.Add(actor);
+        internal void EndInvitation(Pawn actor) => installingInvitations.Remove(actor);
+
+        // 受邀者未必有训练组件，也可能在发作者退场后仍处于冷却中。
+        private Dictionary<Pawn, long> invitedUntil = new();
+        private List<Pawn> invitedPawns;
+        private List<long> invitedDeadlines;
+
+        internal bool RecentlyInvited(Pawn actor)
+            => invitedUntil.TryGetValue(actor, out long until) && SSCSlaveBreakdown.Now < until;
+
+        internal void RecordInvitationEnd(Pawn actor, long until)
+        {
+            if (!invitedUntil.TryGetValue(actor, out long old) || old < until) invitedUntil[actor] = until;
+        }
+
+        public override void ExposeData()
+        {
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                int now = SSCSlaveBreakdown.Now;
+                foreach (var stale in invitedUntil.Where(p => p.Key.Destroyed || p.Value <= now).Select(p => p.Key).ToArray())
+                    invitedUntil.Remove(stale);
+            }
+            Scribe_Collections.Look(ref invitedUntil, "sscBreakdownInvitedUntil", LookMode.Reference, LookMode.Value,
+                ref invitedPawns, ref invitedDeadlines, logNullErrors: false);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit) invitedUntil ??= new();
+        }
 
         /// <summary>写入满值前捕获原载体。同步回调可更换人格或健康载体，同场分化则仍可继续原请求。</summary>
         internal FullRequest CaptureFullCrossing(Pawn pawn, Need_Corruption need)
