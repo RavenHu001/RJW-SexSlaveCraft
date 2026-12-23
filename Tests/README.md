@@ -1,6 +1,6 @@
 # 测试说明索引
 
-[SSC 2.5.7 分批验证](../Docs/Releases/2.5.7/2.5.7版本验证.md)按候选区分欲兽、PNA、孕母、转化舱和奴性爆发的回归及实机反馈。此次开发归并只做静态核对，未执行整仓发布门禁。
+[SSC 2.5.7 分批验证](../Docs/Releases/2.5.7/2.5.7版本验证.md)按候选区分欲兽、PNA、孕母、转化舱和奴性爆发的回归及实机反馈。[2.5.7 正式发布](../Docs/Releases/2.5.7/2.5.7版本验证.md#ssc-257-release)的 All 范围为 52 套、6189/6189 项，两项资源检查及 56 项独立发布编排检查通过。
 
 2026-12-22，[调教请求重试、候选搜索与占用检查](UterusDevelopmentNative/README.md#ssc-breakdown-training-priority)补充 3 项默认 Core。1.7 开发 DLL `a12d8346` 的印记与发作专项 139/139、完整原生宿主 938/938 通过。[多人实机验收记录](../Docs/Development/Completed/奴性爆发/README.md#ssc-breakdown-training-priority)
 

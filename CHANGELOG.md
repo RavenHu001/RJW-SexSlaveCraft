@@ -1,6 +1,6 @@
 # 更新日志 / Changelog — SexSlaveCraft（TieJin 接续版 / TieJin continuation）
 
-## [2.5.7] — 2026-12-22 — 正式版 / Release
+## [2.5.7] — 2026-12-23 — 正式版 / Release
 
 从 `v2.5.6` 之后到 `fcf89134`，共 53 个非合并提交、1 个合并提交、445 条净文件变更。[下载 2.5.7 / Download](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip) · [SHA-256](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip.sha256)
 

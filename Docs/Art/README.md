@@ -1,6 +1,6 @@
 # 美术资源与提示词索引
 
-**2.5.7 开发版**更新[三代 PNA 武器和弹体](SSC纳米催情液武器资源.md)及[四台发烟设备](#ssc-emitter-art)。反曲弓保留原轻弩标识。见[分批验证](../Releases/2.5.7/2.5.7版本验证.md)。
+**2.5.7 正式版**更新[三代 PNA 武器和弹体](SSC纳米催情液武器资源.md)及[四台发烟设备](#ssc-emitter-art)。反曲弓保留原轻弩标识。见[分批验证](../Releases/2.5.7/2.5.7版本验证.md)。
 
 绘制 SVG 贴图从[通用指导方针](../Development/Reference/矢量贴图绘制指南/README.md)开始。按对象查阅[建筑专项](../Development/Reference/矢量贴图绘制指南/建筑.md)或[武器与弹体专项](../Development/Reference/矢量贴图绘制指南/武器与弹体.md)，分层和缩放实例见[绘制图解](SVG贴图绘制经验/README.md)。
 

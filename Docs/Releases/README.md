@@ -1,6 +1,8 @@
 # 版本发布与验证索引
 
-**SSC 2.5.7 开发版**于 2026-12-22 登记。按[双语说明](2.5.7/2.5.7发布说明.md) → [开发归并](2.5.7/2.5.7开发归并核对.md) → [分批验证](2.5.7/2.5.7版本验证.md) → [完成索引](../Development/Completed/README.md#ssc-257-completed)阅读。尚未发布安装包。
+**SSC 2.5.7 于 2026-12-23 正式发布。** 52 套回归、6189/6189 项和两项资源检查通过。[发布页](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.7) · [下载 ZIP](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip) · [SHA-256](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip.sha256)
+
+按[双语说明](2.5.7/2.5.7发布说明.md) → [开发归并](2.5.7/2.5.7开发归并核对.md) → [分批验证](2.5.7/2.5.7版本验证.md) → [完成索引](../Development/Completed/README.md#ssc-257-completed)阅读。
 
 **SSC 2.5.6 于 2026-12-18 正式发布。** 52 套回归、6072/6072 项及两项资源检查通过。 [发布页](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6) · [下载 ZIP](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.6/RJW-SexSlaveCraft-TieJin-Modify-2.5.6.zip) · [SHA-256](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.6/RJW-SexSlaveCraft-TieJin-Modify-2.5.6.zip.sha256) · [发布归档](2.5.6/2.5.6版本验证.md#ssc-256-release)
 
@@ -14,7 +16,7 @@
 
 2.5.6 正式版按[双语说明](2.5.6/2.5.6发布说明.md) → [开发归并](2.5.6/2.5.6开发归并核对.md) → [版本验证](2.5.6/2.5.6版本验证.md) → [完成索引](../Development/Completed/README.md#ssc-256-completed)阅读。从 2.5.4 升级时，先读 2.5.5 的开发记录。
 
-**维护论坛发布帖**可下载 [2.5.6 论坛发帖素材包](2.5.6/SSC-2.5.6-论坛发帖素材包.zip)。解压后先读 `00-使用说明.txt`，再选用 HTML 或 Markdown 正文。包内 10 张截图可自由选用，也可全部放入 LoversLab 的模组预览图栏。双语图注供参考。维护 2.5.6 发布帖时沿用包内正文。[仓库简介](../模组介绍.md)已包含 2.5.7 开发功能。
+**维护论坛发布帖**可下载 [2.5.6 论坛发帖素材包](2.5.6/SSC-2.5.6-论坛发帖素材包.zip)。解压后先读 `00-使用说明.txt`，再选用 HTML 或 Markdown 正文。包内 10 张截图可自由选用，也可全部放入 LoversLab 的模组预览图栏。双语图注供参考。维护 2.5.6 发布帖时沿用包内正文。[仓库简介](../模组介绍.md)已更新至 2.5.7 正式版。
 
 2.5.5 开发版按[双语说明](2.5.5/2.5.5发布说明.md) → [开发归并](2.5.5/2.5.5开发归并核对.md) → [分批验证](2.5.5/2.5.5版本验证.md) → [完成索引](../Development/Completed/README.md#ssc-255-completed)阅读。
 
@@ -33,7 +35,7 @@
 
 | 版本 | 发布说明与公告 | 验证记录 |
 | --- | --- | --- |
-| **2.5.7（开发版）** | [双语说明](2.5.7/2.5.7发布说明.md) · [开发归并](2.5.7/2.5.7开发归并核对.md) | [分批验证](2.5.7/2.5.7版本验证.md) |
+| **2.5.7（2026-12-23）** | [双语说明](2.5.7/2.5.7发布说明.md) · [下载](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip) · [开发归并](2.5.7/2.5.7开发归并核对.md) | [正式发布归档](2.5.7/2.5.7版本验证.md#ssc-257-release) |
 | **2.5.6（2026-12-18）** | [双语说明](2.5.6/2.5.6发布说明.md) · [下载](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6) · [开发归并](2.5.6/2.5.6开发归并核对.md) | [正式发布归档](2.5.6/2.5.6版本验证.md#ssc-256-release) |
 | **2.5.5（2026-12-11 开发版）** | [双语说明](2.5.5/2.5.5发布说明.md) · [开发归并](2.5.5/2.5.5开发归并核对.md) | [分批验证与产物状态](2.5.5/2.5.5版本验证.md) |
 | **2.5.4（2026-11-29）** | [双语说明](2.5.4/2.5.4发布说明.md) · [下载](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.4) · [开发归并](2.5.4/2.5.4开发归并核对.md) | [正式发布归档](2.5.4/2.5.4版本验证.md#ssc-254-release) |
