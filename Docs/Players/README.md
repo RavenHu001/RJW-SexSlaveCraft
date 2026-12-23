@@ -1,20 +1,20 @@
 # 玩家阅读入口 / Player documentation
 
-**SSC 2.5.7 开发版**的欲兽、转化舱新研究、孕母与多人奴性爆发见[简明指南](../../读我，玩法介绍.md#ssc-257)和[费用与规则](../../机制详解.md#ssc-257)。使用正式包时请从下方 2.5.6 开始阅读。
+**SSC 2.5.7 正式版**的欲兽、转化舱新研究、孕母与多人奴性爆发见[简明指南](../../读我，玩法介绍.md#ssc-257)和[费用与规则](../../机制详解.md#ssc-257)。
 
-**SSC 2.5.7 is in development.** See the [quick guide](../../QUICK_START_EN.md#ssc-257) and [full rules](../../PLAYER_GUIDE_EN.md#ssc-257) for the new features. For the stable download, start with 2.5.6 below.
+**SSC 2.5.7 is now available.** See the [quick guide](../../QUICK_START_EN.md#ssc-257) and [full rules](../../PLAYER_GUIDE_EN.md#ssc-257) for the new features.
 
-**SSC 2.5.6 正式版**面向 RimWorld 1.7，同包为 RimWorld 1.6 保留 SSC 2.4.1。
+**SSC 2.5.7 正式版**面向 RimWorld 1.7，同包为 RimWorld 1.6 保留 SSC 2.4.1。
 
-**SSC 2.5.6** targets RimWorld 1.7. The same download includes SSC 2.4.1 for RimWorld 1.6.
+**SSC 2.5.7** targets RimWorld 1.7. The same download includes SSC 2.4.1 for RimWorld 1.6.
 
-[2.5.6 双语发布说明 / Release notes](../Releases/2.5.6/2.5.6发布说明.md) · [结晶设施、项圈与囚犯](../../机制详解.md#ssc-256) · [Crystal facilities, collars and prisoners](../../PLAYER_GUIDE_EN.md#ssc-256) · [2.5.5 基础玩法 / Previous milestone](../Releases/2.5.5/2.5.5发布说明.md)
+[2.5.7 双语发布说明 / Release notes](../Releases/2.5.7/2.5.7发布说明.md) · [结晶设施、项圈与囚犯](../../机制详解.md#ssc-256) · [Crystal facilities, collars and prisoners](../../PLAYER_GUIDE_EN.md#ssc-256) · [2.5.5 基础玩法 / Previous milestone](../Releases/2.5.5/2.5.5发布说明.md)
 
-[项目首页](../../README.md) · [文档总索引](../README.md) · [双语模组介绍](../模组介绍.md) · [下载 / Download 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6)
+[项目首页](../../README.md) · [文档总索引](../README.md) · [双语模组介绍](../模组介绍.md) · [下载 / Download 2.5.7](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip)
 
 ## 中文阅读顺序
 
-先读[2.5.6 快速入门](../../读我，玩法介绍.md#ssc-256)，再查[研究表](../../机制详解.md#ssc-research-table)和[结晶加工](../../机制详解.md#ssc-255)。
+先读[2.5.7 快速入门](../../读我，玩法介绍.md#ssc-257)，再查[研究表](../../机制详解.md#ssc-research-table)和[结晶加工](../../机制详解.md#ssc-255)。
 
 1. [模组介绍](../模组介绍.md#中文)：先了解玩法与版本范围。
 2. [快速入门](../../读我，玩法介绍.md#2-第一次游玩怎么开始)：研究、主人资格、身份和调教员设置。
@@ -48,7 +48,7 @@
 
 ## English reading order
 
-Start with the [2.5.6 quick guide](../../QUICK_START_EN.md#ssc-256), then see the [research table](../../PLAYER_GUIDE_EN.md#ssc-research-table) and [crystal processing](../../PLAYER_GUIDE_EN.md#ssc-255).
+Start with the [2.5.7 quick guide](../../QUICK_START_EN.md#ssc-257), then see the [research table](../../PLAYER_GUIDE_EN.md#ssc-research-table) and [crystal processing](../../PLAYER_GUIDE_EN.md#ssc-255).
 
 1. Read the [mod overview](../模组介绍.md#english).
 2. Follow [Getting Started](../../QUICK_START_EN.md#2-getting-started) for research, qualification, identities and trainers.

@@ -1,12 +1,12 @@
 # RJW-SexSlaveCraft Quick Start Guide
 
-**RimWorld 1.7 · SSC 2.5.7 development guide.** The stable package contains SSC 2.5.6 for 1.7 and SSC 2.4.1 for 1.6. [Download 2.5.6](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/tag/v2.5.6)
+**RimWorld 1.7 · SSC 2.5.7.** This release includes SSC 2.4.1 for RimWorld 1.6. [Download 2.5.7](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip)
 
 [2.5.7 Desire Beasts and pods](#ssc-257) · [2.5.6 Crystal facilities, collars and prisoners](#ssc-256) · [2.5.5 Books, crystals and decay](#ssc-255) · [2.5.4 Training, hypnosis and Corruption](#ssc-254) · [2.5.3 unbound slaves](#ssc-253) · [2.5.1 PNA mist](#ssc-pna-mist) · [2.5.1 release notes](Docs/Releases/2.5.1/2.5.1发布说明.md#english) · [2.5.0 Training Management](#ssc-250) · [2.5.0 notes](Docs/Releases/2.5.0/2.5.0发布说明.md#english) · [2.4.10 pet paths](#ssc-2410) · [2.4.10 release notes](Docs/Releases/2.4.10/2.4.10发布说明.md#english)
 
 <a id="ssc-257"></a>
 
-## 2.5.7 development · Desire Beasts and Conversion Pods
+## 2.5.7 · Desire Beasts and Conversion Pods
 
 - **Command a Desire Beast.** At the Command stage, have your Master approach a tame, flesh-bodied animal in your colony and use **Shape Desire Beast**. Right-click to order hauling while undrafted. Draft the animal to move, attack, rescue or capture. Direct orders bypass training requirements. Autonomous work still requires vanilla training. Success starts a five-day cooldown.
 - **Combine treatments.** With Biotech, research **Targeted Control of Depravity Crystals** and check the four follow-up projects. Existing pods hold 200 regular PNA. Choose from six mental and six physical treatments across both tabs, then review the total cost and recovery time.
@@ -15,7 +15,7 @@
 
 [Costs and controls](PLAYER_GUIDE_EN.md#ssc-257)
 
-[2.5.7 development notes](Docs/Releases/2.5.7/2.5.7发布说明.md#english)
+[2.5.7 release notes](Docs/Releases/2.5.7/2.5.7发布说明.md#english)
 
 <a id="ssc-256"></a>
 

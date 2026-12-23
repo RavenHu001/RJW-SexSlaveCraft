@@ -1,8 +1,8 @@
 # 更新日志 / Changelog — SexSlaveCraft（TieJin 接续版 / TieJin continuation）
 
-## [2.5.7] — 2026-12-22 — 开发版 / In development
+## [2.5.7] — 2026-12-22 — 正式版 / Release
 
-从 `v2.5.6` 之后到 `fcf89134`，共 53 个非合并提交、1 个合并提交、445 条净文件变更。当前正式版仍为 2.5.6。
+从 `v2.5.6` 之后到 `fcf89134`，共 53 个非合并提交、1 个合并提交、445 条净文件变更。[下载 2.5.7 / Download](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip) · [SHA-256](https://github.com/RavenHu001/RJW-SexSlaveCraft/releases/download/v2.5.7/RJW-SexSlaveCraft-TieJin-Modify-2.5.7.zip.sha256)
 
 - 主人达到「掌控」后可塑造欲兽。新增五阶成长、直接指挥、PNA 适应和供给，增强手足与欲兽负重。
 - 淫堕转化舱增加四项研究、八种改造。心智和身体项目可跨页组合，容量提高到 200 份普通 PNA。
