@@ -132,12 +132,14 @@ namespace SexSlaveCraft
                         if (state == SSCPatchState.Fallback)
                             detail = "SSC_Diagnostics_PatchWhipCooperationFallback".Translate();
                     }
-                    if (entry.Key == nameof(Harmony_SSCPnaSpearGlowDraw))
+                    if (entry.Key == nameof(Harmony_SSCPnaSpearGlowDraw) || entry.Key == nameof(Harmony_SSCPnaRatkinDraw))
                     {
                         // 已登记的 Transpiler 仍可能原样透传。窗口和复制报告使用同一个修正后的状态。
-                        label = "SSC_Diagnostics_PatchWeaponDrawing".Translate();
-                        target = "Verse.PawnRenderUtility.DrawEquipmentAiming";
-                        if (state == SSCPatchState.Ready && !Harmony_SSCPnaSpearGlowDraw.Matched)
+                        bool ratkin = entry.Key == nameof(Harmony_SSCPnaRatkinDraw);
+                        label = "SSC_Diagnostics_PatchWeaponDrawing".Translate() + (ratkin ? " (NewRatkin)" : "");
+                        target = ratkin ? Harmony_SSCPnaRatkinDraw.TypeName + "." + Harmony_SSCPnaRatkinDraw.MethodName
+                            : "Verse.PawnRenderUtility.DrawEquipmentAiming";
+                        if (state == SSCPatchState.Ready && !(ratkin ? Harmony_SSCPnaRatkinDraw.Matched : Harmony_SSCPnaSpearGlowDraw.Matched))
                         {
                             state = SSCPatchState.Fallback;
                             stage = "Transpiler";

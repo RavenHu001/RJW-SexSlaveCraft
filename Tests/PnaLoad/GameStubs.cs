@@ -157,12 +157,9 @@ namespace Verse
         public Hediff GetFirstHediffOfDef(HediffDef def)=>hediffs.FirstOrDefault(h=>h.def==def);
         public bool HasHediff(HediffDef def)=>GetFirstHediffOfDef(def)!=null;
         public Hediff GetDirectlyAddedPartFor(BodyPartRecord part)=>hediffs.FirstOrDefault(h=>h.Part==part && h is Hediff_AddedPart);
+        // 1.7.5041 的原版查询只看当前部位，父级由生产代码检查。
         public bool PartIsMissing(BodyPartRecord part)
-        {
-            for (var current=part;current!=null;current=current.parent)
-                if(hediffs.Any(h=>h is Hediff_MissingPart && h.Part==current)) return true;
-            return false;
-        }
+            => hediffs.Any(h=>h is Hediff_MissingPart && h.Part==part);
     }
     public class Pawn_HealthTracker
     {

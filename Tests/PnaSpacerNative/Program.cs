@@ -90,7 +90,7 @@ internal static partial class Program
             Check("人工父部位的子部位不得吸收",()=>{var p=Pawn();Rooted.Add(p);var part=p.RaceProps.body.AllParts[0];var parent=new BodyPartRecord{def=new BodyPartDef()};part.parent=parent;p.RaceProps.body.AllParts.Add(parent);
                 p.health.hediffSet.hediffs.Add(new Hediff_AddedPart{pawn=p,Part=parent,def=new HediffDef{addedPartProps=new AddedBodyPartProps{solid=true}}});Hit(p,.7f);Equal(0,Doses.Count);});
             Check("原版自然愈合准入不能排除人工伤势",()=>{var p=Pawn();var part=p.RaceProps.body.AllParts[0];p.health.hediffSet.hediffs.Add(new Hediff_AddedPart{pawn=p,Part=part,def=new HediffDef{addedPartProps=new AddedBodyPartProps{solid=true}}});
-                var injury=new Hediff_Injury{pawn=p,Part=part,def=new HediffDef()};Assert(injury.CanHealNaturally());Assert(!SSCPnaSpacerBodyUtility.IsOrganic(p,part));});
+                var injury=new Hediff_Injury{pawn=p,Part=part,def=new HediffDef()};Assert(injury.CanHealNaturally());Assert(!SSCPnaWeaponBodyUtility.IsOrganic(p,part));});
             Check("单次纳米命中忽略传播请求而不重复判甲",()=>{var p=Pawn();var info=Info(p,.6f);info.SetApplyAllDamage(true);info.SetAllowDamagePropagation(true,new IntRange(3,3));nano.Worker.Apply(info,p);Equal(1,armorCalls);Equal(1,injuryCalls);Equal(1,Doses.Count);});
             Check("上游吸收回调在真实TakeDamage进入Worker前结束",()=>{var p=Pawn();shield=true;var r=p.TakeDamage(Info(p,.6f));Equal(0,armorCalls);Equal(0,Doses.Count);Assert(!r.wounded);});
 

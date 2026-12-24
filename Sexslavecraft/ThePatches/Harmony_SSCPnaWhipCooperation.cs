@@ -39,7 +39,7 @@ namespace SexSlaveCraft
                 typeof(DamageWorker_SSCPnaCoated).IsAssignableFrom(damage.workerClass))
             {
                 var coating = damage.GetModExtension<SSCPnaCoatingExtension>();
-                if (coating?.recordHediff == null || !SSCPnaMath.IsFinite(coating.baseLoad) || coating.baseLoad <= 0f)
+                if (coating?.IsValid != true)
                     return false;
                 capacity = "SSC_ToolCapacity_PnaWhip";
             }

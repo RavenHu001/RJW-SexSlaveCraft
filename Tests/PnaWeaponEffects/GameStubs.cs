@@ -82,3 +82,18 @@ namespace SexSlaveCraft {
  internal static class SSCPnaExposureUtility {internal static bool IsValidTarget(Verse.Pawn p)=>p!=null&&p.Valid&&!p.Dead;}
  internal static class SSCIdentityUtility {internal static bool IsMaster(Verse.Pawn p)=>p.Master;}
 }
+
+// 鼠族在原版入口外提交已经缩放的装备矩阵。仅模拟最后一步绘制边界。
+namespace NewRatkin
+{
+    internal static class GeneDrawScaleRenderPatches
+    {
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static void DrawEquipmentAimingScaled(Verse.Thing weapon, Vector3 location, float angle, float scale)
+        {
+            var size = weapon.Graphic.drawSize;
+            var matrix = new Matrix4x4 { m00=size.x*scale, m22=size.y*scale, m03=location.x, m23=location.z, m33=1 };
+            Graphics.DrawMesh(Verse.PawnRenderUtility.NextMesh, matrix, Verse.PawnRenderUtility.NextMaterial, 0);
+        }
+    }
+}

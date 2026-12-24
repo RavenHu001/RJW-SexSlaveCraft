@@ -498,6 +498,10 @@ pwsh -NoProfile -Command "& ./Scripts/Test-KeyedLocalization.ps1 -Files SSC_Roma
 
 ## 测试范围与计数
 
+[鼠族武器绘制兼容](../Docs/Development/Completed/PNA武器重构与鼠族绘制兼容验收.md#鼠族绘制兼容)新增 3 项 Special，PnaWeaponEffects All 157/157。未重算整仓总数。
+
+[PNA 武器前三批重构](../Docs/Development/Completed/PNA武器重构与鼠族绘制兼容验收.md)新增 3 项 PnaLoad 默认 Core 和 1 项 PnaWeaponEffects Special。四套相关 All 共 664/664，未执行整仓 All，未重算全仓总数。
+
 2026-12-22，复核后新增 3 项默认 Core，印记与发作专项从 136 项增至 139 项，完整原生宿主从 935 项增至 938 项。专项包含在完整宿主内，套件与 Special 名单不变，未重算整仓总数。
 
 2026-12-22，本轮新增 7 项默认 Core，印记与发作专项从 129 项增至 136 项，完整原生宿主从 928 项增至 935 项。专项已计入宿主总数。套件和 Special 名单不变，未重算整仓总数。

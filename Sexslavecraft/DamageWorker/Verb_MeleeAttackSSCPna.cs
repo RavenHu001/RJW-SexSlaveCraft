@@ -15,7 +15,7 @@ namespace SexSlaveCraft
             bool attempted = pawn != null && pawn.Spawned && !pawn.stances.FullBodyBusy &&
                 target != null && target.Spawned && target.Map == pawn.Map;
             Thing weapon = EquipmentSource;
-            if (attempted) SSCPnaSpearGlowUtility.Clear(weapon);
+            if (attempted) SSCPnaWeaponVisualState.Clear(weapon);
             bool result = base.TryCastShot();
             // 原版 true 表示命中，包含护甲完全阻挡；miss／dodge 均不亮，不依赖施药成功。
             if (attempted && result) SSCPnaSpearGlowUtility.Begin(weapon, pawn);

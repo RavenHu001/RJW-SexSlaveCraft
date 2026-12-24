@@ -18,18 +18,17 @@ namespace SexSlaveCraft
         private static MaterialPropertyBlock block;
 
         /// <summary>前 6 tick 保持显著，后 12 tick 随回落淡出；暂停与加速复用姿态时钟。</summary>
-        internal static float GetAlpha(Thing weapon)
+        internal static float GetAlpha(int age)
         {
-            int age = SSCPnaWhipPoseUtility.GetHitAge(weapon);
             if (age < 0) return 0f;
             if (age < 2) return .65f + age * .175f;
             if (age < SSCPnaWhipPoseUtility.AttackTicks) return 1f;
             return (SSCPnaWhipPoseUtility.LifetimeTicks - age) / (float)SSCPnaWhipPoseUtility.RecoveryTicks;
         }
 
-        internal static void Draw(Thing weapon, Mesh source, Matrix4x4 matrix, int layer)
+        internal static void Draw(Thing weapon, Mesh source, Matrix4x4 matrix, int layer, int hitAge)
         {
-            float alpha = GetAlpha(weapon);
+            float alpha = GetAlpha(hitAge);
             if (alpha <= 0f || weapon.MapHeld == null || weapon.MapHeld != Find.CurrentMap ||
                 (source != MeshPool.plane10 && source != MeshPool.plane10Flip)) return;
             bool flip = source == MeshPool.plane10Flip;

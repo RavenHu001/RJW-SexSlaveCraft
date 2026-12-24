@@ -16,6 +16,7 @@
     <Compile Include="../../Sexslavecraft/ThePatches/Harmony_SSCPnaWhipCooperation.cs" Link="Production/Harmony_SSCPnaWhipCooperation.cs" />
     <Compile Include="../../Sexslavecraft/common/SSCPnaWeaponPotencyUtility.cs" Link="Production/SSCPnaWeaponPotencyUtility.cs" />
     <Compile Include="../../Sexslavecraft/common/SSCPnaWeaponDoseUtility.cs" Link="Production/SSCPnaWeaponDoseUtility.cs" />
+    <Compile Include="../../Sexslavecraft/common/SSCPnaWeaponBodyUtility.cs" Link="Production/SSCPnaWeaponBodyUtility.cs" />
     <Compile Include="../../Sexslavecraft/common/SSCPnaMath.cs" Link="Production/SSCPnaMath.cs" />
     <Reference Include="Assembly-CSharp"><HintPath>$(GameRoot)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityStubs"><HintPath>$(GameRoot)/UnityStubs.dll</HintPath><Private>false</Private></Reference>

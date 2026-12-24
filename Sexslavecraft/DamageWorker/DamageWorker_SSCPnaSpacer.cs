@@ -70,17 +70,17 @@ namespace SexSlaveCraft
             // 只选择一次真实部位：显式部位无效时直接拒绝，不重新随机到另一处组织。
             // organicAtHit 防止人工部件在回调中移除后被误认成原本就能受药。
             BodyPartRecord part = dinfo.HitPart ?? ChooseHitPart(dinfo, pawn);
-            if (!Current() || !SSCPnaSpacerBodyUtility.HasPart(pawn, part)) return result;
+            if (!Current() || !SSCPnaWeaponBodyUtility.HasPart(pawn, part)) return result;
             dinfo.SetHitPart(part);
             result.AddPart(pawn, part);
-            bool organicAtHit = SSCPnaSpacerBodyUtility.IsOrganic(pawn, part);
+            bool organicAtHit = SSCPnaWeaponBodyUtility.IsOrganic(pawn, part);
             // 固定命中前意识，即使普通微创伤或衣甲回调改变了后续意识也不重新取样。
             var resistance = SSCPnaWeaponDoseUtility.Capture(pawn, config.recordHediff);
             float dose = SSCPnaWeaponDoseUtility.FromLoad(config.baseLoad, resistance);
             // 后续药效／修复共用继续条件；只读检查实际身体和部位，不要求伤口或负荷增量。
             // 命中时受保护的身体必须仍有有效链或已生效的欲兽化才能继续吸收，主人免疫始终优先。
             bool Delivered() => Current() && !SSCIdentityUtility.IsMaster(pawn) &&
-                organicAtHit && SSCPnaSpacerBodyUtility.IsOrganic(pawn, part) &&
+                organicAtHit && SSCPnaWeaponBodyUtility.IsOrganic(pawn, part) &&
                 (!protectedHit || SSCPnaExposureUtility.IsRooted(pawn));
 
             // 唯一普通护甲入口。活化吸收完全跳过本块，既无身体伤害也无衣甲磨损；
@@ -100,7 +100,7 @@ namespace SexSlaveCraft
                 result.diminishedByMetalArmor = metalDiminish;
                 result.deflected = !SSCPnaMath.IsFinite(amount) || amount <= 0f;
                 result.deflectedByMetalArmor = metalDeflect;
-                if (!Current() || !SSCPnaSpacerBodyUtility.HasPart(pawn, part)) return result;
+                if (!Current() || !SSCPnaWeaponBodyUtility.HasPart(pawn, part)) return result;
 
                 // 转钝保留普通物理伤害；投药依据护甲刚刚确认的穿透，不依据最终伤口。
                 dinfo.Def = postDef;
@@ -126,56 +126,19 @@ namespace SexSlaveCraft
             }
 
             if (!Delivered() || !SSCPnaMath.IsFinite(dose) || dose <= 0f) return result;
-            // 成功准入才提交快照。返回值只代表本次新建实例；已有或嵌套命中建立的
-            // 同类记录不由本次持有，失败清理时不能一并删除。新实例被回调移除则中止。
-            Hediff snapshot = SSCPnaWeaponDoseUtility.StoreSnapshot(pawn, config.recordHediff, resistance);
-            if (!Delivered() || (snapshot != null && !set.hediffs.Contains(snapshot)))
-            {
-                SSCPnaWeaponDoseUtility.RemoveUnusedSnapshot(pawn, snapshot);
-                return result;
-            }
-            // 每个 Apply 只调用一次共享输入；传播请求不拆成多剂，独立连发则各走一次 Apply。
-            // 继续条件在共享工具的同步健康回调边界重查，已合法写入的负荷不做伤后回滚。
-            var exposure = SSCPnaExposureUtility.ApplyExposure(pawn, dose, SSCPnaExposureSource.Weapon, Delivered);
-            if (!exposure.Accepted)
-            {
-                SSCPnaWeaponDoseUtility.RemoveUnusedSnapshot(pawn, snapshot);
-                return result;
-            }
+            var exposure = SSCPnaWeaponDoseUtility.Deliver(pawn, dose, config.recordHediff, resistance,
+                Delivered, refreshAfterSnapshot: false);
+            if (!exposure.Accepted) return result;
             // 满负荷的 Accepted 仍有效；修复不取 AddedLoad，也不随意识抗性放大。
             if (exposure.Rooted && Delivered())
-                SSCPnaSpacerBodyUtility.Repair(pawn, config.RepairBudget, Delivered);
+                Repair(pawn, config.RepairBudget, Delivered);
             // Heal 也可能解绑、换身体或改为主人，显示前再次检查，避免给失效对象补反馈。
             if (Delivered()) SSCPnaWeaponEffectsUtility.ShowAbsorption(pawn);
             return result;
         }
-    }
-
-    internal static class SSCPnaSpacerBodyUtility
-    {
-        internal static bool HasPart(Pawn pawn, BodyPartRecord part)
-        {
-            if (part?.def == null || pawn.RaceProps?.body?.AllParts.Contains(part) != true) return false;
-            // 原版 PartIsMissing 只检查直接记录，不能把缺失父部位的子部位视为现存组织。
-            for (var current = part; current != null; current = current.parent)
-                if (pawn.health.hediffSet.PartIsMissing(current)) return false;
-            return true;
-        }
-
-        /// <summary>人工父部位覆盖其子部位；有机移植保持可投送／修复资格。</summary>
-        internal static bool IsOrganic(Pawn pawn, BodyPartRecord part)
-        {
-            if (!HasPart(pawn, part) || part.def.IsSolid(part, pawn.health.hediffSet.hediffs)) return false;
-            for (var current = part; current != null; current = current.parent)
-            {
-                var added = pawn.health.hediffSet.GetDirectlyAddedPartFor(current);
-                if (added != null && !added.def.organicAddedBodypart) return false;
-            }
-            return true;
-        }
 
         /// <summary>单次选最严重的一处当前伤势，同严重度保留列表首项；溢出直接丢弃。</summary>
-        internal static void Repair(Pawn pawn, float budget, Func<bool> current)
+        private static void Repair(Pawn pawn, float budget, Func<bool> current)
         {
             if (!current() || !SSCPnaExposureUtility.IsRooted(pawn) || SSCIdentityUtility.IsMaster(pawn)) return;
             // 自然愈合只排除永久伤，另查实例归属、有限正严重度及整个部位祖先链。
@@ -183,7 +146,8 @@ namespace SexSlaveCraft
             Hediff_Injury best = null;
             foreach (Hediff record in pawn.health.hediffSet.hediffs)
                 if (record is Hediff_Injury injury && injury.pawn == pawn && injury.CanHealNaturally() &&
-                    SSCPnaMath.IsFinite(injury.Severity) && injury.Severity > 0f && IsOrganic(pawn, injury.Part) &&
+                    SSCPnaMath.IsFinite(injury.Severity) && injury.Severity > 0f &&
+                    SSCPnaWeaponBodyUtility.IsOrganic(pawn, injury.Part) &&
                     (best == null || injury.Severity > best.Severity)) best = injury;
             if (best == null || !current() || !SSCPnaExposureUtility.IsRooted(pawn) ||
                 SSCIdentityUtility.IsMaster(pawn) || !pawn.health.hediffSet.hediffs.Contains(best)) return;

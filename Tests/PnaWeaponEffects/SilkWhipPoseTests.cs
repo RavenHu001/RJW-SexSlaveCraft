@@ -69,7 +69,7 @@ internal static class SilkWhipPoseTests
         foreach(bool hit in new[]{false,true}) run("丝鞭命中与打空均出手，只有命中产生工业残影 "+hit,()=>{
             var f=new Fixture();f.Verb.NativeCast=()=>hit;Check(f.Verb.Cast()==hit,"native result");Near(1,f.Verb.BaseCalls);
             f.Draw();Near(hit?2:1,Graphics.Sent.Count);Near(0,f.Map.flecks.Sent.Count);
-            Check(SSCPnaWhipPoseUtility.GetPose(f.Weapon)==SSCPnaWhipPose.Attack,"pose triggered");
+            Check(SSCPnaWhipPoseUtility.GetPose(f.Weapon, out _)==SSCPnaWhipPose.Attack,"pose triggered");
         });
         foreach(bool silkFirst in new[]{false,true}) run("两代鞭子共享原材质时贴图缓存仍隔离 "+silkFirst,()=>{
             var f=new Fixture();f.Verb.NativeCast=()=>false;
@@ -91,7 +91,7 @@ internal static class SilkWhipPoseTests
                 var f=new Fixture();f.Verb.Cast();
                 switch(gate){case "unequip":f.Owner.equipment.Primary=null;break;
                     case "clock":Find.TickManager=new TickManager{TicksGame=1000};break;}
-                Check(SSCPnaWhipPoseUtility.GetPose(f.Weapon)==SSCPnaWhipPose.Idle,"expired or invalid");
+                Check(SSCPnaWhipPoseUtility.GetPose(f.Weapon, out _)==SSCPnaWhipPose.Idle,"expired or invalid");
                 f.Draw();Check(Graphics.Sent.All(x=>!x.Overlay),"no leftover hit effect");
             });
         run("丝鞭手持倍率保留外部矩阵变化与非等比Graphic尺寸",()=>{

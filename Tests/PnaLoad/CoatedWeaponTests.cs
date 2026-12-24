@@ -92,6 +92,16 @@ internal static partial class Program
                     def=new HediffDef{defName="Artificial",organicAddedBodypart=false}});
                 CoatedWorker().Apply(CoatedShot(),p); AssertNoCoatingDrug(p);
             });
+        Run("涂覆不能向命中前已缺失父部位的子伤投药",()=>
+        {
+            var p=CoatedPawn();var parent=new BodyPartRecord();
+            p.RaceProps.body.AllParts[0].parent=parent;p.RaceProps.body.AllParts.Add(parent);
+            var missing=new Hediff_MissingPart{pawn=p,Part=parent};
+            p.health.hediffSet.hediffs.Add(missing);
+            var worker=CoatedWorker();
+            worker.PhysicalApply=(i,t)=>{p.health.RemoveHediff(missing);return BoundaryWound(p,5);};
+            worker.Apply(CoatedShot(),p);AssertNoCoatingDrug(p);
+        });
         Run("涂覆有机移植部位仍允许真实刺伤",()=>
         {
             var p=CoatedPawn(); p.health.hediffSet.hediffs.Add(new Hediff_AddedPart{pawn=p,Part=p.RaceProps.body.AllParts[0],
@@ -187,6 +197,34 @@ internal static partial class Program
                     else p.health.RemoveHediff(h);};
                 CoatedWorker().Apply(CoatedShot(),p);AssertNoCoatingDrug(p);
             });
+        Run("涂覆负荷被回调移除后下一击重新取样",()=>
+        {
+            var p=CoatedPawn();p.health.capacities.Consciousness=3;
+            p.health.OnAdded=h=>{if(SSCPnaExposureUtility.IsBodyLoadDef(h.def))p.health.RemoveHediff(h);};
+            var worker=CoatedWorker();
+            worker.Apply(CoatedShot(),p);
+            AssertNoCoatingDrug(p);
+            p.health.OnAdded=null;p.health.capacities.Consciousness=1;
+            worker.Apply(CoatedShot(),p);
+            Near(.15,SSCPnaExposureUtility.GetLoad(p));
+        });
+        Run("涂覆外层伤口失效保留内层已使用的快照",()=>
+        {
+            var p=CoatedPawn();p.health.capacities.Consciousness=3;
+            var worker=CoatedWorker();
+            p.health.OnAdded=h=>
+            {
+                if(h.def!=CoatingResistance)return;
+                p.health.OnAdded=null;
+                var outer=p.health.hediffSet.hediffs.OfType<Hediff_Injury>().Single();
+                p.health.capacities.Consciousness=1;
+                worker.Apply(CoatedShot(),p);
+                p.health.RemoveHediff(outer);
+            };
+            worker.Apply(CoatedShot(),p);
+            Near(.05,SSCPnaExposureUtility.GetLoad(p));
+            Assert(p.health.hediffSet.HasHediff(CoatingResistance),"保留独立命中使用的记录");
+        });
         // 配置错误只能禁用新药效，不能使原物理伤害消失。
         foreach(float bad in new[]{0f,float.NaN})
             Run("涂覆非法药量只禁用药效 "+bad,()=>

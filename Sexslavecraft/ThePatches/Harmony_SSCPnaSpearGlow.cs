@@ -9,11 +9,36 @@ using Verse;
 
 namespace SexSlaveCraft
 {
-    [HarmonyPatch(typeof(JitterHandler), nameof(JitterHandler.ProcessPostTickVisuals))]
-    internal static class Harmony_SSCPnaSpearGlowRecovery
+    // 小体型基因生效时 NewRatkin 跳过原版绘制。只接管它最后一次提交，沿用已缩放的矩阵。
+    [HarmonyPatch]
+    internal static class Harmony_SSCPnaRatkinDraw
     {
-        private static void Postfix(JitterHandler __instance, int ticksPassed)
-            => SSCPnaSpearGlowUtility.Advance(__instance, ticksPassed);
+        internal const string TypeName = "NewRatkin.GeneDrawScaleRenderPatches";
+        internal const string MethodName = "DrawEquipmentAimingScaled";
+        private static MethodInfo target;
+        internal static bool Matched { get; private set; }
+
+        internal static bool Prepare()
+        {
+            var type = AccessTools.TypeByName(TypeName);
+            if (type == null) return false;
+            // 鼠族按基因倍率选择绘制路径，倍率为 1 时仍走原版。两个入口互斥，
+            // 无需按种族重新分流，也不能再次乘以体型倍率。首参必须是装备，供下方 Ldarg_0 使用。
+            target = AccessTools.DeclaredMethod(type, MethodName,
+                new[] { typeof(Thing), typeof(Vector3), typeof(float), typeof(float) });
+            return target?.IsStatic == true && target.ReturnType == typeof(void);
+        }
+
+        internal static MethodBase TargetMethod() => target;
+
+        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes = Harmony_SSCPnaSpearGlowDraw.Rewrite(instructions, out bool matched);
+            Matched = matched;
+            if (!matched)
+                Log.WarningOnce("[SSC PNA] Unsupported NewRatkin scaled draw layout. Keeping original Ratkin drawing.", 0x5353524B);
+            return codes;
+        }
     }
 
     [HarmonyPatch(typeof(PawnRenderUtility), nameof(PawnRenderUtility.DrawEquipmentAiming))]
@@ -25,25 +50,29 @@ namespace SexSlaveCraft
 
         internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
+            var codes = Rewrite(instructions, out bool matched);
+            Matched = matched;
+            if (!matched)
+                Log.WarningOnce("[SSC PNA glow] Unsupported DrawEquipmentAiming layout. Skipping SSC weapon draw effects; existing drawing is preserved.",
+                    UnsupportedDrawLayoutWarning);
+            return codes;
+        }
+
+        // 两个静态方法的第一个参数都是装备。分别记录匹配状态，避免可选兼容影响原版诊断。
+        internal static IEnumerable<CodeInstruction> Rewrite(IEnumerable<CodeInstruction> instructions, out bool matched)
+        {
             var codes = instructions.ToList();
             MethodInfo original = AccessTools.Method(typeof(Graphics), nameof(Graphics.DrawMesh),
                 new[] { typeof(Mesh), typeof(Matrix4x4), typeof(Material), typeof(int) });
             MethodInfo replacement = AccessTools.Method(typeof(Harmony_SSCPnaSpearGlowDraw), nameof(DrawWeapon));
-            Matched = original != null && replacement != null && codes.Count(c => c.Calls(original)) == 1;
-            if (!Matched)
-            {
-                Log.WarningOnce("[SSC PNA glow] Unsupported DrawEquipmentAiming layout. Skipping SSC weapon draw effects; existing drawing is preserved.",
-                    UnsupportedDrawLayoutWarning);
-                foreach (CodeInstruction code in codes) yield return code;
-                yield break;
-            }
+            matched = original != null && replacement != null && codes.Count(c => c.Calls(original)) == 1;
+            if (!matched) return codes;
 
-            foreach (CodeInstruction code in codes)
-            {
-                if (!code.Calls(original)) { yield return code; continue; }
-                yield return new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(code).MoveBlocksFrom(code);
-                yield return new CodeInstruction(OpCodes.Call, replacement);
-            }
+            int index = codes.FindIndex(c => c.Calls(original));
+            var call = codes[index];
+            codes[index] = new CodeInstruction(OpCodes.Ldarg_0).MoveLabelsFrom(call).MoveBlocksFrom(call);
+            codes.Insert(index + 1, new CodeInstruction(OpCodes.Call, replacement));
+            return codes;
         }
 
         internal static void DrawWeapon(Mesh mesh, Matrix4x4 matrix, Material material, int layer, Thing weapon)

@@ -44,7 +44,7 @@ internal static class WhipPoseTests
                 m20 = -.4f, m22 = 2f, m23 = 8f, m33 = 1f
             };
         }
-        internal SSCPnaWhipPose Pose => SSCPnaWhipPoseUtility.GetPose(Weapon);
+        internal SSCPnaWhipPose Pose => SSCPnaWhipPoseUtility.GetPose(Weapon, out _);
         internal void Draw() => PawnRenderUtility.DrawEquipmentAiming(Weapon, default, 0);
     }
 

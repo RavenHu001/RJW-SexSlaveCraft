@@ -28,7 +28,14 @@ internal static class WhipHitTests
             PawnRenderUtility.NextMatrix=new Matrix4x4 {m00=1.3f,m02=.4f,m20=-.4f,m22=1.3f,m03=5,m23=6,m13=.02f,m33=1};
             Graphics.Sent.Clear();
         }
-        internal float Alpha => SSCPnaWhipHitUtility.GetAlpha(Weapon);
+        internal float Alpha
+        {
+            get
+            {
+                SSCPnaWhipPoseUtility.GetPose(Weapon, out int hitAge);
+                return SSCPnaWhipHitUtility.GetAlpha(hitAge);
+            }
+        }
         internal void Draw()=>PawnRenderUtility.DrawEquipmentAiming(Weapon,default,0);
     }
     private static void Check(bool value,string message){if(!value)throw new Exception(message);}
@@ -37,7 +44,7 @@ internal static class WhipHitTests
     {
         foreach(bool hit in new[]{false,true})run("持鞭命中才叠画半弧而打空仍播放姿态 "+hit,()=>{
             var f=new Fixture();f.Verb.NativeCast=()=>hit;Check(f.Verb.Cast()==hit,"native result");Near(1,f.Verb.BaseCalls);
-            Check(SSCPnaWhipPoseUtility.GetPose(f.Weapon)==SSCPnaWhipPose.Attack,"animation independent");
+            Check(SSCPnaWhipPoseUtility.GetPose(f.Weapon, out _)==SSCPnaWhipPose.Attack,"animation independent");
             f.Draw();Near(hit?2:1,Graphics.Sent.Count);Near(0,f.Map.flecks.Sent.Count);
         });
         foreach(bool flip in new[]{false,true})foreach(int angle in new[]{90,270})

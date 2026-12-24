@@ -22,7 +22,7 @@ namespace SexSlaveCraft
             if (SSCPnaWhipPoseUtility.IsWhip(weapon) && pawn.Spawned && !pawn.stances.FullBodyBusy)
             {
                 __state = weapon;
-                SSCPnaWhipPoseUtility.Clear(weapon);
+                SSCPnaWeaponVisualState.Clear(weapon);
             }
         }
 
@@ -35,10 +35,10 @@ namespace SexSlaveCraft
     }
 
     [HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.Notify_EquipmentRemoved))]
-    internal static class Harmony_SSCPnaWhipUnequip
+    internal static class Harmony_SSCPnaWeaponUnequip
     {
         // 原版移除通知正常执行；避免同 tick 丢下再捡起时恢复旧动作。
-        private static void Postfix(ThingWithComps eq) => SSCPnaWhipPoseUtility.Clear(eq);
+        private static void Postfix(ThingWithComps eq) => SSCPnaWeaponVisualState.Clear(eq);
     }
 
     [StaticConstructorOnStartup]
@@ -64,7 +64,7 @@ namespace SexSlaveCraft
                 Scribe.mode != LoadSaveMode.Inactive || original == null ||
                 (mesh != MeshPool.plane10 && mesh != MeshPool.plane10Flip)) return false;
 
-            SSCPnaWhipPose pose = SSCPnaWhipPoseUtility.GetPose(weapon);
+            SSCPnaWhipPose pose = SSCPnaWhipPoseUtility.GetPose(weapon, out int hitAge);
             bool silk = SSCPnaWhipPoseUtility.IsSilkWhip(weapon);
             var key = (original, silk);
             if (!Materials.TryGetValue(key, out Material[] poses))
@@ -90,7 +90,7 @@ namespace SexSlaveCraft
             // 仅待机姿态固定为柄尾朝下的 45°；挥击与回落继续跟随原版目标方向。
             if (pose == SSCPnaWhipPose.Idle) matrix = IdleMatrix(matrix, flip);
             // 残影先画在鞭束下方；共用最终矩阵，不另外驱动武器旋转或插入动作。
-            SSCPnaWhipHitUtility.Draw(weapon, mesh, matrix, layer);
+            SSCPnaWhipHitUtility.Draw(weapon, mesh, matrix, layer, hitAge);
             Graphics.DrawMesh(mesh, matrix, poses[(int)pose], layer);
             return true;
         }

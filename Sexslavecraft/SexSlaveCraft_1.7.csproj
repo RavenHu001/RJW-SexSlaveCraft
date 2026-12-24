@@ -64,6 +64,8 @@
     <Compile Include="UI/Dialog_SSCTrainingManagement.TrainerDrag.cs" />
     <!-- PNA阶段维持仅接1.7：锁链保存、地图原生服用薄驱动及旅队原生服药适配。 -->
     <Compile Include="common/SSCPnaMaintenanceUtility.cs" />
+    <Compile Include="common/SSCPnaWeaponBodyUtility.cs" />
+    <Compile Include="common/SSCPnaWeaponVisualState.cs" />
     <Compile Include="common/SSCPnaCaravanMaintenanceUtility.cs" />
     <Compile Include="ThePatches/Harmony_PnaCaravanMaintenance.cs" />
     <Compile Include="ThePatches/Harmony_RabbitHousework.cs" />

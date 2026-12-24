@@ -149,6 +149,9 @@ namespace SexSlaveCraft
 
         private static SSCPatchSkipReason ResolveSkipReason(Type patchType)
         {
+            if (patchType == typeof(Harmony_SSCPnaRatkinDraw))
+                return AccessTools.TypeByName(Harmony_SSCPnaRatkinDraw.TypeName) == null
+                    ? SSCPatchSkipReason.MissingDependency : SSCPatchSkipReason.UnsupportedTarget;
             // Mint 补丁的已知准备条件可以区分两种情况。窗口类型存在时，剩下的检查是 DoRow 与组件字段的接口匹配。
             if (patchType == typeof(Harmony_SSC_MintSharedBedAssignmentUI))
                 return AccessTools.TypeByName("DubsMintMenus.Dialog_AssignBuildingOwner") == null

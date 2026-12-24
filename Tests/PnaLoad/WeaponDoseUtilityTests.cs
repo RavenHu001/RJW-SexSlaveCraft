@@ -31,7 +31,9 @@ internal static partial class Program
             var record=new Hediff{pawn=p,def=CoatingResistance,Severity=3};p.health.hediffSet.hediffs.Add(record);
             var sample=SSCPnaWeaponDoseUtility.Capture(p,CoatingResistance);
             Near(3,sample.Divisor);Near(0,sample.NewSnapshotSeverity);
-            Assert(SSCPnaWeaponDoseUtility.StoreSnapshot(p,CoatingResistance,sample)==null,"没有新记录");
+            Assert(SSCPnaWeaponDoseUtility.Deliver(p,.05f,CoatingResistance,sample,()=>true,true).Accepted,"投送成功");
+            Equal(1,p.health.hediffSet.hediffs.Count(h=>h.def==CoatingResistance));
+            Near(3,record.Severity);
             Assert(p.health.hediffSet.GetFirstHediffOfDef(CoatingResistance)==record,"保留原实例");
         });
         Run("共用归一化极大基数不经乘二溢出",()=>
@@ -45,15 +47,23 @@ internal static partial class Program
             var p=CoatedPawn();p.health.capacities.Consciousness=3;
             var sample=SSCPnaWeaponDoseUtility.Capture(p,CoatingResistance);
             var nested=new Hediff{pawn=p,def=CoatingResistance,Severity=5};p.health.hediffSet.hediffs.Add(nested);
-            Assert(SSCPnaWeaponDoseUtility.StoreSnapshot(p,CoatingResistance,sample)==null,"不创建外层记录");
-            Near(5,nested.Severity);Near(.05,SSCPnaWeaponDoseUtility.FromLoad(.15f,sample));
+            var dose=SSCPnaWeaponDoseUtility.FromLoad(.15f,sample);
+            SSCPnaWeaponDoseUtility.Deliver(p,dose,CoatingResistance,sample,()=>true,true);
+            Equal(1,p.health.hediffSet.hediffs.Count(h=>h.def==CoatingResistance));
+            Near(5,nested.Severity);Near(.05,SSCPnaExposureUtility.GetLoad(p));
         });
         Run("共用快照清理仅移除调用者持有实例",()=>
         {
             var p=CoatedPawn();var retained=new Hediff{pawn=p,def=CoatingResistance,Severity=5};
-            p.health.hediffSet.hediffs.Add(retained);
-            SSCPnaWeaponDoseUtility.RemoveUnusedSnapshot(p,new Hediff{pawn=p,def=CoatingResistance});
-            SSCPnaWeaponDoseUtility.RemoveUnusedSnapshot(p,null);
+            p.health.capacities.Consciousness=3;
+            var sample=SSCPnaWeaponDoseUtility.Capture(p,CoatingResistance);
+            p.health.OnAdded=h=>
+            {
+                if(h.def!=CoatingResistance)return;
+                p.health.RemoveHediff(h);
+                p.health.hediffSet.hediffs.Add(retained);
+            };
+            Assert(!SSCPnaWeaponDoseUtility.Deliver(p,.05f,CoatingResistance,sample,()=>true,true).Accepted,"原快照被替换，中止投送");
             Assert(p.health.hediffSet.hediffs.Single()==retained,"其他实例保留");
         });
 
@@ -100,7 +110,8 @@ internal static partial class Program
             var sample = SSCPnaWeaponDoseUtility.Capture(pawn, CoatingResistance);
             Near(.15, SSCPnaWeaponDoseUtility.FromLoad(.15f, sample));
             Near(0, sample.NewSnapshotSeverity);
-            Assert(SSCPnaWeaponDoseUtility.StoreSnapshot(pawn, CoatingResistance, sample) == null, "无快照");
+            SSCPnaWeaponDoseUtility.Deliver(pawn, .15f, CoatingResistance, sample, () => true, true);
+            Assert(!pawn.health.hediffSet.HasHediff(CoatingResistance), "无快照");
         });
     }
 }
